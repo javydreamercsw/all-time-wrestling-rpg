@@ -104,12 +104,11 @@ class LeagueRosterIT extends ManagementIntegrationTest {
     SegmentType oneOnOne =
         segmentTypeRepository
             .findByName("One on One")
-            .orElseGet(
-                () -> {
-                  SegmentType type1 = new SegmentType();
-                  type1.setName("One on One");
-                  return segmentTypeRepository.save(type1);
-                });
+            .orElseGet(() -> {
+              SegmentType type1 = new SegmentType();
+              type1.setName("One on One");
+              return segmentTypeRepository.save(type1);
+            });
 
     Segment segment = new Segment();
     segment.setShow(show);

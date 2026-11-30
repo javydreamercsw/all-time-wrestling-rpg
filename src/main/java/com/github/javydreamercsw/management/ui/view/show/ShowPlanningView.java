@@ -167,14 +167,13 @@ public class ShowPlanningView extends Main implements HasUrlParameter<Long> {
     showComboBox = new ComboBox<>("Select Show");
     showComboBox.setId("select-show-combo-box");
     showComboBox.setItems(showService.getUpcomingShows(10));
-    showComboBox.setItemLabelGenerator(
-        s ->
-            s.getName()
-                + " ("
-                + (s.getShowDate() != null
-                    ? s.getShowDate().format(DateTimeFormatter.ISO_LOCAL_DATE)
-                    : "Unscheduled")
-                + ")");
+    showComboBox.setItemLabelGenerator(s ->
+        s.getName()
+            + " ("
+            + (s.getShowDate() != null
+                ? s.getShowDate().format(DateTimeFormatter.ISO_LOCAL_DATE)
+                : "Unscheduled")
+            + ")");
     showComboBox.setWidth("min(300px, 95vw)");
 
     loadContextButton = new Button("Load Context", e -> loadContext());
@@ -200,20 +199,19 @@ public class ShowPlanningView extends Main implements HasUrlParameter<Long> {
     proposeSegmentsButton.setEnabled(false);
     proposeSegmentsButton.setId("propose-segments-button");
 
-    showComboBox.addValueChangeListener(
-        e -> {
-          Show selected = e.getValue();
-          loadContextButton.setEnabled(selected != null);
-          viewDetailsButton.setEnabled(selected != null);
-          // Disable until the auto-triggered loadContext() below re-enables it on success.
-          proposeSegmentsButton.setEnabled(false);
-          updateTemplateImage(selected);
-          if (selected != null) {
-            // Stashed for tests only, so they can await this fire-and-forget load instead of
-            // racing it with their own subsequent mock stubbing/verification.
-            pendingAutoLoadForTest = loadContext();
-          }
-        });
+    showComboBox.addValueChangeListener(e -> {
+      Show selected = e.getValue();
+      loadContextButton.setEnabled(selected != null);
+      viewDetailsButton.setEnabled(selected != null);
+      // Disable until the auto-triggered loadContext() below re-enables it on success.
+      proposeSegmentsButton.setEnabled(false);
+      updateTemplateImage(selected);
+      if (selected != null) {
+        // Stashed for tests only, so they can await this fire-and-forget load instead of
+        // racing it with their own subsequent mock stubbing/verification.
+        pendingAutoLoadForTest = loadContext();
+      }
+    });
 
     proposedSegmentsGrid = new Grid<>(ProposedSegment.class, false);
     proposedSegmentsGrid.setId("proposed-segments-grid");
@@ -234,24 +232,22 @@ public class ShowPlanningView extends Main implements HasUrlParameter<Long> {
             .setHeader("Description")
             .setFlexGrow(3);
     proposedSegmentsGrid
-        .addColumn(
-            s ->
-                s.getTeams() == null
-                    ? ""
-                    : s.getTeams().stream().flatMap(List::stream).collect(Collectors.joining(", ")))
+        .addColumn(s ->
+            s.getTeams() == null
+                ? ""
+                : s.getTeams().stream().flatMap(List::stream).collect(Collectors.joining(", ")))
         .setHeader("Participants");
 
     proposedSegmentsGrid
-        .addComponentColumn(
-            s -> {
-              if (s.getRules() != null && !s.getRules().isEmpty()) {
-                return new Span(String.join(", ", s.getRules()));
-              }
-              Span badge = new Span("⚠ No rules");
-              badge.getElement().getThemeList().add("badge");
-              badge.getElement().getThemeList().add("warning");
-              return badge;
-            })
+        .addComponentColumn(s -> {
+          if (s.getRules() != null && !s.getRules().isEmpty()) {
+            return new Span(String.join(", ", s.getRules()));
+          }
+          Span badge = new Span("⚠ No rules");
+          badge.getElement().getThemeList().add("badge");
+          badge.getElement().getThemeList().add("warning");
+          return badge;
+        })
         .setHeader("Rules")
         .setResizable(true);
 
@@ -259,40 +255,39 @@ public class ShowPlanningView extends Main implements HasUrlParameter<Long> {
     // show-attached tournament slots — participants resolve at approval) and blank for the AI's
     // own proposals. A missing badge on a beat/tournament row is a bug, not a state.
     proposedSegmentsGrid
-        .addComponentColumn(
-            s -> {
-              Span badge = new Span();
-              if ("Scripted beat".equals(s.getSource())) {
-                badge.setText("Arc beat");
-                badge.getElement().getThemeList().add("badge");
-                badge.getStyle().set("color", "var(--lumo-primary-text-color)");
-                badge
-                    .getElement()
-                    .setAttribute("title", "Scripted arc beat — booked as scripted when approved");
-              } else if ("Tournament".equals(s.getSource())) {
-                badge.setText("Tournament");
-                badge.getElement().getThemeList().add("badge");
-                badge.getElement().getThemeList().add("success");
-                badge
-                    .getElement()
-                    .setAttribute(
-                        "title",
-                        "Tournament slot — participants come from the bracket at approval."
-                            + " Delete this row to skip this slot on this show.");
-              } else if (ProposedSegment.SOURCE_BRIEFCASE.equals(s.getSource())) {
-                badge.setText("Briefcase");
-                badge.getElement().getThemeList().add("badge");
-                badge.getElement().getThemeList().add("success");
-                badge
-                    .getElement()
-                    .setAttribute(
-                        "title",
-                        "NPC briefcase cash-in — booked as proposed when approved (the row's"
-                            + " teams are display-only). Keep this row to approve, delete to"
-                            + " decline.");
-              }
-              return badge;
-            })
+        .addComponentColumn(s -> {
+          Span badge = new Span();
+          if ("Scripted beat".equals(s.getSource())) {
+            badge.setText("Arc beat");
+            badge.getElement().getThemeList().add("badge");
+            badge.getStyle().set("color", "var(--lumo-primary-text-color)");
+            badge
+                .getElement()
+                .setAttribute("title", "Scripted arc beat — booked as scripted when approved");
+          } else if ("Tournament".equals(s.getSource())) {
+            badge.setText("Tournament");
+            badge.getElement().getThemeList().add("badge");
+            badge.getElement().getThemeList().add("success");
+            badge
+                .getElement()
+                .setAttribute(
+                    "title",
+                    "Tournament slot — participants come from the bracket at approval."
+                        + " Delete this row to skip this slot on this show.");
+          } else if (ProposedSegment.SOURCE_BRIEFCASE.equals(s.getSource())) {
+            badge.setText("Briefcase");
+            badge.getElement().getThemeList().add("badge");
+            badge.getElement().getThemeList().add("success");
+            badge
+                .getElement()
+                .setAttribute(
+                    "title",
+                    "NPC briefcase cash-in — booked as proposed when approved (the row's"
+                        + " teams are display-only). Keep this row to approve, delete to"
+                        + " decline.");
+          }
+          return badge;
+        })
         .setHeader("Source")
         .setResizable(true)
         .setWidth("9em");
@@ -313,87 +308,76 @@ public class ShowPlanningView extends Main implements HasUrlParameter<Long> {
     // The Edit dialog is the one true editor; the old double-click inline
     // editor (with its dead save listener) is gone.
 
-    proposedSegmentsGrid.addComponentColumn(
-        segment -> {
-          Button editButton = new Button("Edit");
-          editButton.addClickListener(
-              e -> {
-                Show selectedShow = showComboBox.getValue();
-                Gender constraint =
-                    selectedShow != null && selectedShow.getTemplate() != null
-                        ? selectedShow.getTemplate().getGenderConstraint()
-                        : null;
-                Long universeId = universeContextService.getCurrentUniverseId();
+    proposedSegmentsGrid.addComponentColumn(segment -> {
+      Button editButton = new Button("Edit");
+      editButton.addClickListener(e -> {
+        Show selectedShow = showComboBox.getValue();
+        Gender constraint =
+            selectedShow != null && selectedShow.getTemplate() != null
+                ? selectedShow.getTemplate().getGenderConstraint()
+                : null;
+        Long universeId = universeContextService.getCurrentUniverseId();
 
-                editButton.setEnabled(false);
-                editButton.setText("...");
-                UI ui = UI.getCurrent();
+        editButton.setEnabled(false);
+        editButton.setText("...");
+        UI ui = UI.getCurrent();
 
-                GeneralSecurityUtils.runAsAdminAsync(
-                        () ->
-                            EditSegmentDialog.PreloadedData.load(
-                                segmentTypeService,
-                                segmentRuleService,
-                                npcService,
-                                titleService,
-                                wrestlerService,
-                                expansionService,
-                                teamService,
-                                universeId))
-                    .thenAccept(
-                        preloaded ->
-                            ui.access(
-                                () -> {
-                                  EditSegmentDialog[] ref = new EditSegmentDialog[1];
-                                  ref[0] =
-                                      new EditSegmentDialog(
-                                          segment,
-                                          preloaded,
-                                          wrestlerService,
-                                          constraint,
-                                          gameSettingService.isIntergenderMatchesEnabled(),
-                                          universeId,
-                                          () -> {
-                                            proposedSegmentsGrid.getDataProvider().refreshAll();
-                                            ref[0].close();
-                                            notificationService.showSuccess("Segment saved");
-                                          });
-                                  ref[0].addOpenedChangeListener(
-                                      ev -> {
-                                        if (!ev.isOpened()) {
-                                          editButton.setEnabled(true);
-                                          editButton.setText("Edit");
-                                        }
-                                      });
-                                  ref[0].open();
-                                }))
-                    .exceptionally(
-                        ex -> {
-                          ui.access(
-                              () -> {
-                                editButton.setEnabled(true);
-                                editButton.setText("Edit");
-                                notificationService.showError(
-                                    "Failed to load segment data: " + ex.getMessage());
-                              });
-                          return null;
-                        });
+        GeneralSecurityUtils.runAsAdminAsync(() ->
+                EditSegmentDialog.PreloadedData.load(
+                    segmentTypeService,
+                    segmentRuleService,
+                    npcService,
+                    titleService,
+                    wrestlerService,
+                    expansionService,
+                    teamService,
+                    universeId))
+            .thenAccept(preloaded ->
+                ui.access(() -> {
+                  EditSegmentDialog[] ref = new EditSegmentDialog[1];
+                  ref[0] =
+                      new EditSegmentDialog(
+                          segment,
+                          preloaded,
+                          wrestlerService,
+                          constraint,
+                          gameSettingService.isIntergenderMatchesEnabled(),
+                          universeId,
+                          () -> {
+                            proposedSegmentsGrid.getDataProvider().refreshAll();
+                            ref[0].close();
+                            notificationService.showSuccess("Segment saved");
+                          });
+                  ref[0].addOpenedChangeListener(ev -> {
+                    if (!ev.isOpened()) {
+                      editButton.setEnabled(true);
+                      editButton.setText("Edit");
+                    }
+                  });
+                  ref[0].open();
+                }))
+            .exceptionally(ex -> {
+              ui.access(() -> {
+                editButton.setEnabled(true);
+                editButton.setText("Edit");
+                notificationService.showError("Failed to load segment data: " + ex.getMessage());
               });
-          return editButton;
-        });
+              return null;
+            });
+      });
+      return editButton;
+    });
 
-    proposedSegmentsGrid.addComponentColumn(
-        segment -> {
-          Button removeButton = new Button(VaadinIcon.TRASH.create());
-          removeButton.setAriaLabel("Remove proposed segment");
-          removeButton.addClickListener(
-              e -> {
-                segments.remove(segment);
-                proposedSegmentsGrid.setItems(segments);
-              });
-          removeButton.addThemeVariants(ButtonVariant.LUMO_ERROR);
-          return removeButton;
-        });
+    proposedSegmentsGrid.addComponentColumn(segment -> {
+      Button removeButton = new Button(VaadinIcon.TRASH.create());
+      removeButton.setAriaLabel("Remove proposed segment");
+      removeButton.addClickListener(e -> {
+        segments.remove(segment);
+        proposedSegmentsGrid.setItems(segments);
+      });
+      removeButton.addThemeVariants(ButtonVariant.LUMO_ERROR);
+      return removeButton;
+    });
 
     approveButton = new Button("Approve & Create Segments", e -> approvePlanning());
     approveButton.addThemeVariants(ButtonVariant.LUMO_SUCCESS, ButtonVariant.LUMO_PRIMARY);
@@ -533,42 +517,33 @@ public class ShowPlanningView extends Main implements HasUrlParameter<Long> {
 
     return GeneralSecurityUtils.runAsAdminAsync(
             () -> showPlanningService.getShowPlanningContext(show))
-        .thenAccept(
-            context ->
-                ui.access(
-                    () -> {
-                      try {
-                        contextArea.setValue(
-                            objectMapper
-                                .writerWithDefaultPrettyPrinter()
-                                .writeValueAsString(context));
-                        showExcludedBeatWarnings(context.getExcludedBeatWarnings());
-                        proposeSegmentsButton.setEnabled(true);
-                        notificationService.showSuccess("Planning context loaded from database.");
-                      } catch (Exception e) {
-                        log.error("Error serializing planning context", e);
-                        notificationService.showError(
-                            "Failed to display context: " + e.getMessage());
-                      } finally {
-                        loadContextButton.setEnabled(true);
-                        loadContextButton.setText("Load Context");
-                      }
-                    }))
-        .exceptionally(
-            ex -> {
-              log.error("Error loading planning context", ex);
-              ui.access(
-                  () -> {
-                    notificationService.showError(
-                        "Failed to load planning context: "
-                            + (ex.getCause() != null
-                                ? ex.getCause().getMessage()
-                                : ex.getMessage()));
-                    loadContextButton.setEnabled(true);
-                    loadContextButton.setText("Load Context");
-                  });
-              return null;
-            });
+        .thenAccept(context ->
+            ui.access(() -> {
+              try {
+                contextArea.setValue(
+                    objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(context));
+                showExcludedBeatWarnings(context.getExcludedBeatWarnings());
+                proposeSegmentsButton.setEnabled(true);
+                notificationService.showSuccess("Planning context loaded from database.");
+              } catch (Exception e) {
+                log.error("Error serializing planning context", e);
+                notificationService.showError("Failed to display context: " + e.getMessage());
+              } finally {
+                loadContextButton.setEnabled(true);
+                loadContextButton.setText("Load Context");
+              }
+            }))
+        .exceptionally(ex -> {
+          log.error("Error loading planning context", ex);
+          ui.access(() -> {
+            notificationService.showError(
+                "Failed to load planning context: "
+                    + (ex.getCause() != null ? ex.getCause().getMessage() : ex.getMessage()));
+            loadContextButton.setEnabled(true);
+            loadContextButton.setText("Load Context");
+          });
+          return null;
+        });
   }
 
   CompletableFuture<Void> proposeSegments() {
@@ -595,32 +570,26 @@ public class ShowPlanningView extends Main implements HasUrlParameter<Long> {
                   List.copyOf(context.getExcludedBeatWarnings()),
                   List.copyOf(context.getUnavailableWrestlerNames()));
             })
-        .thenAccept(
-            applied ->
-                ui.access(
-                    () -> {
-                      showExcludedBeatWarnings(applied.beatWarnings());
-                      showUnavailableWrestlerWarnings(applied.unavailableWrestlers());
-                      segments = applied.plan().getSegments();
-                      proposedSegmentsGrid.setItems(segments);
-                      approveButton.setEnabled(!segments.isEmpty());
-                      notificationService.showSuccess(
-                          "AI proposed " + segments.size() + " segments.");
-                      proposeSegmentsButton.setEnabled(true);
-                      proposeSegmentsButton.setText("AI Propose Segments");
-                    }))
-        .exceptionally(
-            ex -> {
-              log.error("Error proposing segments", ex);
-              ui.access(
-                  () -> {
-                    notificationService.showAIServiceError(
-                        ex.getCause() != null ? ex.getCause() : ex);
-                    proposeSegmentsButton.setEnabled(true);
-                    proposeSegmentsButton.setText("AI Propose Segments");
-                  });
-              return null;
-            });
+        .thenAccept(applied ->
+            ui.access(() -> {
+              showExcludedBeatWarnings(applied.beatWarnings());
+              showUnavailableWrestlerWarnings(applied.unavailableWrestlers());
+              segments = applied.plan().getSegments();
+              proposedSegmentsGrid.setItems(segments);
+              approveButton.setEnabled(!segments.isEmpty());
+              notificationService.showSuccess("AI proposed " + segments.size() + " segments.");
+              proposeSegmentsButton.setEnabled(true);
+              proposeSegmentsButton.setText("AI Propose Segments");
+            }))
+        .exceptionally(ex -> {
+          log.error("Error proposing segments", ex);
+          ui.access(() -> {
+            notificationService.showAIServiceError(ex.getCause() != null ? ex.getCause() : ex);
+            proposeSegmentsButton.setEnabled(true);
+            proposeSegmentsButton.setText("AI Propose Segments");
+          });
+          return null;
+        });
   }
 
   private void approvePlanning() {
@@ -704,11 +673,10 @@ public class ShowPlanningView extends Main implements HasUrlParameter<Long> {
     List<String> tournamentWarnings;
     try {
       tournamentWarnings =
-          GeneralSecurityUtils.runAsAdminAsync(
-                  () ->
-                      showContextFacade
-                          .getTournamentTemplateBookingService()
-                          .payoffCatchUpWarnings(show))
+          GeneralSecurityUtils.runAsAdminAsync(() ->
+                  showContextFacade
+                      .getTournamentTemplateBookingService()
+                      .payoffCatchUpWarnings(show))
               .join();
     } catch (Exception e) {
       log.warn("Tournament payoff pre-flight failed — approving without the advisory", e);
@@ -832,19 +800,18 @@ public class ShowPlanningView extends Main implements HasUrlParameter<Long> {
     if (parameter != null) {
       showService
           .getShowById(parameter)
-          .ifPresent(
-              show -> {
-                // setValue() on an unchanged value fires no ValueChangeEvent, so the
-                // value-change listener's auto context-load would silently not run when
-                // re-navigating to the already-selected show's URL — load explicitly in
-                // that case to preserve the old "always refresh on direct link" behavior.
-                boolean alreadySelected = show.equals(showComboBox.getValue());
-                showComboBox.setValue(show);
-                if (alreadySelected) {
-                  // Test-visible stash so tests can await this reload like the listener's.
-                  pendingAutoLoadForTest = loadContext();
-                }
-              });
+          .ifPresent(show -> {
+            // setValue() on an unchanged value fires no ValueChangeEvent, so the
+            // value-change listener's auto context-load would silently not run when
+            // re-navigating to the already-selected show's URL — load explicitly in
+            // that case to preserve the old "always refresh on direct link" behavior.
+            boolean alreadySelected = show.equals(showComboBox.getValue());
+            showComboBox.setValue(show);
+            if (alreadySelected) {
+              // Test-visible stash so tests can await this reload like the listener's.
+              pendingAutoLoadForTest = loadContext();
+            }
+          });
     }
   }
 

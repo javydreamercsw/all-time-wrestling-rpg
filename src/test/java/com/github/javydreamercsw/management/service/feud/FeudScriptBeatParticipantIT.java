@@ -135,14 +135,13 @@ class FeudScriptBeatParticipantIT extends ManagementIntegrationTest {
     // getUpcomingBeatDTOsForShow does in production.
     FeudScriptBeatDTO dto =
         new TransactionTemplate(transactionManager)
-            .execute(
-                status -> {
-                  FeudScriptBeat reloaded = beatRepository.findById(saved.getId()).orElseThrow();
-                  assertThat(reloaded.getExternalParticipants()).hasSize(1);
-                  assertThat(reloaded.getExternalParticipants().get(0).getRole())
-                      .isEqualTo(FeudBeatParticipantRole.OPPONENT);
-                  return feudScriptService.toDTOForTest(reloaded);
-                });
+            .execute(status -> {
+              FeudScriptBeat reloaded = beatRepository.findById(saved.getId()).orElseThrow();
+              assertThat(reloaded.getExternalParticipants()).hasSize(1);
+              assertThat(reloaded.getExternalParticipants().get(0).getRole())
+                  .isEqualTo(FeudBeatParticipantRole.OPPONENT);
+              return feudScriptService.toDTOForTest(reloaded);
+            });
     assertThat(reloadedExternalIds(dto)).containsExactly(external.getId());
     assertThat(dto.getTeamIds())
         .containsExactly(List.of(w1.getId(), w2.getId()), List.of(external.getId()));

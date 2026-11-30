@@ -91,11 +91,10 @@ class GuideTextRendererTest {
         children.stream()
             .filter(c -> c instanceof Span)
             .filter(c -> ((Span) c).getText().isBlank())
-            .filter(
-                c -> {
-                  String html = c.getElement().getProperty("innerHTML");
-                  return html != null && !html.isBlank();
-                })
+            .filter(c -> {
+              String html = c.getElement().getProperty("innerHTML");
+              return html != null && !html.isBlank();
+            })
             .count();
     assertThat(iconCount).isEqualTo(2);
   }

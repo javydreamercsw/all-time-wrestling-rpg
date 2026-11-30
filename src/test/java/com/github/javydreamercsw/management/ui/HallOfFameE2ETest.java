@@ -51,12 +51,11 @@ public class HallOfFameE2ETest extends AbstractE2ETest {
 
     // Verify some players are listed (at least the default ones from DataInitializer)
     new WebDriverWait(driver, Duration.ofSeconds(30))
-        .until(
-            d -> {
-              List<WebElement> cells =
-                  d.findElements(By.cssSelector("#hall-of-fame-grid vaadin-grid-cell-content"));
-              return !cells.isEmpty();
-            });
+        .until(d -> {
+          List<WebElement> cells =
+              d.findElements(By.cssSelector("#hall-of-fame-grid vaadin-grid-cell-content"));
+          return !cells.isEmpty();
+        });
 
     String pageSource = driver.getPageSource();
     Assertions.assertTrue(pageSource.contains("admin"));

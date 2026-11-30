@@ -49,24 +49,23 @@ class ShowTemplateDocsE2ETest extends AbstractDocsE2ETest {
     template =
         showTemplateRepository
             .findByName("Docs Gen Template")
-            .orElseGet(
-                () -> {
-                  return showTemplateService.createOrUpdateTemplate(
-                      "Docs Gen Template",
-                      "A template for documentation generation.",
-                      "Weekly",
-                      null,
-                      null,
-                      5,
-                      3,
-                      1,
-                      RecurrenceType.NONE,
-                      null,
-                      null,
-                      null,
-                      null,
-                      null);
-                });
+            .orElseGet(() -> {
+              return showTemplateService.createOrUpdateTemplate(
+                  "Docs Gen Template",
+                  "A template for documentation generation.",
+                  "Weekly",
+                  null,
+                  null,
+                  5,
+                  3,
+                  1,
+                  RecurrenceType.NONE,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null);
+            });
   }
 
   @Test
@@ -115,14 +114,13 @@ class ShowTemplateDocsE2ETest extends AbstractDocsE2ETest {
         tournamentRepository.findAll().stream()
             .filter(t -> "Docs Crown Cup".equals(t.getName()))
             .findFirst()
-            .orElseGet(
-                () -> {
-                  Tournament t = new Tournament();
-                  t.setName("Docs Crown Cup");
-                  t.setFormatId("SINGLE_ELIMINATION");
-                  t.setStatus(TournamentStatus.SCHEDULED);
-                  return tournamentRepository.saveAndFlush(t);
-                });
+            .orElseGet(() -> {
+              Tournament t = new Tournament();
+              t.setName("Docs Crown Cup");
+              t.setFormatId("SINGLE_ELIMINATION");
+              t.setStatus(TournamentStatus.SCHEDULED);
+              return tournamentRepository.saveAndFlush(t);
+            });
 
     ShowTemplate managed =
         showTemplateService.getTemplateWithAssignments(template.getId()).orElseThrow();

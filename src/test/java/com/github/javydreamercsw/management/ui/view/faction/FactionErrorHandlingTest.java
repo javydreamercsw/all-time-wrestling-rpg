@@ -102,23 +102,22 @@ class FactionErrorHandlingTest {
     // the view should handle it gracefully
 
     // When/Then - Should handle null responses gracefully
-    assertDoesNotThrow(
-        () -> {
-          // In a real implementation, the view should handle null responses
-          // This test verifies the concept without actually creating a view with null responses
-          assertNotNull(factionService); // Service should exist
-          assertNotNull(wrestlerService); // Service should exist
-          // Instantiate the view to ensure it can be created without null pointers
-          FactionListView view =
-              new FactionListView(
-                  factionService,
-                  wrestlerService,
-                  npcService,
-                  securityUtils,
-                  universeContextService,
-                  imageStorageService);
-          assertNotNull(view);
-        });
+    assertDoesNotThrow(() -> {
+      // In a real implementation, the view should handle null responses
+      // This test verifies the concept without actually creating a view with null responses
+      assertNotNull(factionService); // Service should exist
+      assertNotNull(wrestlerService); // Service should exist
+      // Instantiate the view to ensure it can be created without null pointers
+      FactionListView view =
+          new FactionListView(
+              factionService,
+              wrestlerService,
+              npcService,
+              securityUtils,
+              universeContextService,
+              imageStorageService);
+      assertNotNull(view);
+    });
   }
 
   @Test

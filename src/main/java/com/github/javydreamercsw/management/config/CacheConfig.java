@@ -131,19 +131,18 @@ public class CacheConfig {
 
       cacheManager
           .getCacheNames()
-          .forEach(
-              cacheName -> {
-                var cache = cacheManager.getCache(cacheName);
-                if (cache instanceof CaffeineCache caffeineCache) {
-                  log.debug(
-                      "   - {}: {} entries (Hit Rate: {})",
-                      cacheName,
-                      caffeineCache.getNativeCache().estimatedSize(),
-                      "%.2f".formatted(caffeineCache.getNativeCache().stats().hitRate()));
-                } else if (cache != null) {
-                  log.debug("   - {}: active (non-Caffeine cache)", cacheName);
-                }
-              });
+          .forEach(cacheName -> {
+            var cache = cacheManager.getCache(cacheName);
+            if (cache instanceof CaffeineCache caffeineCache) {
+              log.debug(
+                  "   - {}: {} entries (Hit Rate: {})",
+                  cacheName,
+                  caffeineCache.getNativeCache().estimatedSize(),
+                  "%.2f".formatted(caffeineCache.getNativeCache().stats().hitRate()));
+            } else if (cache != null) {
+              log.debug("   - {}: active (non-Caffeine cache)", cacheName);
+            }
+          });
     }
 
     /** Gets detailed cache statistics for all caches. */
@@ -152,25 +151,24 @@ public class CacheConfig {
 
       cacheManager
           .getCacheNames()
-          .forEach(
-              cacheName -> {
-                var cache = cacheManager.getCache(cacheName);
-                Map<String, Object> stats = new HashMap<>();
-                stats.put("name", cacheName);
+          .forEach(cacheName -> {
+            var cache = cacheManager.getCache(cacheName);
+            Map<String, Object> stats = new HashMap<>();
+            stats.put("name", cacheName);
 
-                if (cache instanceof CaffeineCache caffeineCache) {
-                  var nativeCache = caffeineCache.getNativeCache();
-                  var cacheStats = nativeCache.stats();
-                  stats.put("size", nativeCache.estimatedSize());
-                  stats.put("hitCount", cacheStats.hitCount());
-                  stats.put("missCount", cacheStats.missCount());
-                  stats.put("hitRate", cacheStats.hitRate());
-                  stats.put("evictionCount", cacheStats.evictionCount());
-                } else {
-                  stats.put("status", cache != null ? "active" : "missing");
-                }
-                statsList.add(stats);
-              });
+            if (cache instanceof CaffeineCache caffeineCache) {
+              var nativeCache = caffeineCache.getNativeCache();
+              var cacheStats = nativeCache.stats();
+              stats.put("size", nativeCache.estimatedSize());
+              stats.put("hitCount", cacheStats.hitCount());
+              stats.put("missCount", cacheStats.missCount());
+              stats.put("hitRate", cacheStats.hitRate());
+              stats.put("evictionCount", cacheStats.evictionCount());
+            } else {
+              stats.put("status", cache != null ? "active" : "missing");
+            }
+            statsList.add(stats);
+          });
 
       return statsList;
     }
@@ -180,14 +178,13 @@ public class CacheConfig {
       log.debug("🧹 Clearing all caches...");
       cacheManager
           .getCacheNames()
-          .forEach(
-              cacheName -> {
-                var cache = cacheManager.getCache(cacheName);
-                if (cache != null) {
-                  cache.clear();
-                  log.debug("Cleared cache: {}", cacheName);
-                }
-              });
+          .forEach(cacheName -> {
+            var cache = cacheManager.getCache(cacheName);
+            if (cache != null) {
+              cache.clear();
+              log.debug("Cleared cache: {}", cacheName);
+            }
+          });
       log.debug("✅ All caches cleared");
     }
 

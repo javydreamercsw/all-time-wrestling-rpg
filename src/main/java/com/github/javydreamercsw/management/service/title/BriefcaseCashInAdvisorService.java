@@ -278,12 +278,11 @@ public class BriefcaseCashInAdvisorService {
 
     int heat =
         champions.stream()
-            .mapToInt(
-                champion ->
-                    rivalryRepository
-                        .findActiveRivalryBetween(holder, champion)
-                        .map(Rivalry::getHeat)
-                        .orElse(0))
+            .mapToInt(champion ->
+                rivalryRepository
+                    .findActiveRivalryBetween(holder, champion)
+                    .map(Rivalry::getHeat)
+                    .orElse(0))
             .max()
             .orElse(0);
 

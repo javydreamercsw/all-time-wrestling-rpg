@@ -107,12 +107,11 @@ class NpcSyncTest {
                     "Commissioner Blake",
                     "Lena Voss")
                 .stream()
-                .map(
-                    name -> {
-                      Npc npc = new Npc();
-                      npc.setName(name);
-                      return npc;
-                    })
+                .map(name -> {
+                  Npc npc = new Npc();
+                  npc.setName(name);
+                  return npc;
+                })
                 .toList());
 
     skipSync.sync();
@@ -161,12 +160,11 @@ class NpcSyncTest {
     when(npcService.findAllUnfiltered())
         .thenReturn(
             existingNames.stream()
-                .map(
-                    name -> {
-                      Npc npc = new Npc();
-                      npc.setName(name);
-                      return npc;
-                    })
+                .map(name -> {
+                  Npc npc = new Npc();
+                  npc.setName(name);
+                  return npc;
+                })
                 .toList());
 
     skipSync.sync();

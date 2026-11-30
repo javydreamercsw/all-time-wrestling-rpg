@@ -99,20 +99,19 @@ public class SeasonService {
     Instant now = Instant.now(clock);
     wrestlerRepository
         .findAllByActiveTrue()
-        .forEach(
-            w -> {
-              long fans =
-                  wrestlerRepository
-                      .findByIdWithStates(w.getId())
-                      .flatMap(loaded -> loaded.getDefaultState().map(WrestlerState::getFans))
-                      .orElse(0L);
-              WrestlerSeasonSnapshot snapshot = new WrestlerSeasonSnapshot();
-              snapshot.setWrestler(w);
-              snapshot.setSeason(season);
-              snapshot.setStartingFans(fans);
-              snapshot.setCreatedAt(now);
-              snapshotRepository.save(snapshot);
-            });
+        .forEach(w -> {
+          long fans =
+              wrestlerRepository
+                  .findByIdWithStates(w.getId())
+                  .flatMap(loaded -> loaded.getDefaultState().map(WrestlerState::getFans))
+                  .orElse(0L);
+          WrestlerSeasonSnapshot snapshot = new WrestlerSeasonSnapshot();
+          snapshot.setWrestler(w);
+          snapshot.setSeason(season);
+          snapshot.setStartingFans(fans);
+          snapshot.setCreatedAt(now);
+          snapshotRepository.save(snapshot);
+        });
   }
 
   /** Get the currently active season. */
@@ -124,10 +123,9 @@ public class SeasonService {
     return seasonRepository.findAll().stream()
         .filter(Season::getIsActive)
         .filter(s -> !s.getStartDate().atZone(ZoneId.systemDefault()).toLocalDate().isAfter(today))
-        .filter(
-            s ->
-                s.getEndDate() == null
-                    || !s.getEndDate().atZone(ZoneId.systemDefault()).toLocalDate().isBefore(today))
+        .filter(s ->
+            s.getEndDate() == null
+                || !s.getEndDate().atZone(ZoneId.systemDefault()).toLocalDate().isBefore(today))
         .findFirst();
   }
 
@@ -166,11 +164,10 @@ public class SeasonService {
   public void setActive(final Long id, final boolean active) {
     seasonRepository
         .findById(id)
-        .ifPresent(
-            season -> {
-              season.setIsActive(active);
-              seasonRepository.saveAndFlush(season);
-            });
+        .ifPresent(season -> {
+          season.setIsActive(active);
+          seasonRepository.saveAndFlush(season);
+        });
   }
 
   /** Get all seasons with pagination. */
@@ -240,13 +237,12 @@ public class SeasonService {
       @NonNull final Integer showsPerPpv) {
     return seasonRepository
         .findById(seasonId)
-        .map(
-            season -> {
-              season.setName(name);
-              season.setDescription(description);
-              season.setShowsPerPpv(showsPerPpv);
-              return seasonRepository.saveAndFlush(season);
-            });
+        .map(season -> {
+          season.setName(name);
+          season.setDescription(description);
+          season.setShowsPerPpv(showsPerPpv);
+          return seasonRepository.saveAndFlush(season);
+        });
   }
 
   /** Update season with Season object. */
@@ -272,11 +268,10 @@ public class SeasonService {
     return seasonRepository
         .findById(seasonId)
         .filter(season -> !season.getIsActive() && season.getShows().isEmpty())
-        .map(
-            season -> {
-              seasonRepository.delete(season);
-              return true;
-            })
+        .map(season -> {
+          seasonRepository.delete(season);
+          return true;
+        })
         .orElse(false);
   }
 
@@ -286,30 +281,29 @@ public class SeasonService {
   public SeasonStats getSeasonStats(@NonNull final Long seasonId) {
     return seasonRepository
         .findById(seasonId)
-        .map(
-            season -> {
-              int totalShows = season.getTotalShows();
-              int expectedPpvs = season.getExpectedPpvCount();
-              long regularShows =
-                  season.getShows().stream()
-                      .filter(show -> show.getType().getCategory() != ShowCategory.PLE)
-                      .count();
-              long ppvShows =
-                  season.getShows().stream()
-                      .filter(show -> show.getType().getCategory() == ShowCategory.PLE)
-                      .count();
+        .map(season -> {
+          int totalShows = season.getTotalShows();
+          int expectedPpvs = season.getExpectedPpvCount();
+          long regularShows =
+              season.getShows().stream()
+                  .filter(show -> show.getType().getCategory() != ShowCategory.PLE)
+                  .count();
+          long ppvShows =
+              season.getShows().stream()
+                  .filter(show -> show.getType().getCategory() == ShowCategory.PLE)
+                  .count();
 
-              return new SeasonStats(
-                  season.getId(),
-                  season.getName(),
-                  totalShows,
-                  (int) regularShows,
-                  (int) ppvShows,
-                  expectedPpvs,
-                  season.isTimeForPpv(),
-                  season.getDurationDays(),
-                  season.getIsActive());
-            })
+          return new SeasonStats(
+              season.getId(),
+              season.getName(),
+              totalShows,
+              (int) regularShows,
+              (int) ppvShows,
+              expectedPpvs,
+              season.isTimeForPpv(),
+              season.getDurationDays(),
+              season.getIsActive());
+        })
         .orElse(null);
   }
 

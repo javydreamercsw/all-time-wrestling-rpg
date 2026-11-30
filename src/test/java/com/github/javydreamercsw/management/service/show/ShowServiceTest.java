@@ -362,19 +362,9 @@ class ShowServiceTest {
   void createShow_showTypeNotFound_throwsIllegalArgument() {
     when(showTypeRepository.findById(99L)).thenReturn(Optional.empty());
 
-    assertThatThrownBy(
-            () ->
-                showService.createShow(
-                    "Raw",
-                    "desc",
-                    99L,
-                    LocalDate.of(2026, 1, 6),
-                    null,
-                    null,
-                    null,
-                    null,
-                    null,
-                    null))
+    assertThatThrownBy(() ->
+            showService.createShow(
+                "Raw", "desc", 99L, LocalDate.of(2026, 1, 6), null, null, null, null, null, null))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("Show type not found: 99");
   }
@@ -385,10 +375,9 @@ class ShowServiceTest {
     when(showTypeRepository.findById(1L)).thenReturn(Optional.of(showType));
     when(seasonRepository.findById(99L)).thenReturn(Optional.empty());
 
-    assertThatThrownBy(
-            () ->
-                showService.createShow(
-                    "Raw", "desc", 1L, LocalDate.of(2026, 1, 6), 99L, null, null, null, null, null))
+    assertThatThrownBy(() ->
+            showService.createShow(
+                "Raw", "desc", 1L, LocalDate.of(2026, 1, 6), 99L, null, null, null, null, null))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("Season not found: 99");
   }
@@ -399,10 +388,9 @@ class ShowServiceTest {
     when(showTypeRepository.findById(1L)).thenReturn(Optional.of(showType));
     when(showTemplateRepository.findById(99L)).thenReturn(Optional.empty());
 
-    assertThatThrownBy(
-            () ->
-                showService.createShow(
-                    "Raw", "desc", 1L, LocalDate.of(2026, 1, 6), null, 99L, null, null, null, null))
+    assertThatThrownBy(() ->
+            showService.createShow(
+                "Raw", "desc", 1L, LocalDate.of(2026, 1, 6), null, 99L, null, null, null, null))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("Template not found: 99");
   }
@@ -413,10 +401,9 @@ class ShowServiceTest {
     when(showTypeRepository.findById(1L)).thenReturn(Optional.of(showType));
     when(universeRepository.findById(99L)).thenReturn(Optional.empty());
 
-    assertThatThrownBy(
-            () ->
-                showService.createShow(
-                    "Raw", "desc", 1L, LocalDate.of(2026, 1, 6), null, null, 99L, null, null, null))
+    assertThatThrownBy(() ->
+            showService.createShow(
+                "Raw", "desc", 1L, LocalDate.of(2026, 1, 6), null, null, 99L, null, null, null))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("Universe not found: 99");
   }
@@ -427,10 +414,9 @@ class ShowServiceTest {
     when(showTypeRepository.findById(1L)).thenReturn(Optional.of(showType));
     when(commentaryTeamRepository.findById(99L)).thenReturn(Optional.empty());
 
-    assertThatThrownBy(
-            () ->
-                showService.createShow(
-                    "Raw", "desc", 1L, LocalDate.of(2026, 1, 6), null, null, null, null, 99L, null))
+    assertThatThrownBy(() ->
+            showService.createShow(
+                "Raw", "desc", 1L, LocalDate.of(2026, 1, 6), null, null, null, null, 99L, null))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("Commentary team not found: 99");
   }
@@ -441,10 +427,9 @@ class ShowServiceTest {
     when(showTypeRepository.findById(1L)).thenReturn(Optional.of(showType));
     when(arenaRepository.findById(99L)).thenReturn(Optional.empty());
 
-    assertThatThrownBy(
-            () ->
-                showService.createShow(
-                    "Raw", "desc", 1L, LocalDate.of(2026, 1, 6), null, null, null, null, null, 99L))
+    assertThatThrownBy(() ->
+            showService.createShow(
+                "Raw", "desc", 1L, LocalDate.of(2026, 1, 6), null, null, null, null, null, 99L))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("Arena not found: 99");
   }

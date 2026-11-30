@@ -417,11 +417,10 @@ class GameSettingServiceTest {
 
     verify(repository)
         .save(
-            assertThatCaptorMatches(
-                s ->
-                    GameSettingService.BRIEFCASE_EXPIRY_DAYS_KEY.equals(s.getSettingKey())
-                        && "120".equals(s.getValue())
-                        && s.getUniverseId() == null));
+            assertThatCaptorMatches(s ->
+                GameSettingService.BRIEFCASE_EXPIRY_DAYS_KEY.equals(s.getSettingKey())
+                    && "120".equals(s.getValue())
+                    && s.getUniverseId() == null));
   }
 
   // ── NPC briefcase cash-in advisor (ATW-2b9u) ──────────────────────────────
@@ -450,11 +449,10 @@ class GameSettingServiceTest {
 
     verify(repository)
         .save(
-            assertThatCaptorMatches(
-                s ->
-                    GameSettingService.BRIEFCASE_NPC_CASH_IN_ENABLED_KEY.equals(s.getSettingKey())
-                        && "false".equals(s.getValue())
-                        && s.getUniverseId() == null));
+            assertThatCaptorMatches(s ->
+                GameSettingService.BRIEFCASE_NPC_CASH_IN_ENABLED_KEY.equals(s.getSettingKey())
+                    && "false".equals(s.getValue())
+                    && s.getUniverseId() == null));
   }
 
   // ── Local show planner flag (ATW-wbch) ─────────────────────────────────────
@@ -485,11 +483,10 @@ class GameSettingServiceTest {
 
     verify(repository)
         .save(
-            assertThatCaptorMatches(
-                s ->
-                    GameSettingService.SHOW_PLANNING_LOCAL_PLANNER_KEY.equals(s.getSettingKey())
-                        && "false".equals(s.getValue())
-                        && s.getUniverseId() == null));
+            assertThatCaptorMatches(s ->
+                GameSettingService.SHOW_PLANNING_LOCAL_PLANNER_KEY.equals(s.getSettingKey())
+                    && "false".equals(s.getValue())
+                    && s.getUniverseId() == null));
   }
 
   private GameSetting assertThatCaptorMatches(Predicate<GameSetting> match) {

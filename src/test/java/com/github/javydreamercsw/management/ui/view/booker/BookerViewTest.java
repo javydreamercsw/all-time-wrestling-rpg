@@ -111,10 +111,8 @@ class BookerViewTest extends AbstractViewTest {
 
     assertTrue(
         _find(view, Span.class).stream()
-            .anyMatch(
-                s ->
-                    s.getText() != null
-                        && s.getText().contains("No briefcases are currently held.")),
+            .anyMatch(s ->
+                s.getText() != null && s.getText().contains("No briefcases are currently held.")),
         "The empty state must render when no case is held");
   }
 

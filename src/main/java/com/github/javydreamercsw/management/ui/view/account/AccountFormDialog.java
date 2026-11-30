@@ -117,24 +117,23 @@ public class AccountFormDialog extends Dialog {
 
     Button saveButton = new Button("Save");
     saveButton.setId("save-button");
-    saveButton.addClickListener(
-        event -> {
-          try {
-            binder.writeBean(this.account);
-            if (this.account.getId() == null) {
-              accountService.createAccount(
-                  this.account.getUsername(),
-                  this.account.getPassword(),
-                  this.account.getEmail(),
-                  this.account.getRoles().iterator().next().getName());
-            } else {
-              accountService.update(this.account);
-            }
-            close();
-          } catch (ValidationException e) {
-            LOG.error("Validation failed", e);
-          }
-        });
+    saveButton.addClickListener(event -> {
+      try {
+        binder.writeBean(this.account);
+        if (this.account.getId() == null) {
+          accountService.createAccount(
+              this.account.getUsername(),
+              this.account.getPassword(),
+              this.account.getEmail(),
+              this.account.getRoles().iterator().next().getName());
+        } else {
+          accountService.update(this.account);
+        }
+        close();
+      } catch (ValidationException e) {
+        LOG.error("Validation failed", e);
+      }
+    });
 
     Button cancelButton = new Button("Cancel");
     cancelButton.addClickListener(event -> close());

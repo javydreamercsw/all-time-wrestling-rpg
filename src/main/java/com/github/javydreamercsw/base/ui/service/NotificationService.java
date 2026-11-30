@@ -103,37 +103,36 @@ public class NotificationService {
       return;
     }
 
-    ui.access(
-        () -> {
-          Notification notification = new Notification();
-          notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
-          notification.setPosition(Notification.Position.MIDDLE);
-          notification.setDuration(0); // Manual close
+    ui.access(() -> {
+      Notification notification = new Notification();
+      notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
+      notification.setPosition(Notification.Position.MIDDLE);
+      notification.setDuration(0); // Manual close
 
-          VerticalLayout layout = new VerticalLayout();
-          layout.setPadding(false);
-          layout.setSpacing(false);
-          layout.addClassName(LumoUtility.MaxWidth.SCREEN_SMALL);
+      VerticalLayout layout = new VerticalLayout();
+      layout.setPadding(false);
+      layout.setSpacing(false);
+      layout.addClassName(LumoUtility.MaxWidth.SCREEN_SMALL);
 
-          H4 header = new H4("AI Generation Failed");
-          header.addClassNames(LumoUtility.Margin.Top.NONE, LumoUtility.Margin.Bottom.SMALL);
+      H4 header = new H4("AI Generation Failed");
+      header.addClassNames(LumoUtility.Margin.Top.NONE, LumoUtility.Margin.Bottom.SMALL);
 
-          Span provider = new Span("Provider: " + ex.getProvider());
-          provider.addClassNames(
-              LumoUtility.FontSize.SMALL, LumoUtility.FontWeight.BOLD, LumoUtility.TextColor.ERROR);
+      Span provider = new Span("Provider: " + ex.getProvider());
+      provider.addClassNames(
+          LumoUtility.FontSize.SMALL, LumoUtility.FontWeight.BOLD, LumoUtility.TextColor.ERROR);
 
-          Div detail = new Div();
-          detail.setText(getUserFriendlyMessage(ex));
-          detail.addClassNames(LumoUtility.Margin.Top.SMALL, LumoUtility.FontSize.SMALL);
+      Div detail = new Div();
+      detail.setText(getUserFriendlyMessage(ex));
+      detail.addClassNames(LumoUtility.Margin.Top.SMALL, LumoUtility.FontSize.SMALL);
 
-          Button closeBtn = new Button("Dismiss", e -> notification.close());
-          closeBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
-          closeBtn.addClassName(LumoUtility.Margin.Top.MEDIUM);
+      Button closeBtn = new Button("Dismiss", e -> notification.close());
+      closeBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+      closeBtn.addClassName(LumoUtility.Margin.Top.MEDIUM);
 
-          layout.add(header, provider, detail, closeBtn);
-          notification.add(layout);
-          notification.open();
-        });
+      layout.add(header, provider, detail, closeBtn);
+      notification.add(layout);
+      notification.open();
+    });
   }
 
   private String getUserFriendlyMessage(@NonNull final AIServiceException ex) {

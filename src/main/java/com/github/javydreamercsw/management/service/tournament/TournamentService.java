@@ -52,6 +52,7 @@ import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerRepository;
 import com.github.javydreamercsw.management.service.show.ShowBookingService;
 import com.github.javydreamercsw.management.service.show.ShowSegmentReservationService;
+import com.github.javydreamercsw.management.service.title.ContenderSelectionService;
 import com.github.javydreamercsw.management.service.title.TitleOpportunityService;
 import jakarta.annotation.Nullable;
 import java.time.LocalDate;
@@ -94,6 +95,7 @@ public class TournamentService {
   private final TrophyReignRepository trophyReignRepository;
   private final TrophyReignService trophyReignService;
   private final List<TournamentFormat> formats;
+  private final ContenderSelectionService contenderSelectionService;
 
   private TournamentFormatContext formatContext() {
     return new TournamentFormatContext(roundRepository, matchRepository);
@@ -211,29 +213,27 @@ public class TournamentService {
       t.getPayoffShow().getName();
     }
     t.getRounds()
-        .forEach(
-            r -> {
-              if (r.getFixedRule() != null) {
-                r.getFixedRule().getName();
-              }
-              r.getMatches()
-                  .forEach(
-                      m -> {
-                        m.getEntrant1().entrantName();
-                        m.getEntrant2().entrantName();
-                        if (m.getWinner() != null) {
-                          m.getWinner().entrantName();
-                        }
-                        // The bracket label reads the booked segment's applied rule (and the
-                        // segment link itself) outside the session — touch both eagerly.
-                        if (m.getSegment() != null) {
-                          m.getSegment().getSegmentRules().forEach(SegmentRule::getName);
-                        }
-                        if (r.getShow() != null) {
-                          r.getShow().getName();
-                        }
-                      });
-            });
+        .forEach(r -> {
+          if (r.getFixedRule() != null) {
+            r.getFixedRule().getName();
+          }
+          r.getMatches()
+              .forEach(m -> {
+                m.getEntrant1().entrantName();
+                m.getEntrant2().entrantName();
+                if (m.getWinner() != null) {
+                  m.getWinner().entrantName();
+                }
+                // The bracket label reads the booked segment's applied rule (and the
+                // segment link itself) outside the session — touch both eagerly.
+                if (m.getSegment() != null) {
+                  m.getSegment().getSegmentRules().forEach(SegmentRule::getName);
+                }
+                if (r.getShow() != null) {
+                  r.getShow().getName();
+                }
+              });
+        });
     return t;
   }
 
@@ -678,14 +678,13 @@ public class TournamentService {
       return new ArrayList<>();
     }
     return allowedRuleNames.stream()
-        .map(
-            name -> {
-              SegmentRule rule = segmentRuleRepository.findByName(name).orElse(null);
-              if (rule == null) {
-                log.warn("Seed rule '{}' not found — skipping it in the tournament catalog", name);
-              }
-              return rule;
-            })
+        .map(name -> {
+          SegmentRule rule = segmentRuleRepository.findByName(name).orElse(null);
+          if (rule == null) {
+            log.warn("Seed rule '{}' not found — skipping it in the tournament catalog", name);
+          }
+          return rule;
+        })
         .filter(Objects::nonNull)
         .collect(Collectors.toCollection(ArrayList::new));
   }
@@ -952,6 +951,22 @@ public class TournamentService {
       throw new IllegalStateException(
           wrestler.getName() + " is already entered in this tournament");
     }
+    // Contender-deciding finals are #1 contender matches (ATW-9ub4): entry is ranking-gated.
+    // Other tournament kinds (briefcase, trophy, championship) are deliberately not gated.
+    if (tournament.isContenderDeciding()
+        && tournament.getLinkedTitle() != null
+        && tournament.getLinkedTitle().getChampionshipType() == ChampionshipType.SINGLE) {
+      List<Wrestler> missing =
+          contenderSelectionService.contendersMissingRankingCriteria(
+              tournament.getLinkedTitle(), List.of(wrestler));
+      if (!missing.isEmpty()) {
+        throw new IllegalStateException(
+            wrestler.getName()
+                + " does not meet ranking criteria for the '"
+                + tournament.getLinkedTitle().getName()
+                + "' contender-deciding tournament");
+      }
+    }
     TournamentEntry entry =
         TournamentEntry.builder().tournament(tournament).wrestler(wrestler).seed(seed).build();
     validateEntrantShape(entry);
@@ -1083,8 +1098,8 @@ public class TournamentService {
       return teamEntries;
     }
     List<Wrestler> pool =
-        findEligibleWrestlersSortedByFans(
-            tournament.getLinkedTitle(), tournament.getGender(), universeId);
+        contenderDecidingPool(
+            tournament, tournament.getLinkedTitle(), tournament.getGender(), universeId);
     if (pool.size() < fmt.getMinEntrants()) {
       throw new IllegalStateException(
           "Not enough eligible wrestlers to seed '"
@@ -1110,6 +1125,52 @@ public class TournamentService {
   }
 
   /**
+   * The eligible pool for a contender-deciding tournament: ranking-gated like {@code addEntry}.
+   * Unranked wrestlers are filtered out before seeding rather than rejected mid-loop — seeding is
+   * atomic, so one unranked entrant would otherwise roll back the whole field.
+   */
+  private List<Wrestler> contenderDecidingPool(
+      Tournament tournament, Title linkedTitle, Gender gender, Long universeId) {
+    List<Wrestler> pool = findEligibleWrestlersSortedByFans(linkedTitle, gender, universeId);
+    if (!tournament.isContenderDeciding()
+        || linkedTitle == null
+        || linkedTitle.getChampionshipType() != ChampionshipType.SINGLE) {
+      return pool;
+    }
+    List<Wrestler> ranked = rankingEligibleSubset(linkedTitle, pool);
+    if (ranked.size() < pool.size()) {
+      log.debug(
+          "Excluded {} unranked wrestler(s) from the contender-deciding pool of '{}'",
+          pool.size() - ranked.size(),
+          tournament.getName());
+    }
+    return ranked;
+  }
+
+  /** The subset of the pool meeting ranking criteria for the title (single batch check). */
+  public List<Wrestler> rankingEligibleSubset(Title linkedTitle, List<Wrestler> pool) {
+    Set<Long> missingIds =
+        contenderSelectionService.contendersMissingRankingCriteria(linkedTitle, pool).stream()
+            .map(Wrestler::getId)
+            .collect(Collectors.toSet());
+    return pool.stream().filter(w -> !missingIds.contains(w.getId())).toList();
+  }
+
+  /**
+   * Eligibility pool scoped to a tournament — the {@link #findEligibleWrestlersSortedByFans(Title,
+   * Gender, Long)} pool, narrowed to ranking-eligible wrestlers when the tournament is
+   * contender-deciding (the same gate {@code addEntry} enforces). Every seeding preview and
+   * pre-flight count must use this overload: showing or counting wrestlers the entry path would
+   * reject turns seeding into a mid-loop failure.
+   */
+  @Transactional(readOnly = true)
+  @PreAuthorize("isAuthenticated()")
+  public List<Wrestler> findEligibleWrestlersSortedByFans(Tournament tournament, Long universeId) {
+    return contenderDecidingPool(
+        tournament, tournament.getLinkedTitle(), tournament.getGender(), universeId);
+  }
+
+  /**
    * The active REGISTRY teams of the declared size eligible to seed a team tournament with the
    * given gender filter, sorted by the team's own fan counter (most fans first) — the team-level
    * mirror of {@link #findEligibleWrestlersSortedByFans}. The gender restriction applies per
@@ -1126,21 +1187,19 @@ public class TournamentService {
     Gender gender = effectiveTeamGenderOf(tournament.getGender(), tournament.getLinkedTitle());
     Long universeId = tournament.getUniverse() != null ? tournament.getUniverse().getId() : null;
     return teamRepository.findAll().stream()
-        .filter(
-            team ->
-                team.getTeamSize() == tournament.getTeamSize()
-                    && team.getOrigin() == TeamOrigin.REGISTRY
-                    && team.isActive()
-                    && sameUniverse(team, universeId)
-                    // Non-empty: an empty husk team (last member deleted) would pass allMatch
-                    // vacuously and land in the wizard's registry picker without any members.
-                    && !team.getMembers().isEmpty()
-                    && team.getMembers().stream()
-                        .map(TeamMember::getWrestler)
-                        .allMatch(
-                            w ->
-                                Boolean.TRUE.equals(w.getActive())
-                                    && (gender == null || w.getGender() == gender)))
+        .filter(team ->
+            team.getTeamSize() == tournament.getTeamSize()
+                && team.getOrigin() == TeamOrigin.REGISTRY
+                && team.isActive()
+                && sameUniverse(team, universeId)
+                // Non-empty: an empty husk team (last member deleted) would pass allMatch
+                // vacuously and land in the wizard's registry picker without any members.
+                && !team.getMembers().isEmpty()
+                && team.getMembers().stream()
+                    .map(TeamMember::getWrestler)
+                    .allMatch(w ->
+                        Boolean.TRUE.equals(w.getActive())
+                            && (gender == null || w.getGender() == gender)))
         .sorted(Comparator.comparingLong(Team::getFans).reversed())
         .toList();
   }
@@ -1352,10 +1411,8 @@ public class TournamentService {
             ? tournament
             : tournamentRepository
                 .findById(tournament.getId())
-                .orElseThrow(
-                    () ->
-                        new IllegalArgumentException(
-                            "Tournament not found: " + tournament.getId()));
+                .orElseThrow(() ->
+                    new IllegalArgumentException("Tournament not found: " + tournament.getId()));
     if (managed.getStatus() != TournamentStatus.SCHEDULED) {
       throw new IllegalStateException("Tournament is not in SCHEDULED state");
     }
@@ -1388,11 +1445,10 @@ public class TournamentService {
           tournament.getRounds().stream()
               .filter(r -> r.getId() != null && r.getId().equals(round.getId()))
               .findFirst()
-              .orElseGet(
-                  () -> {
-                    tournament.getRounds().add(round);
-                    return round;
-                  });
+              .orElseGet(() -> {
+                tournament.getRounds().add(round);
+                return round;
+              });
       if (attached.getMatches().stream()
           .noneMatch(m -> m.getId() != null && m.getId().equals(match.getId()))) {
         attached.getMatches().add(match);
@@ -1449,23 +1505,20 @@ public class TournamentService {
       // is a team, solo wrestlers otherwise.
       Optional<Segment> booked =
           teamSidesOf(match)
-              .map(
-                  sides ->
-                      showBookingService.bookSpecificTeamMatch(
-                          show, sides.get(0), sides.get(1), label, stipulation))
-              .orElseGet(
-                  () ->
-                      showBookingService.bookSpecificMatch(
-                          show,
-                          match.getEntrant1().getWrestler(),
-                          match.getEntrant2().getWrestler(),
-                          label,
-                          stipulation));
-      booked.ifPresent(
-          segment -> {
-            match.setSegment(segment);
-            matchRepository.save(match);
-          });
+              .map(sides ->
+                  showBookingService.bookSpecificTeamMatch(
+                      show, sides.get(0), sides.get(1), label, stipulation))
+              .orElseGet(() ->
+                  showBookingService.bookSpecificMatch(
+                      show,
+                      match.getEntrant1().getWrestler(),
+                      match.getEntrant2().getWrestler(),
+                      label,
+                      stipulation));
+      booked.ifPresent(segment -> {
+        match.setSegment(segment);
+        matchRepository.save(match);
+      });
     }
 
     round.setShow(show);
@@ -1593,6 +1646,22 @@ public class TournamentService {
     if (entryRepository.existsByTournamentIdAndWrestlerId(tournamentId, newWrestlerId)) {
       throw new IllegalStateException(
           replacement.getName() + " is already entered in this tournament");
+    }
+    // Same gate as addEntry: a replacement must meet ranking criteria for a contender-deciding
+    // tournament — the replace dialog otherwise offers unranked wrestlers the entry path rejects.
+    if (t.isContenderDeciding()
+        && t.getLinkedTitle() != null
+        && t.getLinkedTitle().getChampionshipType() == ChampionshipType.SINGLE) {
+      List<Wrestler> missing =
+          contenderSelectionService.contendersMissingRankingCriteria(
+              t.getLinkedTitle(), List.of(replacement));
+      if (!missing.isEmpty()) {
+        throw new IllegalStateException(
+            replacement.getName()
+                + " does not meet ranking criteria for the '"
+                + t.getLinkedTitle().getName()
+                + "' contender-deciding tournament");
+      }
     }
     entry.setWrestler(replacement);
     entryRepository.save(entry);
@@ -1739,13 +1808,11 @@ public class TournamentService {
     Optional<TournamentEntry> champion =
         findFormat(tournament.getFormatId())
             .flatMap(fmt -> fmt.selectWinner(tournament))
-            .or(
-                () ->
-                    entryRepository
-                        .findByTournamentIdAndStatus(
-                            tournament.getId(), TournamentEntryStatus.ACTIVE)
-                        .stream()
-                        .findFirst());
+            .or(() ->
+                entryRepository
+                    .findByTournamentIdAndStatus(tournament.getId(), TournamentEntryStatus.ACTIVE)
+                    .stream()
+                    .findFirst());
     champion.ifPresentOrElse(
         entry -> {
           entry.setStatus(TournamentEntryStatus.WINNER);

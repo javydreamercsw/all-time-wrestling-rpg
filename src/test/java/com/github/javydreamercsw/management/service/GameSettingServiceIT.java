@@ -59,10 +59,9 @@ class GameSettingServiceIT extends ManagementIntegrationTest {
     // Remove any stored date so we exercise the orElse(LocalDate.now()) branch
     gameSettingService
         .findById(GameSettingService.CURRENT_GAME_DATE_KEY)
-        .ifPresent(
-            s -> {
-              // delete by overwriting with a unique sentinel then verify we still get a valid date
-            });
+        .ifPresent(s -> {
+          // delete by overwriting with a unique sentinel then verify we still get a valid date
+        });
 
     LocalDate date = gameSettingService.getCurrentGameDate();
 

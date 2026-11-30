@@ -179,17 +179,16 @@ class TournamentTeamWizardDocsE2ETest extends AbstractDocsE2ETest {
     scrollIntoView(combo);
     js.executeScript("arguments[0].opened = true;", combo);
     WebDriverWait wait = new WebDriverWait(driver, getWaitTimeout());
-    wait.until(
-        d ->
-            js.executeScript(
-                """
-                const items = Array.from(document.querySelectorAll(\
-                'vaadin-multi-select-combo-box-item'));\
-                return items.some(el => {\
-                  const r = el.getBoundingClientRect();\
-                  return r.width > 0 && r.height > 0;\
-                });\
-                """));
+    wait.until(d ->
+        js.executeScript(
+            """
+            const items = Array.from(document.querySelectorAll(\
+            'vaadin-multi-select-combo-box-item'));\
+            return items.some(el => {\
+              const r = el.getBoundingClientRect();\
+              return r.width > 0 && r.height > 0;\
+            });\
+            """));
     @SuppressWarnings("unchecked")
     List<String> names =
         (List<String>)

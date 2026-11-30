@@ -39,13 +39,12 @@ public class AuthenticationEvents {
     String username = success.getAuthentication().getName();
     accountService
         .findByUsername(username)
-        .ifPresent(
-            account -> {
-              if (account.getFailedLoginAttempts() > 0) {
-                account.resetFailedAttempts();
-                accountService.update(account);
-              }
-            });
+        .ifPresent(account -> {
+          if (account.getFailedLoginAttempts() > 0) {
+            account.resetFailedAttempts();
+            accountService.update(account);
+          }
+        });
   }
 
   @EventListener
@@ -53,13 +52,12 @@ public class AuthenticationEvents {
     String username = failure.getAuthentication().getName();
     accountService
         .findByUsername(username)
-        .ifPresent(
-            account -> {
-              account.incrementFailedAttempts();
-              if (account.getFailedLoginAttempts() >= MAX_FAILED_ATTEMPTS) {
-                account.lockUntil(LocalDateTime.now().plusMinutes(LOCK_TIME_DURATION));
-              }
-              accountService.update(account);
-            });
+        .ifPresent(account -> {
+          account.incrementFailedAttempts();
+          if (account.getFailedLoginAttempts() >= MAX_FAILED_ATTEMPTS) {
+            account.lockUntil(LocalDateTime.now().plusMinutes(LOCK_TIME_DURATION));
+          }
+          accountService.update(account);
+        });
   }
 }

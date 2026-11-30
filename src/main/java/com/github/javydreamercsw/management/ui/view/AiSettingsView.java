@@ -90,37 +90,33 @@ public class AiSettingsView extends VerticalLayout {
   private void init() {
     FormLayout commonSettingsLayout = new FormLayout();
     aiProviderAuto = new Checkbox("Auto Select Provider", aiSettingsService.isAiProviderAuto());
-    aiProviderAuto.addValueChangeListener(
-        event -> {
-          if (event.isFromClient()) {
-            saveSetting("AI_PROVIDER_AUTO", String.valueOf(event.getValue()));
-          }
-        });
+    aiProviderAuto.addValueChangeListener(event -> {
+      if (event.isFromClient()) {
+        saveSetting("AI_PROVIDER_AUTO", String.valueOf(event.getValue()));
+      }
+    });
     aiTimeout = new NumberField("Timeout (seconds)");
     aiTimeout.setValue((double) aiSettingsService.getAiTimeout());
-    aiTimeout.addValueChangeListener(
-        event -> {
-          if (event.isFromClient() && event.getValue() != null) {
-            saveSetting("AI_TIMEOUT", String.valueOf(event.getValue().intValue()));
-          }
-        });
+    aiTimeout.addValueChangeListener(event -> {
+      if (event.isFromClient() && event.getValue() != null) {
+        saveSetting("AI_TIMEOUT", String.valueOf(event.getValue().intValue()));
+      }
+    });
     commonSettingsLayout.add(aiProviderAuto, aiTimeout);
 
     FormLayout openAISettingsLayout = new FormLayout();
     openAIEnabled = new Checkbox("Enabled", aiSettingsService.isOpenAIEnabled());
-    openAIEnabled.addValueChangeListener(
-        event -> {
-          if (event.isFromClient()) {
-            saveSetting("AI_OPENAI_ENABLED", String.valueOf(event.getValue()));
-          }
-        });
+    openAIEnabled.addValueChangeListener(event -> {
+      if (event.isFromClient()) {
+        saveSetting("AI_OPENAI_ENABLED", String.valueOf(event.getValue()));
+      }
+    });
     openAIApiUrl = new TextField("API URL", aiSettingsService.getOpenAIApiUrl(), "");
-    openAIApiUrl.addValueChangeListener(
-        event -> {
-          if (event.isFromClient()) {
-            saveSetting("AI_OPENAI_API_URL", event.getValue());
-          }
-        });
+    openAIApiUrl.addValueChangeListener(event -> {
+      if (event.isFromClient()) {
+        saveSetting("AI_OPENAI_API_URL", event.getValue());
+      }
+    });
     openAIApiKey =
         new PasswordField(
             "API KEY",
@@ -132,43 +128,38 @@ public class AiSettingsView extends VerticalLayout {
             });
     openAIDefaultModel =
         new TextField("Default Model", aiSettingsService.getOpenAIDefaultModel(), "");
-    openAIDefaultModel.addValueChangeListener(
-        event -> {
-          if (event.isFromClient()) {
-            saveSetting("AI_OPENAI_DEFAULT_MODEL", event.getValue());
-          }
-        });
+    openAIDefaultModel.addValueChangeListener(event -> {
+      if (event.isFromClient()) {
+        saveSetting("AI_OPENAI_DEFAULT_MODEL", event.getValue());
+      }
+    });
     openAIPremiumModel =
         new TextField("Premium Model", aiSettingsService.getOpenAIPremiumModel(), "");
-    openAIPremiumModel.addValueChangeListener(
-        event -> {
-          if (event.isFromClient()) {
-            saveSetting("AI_OPENAI_PREMIUM_MODEL", event.getValue());
-          }
-        });
+    openAIPremiumModel.addValueChangeListener(event -> {
+      if (event.isFromClient()) {
+        saveSetting("AI_OPENAI_PREMIUM_MODEL", event.getValue());
+      }
+    });
     openAIImageModel = new TextField("Image Model", aiSettingsService.getOpenAIImageModel(), "");
-    openAIImageModel.addValueChangeListener(
-        event -> {
-          if (event.isFromClient()) {
-            saveSetting("AI_OPENAI_IMAGE_MODEL", event.getValue());
-          }
-        });
+    openAIImageModel.addValueChangeListener(event -> {
+      if (event.isFromClient()) {
+        saveSetting("AI_OPENAI_IMAGE_MODEL", event.getValue());
+      }
+    });
     openAIMaxTokens = new NumberField("Max Tokens");
     openAIMaxTokens.setValue((double) aiSettingsService.getOpenAIMaxTokens());
-    openAIMaxTokens.addValueChangeListener(
-        event -> {
-          if (event.isFromClient() && event.getValue() != null) {
-            saveSetting("AI_OPENAI_MAX_TOKENS", String.valueOf(event.getValue().intValue()));
-          }
-        });
+    openAIMaxTokens.addValueChangeListener(event -> {
+      if (event.isFromClient() && event.getValue() != null) {
+        saveSetting("AI_OPENAI_MAX_TOKENS", String.valueOf(event.getValue().intValue()));
+      }
+    });
     openAITemperature = new NumberField("Temperature");
     openAITemperature.setValue((double) aiSettingsService.getOpenAITemperature());
-    openAITemperature.addValueChangeListener(
-        event -> {
-          if (event.isFromClient() && event.getValue() != null) {
-            saveSetting("AI_OPENAI_TEMPERATURE", String.valueOf(event.getValue()));
-          }
-        });
+    openAITemperature.addValueChangeListener(event -> {
+      if (event.isFromClient() && event.getValue() != null) {
+        saveSetting("AI_OPENAI_TEMPERATURE", String.valueOf(event.getValue()));
+      }
+    });
     openAISettingsLayout.add(
         openAIEnabled,
         openAIApiUrl,
@@ -181,19 +172,17 @@ public class AiSettingsView extends VerticalLayout {
 
     FormLayout claudeSettingsLayout = new FormLayout();
     claudeEnabled = new Checkbox("Enabled", aiSettingsService.isClaudeEnabled());
-    claudeEnabled.addValueChangeListener(
-        event -> {
-          if (event.isFromClient()) {
-            saveSetting("AI_CLAUDE_ENABLED", String.valueOf(event.getValue()));
-          }
-        });
+    claudeEnabled.addValueChangeListener(event -> {
+      if (event.isFromClient()) {
+        saveSetting("AI_CLAUDE_ENABLED", String.valueOf(event.getValue()));
+      }
+    });
     claudeApiUrl = new TextField("API URL", aiSettingsService.getClaudeApiUrl(), "");
-    claudeApiUrl.addValueChangeListener(
-        event -> {
-          if (event.isFromClient()) {
-            saveSetting("AI_CLAUDE_API_URL", event.getValue());
-          }
-        });
+    claudeApiUrl.addValueChangeListener(event -> {
+      if (event.isFromClient()) {
+        saveSetting("AI_CLAUDE_API_URL", event.getValue());
+      }
+    });
     claudeApiKey =
         new PasswordField(
             "API KEY",
@@ -204,29 +193,26 @@ public class AiSettingsView extends VerticalLayout {
               }
             });
     claudeModelName = new TextField("Model Name", aiSettingsService.getClaudeModelName(), "");
-    claudeModelName.addValueChangeListener(
-        event -> {
-          if (event.isFromClient()) {
-            saveSetting("AI_CLAUDE_MODEL_NAME", event.getValue());
-          }
-        });
+    claudeModelName.addValueChangeListener(event -> {
+      if (event.isFromClient()) {
+        saveSetting("AI_CLAUDE_MODEL_NAME", event.getValue());
+      }
+    });
     claudeSettingsLayout.add(claudeEnabled, claudeApiUrl, claudeApiKey, claudeModelName);
 
     FormLayout geminiSettingsLayout = new FormLayout();
     geminiEnabled = new Checkbox("Enabled", aiSettingsService.isGeminiEnabled());
-    geminiEnabled.addValueChangeListener(
-        event -> {
-          if (event.isFromClient()) {
-            saveSetting("AI_GEMINI_ENABLED", String.valueOf(event.getValue()));
-          }
-        });
+    geminiEnabled.addValueChangeListener(event -> {
+      if (event.isFromClient()) {
+        saveSetting("AI_GEMINI_ENABLED", String.valueOf(event.getValue()));
+      }
+    });
     geminiApiUrl = new TextField("API URL", aiSettingsService.getGeminiApiUrl(), "");
-    geminiApiUrl.addValueChangeListener(
-        event -> {
-          if (event.isFromClient()) {
-            saveSetting("AI_GEMINI_API_URL", event.getValue());
-          }
-        });
+    geminiApiUrl.addValueChangeListener(event -> {
+      if (event.isFromClient()) {
+        saveSetting("AI_GEMINI_API_URL", event.getValue());
+      }
+    });
     geminiApiKey =
         new PasswordField(
             "API KEY",
@@ -237,24 +223,22 @@ public class AiSettingsView extends VerticalLayout {
               }
             });
     geminiModelName = new TextField("Model Name", aiSettingsService.getGeminiModelName(), "");
-    geminiModelName.addValueChangeListener(
-        event -> {
-          if (event.isFromClient()) {
-            saveSetting("AI_GEMINI_MODEL_NAME", event.getValue());
-          }
-        });
+    geminiModelName.addValueChangeListener(event -> {
+      if (event.isFromClient()) {
+        saveSetting("AI_GEMINI_MODEL_NAME", event.getValue());
+      }
+    });
     geminiSettingsLayout.add(geminiEnabled, geminiApiUrl, geminiApiKey, geminiModelName);
 
     FormLayout pollinationsSettingsLayout = new FormLayout();
 
     Checkbox pollinationsEnabled =
         new Checkbox("Enabled", aiSettingsService.isPollinationsEnabled());
-    pollinationsEnabled.addValueChangeListener(
-        event -> {
-          if (event.isFromClient()) {
-            saveSetting("AI_POLLINATIONS_ENABLED", String.valueOf(event.getValue()));
-          }
-        });
+    pollinationsEnabled.addValueChangeListener(event -> {
+      if (event.isFromClient()) {
+        saveSetting("AI_POLLINATIONS_ENABLED", String.valueOf(event.getValue()));
+      }
+    });
 
     PasswordField pollinationsApiKey =
         new PasswordField(
@@ -275,23 +259,21 @@ public class AiSettingsView extends VerticalLayout {
     ollamaBaseUrl.setId("ollama-base-url");
     ollamaBaseUrl.setHelperText(
         "URL of the local Ollama server. Env var OLLAMA_BASE_URL takes priority.");
-    ollamaBaseUrl.addValueChangeListener(
-        event -> {
-          if (event.isFromClient()) {
-            saveSetting("AI_OLLAMA_BASE_URL", event.getValue());
-          }
-        });
+    ollamaBaseUrl.addValueChangeListener(event -> {
+      if (event.isFromClient()) {
+        saveSetting("AI_OLLAMA_BASE_URL", event.getValue());
+      }
+    });
 
     TextField ollamaModel =
         new TextField("Model", aiSettingsService.getOllamaModel(), "llama3.2:1b");
     ollamaModel.setId("ollama-model");
     ollamaModel.setHelperText("Model tag to pull and use. Env var OLLAMA_MODEL takes priority.");
-    ollamaModel.addValueChangeListener(
-        event -> {
-          if (event.isFromClient()) {
-            saveSetting("AI_OLLAMA_MODEL", event.getValue());
-          }
-        });
+    ollamaModel.addValueChangeListener(event -> {
+      if (event.isFromClient()) {
+        saveSetting("AI_OLLAMA_MODEL", event.getValue());
+      }
+    });
 
     NumberField ollamaMaxTokens = new NumberField("Max Tokens");
     ollamaMaxTokens.setId("ollama-max-tokens");
@@ -300,12 +282,11 @@ public class AiSettingsView extends VerticalLayout {
     ollamaMaxTokens.setHelperText(
         "Max output tokens. Reasoning (\"thinking\") tokens count toward this limit. "
             + "Env var OLLAMA_MAX_TOKENS takes priority.");
-    ollamaMaxTokens.addValueChangeListener(
-        event -> {
-          if (event.isFromClient() && event.getValue() != null) {
-            saveSetting("AI_OLLAMA_MAX_TOKENS", String.valueOf(event.getValue().intValue()));
-          }
-        });
+    ollamaMaxTokens.addValueChangeListener(event -> {
+      if (event.isFromClient() && event.getValue() != null) {
+        saveSetting("AI_OLLAMA_MAX_TOKENS", String.valueOf(event.getValue().intValue()));
+      }
+    });
 
     Checkbox ollamaDisableThinking =
         new Checkbox("Disable Thinking", aiSettingsService.isOllamaDisableThinking());
@@ -314,12 +295,11 @@ public class AiSettingsView extends VerticalLayout {
         "Appends /no_think to the system prompt (Qwen3-family hybrid models). "
             + "Stops hidden reasoning from consuming the token budget; harmless for other models. "
             + "Env var OLLAMA_DISABLE_THINKING takes priority.");
-    ollamaDisableThinking.addValueChangeListener(
-        event -> {
-          if (event.isFromClient()) {
-            saveSetting("AI_OLLAMA_DISABLE_THINKING", String.valueOf(event.getValue()));
-          }
-        });
+    ollamaDisableThinking.addValueChangeListener(event -> {
+      if (event.isFromClient()) {
+        saveSetting("AI_OLLAMA_DISABLE_THINKING", String.valueOf(event.getValue()));
+      }
+    });
 
     TextArea ollamaExtraParams =
         new TextArea(
@@ -329,26 +309,25 @@ public class AiSettingsView extends VerticalLayout {
         "JSON object merged into the Ollama request body; values here override the defaults above."
             + " Keys 'model' and 'messages' are reserved and ignored. UI setting only (no env"
             + " var).");
-    ollamaExtraParams.addValueChangeListener(
-        event -> {
-          if (!event.isFromClient()) {
-            return;
-          }
-          String value = event.getValue() == null ? "" : event.getValue().trim();
-          ObjectMapper mapper = new ObjectMapper();
-          try {
-            if (!mapper.readTree(value).isObject()) {
-              throw new IllegalArgumentException("Not a JSON object");
-            }
-            ollamaExtraParams.setInvalid(false);
-            saveSetting("AI_OLLAMA_EXTRA_PARAMS", value);
-          } catch (Exception e) {
-            ollamaExtraParams.setInvalid(true);
-            ollamaExtraParams.setErrorMessage("Not a valid JSON object");
-            notificationService.showError(
-                "AI_OLLAMA_EXTRA_PARAMS must be a valid JSON object — not saved");
-          }
-        });
+    ollamaExtraParams.addValueChangeListener(event -> {
+      if (!event.isFromClient()) {
+        return;
+      }
+      String value = event.getValue() == null ? "" : event.getValue().trim();
+      ObjectMapper mapper = new ObjectMapper();
+      try {
+        if (!mapper.readTree(value).isObject()) {
+          throw new IllegalArgumentException("Not a JSON object");
+        }
+        ollamaExtraParams.setInvalid(false);
+        saveSetting("AI_OLLAMA_EXTRA_PARAMS", value);
+      } catch (Exception e) {
+        ollamaExtraParams.setInvalid(true);
+        ollamaExtraParams.setErrorMessage("Not a valid JSON object");
+        notificationService.showError(
+            "AI_OLLAMA_EXTRA_PARAMS must be a valid JSON object — not saved");
+      }
+    });
 
     ollamaSettingsLayout.add(
         ollamaBaseUrl, ollamaModel, ollamaMaxTokens, ollamaDisableThinking, ollamaExtraParams);

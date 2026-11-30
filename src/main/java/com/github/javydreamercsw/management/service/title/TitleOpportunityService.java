@@ -248,13 +248,12 @@ public class TitleOpportunityService {
     }
     opportunityRepository
         .findFirstByWrestlerIdAndStatus(newHolderId, TitleOpportunityStatus.HELD)
-        .ifPresent(
-            existing -> {
-              throw new IllegalArgumentException(
-                  newHolder.getName()
-                      + " already holds a briefcase — only one HELD case per"
-                      + " wrestler");
-            });
+        .ifPresent(existing -> {
+          throw new IllegalArgumentException(
+              newHolder.getName()
+                  + " already holds a briefcase — only one HELD case per"
+                  + " wrestler");
+        });
     opportunity.setWrestler(newHolder);
     TitleOpportunity saved = opportunityRepository.save(opportunity);
     log.info("Admin reassigned briefcase {} to {}", id, newHolder.getName());
@@ -525,11 +524,9 @@ public class TitleOpportunityService {
     SegmentType segmentType =
         segmentTypeRepository
             .findByCode(WellKnownSegmentType.FREE_FOR_ALL.getCode())
-            .orElseThrow(
-                () ->
-                    new IllegalStateException(
-                        "Free-for-All segment type is missing — cannot book a run-in"
-                            + " cash-in"));
+            .orElseThrow(() ->
+                new IllegalStateException(
+                    "Free-for-All segment type is missing — cannot book a run-in" + " cash-in"));
     SegmentRule noRule = null; // stipulation resolved as "Standard Match" by the resolver
     Segment segment =
         segmentResolutionService.resolveMultiTeamSegment(
@@ -604,10 +601,9 @@ public class TitleOpportunityService {
     SegmentType segmentType =
         segmentTypeRepository
             .findByCode(WellKnownSegmentType.ONE_ON_ONE.getCode())
-            .orElseThrow(
-                () ->
-                    new IllegalStateException(
-                        "One on One segment type is missing — cannot book a cash-in"));
+            .orElseThrow(() ->
+                new IllegalStateException(
+                    "One on One segment type is missing — cannot book a cash-in"));
     SegmentRule noRule = null; // stipulation resolved as "Standard Match" by the resolver
     Segment segment =
         segmentResolutionService.resolveTeamSegment(
@@ -676,18 +672,15 @@ public class TitleOpportunityService {
               .toList();
       Segment championSegment =
           segmentRepository.findByShowOrderBySegmentOrderAsc(segment.getShow()).stream()
-              .filter(
-                  candidate ->
-                      candidate.getId() != null
-                          && !candidate.getId().equals(segment.getId())
-                          && candidate.getSegmentOrder() < segment.getSegmentOrder()
-                          && !WellKnownSegmentType.PROMO.matches(candidate.getSegmentType())
-                          && candidate.getAdjudicationStatus() == AdjudicationStatus.ADJUDICATED
-                          && candidate.getWrestlers().stream()
-                              .anyMatch(
-                                  w ->
-                                      champions.stream()
-                                          .anyMatch(c -> c.getId().equals(w.getId()))))
+              .filter(candidate ->
+                  candidate.getId() != null
+                      && !candidate.getId().equals(segment.getId())
+                      && candidate.getSegmentOrder() < segment.getSegmentOrder()
+                      && !WellKnownSegmentType.PROMO.matches(candidate.getSegmentType())
+                      && candidate.getAdjudicationStatus() == AdjudicationStatus.ADJUDICATED
+                      && candidate.getWrestlers().stream()
+                          .anyMatch(
+                              w -> champions.stream().anyMatch(c -> c.getId().equals(w.getId()))))
               .reduce((first, second) -> second) // highest order
               .orElse(null);
       if (championSegment == null) {
@@ -984,12 +977,11 @@ public class TitleOpportunityService {
     List<TitleOpportunity> overdue =
         opportunityRepository.findByStatusAndExpiryDateBefore(
             TitleOpportunityStatus.HELD, gameDate());
-    overdue.forEach(
-        opportunity -> {
-          opportunity.markExpired();
-          opportunityRepository.save(opportunity);
-          log.info("Briefcase '{}' expired unspent", opportunity.getName());
-        });
+    overdue.forEach(opportunity -> {
+      opportunity.markExpired();
+      opportunityRepository.save(opportunity);
+      log.info("Briefcase '{}' expired unspent", opportunity.getName());
+    });
     return overdue.size();
   }
 
@@ -1035,6 +1027,17 @@ public class TitleOpportunityService {
   }
 
   /**
+   * Every currently HELD briefcase with the holder fetched inside the transaction. Use this when
+   * the caller reads holder fields after the transaction closes — the plain {@link #findHeld()}
+   * list leaves the holder as an uninitialized lazy proxy, which throws on detached access.
+   */
+  @Transactional(readOnly = true)
+  @PreAuthorize("isAuthenticated()")
+  public List<TitleOpportunity> findHeldWithHolder() {
+    return opportunityRepository.findByStatusWithHolder(TitleOpportunityStatus.HELD);
+  }
+
+  /**
    * Narration-context line for a wrestler's held briefcase (ATW-brrz): "Time Vault briefcase —
    * cashable against any reigning champion until 2027-10-08", or null when they hold none. The AI
    * narration should introduce a holder the same way it introduces a champion.
@@ -1043,13 +1046,12 @@ public class TitleOpportunityService {
   @PreAuthorize("isAuthenticated()")
   @Nullable public String heldBriefcaseContextOf(Long wrestlerId) {
     return findHeldByWrestler(wrestlerId)
-        .map(
-            opportunity ->
-                opportunity.getName()
-                    + " — cashable against any reigning champion"
-                    + (opportunity.getExpiryDate() != null
-                        ? " until " + opportunity.getExpiryDate()
-                        : ""))
+        .map(opportunity ->
+            opportunity.getName()
+                + " — cashable against any reigning champion"
+                + (opportunity.getExpiryDate() != null
+                    ? " until " + opportunity.getExpiryDate()
+                    : ""))
         .orElse(null);
   }
 
@@ -1062,10 +1064,8 @@ public class TitleOpportunityService {
     TitleOpportunity opportunity =
         opportunityRepository
             .findById(opportunityId)
-            .orElseThrow(
-                () ->
-                    new IllegalArgumentException(
-                        "Briefcase opportunity not found: " + opportunityId));
+            .orElseThrow(() ->
+                new IllegalArgumentException("Briefcase opportunity not found: " + opportunityId));
     opportunity.setLastDeclinedAt(gameDate());
     opportunityRepository.save(opportunity);
   }

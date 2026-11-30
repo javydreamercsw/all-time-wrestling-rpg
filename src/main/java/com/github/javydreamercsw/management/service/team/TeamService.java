@@ -102,14 +102,13 @@ public class TeamService {
     List<Team> allFiltered =
         teamRepository.findAll().stream()
             .filter(team -> membersInEnabledExpansions(team, enabledExpansions))
-            .peek(
-                team -> {
-                  // Hide manager if their expansion is disabled
-                  if (team.getManager() != null
-                      && !enabledExpansions.contains(team.getManager().getExpansionCode())) {
-                    team.setManager(null);
-                  }
-                })
+            .peek(team -> {
+              // Hide manager if their expansion is disabled
+              if (team.getManager() != null
+                  && !enabledExpansions.contains(team.getManager().getExpansionCode())) {
+                team.setManager(null);
+              }
+            })
             .collect(Collectors.toList());
 
     if (pageable.isUnpaged()) {
@@ -292,19 +291,18 @@ public class TeamService {
   private Optional<Team> findActiveTeamByMembers(final List<Wrestler> members) {
     Set<Long> memberIds = members.stream().map(Wrestler::getId).collect(Collectors.toSet());
     return teamRepository.findByWrestlerAndStatus(members.getFirst(), TeamStatus.ACTIVE).stream()
-        .filter(
-            team -> {
-              List<TeamMember> teamMembers = team.getMembers();
-              if (teamMembers.size() != members.size()) {
-                return false;
-              }
-              Set<Long> teamMemberIds =
-                  teamMembers.stream()
-                      .map(TeamMember::getWrestler)
-                      .map(Wrestler::getId)
-                      .collect(Collectors.toSet());
-              return teamMemberIds.equals(memberIds);
-            })
+        .filter(team -> {
+          List<TeamMember> teamMembers = team.getMembers();
+          if (teamMembers.size() != members.size()) {
+            return false;
+          }
+          Set<Long> teamMemberIds =
+              teamMembers.stream()
+                  .map(TeamMember::getWrestler)
+                  .map(Wrestler::getId)
+                  .collect(Collectors.toSet());
+          return teamMemberIds.equals(memberIds);
+        })
         .findFirst();
   }
 
@@ -379,14 +377,13 @@ public class TeamService {
     Set<String> enabledExpansions = enabledExpansionCodes();
     return teamRepository.findByStatus(TeamStatus.ACTIVE).stream()
         .filter(team -> membersInEnabledExpansions(team, enabledExpansions))
-        .peek(
-            team -> {
-              // Hide manager if their expansion is disabled
-              if (team.getManager() != null
-                  && !enabledExpansions.contains(team.getManager().getExpansionCode())) {
-                team.setManager(null);
-              }
-            })
+        .peek(team -> {
+          // Hide manager if their expansion is disabled
+          if (team.getManager() != null
+              && !enabledExpansions.contains(team.getManager().getExpansionCode())) {
+            team.setManager(null);
+          }
+        })
         .collect(Collectors.toList());
   }
 
@@ -402,13 +399,12 @@ public class TeamService {
     Set<String> enabledExpansions = enabledExpansionCodes();
     return teamRepository.findByFaction(faction).stream()
         .filter(team -> membersInEnabledExpansions(team, enabledExpansions))
-        .peek(
-            team -> {
-              if (team.getManager() != null
-                  && !enabledExpansions.contains(team.getManager().getExpansionCode())) {
-                team.setManager(null);
-              }
-            })
+        .peek(team -> {
+          if (team.getManager() != null
+              && !enabledExpansions.contains(team.getManager().getExpansionCode())) {
+            team.setManager(null);
+          }
+        })
         .collect(Collectors.toList());
   }
 
@@ -419,13 +415,12 @@ public class TeamService {
     Set<String> enabledExpansions = enabledExpansionCodes();
     return teamRepository.findByWrestler(wrestler).stream()
         .filter(team -> membersInEnabledExpansions(team, enabledExpansions))
-        .peek(
-            team -> {
-              if (team.getManager() != null
-                  && !enabledExpansions.contains(team.getManager().getExpansionCode())) {
-                team.setManager(null);
-              }
-            })
+        .peek(team -> {
+          if (team.getManager() != null
+              && !enabledExpansions.contains(team.getManager().getExpansionCode())) {
+            team.setManager(null);
+          }
+        })
         .collect(Collectors.toList());
   }
 
@@ -436,13 +431,12 @@ public class TeamService {
     Set<String> enabledExpansions = enabledExpansionCodes();
     return teamRepository.findByWrestlerAndStatus(wrestler, TeamStatus.ACTIVE).stream()
         .filter(team -> membersInEnabledExpansions(team, enabledExpansions))
-        .peek(
-            team -> {
-              if (team.getManager() != null
-                  && !enabledExpansions.contains(team.getManager().getExpansionCode())) {
-                team.setManager(null);
-              }
-            })
+        .peek(team -> {
+          if (team.getManager() != null
+              && !enabledExpansions.contains(team.getManager().getExpansionCode())) {
+            team.setManager(null);
+          }
+        })
         .collect(Collectors.toList());
   }
 
@@ -454,14 +448,13 @@ public class TeamService {
     return teamRepository
         .findByBothWrestlers(wrestler1, wrestler2)
         .filter(team -> membersInEnabledExpansions(team, enabledExpansions))
-        .map(
-            team -> {
-              if (team.getManager() != null
-                  && !enabledExpansions.contains(team.getManager().getExpansionCode())) {
-                team.setManager(null);
-              }
-              return team;
-            });
+        .map(team -> {
+          if (team.getManager() != null
+              && !enabledExpansions.contains(team.getManager().getExpansionCode())) {
+            team.setManager(null);
+          }
+          return team;
+        });
   }
 
   /** Find active team by both wrestlers. */
@@ -473,14 +466,13 @@ public class TeamService {
     return teamRepository
         .findActiveTeamByBothWrestlers(wrestler1, wrestler2)
         .filter(team -> membersInEnabledExpansions(team, enabledExpansions))
-        .map(
-            team -> {
-              if (team.getManager() != null
-                  && !enabledExpansions.contains(team.getManager().getExpansionCode())) {
-                team.setManager(null);
-              }
-              return team;
-            });
+        .map(team -> {
+          if (team.getManager() != null
+              && !enabledExpansions.contains(team.getManager().getExpansionCode())) {
+            team.setManager(null);
+          }
+          return team;
+        });
   }
 
   /** Count active teams. */

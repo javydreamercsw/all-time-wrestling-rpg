@@ -212,15 +212,14 @@ public class TeamSync implements DataSyncContributor {
     }
     universeRepository
         .findById(shared.iterator().next())
-        .ifPresent(
-            universe -> {
-              team.setUniverse(universe);
-              teamRepository.save(team);
-              log.debug(
-                  "Scoped seeded team '{}' to universe '{}' (member agreement)",
-                  team.getName(),
-                  universe.getName());
-            });
+        .ifPresent(universe -> {
+          team.setUniverse(universe);
+          teamRepository.save(team);
+          log.debug(
+              "Scoped seeded team '{}' to universe '{}' (member agreement)",
+              team.getName(),
+              universe.getName());
+        });
   }
 
   /**

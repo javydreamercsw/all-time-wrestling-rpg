@@ -319,10 +319,9 @@ class LocalShowPlannerTest {
 
     assertTrue(
         segments.stream()
-            .anyMatch(
-                s ->
-                    !s.getType().toLowerCase().contains("promo")
-                        && Long.valueOf(748L).equals(s.getRivalryId())),
+            .anyMatch(s ->
+                !s.getType().toLowerCase().contains("promo")
+                    && Long.valueOf(748L).equals(s.getRivalryId())),
         "On a PLE the heat-89 feud takes a match slot");
   }
 
@@ -499,10 +498,9 @@ class LocalShowPlannerTest {
     assertTrue(
         segments.stream()
             .filter(s -> !Long.valueOf(5L).equals(s.getTitleId()))
-            .noneMatch(
-                s ->
-                    Boolean.TRUE.equals(s.getIsTitleSegment())
-                        && participantsOf(s).contains("André the Giant")),
+            .noneMatch(s ->
+                Boolean.TRUE.equals(s.getIsTitleSegment())
+                    && participantsOf(s).contains("André the Giant")),
         "André never defends or challenges on another title's row");
   }
 

@@ -169,14 +169,13 @@ class WrestlerListViewTest extends AbstractViewTest {
     Grid<Wrestler> grid =
         (Grid<Wrestler>) _get(view, Grid.class, spec -> spec.withId("wrestler-list-grid"));
     return grid.getColumns().stream()
-        .map(
-            column -> {
-              if (column.getRenderer() instanceof ComponentRenderer<?, ?> cr) {
-                var renderer = (ComponentRenderer<Component, Wrestler>) cr;
-                return renderer.createComponent(wrestler);
-              }
-              return null;
-            })
+        .map(column -> {
+          if (column.getRenderer() instanceof ComponentRenderer<?, ?> cr) {
+            var renderer = (ComponentRenderer<Component, Wrestler>) cr;
+            return renderer.createComponent(wrestler);
+          }
+          return null;
+        })
         .toList();
   }
 
@@ -189,21 +188,20 @@ class WrestlerListViewTest extends AbstractViewTest {
     Grid<Wrestler> grid =
         (Grid<Wrestler>) _get(view, Grid.class, spec -> spec.withId("wrestler-list-grid"));
     return grid.getColumns().stream()
-        .map(
-            column -> {
-              if (column.getRenderer() instanceof ColumnPathRenderer<?> cpr) {
-                try {
-                  var field = ColumnPathRenderer.class.getDeclaredField("provider");
-                  field.setAccessible(true);
-                  var provider = (ValueProvider<Wrestler, ?>) field.get(cpr);
-                  Object value = provider.apply(wrestler);
-                  return value == null ? "" : String.valueOf(value);
-                } catch (ReflectiveOperationException e) {
-                  throw new IllegalStateException("Cannot read column provider", e);
-                }
-              }
-              return null;
-            })
+        .map(column -> {
+          if (column.getRenderer() instanceof ColumnPathRenderer<?> cpr) {
+            try {
+              var field = ColumnPathRenderer.class.getDeclaredField("provider");
+              field.setAccessible(true);
+              var provider = (ValueProvider<Wrestler, ?>) field.get(cpr);
+              Object value = provider.apply(wrestler);
+              return value == null ? "" : String.valueOf(value);
+            } catch (ReflectiveOperationException e) {
+              throw new IllegalStateException("Cannot read column provider", e);
+            }
+          }
+          return null;
+        })
         .toList();
   }
 
