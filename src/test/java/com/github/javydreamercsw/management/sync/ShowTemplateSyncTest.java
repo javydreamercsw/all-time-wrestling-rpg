@@ -125,13 +125,12 @@ class ShowTemplateSyncTest {
                 any(),
                 any(),
                 any()))
-        .thenAnswer(
-            inv -> {
-              ShowTemplate t = new ShowTemplate();
-              t.setId(9L);
-              t.setName(inv.getArgument(0));
-              return t;
-            });
+        .thenAnswer(inv -> {
+          ShowTemplate t = new ShowTemplate();
+          t.setId(9L);
+          t.setName(inv.getArgument(0));
+          return t;
+        });
     lenient().when(segmentRuleService.findAll()).thenReturn(List.of());
     lenient().when(showTemplateRepository.findByName(anyString())).thenReturn(Optional.empty());
   }

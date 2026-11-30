@@ -149,12 +149,11 @@ class TournamentTemplateBookingServiceTest {
     // fallback behavior (row rule name when set, else the fallback string).
     lenient()
         .when(tournamentService.resolveRoundStipulation(any(), any(), any(), any()))
-        .thenAnswer(
-            invocation -> {
-              SegmentRule rule = invocation.getArgument(2);
-              // Mirror the real hierarchy's tail: fixedRule/row rule, else the fallback.
-              return rule != null ? rule.getName() : invocation.getArgument(3);
-            });
+        .thenAnswer(invocation -> {
+          SegmentRule rule = invocation.getArgument(2);
+          // Mirror the real hierarchy's tail: fixedRule/row rule, else the fallback.
+          return rule != null ? rule.getName() : invocation.getArgument(3);
+        });
 
     tournament = new Tournament();
     tournament.setId(5L);
@@ -197,18 +196,16 @@ class TournamentTemplateBookingServiceTest {
     // instance empty and having the refresh return the seeded, bracketed instance.
     lenient()
         .when(tournamentService.findByIdWithDetails(5L))
-        .thenAnswer(
-            invocation -> {
-              tournament.setEntries(new ArrayList<>(List.of(aliceEntry, bobEntry)));
-              tournament.setRounds(new ArrayList<>(List.of(round(1, match))));
-              return Optional.of(tournament);
-            });
+        .thenAnswer(invocation -> {
+          tournament.setEntries(new ArrayList<>(List.of(aliceEntry, bobEntry)));
+          tournament.setRounds(new ArrayList<>(List.of(round(1, match))));
+          return Optional.of(tournament);
+        });
     when(tournamentService.startTournament(tournament))
-        .thenAnswer(
-            invocation -> {
-              tournament.setStatus(TournamentStatus.IN_PROGRESS);
-              return tournament;
-            });
+        .thenAnswer(invocation -> {
+          tournament.setStatus(TournamentStatus.IN_PROGRESS);
+          return tournament;
+        });
     Segment booked = singles(alice, bob, alice);
     stubResolve(booked);
 
@@ -256,13 +253,12 @@ class TournamentTemplateBookingServiceTest {
     lenient().when(tournamentService.hasEntries(5L)).thenReturn(true);
     lenient().when(tournamentService.findByIdWithDetails(5L)).thenReturn(Optional.of(tournament));
     when(tournamentService.startTournament(tournament))
-        .thenAnswer(
-            invocation -> {
-              tournament.setEntries(new ArrayList<>(List.of(aliceEntry, bobEntry)));
-              tournament.setRounds(new ArrayList<>(List.of(round(1, match))));
-              tournament.setStatus(TournamentStatus.IN_PROGRESS);
-              return tournament;
-            });
+        .thenAnswer(invocation -> {
+          tournament.setEntries(new ArrayList<>(List.of(aliceEntry, bobEntry)));
+          tournament.setRounds(new ArrayList<>(List.of(round(1, match))));
+          tournament.setStatus(TournamentStatus.IN_PROGRESS);
+          return tournament;
+        });
     Segment booked = singles(alice, bob, alice);
     stubResolve(booked);
 
@@ -337,11 +333,10 @@ class TournamentTemplateBookingServiceTest {
     // Empty roster bracket: capture the seeded tournament lifecycle like the existing tests.
     lenient().when(tournamentService.hasEntries(50L)).thenReturn(false);
     when(tournamentService.startTournament(created))
-        .thenAnswer(
-            invocation -> {
-              created.setStatus(TournamentStatus.IN_PROGRESS);
-              return created;
-            });
+        .thenAnswer(invocation -> {
+          created.setStatus(TournamentStatus.IN_PROGRESS);
+          return created;
+        });
     lenient().when(format.estimateTotalMatches(created)).thenReturn(0);
     // No bookable match on a 0-match bracket → empty booking, but the spec resolved.
 
@@ -435,18 +430,16 @@ class TournamentTemplateBookingServiceTest {
         .thenReturn(roster(8));
     lenient()
         .when(tournamentService.findByIdWithDetails(5L))
-        .thenAnswer(
-            invocation -> {
-              tournament.setEntries(new ArrayList<>(List.of(aliceEntry, bobEntry)));
-              tournament.setRounds(new ArrayList<>(List.of(round(1, match))));
-              return Optional.of(tournament);
-            });
+        .thenAnswer(invocation -> {
+          tournament.setEntries(new ArrayList<>(List.of(aliceEntry, bobEntry)));
+          tournament.setRounds(new ArrayList<>(List.of(round(1, match))));
+          return Optional.of(tournament);
+        });
     when(tournamentService.startTournament(tournament))
-        .thenAnswer(
-            invocation -> {
-              tournament.setStatus(TournamentStatus.IN_PROGRESS);
-              return tournament;
-            });
+        .thenAnswer(invocation -> {
+          tournament.setStatus(TournamentStatus.IN_PROGRESS);
+          return tournament;
+        });
     Segment booked = singles(alice, bob, alice);
     stubResolve(booked);
 
@@ -867,11 +860,10 @@ class TournamentTemplateBookingServiceTest {
     Map<Integer, List<Long>> teamNumbers = new HashMap<>();
     booked
         .getParticipants()
-        .forEach(
-            p ->
-                teamNumbers
-                    .computeIfAbsent(p.getTeamNumber(), k -> new ArrayList<>())
-                    .add(p.getWrestler().getId()));
+        .forEach(p ->
+            teamNumbers
+                .computeIfAbsent(p.getTeamNumber(), k -> new ArrayList<>())
+                .add(p.getWrestler().getId()));
     assertEquals(
         List.of(ace.getId(), bea.getId()),
         teamNumbers.get(1),
@@ -939,11 +931,10 @@ class TournamentTemplateBookingServiceTest {
     Map<Integer, List<Long>> teamNumbers = new HashMap<>();
     booked
         .getParticipants()
-        .forEach(
-            p ->
-                teamNumbers
-                    .computeIfAbsent(p.getTeamNumber(), k -> new ArrayList<>())
-                    .add(p.getWrestler().getId()));
+        .forEach(p ->
+            teamNumbers
+                .computeIfAbsent(p.getTeamNumber(), k -> new ArrayList<>())
+                .add(p.getWrestler().getId()));
     assertEquals(List.of(w1.getId(), w2.getId(), w3.getId()), teamNumbers.get(1));
     assertEquals(List.of(w4.getId(), w5.getId(), w6.getId()), teamNumbers.get(2));
     verify(tournamentService).recordMatchResult(eq(match), eq(entryA));
@@ -1029,12 +1020,11 @@ class TournamentTemplateBookingServiceTest {
 
     // advanceToNextRound generates round 2 (PENDING) onto the tournament instance.
     when(tournamentService.advanceToNextRound(tournament))
-        .thenAnswer(
-            invocation -> {
-              TournamentMatch next = match(2, aliceEntry, bobEntry);
-              tournament.getRounds().add(round(2, next));
-              return List.of(next);
-            });
+        .thenAnswer(invocation -> {
+          TournamentMatch next = match(2, aliceEntry, bobEntry);
+          tournament.getRounds().add(round(2, next));
+          return List.of(next);
+        });
 
     Segment booked = singles(alice, bob, bob);
     stubResolve(booked);
@@ -1420,11 +1410,10 @@ class TournamentTemplateBookingServiceTest {
         .thenReturn(List.of(alice, bob, wrestler(3L, "Cara"), wrestler(4L, "Dave")));
     when(tournamentService.findByIdWithDetails(5L)).thenReturn(Optional.of(tournament));
     when(tournamentService.startTournament(tournament))
-        .thenAnswer(
-            invocation -> {
-              tournament.setStatus(TournamentStatus.IN_PROGRESS);
-              return tournament;
-            });
+        .thenAnswer(invocation -> {
+          tournament.setStatus(TournamentStatus.IN_PROGRESS);
+          return tournament;
+        });
     SegmentType singlesType = new SegmentType();
     singlesType.setId(11L);
     singlesType.setName("One on One");
@@ -1582,18 +1571,16 @@ class TournamentTemplateBookingServiceTest {
     TournamentMatch finalMatch = match(1, aliceEntry, bobEntry);
     lenient()
         .when(tournamentService.findByIdWithDetails(5L))
-        .thenAnswer(
-            invocation -> {
-              tournament.setEntries(new ArrayList<>(List.of(aliceEntry, bobEntry)));
-              tournament.setRounds(new ArrayList<>(List.of(round(1, finalMatch))));
-              return Optional.of(tournament);
-            });
+        .thenAnswer(invocation -> {
+          tournament.setEntries(new ArrayList<>(List.of(aliceEntry, bobEntry)));
+          tournament.setRounds(new ArrayList<>(List.of(round(1, finalMatch))));
+          return Optional.of(tournament);
+        });
     when(tournamentService.startTournament(tournament))
-        .thenAnswer(
-            invocation -> {
-              tournament.setStatus(TournamentStatus.IN_PROGRESS);
-              return tournament;
-            });
+        .thenAnswer(invocation -> {
+          tournament.setStatus(TournamentStatus.IN_PROGRESS);
+          return tournament;
+        });
     lenient().when(format.estimateTotalMatches(tournament)).thenReturn(1);
     SegmentType singlesType = new SegmentType();
     singlesType.setId(11L);
@@ -2218,12 +2205,11 @@ class TournamentTemplateBookingServiceTest {
     when(segmentTypeService.findByCode(WellKnownSegmentType.ONE_ON_ONE.getCode()))
         .thenReturn(Optional.of(new SegmentType()));
     when(segmentResolutionService.resolveTeamSegment(any(), any(), any(), any(), anyString()))
-        .thenAnswer(
-            inv -> {
-              Segment s = new Segment();
-              s.setSegmentType(inv.getArgument(2));
-              return s;
-            });
+        .thenAnswer(inv -> {
+          Segment s = new Segment();
+          s.setSegmentType(inv.getArgument(2));
+          return s;
+        });
 
     List<TournamentTemplateBookingService.TournamentBooking> bookings =
         service.bookShowAttachedTournamentSegments(show);
@@ -2692,17 +2678,16 @@ class TournamentTemplateBookingServiceTest {
     // rounds collection so the caller's re-scan sees it.
     lenient()
         .when(tournamentService.advanceToNextRound(tournament))
-        .thenAnswer(
-            invocation -> {
-              TournamentMatch finalMatch =
-                  match(
-                      2,
-                      entry(alice, 1, TournamentEntryStatus.ACTIVE),
-                      entry(cara, 3, TournamentEntryStatus.ACTIVE));
-              TournamentRound finalRound = round(2, finalMatch);
-              tournament.getRounds().add(finalRound);
-              return List.of(finalMatch);
-            });
+        .thenAnswer(invocation -> {
+          TournamentMatch finalMatch =
+              match(
+                  2,
+                  entry(alice, 1, TournamentEntryStatus.ACTIVE),
+                  entry(cara, 3, TournamentEntryStatus.ACTIVE));
+          TournamentRound finalRound = round(2, finalMatch);
+          tournament.getRounds().add(finalRound);
+          return List.of(finalMatch);
+        });
     Segment booked = singles(alice, cara, alice);
     stubResolve(booked);
 
@@ -3374,10 +3359,8 @@ class TournamentTemplateBookingServiceTest {
   /** Mirrors the booking service's winner derivation for assertions. */
   private static TournamentEntry pickWinner(TournamentMatch match, Segment segment) {
     return match.entrants().stream()
-        .filter(
-            e ->
-                segment.getWinners().stream()
-                    .anyMatch(w -> w.getId().equals(e.getWrestler().getId())))
+        .filter(e ->
+            segment.getWinners().stream().anyMatch(w -> w.getId().equals(e.getWrestler().getId())))
         .findFirst()
         .orElse(null);
   }

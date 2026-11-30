@@ -144,9 +144,8 @@ public class ShowPlanningAiService {
     Set<String> claimedNames = new HashSet<>();
     proposedShow
         .getSegments()
-        .forEach(
-            row ->
-                rowNamesOf(row).forEach(name -> claimedNames.add(name.toLowerCase(Locale.ROOT))));
+        .forEach(row ->
+            rowNamesOf(row).forEach(name -> claimedNames.add(name.toLowerCase(Locale.ROOT))));
 
     List<ProposedSegment> planned =
         localShowPlanner.plan(context, freeMatches, freePromos, claimedNames);
@@ -425,13 +424,12 @@ public class ShowPlanningAiService {
       row.setTeams(new ArrayList<>(proposal.getTeams()));
       boolean championOnCard =
           segments.stream()
-              .anyMatch(
-                  candidate ->
-                      !isPromoRow(candidate)
-                          && candidate.getTeams() != null
-                          && candidate.getTeams().stream()
-                              .flatMap(List::stream)
-                              .anyMatch(proposal.getChampionNames()::contains));
+              .anyMatch(candidate ->
+                  !isPromoRow(candidate)
+                      && candidate.getTeams() != null
+                      && candidate.getTeams().stream()
+                          .flatMap(List::stream)
+                          .anyMatch(proposal.getChampionNames()::contains));
       // The advisor's mode (RUN_IN when the rivalry is hot) wins; otherwise the champion-on-card
       // check picks AMBUSH vs PLANNED (ATW-2b9u / ATW-qsm9).
       BriefcaseCashInMode mode =
@@ -493,16 +491,12 @@ public class ShowPlanningAiService {
       matches +=
           (int)
               context.getTournamentSlots().stream()
-                  .filter(
-                      s ->
-                          s.getTeams() != null
-                              && s.getTeams().stream()
-                                  .flatMap(List::stream)
-                                  .anyMatch(
-                                      n ->
-                                          n != null
-                                              && !n.isBlank()
-                                              && !"Tournament bracket".equals(n)))
+                  .filter(s ->
+                      s.getTeams() != null
+                          && s.getTeams().stream()
+                              .flatMap(List::stream)
+                              .anyMatch(n ->
+                                  n != null && !n.isBlank() && !"Tournament bracket".equals(n)))
                   .count();
     }
     return new int[] {matches, promos};
@@ -855,37 +849,31 @@ public class ShowPlanningAiService {
 
       List<ProposedSegment> proposedSegments =
           aiSegments.stream()
-              .map(
-                  dto -> {
-                    ProposedSegment segment = new ProposedSegment();
-                    segment.setType(dto.getType());
-                    segment.setNarration(dto.getDescription());
-                    segment.setSummary(dto.getOutcome());
-                    segment.setNotes(dto.getNotes());
-                    segment.setRivalryId(dto.getRivalryId());
-                    segment.setResult(parseDeclaredResult(dto.getResult()));
-                    if (dto.getRules() != null && !dto.getRules().isEmpty()) {
-                      segment.setRules(dto.getRules());
-                    }
-                    if (dto.getTeams() != null && !dto.getTeams().isEmpty()) {
-                      segment.setTeams(dto.getTeams());
-                    } else if (dto.getParticipants() != null && !dto.getParticipants().isEmpty()) {
-                      segment.setTeams(
-                          dto.getParticipants().stream()
-                              .map(List::of)
-                              .collect(Collectors.toList()));
-                    }
-                    if (dto.getTeamIds() != null && !dto.getTeamIds().isEmpty()) {
-                      segment.setTeamIds(dto.getTeamIds());
-                    } else if (dto.getParticipantIds() != null
-                        && !dto.getParticipantIds().isEmpty()) {
-                      segment.setTeamIds(
-                          dto.getParticipantIds().stream()
-                              .map(List::of)
-                              .collect(Collectors.toList()));
-                    }
-                    return segment;
-                  })
+              .map(dto -> {
+                ProposedSegment segment = new ProposedSegment();
+                segment.setType(dto.getType());
+                segment.setNarration(dto.getDescription());
+                segment.setSummary(dto.getOutcome());
+                segment.setNotes(dto.getNotes());
+                segment.setRivalryId(dto.getRivalryId());
+                segment.setResult(parseDeclaredResult(dto.getResult()));
+                if (dto.getRules() != null && !dto.getRules().isEmpty()) {
+                  segment.setRules(dto.getRules());
+                }
+                if (dto.getTeams() != null && !dto.getTeams().isEmpty()) {
+                  segment.setTeams(dto.getTeams());
+                } else if (dto.getParticipants() != null && !dto.getParticipants().isEmpty()) {
+                  segment.setTeams(
+                      dto.getParticipants().stream().map(List::of).collect(Collectors.toList()));
+                }
+                if (dto.getTeamIds() != null && !dto.getTeamIds().isEmpty()) {
+                  segment.setTeamIds(dto.getTeamIds());
+                } else if (dto.getParticipantIds() != null && !dto.getParticipantIds().isEmpty()) {
+                  segment.setTeamIds(
+                      dto.getParticipantIds().stream().map(List::of).collect(Collectors.toList()));
+                }
+                return segment;
+              })
               .collect(Collectors.toList());
 
       ProposedShow proposedShow = new ProposedShow();

@@ -212,17 +212,16 @@ class MatchPromoUITest extends AbstractViewTest {
     when(segmentService.findByIdWithDetails(1L)).thenReturn(Optional.of(segment));
     when(wrestlerService.findByIdWithDetails(1L)).thenReturn(Optional.of(playerWrestler));
     when(wrestlerService.getOrCreateState(anyLong(), eq(1L)))
-        .thenAnswer(
-            invocation -> {
-              Long wrestlerId = invocation.getArgument(0);
-              if (wrestlerId == 1L) {
-                return playerWrestler.getState(1L).orElseThrow();
-              }
-              if (wrestlerId == 2L) {
-                return opponent.getState(1L).orElseThrow();
-              }
-              throw new RuntimeException("Unexpected wrestler ID: " + wrestlerId);
-            });
+        .thenAnswer(invocation -> {
+          Long wrestlerId = invocation.getArgument(0);
+          if (wrestlerId == 1L) {
+            return playerWrestler.getState(1L).orElseThrow();
+          }
+          if (wrestlerId == 2L) {
+            return opponent.getState(1L).orElseThrow();
+          }
+          throw new RuntimeException("Unexpected wrestler ID: " + wrestlerId);
+        });
     when(campaignRepository.findActiveByWrestler(playerWrestler)).thenReturn(Optional.of(campaign));
     when(matchFulfillmentRepository.findBySegment(segment)).thenReturn(Optional.empty());
     // 5. Navigate to View
@@ -280,14 +279,13 @@ class MatchPromoUITest extends AbstractViewTest {
     when(segmentService.findByIdWithDetails(2L)).thenReturn(Optional.of(segment));
     when(wrestlerService.findByIdWithDetails(3L)).thenReturn(Optional.of(playerWrestler));
     when(wrestlerService.getOrCreateState(anyLong(), eq(1L)))
-        .thenAnswer(
-            invocation -> {
-              Long wrestlerId = invocation.getArgument(0);
-              if (wrestlerId == 3L) {
-                return playerWrestler.getState(1L).orElseThrow();
-              }
-              throw new RuntimeException("Unexpected wrestler ID: " + wrestlerId);
-            });
+        .thenAnswer(invocation -> {
+          Long wrestlerId = invocation.getArgument(0);
+          if (wrestlerId == 3L) {
+            return playerWrestler.getState(1L).orElseThrow();
+          }
+          throw new RuntimeException("Unexpected wrestler ID: " + wrestlerId);
+        });
     // No campaign
     lenient()
         .when(campaignRepository.findActiveByWrestler(playerWrestler))

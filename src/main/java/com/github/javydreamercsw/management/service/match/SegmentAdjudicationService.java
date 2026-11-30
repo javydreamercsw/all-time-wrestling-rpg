@@ -339,16 +339,15 @@ public class SegmentAdjudicationService {
     // on booked draws/no-contests).
     matchFulfillmentRepository
         .findBySegment(segment)
-        .ifPresent(
-            fulfillment -> {
-              if (fulfillment.getReportedWinner() != null
-                  && segment.getResult() == SegmentResult.WINNERS
-                  && segment.getWinners().isEmpty()) {
-                segment.setWinners(List.of(fulfillment.getReportedWinner()));
-              }
-              fulfillment.setStatus(MatchFulfillment.FulfillmentStatus.FINALIZED);
-              matchFulfillmentRepository.save(fulfillment);
-            });
+        .ifPresent(fulfillment -> {
+          if (fulfillment.getReportedWinner() != null
+              && segment.getResult() == SegmentResult.WINNERS
+              && segment.getWinners().isEmpty()) {
+            segment.setWinners(List.of(fulfillment.getReportedWinner()));
+          }
+          fulfillment.setStatus(MatchFulfillment.FulfillmentStatus.FINALIZED);
+          matchFulfillmentRepository.save(fulfillment);
+        });
 
     List<Wrestler> winners = segment.getWinners();
     List<Wrestler> losers = new ArrayList<>(segment.getWrestlers());
@@ -502,14 +501,13 @@ public class SegmentAdjudicationService {
       final Long finalChartUniverseId = chartUniverseId;
       outcomeMatrixService
           .resolveRandomRoll(category, chartVars)
-          .ifPresent(
-              result ->
-                  outcomeMatrixService.applyEffects(
-                      result.entry(),
-                      chartPrimaryId,
-                      chartSecondaryId,
-                      finalChartUniverseId,
-                      result.renderedText()));
+          .ifPresent(result ->
+              outcomeMatrixService.applyEffects(
+                  result.entry(),
+                  chartPrimaryId,
+                  chartSecondaryId,
+                  finalChartUniverseId,
+                  result.renderedText()));
     }
   }
 
@@ -890,12 +888,11 @@ public class SegmentAdjudicationService {
     Set<Long> winnerIds = winners.stream().map(Wrestler::getId).collect(Collectors.toSet());
     return match.entrants().stream()
         .filter(e -> e.getTeam() != null && !e.getTeam().getMembers().isEmpty())
-        .filter(
-            e ->
-                e.getTeam().getMembers().stream()
-                    .map(TeamMember::getWrestler)
-                    .map(Wrestler::getId)
-                    .allMatch(winnerIds::contains))
+        .filter(e ->
+            e.getTeam().getMembers().stream()
+                .map(TeamMember::getWrestler)
+                .map(Wrestler::getId)
+                .allMatch(winnerIds::contains))
         .map(TournamentEntry::getTeam)
         .findFirst()
         .orElse(null);
@@ -922,34 +919,33 @@ public class SegmentAdjudicationService {
     }
 
     // Reward factions for participation and victory
-    factionParticipants.forEach(
-        (factionId, count) -> {
-          if (count > 1) {
-            int affinityGain = count - 1; // Base participation gain
+    factionParticipants.forEach((factionId, count) -> {
+      if (count > 1) {
+        int affinityGain = count - 1; // Base participation gain
 
-            // Victory bonus: +2 if multiple members from the same faction won
-            if (factionWinners.getOrDefault(factionId, 0) > 1) {
-              affinityGain += 2;
-            }
+        // Victory bonus: +2 if multiple members from the same faction won
+        if (factionWinners.getOrDefault(factionId, 0) > 1) {
+          affinityGain += 2;
+        }
 
-            // Context multipliers
-            if (segment.isMainEvent()) {
-              affinityGain *= 2;
-            }
-            if (segment.getShow().isPremiumLiveEvent()) {
-              affinityGain *= 2;
-            }
+        // Context multipliers
+        if (segment.isMainEvent()) {
+          affinityGain *= 2;
+        }
+        if (segment.getShow().isPremiumLiveEvent()) {
+          affinityGain *= 2;
+        }
 
-            // Promo bonus: +1 for shared spotlight
-            if (WellKnownSegmentType.PROMO.matches(segment.getSegmentType())) {
-              affinityGain += 1;
-            }
+        // Promo bonus: +1 for shared spotlight
+        if (WellKnownSegmentType.PROMO.matches(segment.getSegmentType())) {
+          affinityGain += 1;
+        }
 
-            if (affinityGain > 0) {
-              factionService.addAffinity(factionId, affinityGain);
-            }
-          }
-        });
+        if (affinityGain > 0) {
+          factionService.addAffinity(factionId, affinityGain);
+        }
+      }
+    });
   }
 
   /**
@@ -980,9 +976,8 @@ public class SegmentAdjudicationService {
       var taggedRivalryOpt = rivalryService.getRivalryByIdWithWrestlers(segment.getRivalryId());
       boolean factionMates =
           taggedRivalryOpt
-              .map(
-                  rivalry ->
-                      areFactionMates(rivalry.getWrestler1(), rivalry.getWrestler2(), universeId))
+              .map(rivalry ->
+                  areFactionMates(rivalry.getWrestler1(), rivalry.getWrestler2(), universeId))
               .orElse(false);
       if (factionMates) {
         log.debug(
@@ -1051,22 +1046,19 @@ public class SegmentAdjudicationService {
             // spawn new ones for every random pairing.
             rivalryService
                 .getRivalryBetweenWrestlers(wi.getId(), wj.getId())
-                .ifPresent(
-                    r ->
-                        rivalryService.addHeat(
-                            r.getId(), heat, "From segment: " + segmentTypeCode));
+                .ifPresent(r ->
+                    rivalryService.addHeat(r.getId(), heat, "From segment: " + segmentTypeCode));
           }
           if (segment.isContenderMatch() && !isAiTargeted) {
             // Contender matches are high-stakes: boost any established rivalry further. For the
             // AI-targeted rivalry the bonus is already folded into the targeted branch above.
             rivalryService
                 .getRivalryBetweenWrestlers(wi.getId(), wj.getId())
-                .ifPresent(
-                    r ->
-                        rivalryService.addHeat(
-                            r.getId(),
-                            gameSettingService.getContenderMatchHeatBonus(),
-                            "Number one contender match"));
+                .ifPresent(r ->
+                    rivalryService.addHeat(
+                        r.getId(),
+                        gameSettingService.getContenderMatchHeatBonus(),
+                        "Number one contender match"));
           }
         }
       }
@@ -1120,19 +1112,18 @@ public class SegmentAdjudicationService {
     rivalryService
         .getRivalryById(segment.getRivalryId())
         .filter(Rivalry::getIsActive)
-        .ifPresent(
-            rivalry -> {
-              rivalryService.addHeat(
-                  rivalry.getId(), -vent, "Blowoff: " + segment.getSegmentType().getName());
-              log.info(
-                  "Blowoff vent: -{} heat on rivalry {} from {}",
-                  vent,
-                  rivalry.getId(),
-                  segment.getSegmentRules().stream()
-                      .filter(r -> r.getIntensityRating() >= 75)
-                      .map(SegmentRule::getName)
-                      .collect(Collectors.joining(", ")));
-            });
+        .ifPresent(rivalry -> {
+          rivalryService.addHeat(
+              rivalry.getId(), -vent, "Blowoff: " + segment.getSegmentType().getName());
+          log.info(
+              "Blowoff vent: -{} heat on rivalry {} from {}",
+              vent,
+              rivalry.getId(),
+              segment.getSegmentRules().stream()
+                  .filter(r -> r.getIntensityRating() >= 75)
+                  .map(SegmentRule::getName)
+                  .collect(Collectors.joining(", ")));
+        });
   }
 
   private void resolveRivalriesAndFeuds(
@@ -1355,9 +1346,8 @@ public class SegmentAdjudicationService {
                 participant.getId(), participant.getEffectiveStartingMomentum());
         participant
             .getStatuses()
-            .forEach(
-                status ->
-                    wrestlerStatusService.evaluateTriggerConditions(status, finalMomentum, lost));
+            .forEach(status ->
+                wrestlerStatusService.evaluateTriggerConditions(status, finalMomentum, lost));
       }
     }
   }
@@ -1515,12 +1505,11 @@ public class SegmentAdjudicationService {
     }
     Set<Long> sideIds = side.stream().map(Wrestler::getId).collect(Collectors.toSet());
     return teamRepository.findByWrestler(side.get(0)).stream()
-        .filter(
-            team ->
-                team.getMembers().stream()
-                    .map(m -> m.getWrestler().getId())
-                    .collect(Collectors.toSet())
-                    .equals(sideIds))
+        .filter(team ->
+            team.getMembers().stream()
+                .map(m -> m.getWrestler().getId())
+                .collect(Collectors.toSet())
+                .equals(sideIds))
         .findFirst();
   }
 
@@ -1607,10 +1596,9 @@ public class SegmentAdjudicationService {
             segment.getShow().getUniverse() != null ? segment.getShow().getUniverse().getId() : 1L;
         GeneralSecurityUtils.runAsAdmin(
                 () -> wrestlerService.awardFans(participant.getId(), universeId, awardToGrant))
-            .ifPresent(
-                w ->
-                    log.debug(
-                        "Awarded {} fans to wrestler {} during promo", awardToGrant, w.getName()));
+            .ifPresent(w ->
+                log.debug(
+                    "Awarded {} fans to wrestler {} during promo", awardToGrant, w.getName()));
       }
     }
 
@@ -1657,10 +1645,8 @@ public class SegmentAdjudicationService {
 
       for (Wrestler participant : segment.getWrestlers()) {
         if (!currentChampions.contains(participant)) {
-          GeneralSecurityUtils.runAsAdmin(
-                  () ->
-                      wrestlerService.awardFans(
-                          participant.getId(), universeId, -contenderEntryFee))
+          GeneralSecurityUtils.runAsAdmin(() ->
+                  wrestlerService.awardFans(participant.getId(), universeId, -contenderEntryFee))
               .ifPresentOrElse(
                   w ->
                       log.info(
@@ -1717,9 +1703,8 @@ public class SegmentAdjudicationService {
         case ALL:
           for (Wrestler participant : segment.getWrestlers()) {
             if (participant.getId() != null && !alreadyBumpedIds.contains(participant.getId())) {
-              GeneralSecurityUtils.runAsAdmin(
-                      () ->
-                          wrestlerService.addBump(participant.getId(), universeId, BumpSource.RULE))
+              GeneralSecurityUtils.runAsAdmin(() ->
+                      wrestlerService.addBump(participant.getId(), universeId, BumpSource.RULE))
                   .ifPresent(w -> log.debug("Added rule bump to participant {}", w.getName()));
             } else if (participant.getId() != null) {
               log.debug(
@@ -1745,19 +1730,18 @@ public class SegmentAdjudicationService {
     DiceBag diceBag = new DiceBag(20);
     Optional<Rivalry> rivalryBetweenWrestlers =
         rivalryService.getRivalryBetweenWrestlers(w1.getId(), w2.getId());
-    rivalryBetweenWrestlers.ifPresent(
-        rivalry -> {
-          if (!attemptedRivalryIds.add(rivalry.getId())) {
-            // Already attempted this segment (e.g. as the AI-tagged rivalry) — one roll only.
-            return;
-          }
-          if (isPle) {
-            rivalryService.resolveAtPle(rivalry.getId(), diceBag.roll(), diceBag.roll(), showId);
-          } else {
-            rivalryService.attemptResolution(
-                rivalry.getId(), diceBag.roll(), diceBag.roll(), threshold);
-          }
-        });
+    rivalryBetweenWrestlers.ifPresent(rivalry -> {
+      if (!attemptedRivalryIds.add(rivalry.getId())) {
+        // Already attempted this segment (e.g. as the AI-tagged rivalry) — one roll only.
+        return;
+      }
+      if (isPle) {
+        rivalryService.resolveAtPle(rivalry.getId(), diceBag.roll(), diceBag.roll(), showId);
+      } else {
+        rivalryService.attemptResolution(
+            rivalry.getId(), diceBag.roll(), diceBag.roll(), threshold);
+      }
+    });
   }
 
   private Set<Long> applyWearAndTear(@NonNull final Segment segment) {
@@ -1771,12 +1755,11 @@ public class SegmentAdjudicationService {
     int baseLoss = 1 + random.nextInt(3); // 1-3% base loss
     boolean isIntense =
         segment.getSegmentRules().stream()
-            .anyMatch(
-                r ->
-                    r.getName() != null
-                        && ("Extreme".equalsIgnoreCase(r.getName())
-                            || "No DQ".equalsIgnoreCase(r.getName())
-                            || "Cage".equalsIgnoreCase(r.getName())));
+            .anyMatch(r ->
+                r.getName() != null
+                    && ("Extreme".equalsIgnoreCase(r.getName())
+                        || "No DQ".equalsIgnoreCase(r.getName())
+                        || "Cage".equalsIgnoreCase(r.getName())));
 
     if (isIntense) {
       baseLoss *= 2;

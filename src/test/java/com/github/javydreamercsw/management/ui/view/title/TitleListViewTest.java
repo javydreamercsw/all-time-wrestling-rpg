@@ -129,17 +129,16 @@ class TitleListViewTest extends AbstractViewTest {
     when(titleService.findByName("Test Title")).thenReturn(Optional.of(testTitle));
     when(titleService.deleteTitle(anyLong())).thenReturn(true);
     when(titleService.isWrestlerEligible(any(Wrestler.class), any(Title.class)))
-        .thenAnswer(
-            invocation -> {
-              Wrestler w = invocation.getArgument(0);
-              Title t = invocation.getArgument(1);
-              if (t.getTier() == null) {
-                return false;
-              }
-              WrestlerTier wTier =
-                  w.getDefaultState().map(WrestlerState::getTier).orElse(WrestlerTier.ROOKIE);
-              return wTier.ordinal() >= t.getTier().ordinal();
-            });
+        .thenAnswer(invocation -> {
+          Wrestler w = invocation.getArgument(0);
+          Title t = invocation.getArgument(1);
+          if (t.getTier() == null) {
+            return false;
+          }
+          WrestlerTier wTier =
+              w.getDefaultState().map(WrestlerState::getTier).orElse(WrestlerTier.ROOKIE);
+          return wTier.ordinal() >= t.getTier().ordinal();
+        });
 
     // Mock SecurityUtils
     when(securityUtils.canCreate()).thenReturn(true);
@@ -351,36 +350,34 @@ class TitleListViewTest extends AbstractViewTest {
   @Test
   void testChampionDropdownIsPopulatedBasedOnTier() {
     UI.getCurrent()
-        .access(
-            () -> {
-              TitleFormDialog dialog = titleListView.openCreateDialog();
-              dialog.open();
+        .access(() -> {
+          TitleFormDialog dialog = titleListView.openCreateDialog();
+          dialog.open();
 
-              // Get components from dialog
-              ComboBox<WrestlerTier> tierComboBox =
-                  (ComboBox<WrestlerTier>) ReflectionTestUtils.getField(dialog, "tier");
-              assertNotNull(tierComboBox);
-              MultiSelectComboBox<Wrestler> championComboBox =
-                  (MultiSelectComboBox<Wrestler>) ReflectionTestUtils.getField(dialog, "champion");
-              assertNotNull(championComboBox);
+          // Get components from dialog
+          ComboBox<WrestlerTier> tierComboBox =
+              (ComboBox<WrestlerTier>) ReflectionTestUtils.getField(dialog, "tier");
+          assertNotNull(tierComboBox);
+          MultiSelectComboBox<Wrestler> championComboBox =
+              (MultiSelectComboBox<Wrestler>) ReflectionTestUtils.getField(dialog, "champion");
+          assertNotNull(championComboBox);
 
-              // Simulate selecting a tier
-              tierComboBox.setValue(WrestlerTier.MIDCARDER);
+          // Simulate selecting a tier
+          tierComboBox.setValue(WrestlerTier.MIDCARDER);
 
-              // Verify the champion dropdown is populated correctly
-              List<Wrestler> championItems =
-                  new ArrayList<>(championComboBox.getDataProvider().fetch(new Query<>()).toList());
-              assertEquals(2, championItems.size()); // Main Eventer and Midcarder
-              assertTrue(championItems.contains(testWrestler));
-              assertTrue(championItems.contains(otherWrestler));
+          // Verify the champion dropdown is populated correctly
+          List<Wrestler> championItems =
+              new ArrayList<>(championComboBox.getDataProvider().fetch(new Query<>()).toList());
+          assertEquals(2, championItems.size()); // Main Eventer and Midcarder
+          assertTrue(championItems.contains(testWrestler));
+          assertTrue(championItems.contains(otherWrestler));
 
-              // Simulate selecting a lower tier
-              tierComboBox.setValue(WrestlerTier.ROOKIE);
-              championItems =
-                  new ArrayList<>(championComboBox.getDataProvider().fetch(new Query<>()).toList());
-              assertEquals(
-                  2, championItems.size()); // All wrestlers are eligible for a rookie title
-            });
+          // Simulate selecting a lower tier
+          tierComboBox.setValue(WrestlerTier.ROOKIE);
+          championItems =
+              new ArrayList<>(championComboBox.getDataProvider().fetch(new Query<>()).toList());
+          assertEquals(2, championItems.size()); // All wrestlers are eligible for a rookie title
+        });
   }
 
   @Test

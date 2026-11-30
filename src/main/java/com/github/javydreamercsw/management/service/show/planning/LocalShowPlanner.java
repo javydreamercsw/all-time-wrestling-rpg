@@ -136,13 +136,11 @@ public class LocalShowPlanner {
     if (context.getFullRoster() != null) {
       context
           .getFullRoster()
-          .forEach(
-              w -> {
-                if (w.getName() != null && w.getGender() != null) {
-                  genderByName.put(
-                      WeeklyParticipationTracker.normalize(w.getName()), w.getGender());
-                }
-              });
+          .forEach(w -> {
+            if (w.getName() != null && w.getGender() != null) {
+              genderByName.put(WeeklyParticipationTracker.normalize(w.getName()), w.getGender());
+            }
+          });
     }
 
     List<ShowPlanningRivalryDTO> rivalries = rivalriesByHeat(context);
@@ -259,14 +257,13 @@ public class LocalShowPlanner {
       List<String> pair =
           backfillPool.stream()
               .skip(1)
-              .filter(
-                  name -> {
-                    if (intergenderAllowed || anchorGender == null) {
-                      return true;
-                    }
-                    String gender = genderByName.get(WeeklyParticipationTracker.normalize(name));
-                    return anchorGender.equals(gender);
-                  })
+              .filter(name -> {
+                if (intergenderAllowed || anchorGender == null) {
+                  return true;
+                }
+                String gender = genderByName.get(WeeklyParticipationTracker.normalize(name));
+                return anchorGender.equals(gender);
+              })
               .limit(1)
               .toList();
       if (pair.isEmpty()) {
@@ -406,15 +403,14 @@ public class LocalShowPlanner {
     }
     // Overdue titles first, then by days-since-defense descending (longest drought defends first).
     List<ShowPlanningChampionshipDTO> titles = new ArrayList<>(context.getChampionships());
-    titles.sort(
-        (a, b) -> {
-          if (a.isOverdue() != b.isOverdue()) {
-            return a.isOverdue() ? -1 : 1;
-          }
-          return Long.compare(
-              b.getDaysSinceLastDefense() == null ? 0 : b.getDaysSinceLastDefense(),
-              a.getDaysSinceLastDefense() == null ? 0 : a.getDaysSinceLastDefense());
-        });
+    titles.sort((a, b) -> {
+      if (a.isOverdue() != b.isOverdue()) {
+        return a.isOverdue() ? -1 : 1;
+      }
+      return Long.compare(
+          b.getDaysSinceLastDefense() == null ? 0 : b.getDaysSinceLastDefense(),
+          a.getDaysSinceLastDefense() == null ? 0 : a.getDaysSinceLastDefense());
+    });
     // Champions of OTHER titles never challenge here: champion-vs-champion is a PLE main-event
     // caliber match (field bug: the Intertemporal defense consumed the World champion André,
     // blocking his own World defense on the same card).
@@ -724,12 +720,11 @@ public class LocalShowPlanner {
     if (context.getFullRoster() != null) {
       context
           .getFullRoster()
-          .forEach(
-              w -> {
-                if (w.getName() != null) {
-                  genderByName.put(w.getName().trim(), w.getGender());
-                }
-              });
+          .forEach(w -> {
+            if (w.getName() != null) {
+              genderByName.put(w.getName().trim(), w.getGender());
+            }
+          });
     }
     Map<Long, String> classifications = new HashMap<>();
     for (ShowPlanningRivalryDTO rivalry : rivalries) {

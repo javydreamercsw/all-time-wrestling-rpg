@@ -133,37 +133,34 @@ public class PlayerDashboardDocsE2ETest extends AbstractDocsE2ETest {
     ShowType weeklyType =
         showTypeRepository
             .findByName("Weekly Show")
-            .orElseGet(
-                () -> {
-                  ShowType st = new ShowType();
-                  st.setName("Weekly Show");
-                  st.setDescription("Standard Weekly Show");
-                  return showTypeRepository.save(st);
-                });
+            .orElseGet(() -> {
+              ShowType st = new ShowType();
+              st.setName("Weekly Show");
+              st.setDescription("Standard Weekly Show");
+              return showTypeRepository.save(st);
+            });
 
     SegmentType oneOnOne =
         segmentTypeRepository
             .findByName("One on One")
-            .orElseGet(
-                () -> {
-                  SegmentType st = new SegmentType();
-                  st.setName("One on One");
-                  return segmentTypeRepository.save(st);
-                });
+            .orElseGet(() -> {
+              SegmentType st = new SegmentType();
+              st.setName("One on One");
+              return segmentTypeRepository.save(st);
+            });
 
     // 3. Create Title
     Title worldTitle =
         titleRepository
             .findByName("ATW World Heavyweight Championship")
-            .orElseGet(
-                () -> {
-                  Title t = new Title();
-                  t.setName("ATW World Heavyweight Championship");
-                  t.setTier(WrestlerTier.ICON);
-                  t.setChampionshipType(ChampionshipType.SINGLE);
-                  t.setIsActive(true);
-                  return titleRepository.save(t);
-                });
+            .orElseGet(() -> {
+              Title t = new Title();
+              t.setName("ATW World Heavyweight Championship");
+              t.setTier(WrestlerTier.ICON);
+              t.setChampionshipType(ChampionshipType.SINGLE);
+              t.setIsActive(true);
+              return titleRepository.save(t);
+            });
 
     // 4. Setup Season 1 (Past)
     Season season1 = new Season();
@@ -192,11 +189,10 @@ public class PlayerDashboardDocsE2ETest extends AbstractDocsE2ETest {
         Wrestler jobber =
             wrestlerRepository
                 .findByName("Jobber")
-                .orElseGet(
-                    () -> {
-                      Wrestler w = Wrestler.builder().name("Jobber").build();
-                      return wrestlerRepository.save(w);
-                    });
+                .orElseGet(() -> {
+                  Wrestler w = Wrestler.builder().name("Jobber").build();
+                  return wrestlerRepository.save(w);
+                });
         segment.addParticipant(jobber);
         segment.setWinners(List.of(jobber));
       }
@@ -242,48 +238,46 @@ public class PlayerDashboardDocsE2ETest extends AbstractDocsE2ETest {
     // 1. Navigate to Player Dashboard (retry on transient Vaadin route-init failures)
     navigateToAndWaitForElement("player", By.id("season-summary-title"));
 
-    assertDoesNotThrow(
-        () -> {
-          // 2. Capture Active Season (Season 2)
-          waitForVaadinElement(driver, By.id("season-summary-title"));
+    assertDoesNotThrow(() -> {
+      // 2. Capture Active Season (Season 2)
+      waitForVaadinElement(driver, By.id("season-summary-title"));
 
-          documentFeature(
-              "Player Dashboard",
-              "Season Summary",
-              """
-              The Season Summary component provides a snapshot of your wrestler's performance\
-               during the currently active season, including their win-loss record, fan\
-               growth progress, and any championships or accolades earned.\
-              """,
-              "player-season-summary");
+      documentFeature(
+          "Player Dashboard",
+          "Season Summary",
+          """
+          The Season Summary component provides a snapshot of your wrestler's performance\
+           during the currently active season, including their win-loss record, fan\
+           growth progress, and any championships or accolades earned.\
+          """,
+          "player-season-summary");
 
-          // 3. Switch to Past Season (Season 1)
-          WebElement comboBox = waitForVaadinElement(driver, By.id("season-selector"));
-          scrollIntoView(comboBox);
+      // 3. Switch to Past Season (Season 1)
+      WebElement comboBox = waitForVaadinElement(driver, By.id("season-selector"));
+      scrollIntoView(comboBox);
 
-          // Use JavaScript to open the combo box and select the item to avoid flakiness
-          selectFromVaadinComboBox("season-selector", "Season 2025: Genesis");
+      // Use JavaScript to open the combo box and select the item to avoid flakiness
+      selectFromVaadinComboBox("season-selector", "Season 2025: Genesis");
 
-          // Wait for the stats to update
-          WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-          wait.until(
-              ExpectedConditions.textToBePresentInElementLocated(
-                  By.id("season-record"), "Record: 3-1-0"));
+      // Wait for the stats to update
+      WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+      wait.until(
+          ExpectedConditions.textToBePresentInElementLocated(
+              By.id("season-record"), "Record: 3-1-0"));
 
-          waitForVaadinElement(driver, By.id("season-summary-title"));
-          assertEquals(
-              "Record: 3-1-0", waitForVaadinElement(driver, By.id("season-record")).getText());
+      waitForVaadinElement(driver, By.id("season-summary-title"));
+      assertEquals("Record: 3-1-0", waitForVaadinElement(driver, By.id("season-record")).getText());
 
-          documentFeature(
-              "Player Dashboard",
-              "Historical Season Performance",
-              """
-              Review your past glory by switching between seasons. The dashboard stores historical\
-               data, allowing you to track your wrestler's career trajectory and milestones\
-               over time.\
-              """,
-              "player-season-history");
-        });
+      documentFeature(
+          "Player Dashboard",
+          "Historical Season Performance",
+          """
+          Review your past glory by switching between seasons. The dashboard stores historical\
+           data, allowing you to track your wrestler's career trajectory and milestones\
+           over time.\
+          """,
+          "player-season-history");
+    });
   }
 
   @Test
@@ -328,24 +322,23 @@ public class PlayerDashboardDocsE2ETest extends AbstractDocsE2ETest {
     login("player", "player123");
     navigateToAndWaitForElement("player", By.id("effective-stats-section"));
 
-    assertDoesNotThrow(
-        () -> {
-          waitForVaadinElement(driver, By.id("effective-stats-section"));
+    assertDoesNotThrow(() -> {
+      waitForVaadinElement(driver, By.id("effective-stats-section"));
 
-          // Status badge visible
-          waitForVaadinElement(driver, By.xpath("//span[text()='Draw']"));
+      // Status badge visible
+      waitForVaadinElement(driver, By.xpath("//span[text()='Draw']"));
 
-          documentFeature(
-              "Player Dashboard",
-              "Effective Stats and Status Cards",
-              """
-              The Effective Stats section shows real-time HP, Stamina, Momentum, and Hand Size\
-               after applying all active modifiers — campaign bonuses/penalties, injuries,\
-               bumps, and Status Cards. Hover over any stat for a full breakdown. Active\
-               Status Cards appear as colour-coded badges: green for positive, red for\
-               negative.\
-              """,
-              "player-effective-stats");
-        });
+      documentFeature(
+          "Player Dashboard",
+          "Effective Stats and Status Cards",
+          """
+          The Effective Stats section shows real-time HP, Stamina, Momentum, and Hand Size\
+           after applying all active modifiers — campaign bonuses/penalties, injuries,\
+           bumps, and Status Cards. Hover over any stat for a full breakdown. Active\
+           Status Cards appear as colour-coded badges: green for positive, red for\
+           negative.\
+          """,
+          "player-effective-stats");
+    });
   }
 }

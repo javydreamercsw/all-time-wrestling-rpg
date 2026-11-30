@@ -168,10 +168,9 @@ class GameMechanicsDocsE2ETest extends AbstractDocsE2ETest {
     // Navigate to a non-promo match (promo segments hide the Ringside Actions card).
     Segment segment =
         segmentRepository.findAll().stream()
-            .filter(
-                s ->
-                    s.getSegmentType() != null
-                        && !WellKnownSegmentType.PROMO.matches(s.getSegmentType()))
+            .filter(s ->
+                s.getSegmentType() != null
+                    && !WellKnownSegmentType.PROMO.matches(s.getSegmentType()))
             .findFirst()
             .orElse(null);
     if (segment != null) {
@@ -268,28 +267,26 @@ class GameMechanicsDocsE2ETest extends AbstractDocsE2ETest {
     Wrestler playerWrestler =
         wrestlerRepository.findByAccount(admin).stream()
             .findFirst()
-            .orElseGet(
-                () -> {
-                  Wrestler w =
-                      Wrestler.builder()
-                          .name("Docs Player")
-                          .startingHealth(15)
-                          .startingStamina(15)
-                          .account(admin)
-                          .isPlayer(true)
-                          .active(true)
-                          .gender(Gender.MALE)
-                          .build();
-                  return wrestlerRepository.saveAndFlush(w);
-                });
+            .orElseGet(() -> {
+              Wrestler w =
+                  Wrestler.builder()
+                      .name("Docs Player")
+                      .startingHealth(15)
+                      .startingStamina(15)
+                      .account(admin)
+                      .isPlayer(true)
+                      .active(true)
+                      .gender(Gender.MALE)
+                      .build();
+              return wrestlerRepository.saveAndFlush(w);
+            });
 
     // Prefer a seeded wrestler that has abilities as the player.
     Wrestler withAbilities =
         wrestlerRepository.findAll().stream()
-            .filter(
-                w ->
-                    w.getAccount() == null
-                        && !wrestlerAbilityRepository.findByWrestlerId(w.getId()).isEmpty())
+            .filter(w ->
+                w.getAccount() == null
+                    && !wrestlerAbilityRepository.findByWrestlerId(w.getId()).isEmpty())
             .findFirst()
             .orElse(null);
 

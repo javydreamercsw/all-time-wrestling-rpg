@@ -73,16 +73,15 @@ class InboxLiveUpdateE2ETest extends AbstractE2ETest {
     // Create the inbox item from a thread outside any Vaadin request, then broadcast. This
     // mirrors production: a background adjudication job creates the item and pushes the update.
     CompletableFuture<Void> creation =
-        CompletableFuture.runAsync(
-            () -> {
-              InboxItem item = new InboxItem();
-              item.setDescription("Live Update Probe");
-              item.setEventType(fanAdjudication);
-              item.setRead(false);
-              item.addTarget(admin.getId().toString(), InboxItemTarget.TargetType.ACCOUNT);
-              inboxRepository.saveAndFlush(item);
-              inboxUpdateBroadcaster.broadcast(new InboxUpdateEvent(this));
-            });
+        CompletableFuture.runAsync(() -> {
+          InboxItem item = new InboxItem();
+          item.setDescription("Live Update Probe");
+          item.setEventType(fanAdjudication);
+          item.setRead(false);
+          item.addTarget(admin.getId().toString(), InboxItemTarget.TargetType.ACCOUNT);
+          inboxRepository.saveAndFlush(item);
+          inboxUpdateBroadcaster.broadcast(new InboxUpdateEvent(this));
+        });
     creation.get(10, TimeUnit.SECONDS);
 
     // Badge appears with zero clicks; the push (or the 60s poll safety net) delivers it.

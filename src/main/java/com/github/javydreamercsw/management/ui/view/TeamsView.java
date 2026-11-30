@@ -97,9 +97,8 @@ public class TeamsView extends VerticalLayout {
         .setSortable(true)
         .setFlexGrow(1);
 
-    grid.addColumn(
-            dto ->
-                dto.getFormedDate() != null ? dto.getFormedDate().toString().substring(0, 10) : "")
+    grid.addColumn(dto ->
+            dto.getFormedDate() != null ? dto.getFormedDate().toString().substring(0, 10) : "")
         .setHeader("Formed Date")
         .setSortable(true)
         .setFlexGrow(1);
@@ -111,16 +110,15 @@ public class TeamsView extends VerticalLayout {
         .setFrozenToEnd(true);
 
     // Load data
-    grid.setItems(
-        query ->
-            teamService
-                .getAllTeams(
-                    PageRequest.of(
-                        query.getPage(),
-                        query.getPageSize(),
-                        VaadinSpringDataHelpers.toSpringDataSort(query)))
-                .stream()
-                .map(TeamDTO::fromEntity));
+    grid.setItems(query ->
+        teamService
+            .getAllTeams(
+                PageRequest.of(
+                    query.getPage(),
+                    query.getPageSize(),
+                    VaadinSpringDataHelpers.toSpringDataSort(query)))
+            .stream()
+            .map(TeamDTO::fromEntity));
   }
 
   private HorizontalLayout createActionsLayout(final TeamDTO team) {
@@ -221,12 +219,11 @@ public class TeamsView extends VerticalLayout {
 
   private void openTeamDialog(final TeamDTO team) {
     teamFormDialog.setTeam(team);
-    teamFormDialog.addOpenedChangeListener(
-        e -> {
-          if (!e.isOpened()) {
-            updateGrid();
-          }
-        });
+    teamFormDialog.addOpenedChangeListener(e -> {
+      if (!e.isOpened()) {
+        updateGrid();
+      }
+    });
     teamFormDialog.open();
   }
 

@@ -201,13 +201,12 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
         universeSelector.setValue(fallback);
       }
 
-      universeSelector.addValueChangeListener(
-          event -> {
-            if (event.getValue() != null) {
-              universeContextService.setCurrentUniverse(event.getValue());
-              UI.getCurrent().getPage().reload();
-            }
-          });
+      universeSelector.addValueChangeListener(event -> {
+        if (event.getValue() != null) {
+          universeContextService.setCurrentUniverse(event.getValue());
+          UI.getCurrent().getPage().reload();
+        }
+      });
     }
 
     Div container = new Div(universeSelector);
@@ -369,21 +368,19 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
       profileButton.setId("profile-button");
       profileButton.setAriaLabel("Open profile");
       profileButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_SMALL);
-      profileButton.addClickListener(
-          e ->
-              securityUtils
-                  .getAuthenticatedUser()
-                  .flatMap(user -> accountService.findByUsername(user.getUsername()))
-                  .ifPresent(
-                      account ->
-                          new ProfileDrawer(
-                                  account,
-                                  accountService,
-                                  passwordEncoder,
-                                  themeService,
-                                  tutorialService,
-                                  universeContextService)
-                              .open()));
+      profileButton.addClickListener(e ->
+          securityUtils
+              .getAuthenticatedUser()
+              .flatMap(user -> accountService.findByUsername(user.getUsername()))
+              .ifPresent(account ->
+                  new ProfileDrawer(
+                          account,
+                          accountService,
+                          passwordEncoder,
+                          themeService,
+                          tutorialService,
+                          universeContextService)
+                      .open()));
 
       // Logout button
       Button logoutButton = new Button("Logout", VaadinIcon.SIGN_OUT.create());
@@ -482,16 +479,15 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
     securityUtils
         .getAuthenticatedUser()
         .flatMap(user -> accountService.findByUsername(user.getUsername()))
-        .ifPresent(
-            account ->
-                new ProfileDrawer(
-                        account,
-                        accountService,
-                        passwordEncoder,
-                        themeService,
-                        tutorialService,
-                        universeContextService)
-                    .open());
+        .ifPresent(account ->
+            new ProfileDrawer(
+                    account,
+                    accountService,
+                    passwordEncoder,
+                    themeService,
+                    tutorialService,
+                    universeContextService)
+                .open());
   }
 
   @Override
@@ -506,23 +502,21 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
       inboxDebounceRunner = new DebouncedUiRunner(ui, () -> inboxNotifDebounceMs);
       final Long accountId = inboxAccountId;
       inboxUpdateBroadcasterRegistration =
-          inboxUpdateBroadcaster.register(
-              event -> {
-                if (!ui.isAttached()) {
-                  return;
-                }
-                inboxDebounceRunner.schedule(
-                    () -> {
-                      long newCount = refreshInboxBadge(accountId);
-                      long delta = newCount - lastKnownUnreadCount;
-                      lastKnownUnreadCount = newCount;
-                      if (delta > 0) {
-                        String msg = delta == 1 ? "New inbox item!" : delta + " new inbox items!";
-                        Notification.show(msg, 3000, Notification.Position.BOTTOM_END)
-                            .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-                      }
-                    });
-              });
+          inboxUpdateBroadcaster.register(event -> {
+            if (!ui.isAttached()) {
+              return;
+            }
+            inboxDebounceRunner.schedule(() -> {
+              long newCount = refreshInboxBadge(accountId);
+              long delta = newCount - lastKnownUnreadCount;
+              lastKnownUnreadCount = newCount;
+              if (delta > 0) {
+                String msg = delta == 1 ? "New inbox item!" : delta + " new inbox items!";
+                Notification.show(msg, 3000, Notification.Position.BOTTOM_END)
+                    .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+              }
+            });
+          });
     }
     // A poll is a UIDL request on the XHR channel, independent of the websocket. Push remains
     // the primary delivery path; the poll is a deliberate safety net that self-heals the badge
@@ -534,21 +528,19 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
     }
     if (openProfileDrawerBroadcaster != null) {
       openProfileDrawerRegistration =
-          openProfileDrawerBroadcaster.register(
-              ignored -> {
-                if (ui.isAttached()) {
-                  ui.access(this::openProfileDrawer);
-                }
-              });
+          openProfileDrawerBroadcaster.register(ignored -> {
+            if (ui.isAttached()) {
+              ui.access(this::openProfileDrawer);
+            }
+          });
     }
     if (aiSettingsChangeBroadcaster != null) {
       aiSettingsChangeRegistration =
-          aiSettingsChangeBroadcaster.register(
-              ignored -> {
-                if (ui.isAttached()) {
-                  ui.access(this::refreshAiAvailabilityIndicator);
-                }
-              });
+          aiSettingsChangeBroadcaster.register(ignored -> {
+            if (ui.isAttached()) {
+              ui.access(this::refreshAiAvailabilityIndicator);
+            }
+          });
     }
   }
 

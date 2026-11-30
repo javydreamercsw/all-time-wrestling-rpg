@@ -179,11 +179,10 @@ public class TitleService {
   public void setActive(final Long id, final boolean active) {
     titleRepository
         .findById(id)
-        .ifPresent(
-            title -> {
-              title.setIsActive(active);
-              titleRepository.save(title);
-            });
+        .ifPresent(title -> {
+          title.setIsActive(active);
+          titleRepository.save(title);
+        });
   }
 
   @PreAuthorize(
@@ -231,11 +230,10 @@ public class TitleService {
   public List<Title> findAll(@NonNull final Set<String> enabledExpansionCodes) {
     return ((List<Title>) titleRepository.findAll())
         .stream()
-            .filter(
-                t ->
-                    t.getExpansionCode() == null
-                        || enabledExpansionCodes.isEmpty()
-                        || enabledExpansionCodes.contains(t.getExpansionCode()))
+            .filter(t ->
+                t.getExpansionCode() == null
+                    || enabledExpansionCodes.isEmpty()
+                    || enabledExpansionCodes.contains(t.getExpansionCode()))
             .collect(Collectors.toList());
   }
 
@@ -322,14 +320,13 @@ public class TitleService {
   public void recordSuccessfulDefense(@NonNull final Title title) {
     titleReignRepository
         .findByTitleAndEndDateIsNull(title)
-        .forEach(
-            reign -> {
-              reign.setConsecutiveWeeklyDefenses(
-                  reign.getConsecutiveWeeklyDefenses() == null
-                      ? 1
-                      : reign.getConsecutiveWeeklyDefenses() + 1);
-              titleReignRepository.save(reign);
-            });
+        .forEach(reign -> {
+          reign.setConsecutiveWeeklyDefenses(
+              reign.getConsecutiveWeeklyDefenses() == null
+                  ? 1
+                  : reign.getConsecutiveWeeklyDefenses() + 1);
+          titleReignRepository.save(reign);
+        });
   }
 
   /**
@@ -353,12 +350,11 @@ public class TitleService {
   public Optional<Title> vacateTitle(@NonNull final Long titleId) {
     return titleRepository
         .findById(titleId)
-        .map(
-            title -> {
-              title.vacateTitle(Instant.now(clock));
+        .map(title -> {
+          title.vacateTitle(Instant.now(clock));
 
-              return titleRepository.save(title);
-            });
+          return titleRepository.save(title);
+        });
   }
 
   @PreAuthorize(
@@ -381,29 +377,28 @@ public class TitleService {
 
     return titleRepository
         .findById(id)
-        .map(
-            title -> {
-              if (name != null && !name.isBlank()) {
+        .map(title -> {
+          if (name != null && !name.isBlank()) {
 
-                title.setName(name);
-              }
+            title.setName(name);
+          }
 
-              if (description != null) {
+          if (description != null) {
 
-                title.setDescription(description);
-              }
+            title.setDescription(description);
+          }
 
-              if (isActive != null) {
+          if (isActive != null) {
 
-                title.setIsActive(isActive);
-              }
+            title.setIsActive(isActive);
+          }
 
-              if (gender != null) {
-                title.setGender(gender);
-              }
+          if (gender != null) {
+            title.setGender(gender);
+          }
 
-              return titleRepository.save(title);
-            });
+          return titleRepository.save(title);
+        });
   }
 
   @PreAuthorize(
@@ -413,17 +408,16 @@ public class TitleService {
 
     return titleRepository
         .findById(id)
-        .map(
-            title -> {
-              if (!title.getIsActive() && title.isVacant()) {
+        .map(title -> {
+          if (!title.getIsActive() && title.isVacant()) {
 
-                titleRepository.delete(title);
+            titleRepository.delete(title);
 
-                return true;
-              }
+            return true;
+          }
 
-              return false;
-            })
+          return false;
+        })
         .orElse(false);
   }
 
@@ -541,11 +535,10 @@ public class TitleService {
     Gender titleGender = title.getGender();
     return candidates.stream()
         .filter(w -> titleGender == null || titleGender == w.getGender())
-        .filter(
-            w -> {
-              WrestlerState state = stateMap.get(w.getId());
-              return state != null && state.getTier().ordinal() >= titleTier.ordinal();
-            })
+        .filter(w -> {
+          WrestlerState state = stateMap.get(w.getId());
+          return state != null && state.getTier().ordinal() >= titleTier.ordinal();
+        })
         .collect(Collectors.toList());
   }
 
@@ -566,13 +559,12 @@ public class TitleService {
   public TitleStats getTitleStats(@NonNull final Long id) {
     return titleRepository
         .findById(id)
-        .map(
-            title ->
-                new TitleStats(
-                    title.getName(),
-                    title.getTotalReigns(),
-                    title.getCurrentReignDays(currentGameInstant()),
-                    title.getCurrentChampions().size()))
+        .map(title ->
+            new TitleStats(
+                title.getName(),
+                title.getTotalReigns(),
+                title.getCurrentReignDays(currentGameInstant()),
+                title.getCurrentChampions().size()))
         .orElse(null);
   }
 

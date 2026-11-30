@@ -181,19 +181,17 @@ class SegmentTypeSyncTest {
     when(segmentTypeService.findAll()).thenReturn(List.of(clean));
     when(segmentTypeService.createOrUpdateSegmentType(
             anyString(), anyString(), anyString(), any(), anyString(), any()))
-        .thenAnswer(
-            inv -> {
-              SegmentType st = segmentType(inv.getArgument(0));
-              st.setDescription(inv.getArgument(1));
-              return st;
-            });
+        .thenAnswer(inv -> {
+          SegmentType st = segmentType(inv.getArgument(0));
+          st.setDescription(inv.getArgument(1));
+          return st;
+        });
     List<SegmentType> persisted = new ArrayList<>();
     when(segmentTypeService.saveSegmentType(any()))
-        .thenAnswer(
-            inv -> {
-              persisted.add(inv.getArgument(0));
-              return inv.getArgument(0);
-            });
+        .thenAnswer(inv -> {
+          persisted.add(inv.getArgument(0));
+          return inv.getArgument(0);
+        });
 
     verifySync.sync();
 
@@ -412,13 +410,12 @@ class SegmentTypeSyncTest {
     // Last arg is a boxed Boolean that the seed JSON may leave null — any(), not anyBoolean().
     when(segmentTypeService.createOrUpdateSegmentType(
             anyString(), any(), any(), any(), any(), any()))
-        .thenAnswer(
-            inv -> {
-              if ("One on One".equals(inv.getArgument(0))) {
-                return stale;
-              }
-              return segmentType(inv.getArgument(0));
-            });
+        .thenAnswer(inv -> {
+          if ("One on One".equals(inv.getArgument(0))) {
+            return stale;
+          }
+          return segmentType(inv.getArgument(0));
+        });
 
     fullSync.sync(); // FULL mode: straight into loadSegmentTypes(true)
 

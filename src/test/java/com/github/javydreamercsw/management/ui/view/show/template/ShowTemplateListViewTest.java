@@ -182,12 +182,11 @@ class ShowTemplateListViewTest extends AbstractViewTest {
     Mockito.verify(showTemplateService)
         .syncSegmentAssignments(
             ArgumentMatchers.eq(3L),
-            ArgumentMatchers.argThat(
-                rows ->
-                    rows.size() == 1
-                        && "Rumble Rules".equals(rows.get(0).getSegmentRule().getName())
-                        && rows.get(0).getMode()
-                            == ShowTemplateSegmentAssignment.AssignmentMode.AUTO_ATTACH));
+            ArgumentMatchers.argThat(rows ->
+                rows.size() == 1
+                    && "Rumble Rules".equals(rows.get(0).getSegmentRule().getName())
+                    && rows.get(0).getMode()
+                        == ShowTemplateSegmentAssignment.AssignmentMode.AUTO_ATTACH));
   }
 
   private static SegmentRule rule(String name) {
@@ -223,11 +222,10 @@ class ShowTemplateListViewTest extends AbstractViewTest {
     Mockito.verify(showTemplateService)
         .syncSegmentAssignments(
             ArgumentMatchers.eq(12L),
-            ArgumentMatchers.argThat(
-                rows ->
-                    rows.size() == 1
-                        && rows.get(0).getContenderTitle() == world
-                        && "Abu Dhabi Rumble".equals(rows.get(0).getSegmentType().getName())));
+            ArgumentMatchers.argThat(rows ->
+                rows.size() == 1
+                    && rows.get(0).getContenderTitle() == world
+                    && "Abu Dhabi Rumble".equals(rows.get(0).getSegmentType().getName())));
   }
 
   @Test
@@ -254,13 +252,12 @@ class ShowTemplateListViewTest extends AbstractViewTest {
     Mockito.verify(showTemplateService)
         .syncSegmentAssignments(
             ArgumentMatchers.eq(4L),
-            ArgumentMatchers.argThat(
-                rows ->
-                    rows.size() == 1
-                        && rows.get(0).getTournament() == crownCup
-                        && "Abu Dhabi Rumble".equals(rows.get(0).getSegmentType().getName())
-                        && rows.get(0).getMode()
-                            == ShowTemplateSegmentAssignment.AssignmentMode.AUTO_ATTACH));
+            ArgumentMatchers.argThat(rows ->
+                rows.size() == 1
+                    && rows.get(0).getTournament() == crownCup
+                    && "Abu Dhabi Rumble".equals(rows.get(0).getSegmentType().getName())
+                    && rows.get(0).getMode()
+                        == ShowTemplateSegmentAssignment.AssignmentMode.AUTO_ATTACH));
   }
 
   @Test
@@ -325,14 +322,13 @@ class ShowTemplateListViewTest extends AbstractViewTest {
     Mockito.verify(showTemplateService)
         .syncSegmentAssignments(
             ArgumentMatchers.eq(5L),
-            ArgumentMatchers.argThat(
-                rows ->
-                    rows.size() == 1
-                        && "Deadly Combat".equals(rows.get(0).getSpecName())
-                        && "SINGLE_ELIMINATION".equals(rows.get(0).getSpecFormatId())
-                        && Integer.valueOf(8).equals(rows.get(0).getSpecEntrantCount())
-                        && rows.get(0).getMode()
-                            == ShowTemplateSegmentAssignment.AssignmentMode.AUTO_ATTACH));
+            ArgumentMatchers.argThat(rows ->
+                rows.size() == 1
+                    && "Deadly Combat".equals(rows.get(0).getSpecName())
+                    && "SINGLE_ELIMINATION".equals(rows.get(0).getSpecFormatId())
+                    && Integer.valueOf(8).equals(rows.get(0).getSpecEntrantCount())
+                    && rows.get(0).getMode()
+                        == ShowTemplateSegmentAssignment.AssignmentMode.AUTO_ATTACH));
   }
 
   @Test
@@ -365,16 +361,15 @@ class ShowTemplateListViewTest extends AbstractViewTest {
     Mockito.verify(showTemplateService)
         .syncSegmentAssignments(
             ArgumentMatchers.eq(6L),
-            ArgumentMatchers.argThat(
-                rows ->
-                    rows.size() == 1
-                        && rows.get(0).getTournament() == existing
-                        && "Deadly Combat".equals(rows.get(0).getSpecName())
-                        && "SINGLE_ELIMINATION".equals(rows.get(0).getSpecFormatId())
-                        && Integer.valueOf(8).equals(rows.get(0).getSpecEntrantCount())
-                        && "Barbwire Exploding Deathmatch"
-                            .equals(rows.get(0).getSpecFinalRule().getName())
-                        && rows.get(0).getSpecAllowedRules().stream()
-                            .anyMatch(r -> "No DQ".equals(r.getName()))));
+            ArgumentMatchers.argThat(rows ->
+                rows.size() == 1
+                    && rows.get(0).getTournament() == existing
+                    && "Deadly Combat".equals(rows.get(0).getSpecName())
+                    && "SINGLE_ELIMINATION".equals(rows.get(0).getSpecFormatId())
+                    && Integer.valueOf(8).equals(rows.get(0).getSpecEntrantCount())
+                    && "Barbwire Exploding Deathmatch"
+                        .equals(rows.get(0).getSpecFinalRule().getName())
+                    && rows.get(0).getSpecAllowedRules().stream()
+                        .anyMatch(r -> "No DQ".equals(r.getName()))));
   }
 }

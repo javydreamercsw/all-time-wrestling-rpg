@@ -258,10 +258,9 @@ class TitleServiceTest {
   void createTitle_universeNotFound_throwsException() {
     when(universeRepository.findById(99L)).thenReturn(Optional.empty());
 
-    Assertions.assertThatThrownBy(
-            () ->
-                titleService.createTitle(
-                    "Title", "Desc", WrestlerTier.ROOKIE, ChampionshipType.SINGLE, 99L))
+    Assertions.assertThatThrownBy(() ->
+            titleService.createTitle(
+                "Title", "Desc", WrestlerTier.ROOKIE, ChampionshipType.SINGLE, 99L))
         .isInstanceOf(NoSuchElementException.class);
   }
 

@@ -76,13 +76,12 @@ class MatchViewAutoAssignRefereeIT extends AbstractMockUserIntegrationTest {
     ShowType showType =
         showTypeRepository.findAll().stream()
             .findFirst()
-            .orElseGet(
-                () -> {
-                  ShowType st = new ShowType();
-                  st.setName("Weekly");
-                  st.setDescription("Weekly show");
-                  return showTypeRepository.saveAndFlush(st);
-                });
+            .orElseGet(() -> {
+              ShowType st = new ShowType();
+              st.setName("Weekly");
+              st.setDescription("Weekly show");
+              return showTypeRepository.saveAndFlush(st);
+            });
 
     Show show = new Show();
     show.setName("Test League Show");
@@ -95,12 +94,11 @@ class MatchViewAutoAssignRefereeIT extends AbstractMockUserIntegrationTest {
         segmentTypeRepository.findAll().stream()
             .filter(st -> !"Promo".equalsIgnoreCase(st.getName()))
             .findFirst()
-            .orElseGet(
-                () -> {
-                  SegmentType st = new SegmentType();
-                  st.setName("Singles Match");
-                  return segmentTypeRepository.saveAndFlush(st);
-                });
+            .orElseGet(() -> {
+              SegmentType st = new SegmentType();
+              st.setName("Singles Match");
+              return segmentTypeRepository.saveAndFlush(st);
+            });
 
     leagueSegment = new Segment();
     leagueSegment.setShow(show);

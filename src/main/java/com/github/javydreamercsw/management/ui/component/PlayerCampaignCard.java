@@ -112,17 +112,14 @@ public class PlayerCampaignCard extends Composite<Div> {
             String.valueOf(
                 wrestler
                     .getDefaultState()
-                    .map(
-                        s ->
-                            Math.max(
-                                1, s.getCurrentHealth() - s.getBumps() - s.getTotalInjuryPenalty()))
+                    .map(s ->
+                        Math.max(
+                            1, s.getCurrentHealth() - s.getBumps() - s.getTotalInjuryPenalty()))
                     .orElse(1)),
             wrestler
                 .getDefaultState()
-                .map(
-                    s ->
-                        Math.max(
-                            1, s.getCurrentHealth() - s.getBumps() - s.getTotalInjuryPenalty()))
+                .map(s ->
+                    Math.max(1, s.getCurrentHealth() - s.getBumps() - s.getTotalInjuryPenalty()))
                 .orElse(1),
             20,
             wrestler.getLowHealth(),
@@ -225,13 +222,12 @@ public class PlayerCampaignCard extends Composite<Div> {
     skillsContainer.addClassName("skill-list");
     state
         .getUpgrades()
-        .forEach(
-            upgrade -> {
-              Span skill = new Span(upgrade.getName());
-              skill.addClassName("skill-tag");
-              skill.setTitle(upgrade.getDescription());
-              skillsContainer.add(skill);
-            });
+        .forEach(upgrade -> {
+          Span skill = new Span(upgrade.getName());
+          skill.addClassName("skill-tag");
+          skill.setTitle(upgrade.getDescription());
+          skillsContainer.add(skill);
+        });
     if (state.getUpgrades().isEmpty()) {
       Span none = new Span("None");
       none.addClassName(LumoUtility.FontSize.SMALL);

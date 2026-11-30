@@ -321,9 +321,8 @@ public class Segment extends AbstractEntity<Long> {
 
   public void syncParticipants(final List<Wrestler> newParticipantWrestlers) {
     // Remove participants that are no longer in the new list
-    participants.removeIf(
-        existingParticipant ->
-            !newParticipantWrestlers.contains(existingParticipant.getWrestler()));
+    participants.removeIf(existingParticipant ->
+        !newParticipantWrestlers.contains(existingParticipant.getWrestler()));
 
     // Add new participants that are not already in the list
     for (Wrestler newWrestler : newParticipantWrestlers) {

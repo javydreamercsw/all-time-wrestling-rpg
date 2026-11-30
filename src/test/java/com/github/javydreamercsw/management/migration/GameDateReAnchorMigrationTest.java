@@ -92,19 +92,17 @@ class GameDateReAnchorMigrationTest {
     when(gameClock.gameNow())
         .thenReturn(GAME_DATE.atStartOfDay(ZoneId.systemDefault()).toInstant());
     when(gameClock.gameNowOn(any()))
-        .thenAnswer(
-            inv ->
-                ((LocalDate) inv.getArgument(0)).atStartOfDay(ZoneId.systemDefault()).toInstant());
+        .thenAnswer(inv ->
+            ((LocalDate) inv.getArgument(0)).atStartOfDay(ZoneId.systemDefault()).toInstant());
     when(gameClock.gameNowStaggered())
-        .thenAnswer(
-            inv -> {
-              // Deterministic stagger: game midnight + 1s per call within the test.
-              staggerCounter.incrementAndGet();
-              return GAME_DATE
-                  .atStartOfDay(ZoneId.systemDefault())
-                  .plusSeconds(staggerCounter.get())
-                  .toInstant();
-            });
+        .thenAnswer(inv -> {
+          // Deterministic stagger: game midnight + 1s per call within the test.
+          staggerCounter.incrementAndGet();
+          return GAME_DATE
+              .atStartOfDay(ZoneId.systemDefault())
+              .plusSeconds(staggerCounter.get())
+              .toInstant();
+        });
   }
 
   private final AtomicLong staggerCounter = new AtomicLong();
@@ -129,10 +127,9 @@ class GameDateReAnchorMigrationTest {
     verify(segmentRepository).saveAll(captor.capture());
     assertThat(captor.getValue())
         .singleElement()
-        .satisfies(
-            s ->
-                assertThat(s.getSegmentDate())
-                    .isEqualTo(SHOW_DATE.atStartOfDay(ZoneId.systemDefault()).toInstant()));
+        .satisfies(s ->
+            assertThat(s.getSegmentDate())
+                .isEqualTo(SHOW_DATE.atStartOfDay(ZoneId.systemDefault()).toInstant()));
   }
 
   @Test
@@ -180,10 +177,9 @@ class GameDateReAnchorMigrationTest {
     verify(heatEventRepository).saveAll(captor.capture());
     assertThat(captor.getValue())
         .singleElement()
-        .satisfies(
-            e ->
-                assertThat(e.getEventDate())
-                    .isEqualTo(SHOW_DATE.atStartOfDay(ZoneId.systemDefault()).toInstant()));
+        .satisfies(e ->
+            assertThat(e.getEventDate())
+                .isEqualTo(SHOW_DATE.atStartOfDay(ZoneId.systemDefault()).toInstant()));
   }
 
   @Test
@@ -256,15 +252,14 @@ class GameDateReAnchorMigrationTest {
     verify(rivalryRepository).saveAll(captor.capture());
     assertThat(captor.getValue())
         .singleElement()
-        .satisfies(
-            r -> {
-              // Start re-anchored onto the game day (staggered, so within the day, not exactly
-              // midnight); the end carries the preserved 90-day duration.
-              assertThat(r.getStartedDate())
-                  .isAfterOrEqualTo(GAME_MIDNIGHT)
-                  .isBefore(GAME_MIDNIGHT.plus(1, ChronoUnit.DAYS));
-              assertThat(r.getEndedDate()).isEqualTo(r.getStartedDate().plus(90, ChronoUnit.DAYS));
-            });
+        .satisfies(r -> {
+          // Start re-anchored onto the game day (staggered, so within the day, not exactly
+          // midnight); the end carries the preserved 90-day duration.
+          assertThat(r.getStartedDate())
+              .isAfterOrEqualTo(GAME_MIDNIGHT)
+              .isBefore(GAME_MIDNIGHT.plus(1, ChronoUnit.DAYS));
+          assertThat(r.getEndedDate()).isEqualTo(r.getStartedDate().plus(90, ChronoUnit.DAYS));
+        });
   }
 
   // ── Pass B: remaining event tables (drama, injuries, news) ─────────────────
@@ -292,14 +287,13 @@ class GameDateReAnchorMigrationTest {
     List<DramaEvent> saved = (List<DramaEvent>) captor.getValue();
     assertThat(saved)
         .singleElement()
-        .satisfies(
-            e -> {
-              assertThat(e.getEventDate())
-                  .isAfterOrEqualTo(GAME_MIDNIGHT)
-                  .isBefore(GAME_MIDNIGHT.plus(1, ChronoUnit.DAYS));
-              // The future processed date follows the corrected event date exactly.
-              assertThat(e.getProcessedDate()).isEqualTo(e.getEventDate());
-            });
+        .satisfies(e -> {
+          assertThat(e.getEventDate())
+              .isAfterOrEqualTo(GAME_MIDNIGHT)
+              .isBefore(GAME_MIDNIGHT.plus(1, ChronoUnit.DAYS));
+          // The future processed date follows the corrected event date exactly.
+          assertThat(e.getProcessedDate()).isEqualTo(e.getEventDate());
+        });
   }
 
   @Test
@@ -320,10 +314,8 @@ class GameDateReAnchorMigrationTest {
     verify(dramaEventRepository).saveAll(captor.capture());
     assertThat((List<DramaEvent>) captor.getValue())
         .singleElement()
-        .satisfies(
-            e ->
-                assertThat(e.getProcessedDate())
-                    .isEqualTo(GAME_MIDNIGHT.minus(1, ChronoUnit.DAYS)));
+        .satisfies(e ->
+            assertThat(e.getProcessedDate()).isEqualTo(GAME_MIDNIGHT.minus(1, ChronoUnit.DAYS)));
   }
 
   @Test
@@ -345,13 +337,12 @@ class GameDateReAnchorMigrationTest {
     verify(injuryRepository).saveAll(captor.capture());
     assertThat((List<Injury>) captor.getValue())
         .singleElement()
-        .satisfies(
-            i -> {
-              assertThat(i.getInjuryDate())
-                  .isAfterOrEqualTo(GAME_MIDNIGHT)
-                  .isBefore(GAME_MIDNIGHT.plus(1, ChronoUnit.DAYS));
-              assertThat(i.getHealedDate()).isEqualTo(i.getInjuryDate().plus(3, ChronoUnit.DAYS));
-            });
+        .satisfies(i -> {
+          assertThat(i.getInjuryDate())
+              .isAfterOrEqualTo(GAME_MIDNIGHT)
+              .isBefore(GAME_MIDNIGHT.plus(1, ChronoUnit.DAYS));
+          assertThat(i.getHealedDate()).isEqualTo(i.getInjuryDate().plus(3, ChronoUnit.DAYS));
+        });
   }
 
   @Test
@@ -374,11 +365,10 @@ class GameDateReAnchorMigrationTest {
     verify(newsRepository).saveAll(captor.capture());
     assertThat((List<NewsItem>) captor.getValue())
         .singleElement()
-        .satisfies(
-            i ->
-                assertThat(i.getPublishDate())
-                    .isAfterOrEqualTo(GAME_MIDNIGHT)
-                    .isBefore(GAME_MIDNIGHT.plus(1, ChronoUnit.DAYS)));
+        .satisfies(i ->
+            assertThat(i.getPublishDate())
+                .isAfterOrEqualTo(GAME_MIDNIGHT)
+                .isBefore(GAME_MIDNIGHT.plus(1, ChronoUnit.DAYS)));
   }
 
   @Test
@@ -401,14 +391,13 @@ class GameDateReAnchorMigrationTest {
     verify(heatEventRepository).saveAll(captor.capture());
     assertThat((List<HeatEvent>) captor.getValue())
         .singleElement()
-        .satisfies(
-            e -> {
-              // Staggered onto the game day; creationDate follows the corrected event date.
-              assertThat(e.getEventDate())
-                  .isAfterOrEqualTo(GAME_MIDNIGHT)
-                  .isBefore(GAME_MIDNIGHT.plus(1, ChronoUnit.DAYS));
-              assertThat(e.getCreationDate()).isEqualTo(e.getEventDate());
-            });
+        .satisfies(e -> {
+          // Staggered onto the game day; creationDate follows the corrected event date.
+          assertThat(e.getEventDate())
+              .isAfterOrEqualTo(GAME_MIDNIGHT)
+              .isBefore(GAME_MIDNIGHT.plus(1, ChronoUnit.DAYS));
+          assertThat(e.getCreationDate()).isEqualTo(e.getEventDate());
+        });
   }
 
   @Test
@@ -447,11 +436,10 @@ class GameDateReAnchorMigrationTest {
     verify(rivalryRepository).saveAll(captor.capture());
     assertThat((List<Rivalry>) captor.getValue())
         .singleElement()
-        .satisfies(
-            r ->
-                assertThat(r.getEndedDate())
-                    .isAfterOrEqualTo(GAME_MIDNIGHT)
-                    .isBefore(GAME_MIDNIGHT.plus(1, ChronoUnit.DAYS)));
+        .satisfies(r ->
+            assertThat(r.getEndedDate())
+                .isAfterOrEqualTo(GAME_MIDNIGHT)
+                .isBefore(GAME_MIDNIGHT.plus(1, ChronoUnit.DAYS)));
   }
 
   @Test
@@ -489,10 +477,9 @@ class GameDateReAnchorMigrationTest {
     // The anchor is the LATEST segment date (SHOW_DATE), not the older show's.
     assertThat((List<HeatEvent>) captor.getValue())
         .singleElement()
-        .satisfies(
-            e ->
-                assertThat(e.getEventDate())
-                    .isEqualTo(SHOW_DATE.atStartOfDay(ZoneId.systemDefault()).toInstant()));
+        .satisfies(e ->
+            assertThat(e.getEventDate())
+                .isEqualTo(SHOW_DATE.atStartOfDay(ZoneId.systemDefault()).toInstant()));
   }
 
   @Test

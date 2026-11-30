@@ -276,14 +276,13 @@ public class WrestlerDialog extends Dialog {
       accountComboBox.setValue(wrestler.getAccount());
     }
 
-    isPlayerField.addValueChangeListener(
-        event -> {
-          accountComboBox.setVisible(
-              event.getValue() && (securityUtils.isAdmin() || securityUtils.isBooker()));
-          if (!event.getValue()) {
-            accountComboBox.clear(); // Clear selection if not a player
-          }
-        });
+    isPlayerField.addValueChangeListener(event -> {
+      accountComboBox.setVisible(
+          event.getValue() && (securityUtils.isAdmin() || securityUtils.isBooker()));
+      if (!event.getValue()) {
+        accountComboBox.clear(); // Clear selection if not a player
+      }
+    });
 
     formLayout.add(
         nameField,
@@ -345,25 +344,23 @@ public class WrestlerDialog extends Dialog {
                   // Save manager to the wrestler's default WrestlerState (per-universe field)
                   this.wrestler
                       .getDefaultState()
-                      .ifPresent(
-                          state -> {
-                            state.setManager(managerField.getValue());
-                            wrestlerStateRepository.save(state);
-                          });
+                      .ifPresent(state -> {
+                        state.setManager(managerField.getValue());
+                        wrestlerStateRepository.save(state);
+                      });
 
                   // Save universe-level alignment (Booker/Admin only)
                   if (canEditAlignment && alignmentTypeField.getValue() != null) {
                     universeContextService
                         .getCurrentUniverse()
-                        .ifPresent(
-                            u ->
-                                alignmentService.setUniverseAlignment(
-                                    savedWrestler,
-                                    u,
-                                    alignmentTypeField.getValue(),
-                                    alignmentLevelField.getValue() != null
-                                        ? alignmentLevelField.getValue()
-                                        : 0));
+                        .ifPresent(u ->
+                            alignmentService.setUniverseAlignment(
+                                savedWrestler,
+                                u,
+                                alignmentTypeField.getValue(),
+                                alignmentLevelField.getValue() != null
+                                    ? alignmentLevelField.getValue()
+                                    : 0));
                   }
 
                   // Handle account assignment if isPlayer is true and an account is selected

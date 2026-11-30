@@ -61,10 +61,8 @@ public class LoginE2ETest extends AbstractE2ETest {
     clickElement(signInButton);
     // Wait for Spring Security's failed-login redirect before asserting the URL
     new WebDriverWait(driver, Duration.ofSeconds(30))
-        .until(
-            d ->
-                Objects.requireNonNull(d.getCurrentUrl())
-                    .endsWith(getContextPath() + "/login?error"));
+        .until(d ->
+            Objects.requireNonNull(d.getCurrentUrl()).endsWith(getContextPath() + "/login?error"));
     assertTrue(
         Objects.requireNonNull(driver.getCurrentUrl()).endsWith(getContextPath() + "/login?error"),
         driver.getCurrentUrl());

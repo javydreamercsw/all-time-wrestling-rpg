@@ -316,22 +316,19 @@ public final class GenerateSeedProvenanceManifest {
 
     @Override
     public void initialize(ConfigurableApplicationContext context) {
-      context.addBeanFactoryPostProcessor(
-          factory -> {
-            if (!(factory instanceof BeanDefinitionRegistry registry)) {
-              return;
-            }
-            Stream.of("testUserInitializer")
-                .filter(name -> registry.containsBeanDefinition(name))
-                .forEach(
-                    beanName -> {
-                      registry.removeBeanDefinition(beanName);
-                      log.info(
-                          "Seed provenance generation: removed test-only bean '{}' from the"
-                              + " context.",
-                          beanName);
-                    });
-          });
+      context.addBeanFactoryPostProcessor(factory -> {
+        if (!(factory instanceof BeanDefinitionRegistry registry)) {
+          return;
+        }
+        Stream.of("testUserInitializer")
+            .filter(name -> registry.containsBeanDefinition(name))
+            .forEach(beanName -> {
+              registry.removeBeanDefinition(beanName);
+              log.info(
+                  "Seed provenance generation: removed test-only bean '{}' from the" + " context.",
+                  beanName);
+            });
+      });
     }
   }
 
@@ -395,10 +392,8 @@ public final class GenerateSeedProvenanceManifest {
       log.error("Failed to write seed provenance manifest to {}", outputFile, e);
       return 2;
     }
-    domains.forEach(
-        (domain, entries) ->
-            log.info(
-                "Seed provenance manifest: domain '{}' -> {} entr(ies)", domain, entries.size()));
+    domains.forEach((domain, entries) ->
+        log.info("Seed provenance manifest: domain '{}' -> {} entr(ies)", domain, entries.size()));
     log.info("Seed provenance manifest written to {}", outputFile.toAbsolutePath());
     return 0;
   }
@@ -577,11 +572,10 @@ public final class GenerateSeedProvenanceManifest {
         context.getBean(CampaignUpgradeRepository.class).findAll();
     boolean onlyServiceBootstrapUpgrades =
         preExistingUpgrades.stream()
-            .allMatch(
-                u ->
-                    SERVICE_BOOTSTRAP_UPGRADES.containsKey(u.getName())
-                        && SERVICE_BOOTSTRAP_UPGRADES.get(u.getName()).equals(u.getType())
-                        && SeedSyncSupport.isBlankFingerprint(u.getSeedFingerprint()));
+            .allMatch(u ->
+                SERVICE_BOOTSTRAP_UPGRADES.containsKey(u.getName())
+                    && SERVICE_BOOTSTRAP_UPGRADES.get(u.getName()).equals(u.getType())
+                    && SeedSyncSupport.isBlankFingerprint(u.getSeedFingerprint()));
     if (!onlyServiceBootstrapUpgrades) {
       return "campaign_upgrade";
     }

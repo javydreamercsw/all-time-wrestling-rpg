@@ -371,11 +371,8 @@ class LauncherTest {
       try (var stream = Files.list(Path.of("target"))) {
         launcherJar =
             stream
-                .filter(
-                    p ->
-                        p.getFileName()
-                            .toString()
-                            .matches("all-time-wrestling-rpg-.*-launcher\\.jar"))
+                .filter(p ->
+                    p.getFileName().toString().matches("all-time-wrestling-rpg-.*-launcher\\.jar"))
                 .findFirst()
                 .orElse(null);
       }

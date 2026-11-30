@@ -115,12 +115,11 @@ public class RankingService {
   public List<TitleReignDTO> getTitleReignHistory(@NonNull final Long championshipId) {
     return titleRepository
         .findById(championshipId)
-        .map(
-            title ->
-                title.getTitleReigns().stream()
-                    .map(this::toTitleReignDTO)
-                    .sorted(Comparator.comparing(TitleReignDTO::getStartDate).reversed())
-                    .collect(Collectors.toList()))
+        .map(title ->
+            title.getTitleReigns().stream()
+                .map(this::toTitleReignDTO)
+                .sorted(Comparator.comparing(TitleReignDTO::getStartDate).reversed())
+                .collect(Collectors.toList()))
         .orElse(Collections.emptyList());
   }
 
@@ -129,12 +128,11 @@ public class RankingService {
   public List<TitleReignDTO> getWrestlerTitleHistory(@NonNull final Long wrestlerId) {
     return wrestlerRepository
         .findById(wrestlerId)
-        .map(
-            wrestler ->
-                wrestler.getReigns().stream()
-                    .map(this::toTitleReignDTO)
-                    .sorted(Comparator.comparing(TitleReignDTO::getStartDate).reversed())
-                    .collect(Collectors.toList()))
+        .map(wrestler ->
+            wrestler.getReigns().stream()
+                .map(this::toTitleReignDTO)
+                .sorted(Comparator.comparing(TitleReignDTO::getStartDate).reversed())
+                .collect(Collectors.toList()))
         .orElse(Collections.emptyList());
   }
 
@@ -157,16 +155,13 @@ public class RankingService {
       // membership rows) out of the rankings — an empty list's allMatch is vacuously true.
       List<Team> contenders =
           teamRepository.findAll().stream()
-              .filter(
-                  team ->
-                      team.isActive()
-                          && !team.getMembers().isEmpty()
-                          && team.getMembers().stream()
-                              .map(TeamMember::getWrestler)
-                              .allMatch(
-                                  w ->
-                                      Boolean.TRUE.equals(w.getActive())
-                                          && w.getGender() == gender))
+              .filter(team ->
+                  team.isActive()
+                      && !team.getMembers().isEmpty()
+                      && team.getMembers().stream()
+                          .map(TeamMember::getWrestler)
+                          .allMatch(
+                              w -> Boolean.TRUE.equals(w.getActive()) && w.getGender() == gender))
               .collect(Collectors.toList());
 
       // Remove the champion team from the contender list. Reigns carrying a team reference
@@ -174,13 +169,11 @@ public class RankingService {
       // legacy reigns without one fall back to comparing the champion set with the member set.
       title
           .getCurrentReign()
-          .ifPresent(
-              reign ->
-                  contenders.removeIf(
-                      team ->
-                          reign.getTeam() != null
-                              ? team.getId().equals(reign.getTeam().getId())
-                              : sameMemberSet(team, reign.getChampions())));
+          .ifPresent(reign ->
+              contenders.removeIf(team ->
+                  reign.getTeam() != null
+                      ? team.getId().equals(reign.getTeam().getId())
+                      : sameMemberSet(team, reign.getChampions())));
 
       // Teams rank by their own fan counter, not the sum of member fans.
       AtomicInteger rank = new AtomicInteger(1);
@@ -204,24 +197,23 @@ public class RankingService {
       List<Wrestler> filteredContenders =
           initialContenders.stream()
               .filter(wrestler -> Boolean.TRUE.equals(wrestler.getActive()))
-              .filter(
-                  wrestler -> {
-                    WrestlerState state =
-                        wrestlerService.getOrCreateState(wrestler.getId(), universeId);
-                    boolean passesFilter = state.getTier().ordinal() >= tier.ordinal();
-                    log.debug(
-                        """
-                        Wrestler {} (Tier: {}, Ordinal: {}) vs Title Tier {} (Ordinal: {}).\
-                         Passes: {}\
-                        """,
-                        wrestler.getName(),
-                        state.getTier(),
-                        state.getTier().ordinal(),
-                        tier,
-                        tier.ordinal(),
-                        passesFilter);
-                    return passesFilter;
-                  })
+              .filter(wrestler -> {
+                WrestlerState state =
+                    wrestlerService.getOrCreateState(wrestler.getId(), universeId);
+                boolean passesFilter = state.getTier().ordinal() >= tier.ordinal();
+                log.debug(
+                    """
+                    Wrestler {} (Tier: {}, Ordinal: {}) vs Title Tier {} (Ordinal: {}).\
+                     Passes: {}\
+                    """,
+                    wrestler.getName(),
+                    state.getTier(),
+                    state.getTier().ordinal(),
+                    tier,
+                    tier.ordinal(),
+                    passesFilter);
+                return passesFilter;
+              })
               .collect(Collectors.toList());
 
       // Fallback: if no contenders meet the tier requirement, show all active wrestlers of this
@@ -241,50 +233,47 @@ public class RankingService {
       // Remove champions from the contender list
       title
           .getCurrentReign()
-          .ifPresent(
-              reign -> {
-                log.debug(
-                    "Champion removal stage. Current champions: {}",
-                    reign.getChampions().stream()
-                        .map(Wrestler::getName)
-                        .collect(Collectors.joining(", ")));
-                contenders.removeAll(reign.getChampions());
-                log.debug(
-                    "After champion removal. Count: {}, Names: {}",
-                    contenders.size(),
-                    contenders.stream().map(Wrestler::getName).collect(Collectors.joining(", ")));
-              });
+          .ifPresent(reign -> {
+            log.debug(
+                "Champion removal stage. Current champions: {}",
+                reign.getChampions().stream()
+                    .map(Wrestler::getName)
+                    .collect(Collectors.joining(", ")));
+            contenders.removeAll(reign.getChampions());
+            log.debug(
+                "After champion removal. Count: {}, Names: {}",
+                contenders.size(),
+                contenders.stream().map(Wrestler::getName).collect(Collectors.joining(", ")));
+          });
 
       AtomicInteger rank = new AtomicInteger(1);
       final Title titleRef = title;
       return contenders.stream()
-          .sorted(
-              (w1, w2) -> {
-                WrestlerState s1 = wrestlerService.getOrCreateState(w1.getId(), universeId);
-                WrestlerState s2 = wrestlerService.getOrCreateState(w2.getId(), universeId);
+          .sorted((w1, w2) -> {
+            WrestlerState s1 = wrestlerService.getOrCreateState(w1.getId(), universeId);
+            WrestlerState s2 = wrestlerService.getOrCreateState(w2.getId(), universeId);
 
-                // Primary sort: wrestlers in the exact title tier come first
-                boolean w1IsTitleTier = s1.getTier() == tier;
-                boolean w2IsTitleTier = s2.getTier() == tier;
+            // Primary sort: wrestlers in the exact title tier come first
+            boolean w1IsTitleTier = s1.getTier() == tier;
+            boolean w2IsTitleTier = s2.getTier() == tier;
 
-                if (w1IsTitleTier && !w2IsTitleTier) {
-                  return -1; // w1 is in title tier, w2 is not, so w1 comes first
-                }
-                if (!w1IsTitleTier && w2IsTitleTier) {
-                  return 1; // w2 is in title tier, w1 is not, so w2 comes first
-                }
+            if (w1IsTitleTier && !w2IsTitleTier) {
+              return -1; // w1 is in title tier, w2 is not, so w1 comes first
+            }
+            if (!w1IsTitleTier && w2IsTitleTier) {
+              return 1; // w2 is in title tier, w1 is not, so w2 comes first
+            }
 
-                // Secondary sort: if both are in title tier or both are not, sort by tier (highest
-                // first).
-                int tierComparison =
-                    Integer.compare(s1.getTier().ordinal(), s2.getTier().ordinal());
-                if (tierComparison != 0) {
-                  return tierComparison * -1;
-                }
+            // Secondary sort: if both are in title tier or both are not, sort by tier (highest
+            // first).
+            int tierComparison = Integer.compare(s1.getTier().ordinal(), s2.getTier().ordinal());
+            if (tierComparison != 0) {
+              return tierComparison * -1;
+            }
 
-                // Tertiary sort: if tiers are the same, sort by fans (descending)
-                return Long.compare(s2.getFans(), s1.getFans());
-              })
+            // Tertiary sort: if tiers are the same, sort by fans (descending)
+            return Long.compare(s2.getFans(), s1.getFans());
+          })
           .map(w -> toRankedWrestlerDTO(w, rank.getAndIncrement(), universeId, titleRef))
           .toList();
     }
@@ -302,21 +291,19 @@ public class RankingService {
 
     return title
         .getCurrentReign()
-        .map(
-            reign ->
-                reign.getChampions().stream()
-                    .map(
-                        champion -> {
-                          WrestlerState state =
-                              wrestlerService.getOrCreateState(champion.getId(), universeId);
-                          return ChampionDTO.builder()
-                              .id(champion.getId())
-                              .name(champion.getName())
-                              .fans(state.getFans())
-                              .reignDays(reign.getReignLengthDays(currentGameInstant()))
-                              .build();
-                        })
-                    .collect(Collectors.toList()))
+        .map(reign ->
+            reign.getChampions().stream()
+                .map(champion -> {
+                  WrestlerState state =
+                      wrestlerService.getOrCreateState(champion.getId(), universeId);
+                  return ChampionDTO.builder()
+                      .id(champion.getId())
+                      .name(champion.getName())
+                      .fans(state.getFans())
+                      .reignDays(reign.getReignLengthDays(currentGameInstant()))
+                      .build();
+                })
+                .collect(Collectors.toList()))
         .orElse(Collections.emptyList());
   }
 

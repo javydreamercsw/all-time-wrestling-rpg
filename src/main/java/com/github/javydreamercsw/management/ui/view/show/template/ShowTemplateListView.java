@@ -226,38 +226,35 @@ public class ShowTemplateListView extends Main {
   private void setupGrid() {
     // Image column
     templateGrid
-        .addComponentColumn(
-            template -> {
-              Image image =
-                  new Image(
-                      showTemplateService.resolveShowTemplateImage(template),
-                      "Show Template Image");
-              image.setHeight("50px");
-              image.setWidth("50px");
-              image.addClassName(LumoUtility.BorderRadius.SMALL);
-              return image;
-            })
+        .addComponentColumn(template -> {
+          Image image =
+              new Image(
+                  showTemplateService.resolveShowTemplateImage(template), "Show Template Image");
+          image.setHeight("50px");
+          image.setWidth("50px");
+          image.addClassName(LumoUtility.BorderRadius.SMALL);
+          return image;
+        })
         .setHeader("Art")
         .setFlexGrow(0)
         .setWidth("70px");
 
     // Name column
     templateGrid
-        .addComponentColumn(
-            template -> {
-              HorizontalLayout nameLayout = new HorizontalLayout();
-              nameLayout.setAlignItems(FlexComponent.Alignment.CENTER);
-              nameLayout.setSpacing(false);
-              nameLayout.setPadding(false);
-              if (!template.isActive()) {
-                Icon inactiveIcon = VaadinIcon.EYE_SLASH.create();
-                inactiveIcon.setColor("var(--lumo-disabled-text-color)");
-                inactiveIcon.getStyle().set("margin-right", "6px");
-                nameLayout.add(inactiveIcon);
-              }
-              nameLayout.add(new Span(template.getName()));
-              return nameLayout;
-            })
+        .addComponentColumn(template -> {
+          HorizontalLayout nameLayout = new HorizontalLayout();
+          nameLayout.setAlignItems(FlexComponent.Alignment.CENTER);
+          nameLayout.setSpacing(false);
+          nameLayout.setPadding(false);
+          if (!template.isActive()) {
+            Icon inactiveIcon = VaadinIcon.EYE_SLASH.create();
+            inactiveIcon.setColor("var(--lumo-disabled-text-color)");
+            inactiveIcon.getStyle().set("margin-right", "6px");
+            nameLayout.add(inactiveIcon);
+          }
+          nameLayout.add(new Span(template.getName()));
+          return nameLayout;
+        })
         .setHeader("Name")
         .setComparator(Comparator.comparing(ShowTemplate::getName))
         .setSortable(true)
@@ -265,14 +262,13 @@ public class ShowTemplateListView extends Main {
 
     // Description column (truncated)
     templateGrid
-        .addColumn(
-            template -> {
-              String description = template.getDescription();
-              if (description != null && description.length() > 50) {
-                return description.substring(0, 50) + "...";
-              }
-              return description != null ? description : "";
-            })
+        .addColumn(template -> {
+          String description = template.getDescription();
+          if (description != null && description.length() > 50) {
+            return description.substring(0, 50) + "...";
+          }
+          return description != null ? description : "";
+        })
         .setHeader("Description")
         .setFlexGrow(3);
 
@@ -286,40 +282,34 @@ public class ShowTemplateListView extends Main {
 
     // Gender Constraint column
     templateGrid
-        .addColumn(
-            template ->
-                template.getGenderConstraint() != null
-                    ? template.getGenderConstraint().name()
-                    : "Both")
+        .addColumn(template ->
+            template.getGenderConstraint() != null ? template.getGenderConstraint().name() : "Both")
         .setHeader("Gender Constraint")
         .setSortable(true)
         .setFlexGrow(1);
 
     // Commentary Team column
     templateGrid
-        .addColumn(
-            template ->
-                template.getCommentaryTeam() != null ? template.getCommentaryTeam().getName() : "")
+        .addColumn(template ->
+            template.getCommentaryTeam() != null ? template.getCommentaryTeam().getName() : "")
         .setHeader("Commentary Team")
         .setSortable(true)
         .setFlexGrow(1);
 
     // Recurrence column
     templateGrid
-        .addColumn(
-            template ->
-                template.getRecurrenceType() != null
-                    ? template.getRecurrenceType().name()
-                    : RecurrenceType.NONE.name())
+        .addColumn(template ->
+            template.getRecurrenceType() != null
+                ? template.getRecurrenceType().name()
+                : RecurrenceType.NONE.name())
         .setHeader("Recurrence")
         .setSortable(true)
         .setFlexGrow(1);
 
     // Duration column
     templateGrid
-        .addColumn(
-            template ->
-                template.getDurationDays() != null ? template.getDurationDays() + "d" : "1d")
+        .addColumn(template ->
+            template.getDurationDays() != null ? template.getDurationDays() + "d" : "1d")
         .setHeader("Duration")
         .setSortable(true)
         .setFlexGrow(0)
@@ -327,11 +317,10 @@ public class ShowTemplateListView extends Main {
 
     // Expected Matches column
     templateGrid
-        .addColumn(
-            template ->
-                template.getExpectedMatches() != null
-                    ? String.valueOf(template.getExpectedMatches())
-                    : "—")
+        .addColumn(template ->
+            template.getExpectedMatches() != null
+                ? String.valueOf(template.getExpectedMatches())
+                : "—")
         .setHeader("Matches")
         .setSortable(true)
         .setFlexGrow(0)
@@ -339,11 +328,10 @@ public class ShowTemplateListView extends Main {
 
     // Expected Promos column
     templateGrid
-        .addColumn(
-            template ->
-                template.getExpectedPromos() != null
-                    ? String.valueOf(template.getExpectedPromos())
-                    : "—")
+        .addColumn(template ->
+            template.getExpectedPromos() != null
+                ? String.valueOf(template.getExpectedPromos())
+                : "—")
         .setHeader("Promos")
         .setSortable(true)
         .setFlexGrow(0)
@@ -351,59 +339,56 @@ public class ShowTemplateListView extends Main {
 
     // Creation date column
     templateGrid
-        .addColumn(
-            template ->
-                template.getCreationDate() != null
-                    ? template.getCreationDate().toString().substring(0, 10)
-                    : "")
+        .addColumn(template ->
+            template.getCreationDate() != null
+                ? template.getCreationDate().toString().substring(0, 10)
+                : "")
         .setHeader("Created")
         .setSortable(true)
         .setFlexGrow(1);
 
     // Actions column
     templateGrid
-        .addComponentColumn(
-            template -> {
-              HorizontalLayout actions = new HorizontalLayout();
-              actions.setSpacing(true);
+        .addComponentColumn(template -> {
+          HorizontalLayout actions = new HorizontalLayout();
+          actions.setSpacing(true);
 
-              Button editBtn = new Button("Edit", new Icon(VaadinIcon.EDIT));
-              editBtn.addThemeVariants(ButtonVariant.LUMO_SMALL);
-              editBtn.addClickListener(e -> openEditDialog(template));
-              editBtn.setVisible(securityUtils.canEdit());
-              editBtn.setId("edit-btn-" + template.getId());
+          Button editBtn = new Button("Edit", new Icon(VaadinIcon.EDIT));
+          editBtn.addThemeVariants(ButtonVariant.LUMO_SMALL);
+          editBtn.addClickListener(e -> openEditDialog(template));
+          editBtn.setVisible(securityUtils.canEdit());
+          editBtn.setId("edit-btn-" + template.getId());
 
-              Icon toggleIcon =
-                  template.isActive() ? new Icon(VaadinIcon.EYE) : new Icon(VaadinIcon.EYE_SLASH);
-              toggleIcon.setColor(
-                  template.isActive()
-                      ? "var(--lumo-success-color)"
-                      : "var(--lumo-disabled-text-color)");
-              Button toggleBtn = new Button(toggleIcon);
-              toggleBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
-              toggleBtn.setTooltipText(template.isActive() ? "Deactivate" : "Activate");
-              toggleBtn.setAriaLabel(template.isActive() ? "Deactivate" : "Activate");
-              toggleBtn.setVisible(securityUtils.canEdit());
-              toggleBtn.addClickListener(
-                  e -> {
-                    showTemplateService.setActive(template.getId(), !template.isActive());
-                    refreshGrid();
-                  });
+          Icon toggleIcon =
+              template.isActive() ? new Icon(VaadinIcon.EYE) : new Icon(VaadinIcon.EYE_SLASH);
+          toggleIcon.setColor(
+              template.isActive()
+                  ? "var(--lumo-success-color)"
+                  : "var(--lumo-disabled-text-color)");
+          Button toggleBtn = new Button(toggleIcon);
+          toggleBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
+          toggleBtn.setTooltipText(template.isActive() ? "Deactivate" : "Activate");
+          toggleBtn.setAriaLabel(template.isActive() ? "Deactivate" : "Activate");
+          toggleBtn.setVisible(securityUtils.canEdit());
+          toggleBtn.addClickListener(e -> {
+            showTemplateService.setActive(template.getId(), !template.isActive());
+            refreshGrid();
+          });
 
-              Button generateArtBtn = new Button("Generate Art", new Icon(VaadinIcon.PICTURE));
-              generateArtBtn.addThemeVariants(ButtonVariant.LUMO_SMALL);
-              generateArtBtn.addClickListener(e -> openGenerateArtDialog(template));
-              generateArtBtn.setVisible(securityUtils.canEdit());
-              generateArtBtn.setId("generate-art-btn-" + template.getId());
+          Button generateArtBtn = new Button("Generate Art", new Icon(VaadinIcon.PICTURE));
+          generateArtBtn.addThemeVariants(ButtonVariant.LUMO_SMALL);
+          generateArtBtn.addClickListener(e -> openGenerateArtDialog(template));
+          generateArtBtn.setVisible(securityUtils.canEdit());
+          generateArtBtn.setId("generate-art-btn-" + template.getId());
 
-              Button deleteBtn = new Button("Delete", new Icon(VaadinIcon.TRASH));
-              deleteBtn.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_ERROR);
-              deleteBtn.addClickListener(e -> deleteTemplate(template));
-              deleteBtn.setVisible(securityUtils.canDelete());
+          Button deleteBtn = new Button("Delete", new Icon(VaadinIcon.TRASH));
+          deleteBtn.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_ERROR);
+          deleteBtn.addClickListener(e -> deleteTemplate(template));
+          deleteBtn.setVisible(securityUtils.canDelete());
 
-              actions.add(editBtn, toggleBtn, generateArtBtn, deleteBtn);
-              return actions;
-            })
+          actions.add(editBtn, toggleBtn, generateArtBtn, deleteBtn);
+          return actions;
+        })
         .setHeader("Actions")
         .setFlexGrow(0);
 
@@ -533,19 +518,18 @@ public class ShowTemplateListView extends Main {
 
     editWeekOfMonth = new ComboBox<>("Week of Month");
     editWeekOfMonth.setItems(1, 2, 3, 4, -1);
-    editWeekOfMonth.setItemLabelGenerator(
-        i -> {
-          if (i == -1) {
-            return "Last";
-          }
-          return switch (i) {
-            case 1 -> "First";
-            case 2 -> "Second";
-            case 3 -> "Third";
-            case 4 -> "Fourth";
-            default -> String.valueOf(i);
-          };
-        });
+    editWeekOfMonth.setItemLabelGenerator(i -> {
+      if (i == -1) {
+        return "Last";
+      }
+      return switch (i) {
+        case 1 -> "First";
+        case 2 -> "Second";
+        case 3 -> "Third";
+        case 4 -> "Fourth";
+        default -> String.valueOf(i);
+      };
+    });
     editWeekOfMonth.setWidthFull();
     editWeekOfMonth.setVisible(false);
 
@@ -557,30 +541,26 @@ public class ShowTemplateListView extends Main {
 
     editGenderConstraint = new ComboBox<>("Gender Constraint");
     editGenderConstraint.setItems(Gender.values());
-    editGenderConstraint.setItemLabelGenerator(
-        g -> {
-          if (g == null) {
-            return "Both";
-          }
-          return g.name();
-        });
+    editGenderConstraint.setItemLabelGenerator(g -> {
+      if (g == null) {
+        return "Both";
+      }
+      return g.name();
+    });
     editGenderConstraint.setPlaceholder("Both (No constraint)");
     editGenderConstraint.setClearButtonVisible(true);
     editGenderConstraint.setWidthFull();
 
-    editRecurrenceType.addValueChangeListener(
-        e -> {
-          RecurrenceType type = e.getValue();
-          editDayOfWeek.setVisible(
-              type == RecurrenceType.WEEKLY
-                  || type == RecurrenceType.MONTHLY
-                  || type == RecurrenceType.ANNUAL);
-          editDayOfMonth.setVisible(
-              type == RecurrenceType.MONTHLY || type == RecurrenceType.ANNUAL);
-          editWeekOfMonth.setVisible(
-              type == RecurrenceType.MONTHLY || type == RecurrenceType.ANNUAL);
-          editMonth.setVisible(type == RecurrenceType.ANNUAL);
-        });
+    editRecurrenceType.addValueChangeListener(e -> {
+      RecurrenceType type = e.getValue();
+      editDayOfWeek.setVisible(
+          type == RecurrenceType.WEEKLY
+              || type == RecurrenceType.MONTHLY
+              || type == RecurrenceType.ANNUAL);
+      editDayOfMonth.setVisible(type == RecurrenceType.MONTHLY || type == RecurrenceType.ANNUAL);
+      editWeekOfMonth.setVisible(type == RecurrenceType.MONTHLY || type == RecurrenceType.ANNUAL);
+      editMonth.setVisible(type == RecurrenceType.ANNUAL);
+    });
 
     // ── Template segment assignments (ATW-0331): per-row type?/rule? + mode ──
     dialogAssignments = new ArrayList<>();
@@ -594,11 +574,10 @@ public class ShowTemplateListView extends Main {
         .setHeader("Segment Rule")
         .setAutoWidth(true);
     assignmentGrid
-        .addColumn(
-            a ->
-                a.getTournament() != null
-                    ? a.getTournament().getName()
-                    : a.hasTournamentSpec() ? a.getSpecName() + " (spec)" : "—")
+        .addColumn(a ->
+            a.getTournament() != null
+                ? a.getTournament().getName()
+                : a.hasTournamentSpec() ? a.getSpecName() + " (spec)" : "—")
         .setHeader("Tournament")
         .setAutoWidth(true);
     assignmentGrid.addColumn(a -> a.getMode().name()).setHeader("Mode").setAutoWidth(true);
@@ -607,17 +586,15 @@ public class ShowTemplateListView extends Main {
             a -> a.getContenderTitle() != null ? "#1 → " + a.getContenderTitle().getName() : "—")
         .setHeader("Contender")
         .setAutoWidth(true);
-    assignmentGrid.addComponentColumn(
-        row -> {
-          Button remove = new Button(new Icon(VaadinIcon.TRASH));
-          remove.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE, ButtonVariant.LUMO_ERROR);
-          remove.addClickListener(
-              e -> {
-                dialogAssignments.remove(row);
-                assignmentGrid.getListDataView().refreshAll();
-              });
-          return remove;
-        });
+    assignmentGrid.addComponentColumn(row -> {
+      Button remove = new Button(new Icon(VaadinIcon.TRASH));
+      remove.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE, ButtonVariant.LUMO_ERROR);
+      remove.addClickListener(e -> {
+        dialogAssignments.remove(row);
+        assignmentGrid.getListDataView().refreshAll();
+      });
+      return remove;
+    });
     assignmentGrid.setWidthFull();
     assignmentGrid.setHeight("150px");
     assignmentGrid.setItems(dialogAssignments);
@@ -749,12 +726,11 @@ public class ShowTemplateListView extends Main {
 
     Button generateArtDialogBtn = new Button("Generate Art", new Icon(VaadinIcon.PICTURE));
     generateArtDialogBtn.addThemeVariants(ButtonVariant.LUMO_CONTRAST);
-    generateArtDialogBtn.addClickListener(
-        e -> {
-          if (editingTemplate != null) {
-            openGenerateArtDialog(editingTemplate);
-          }
-        });
+    generateArtDialogBtn.addClickListener(e -> {
+      if (editingTemplate != null) {
+        openGenerateArtDialog(editingTemplate);
+      }
+    });
     generateArtDialogBtn.setVisible(securityUtils.canEdit());
 
     Button cancelBtn = new Button("Cancel", e -> editDialog.close());
@@ -824,43 +800,40 @@ public class ShowTemplateListView extends Main {
         .bind(ShowTemplate::getRecurrenceType, ShowTemplate::setRecurrenceType);
     binder
         .forField(editDayOfWeek)
-        .withValidator(
-            (value, context) -> {
-              RecurrenceType type = editRecurrenceType.getValue();
-              if (type == RecurrenceType.WEEKLY && value == null) {
-                return ValidationResult.error("Day of Week is required for weekly recurrence");
-              }
-              if ((type == RecurrenceType.MONTHLY || type == RecurrenceType.ANNUAL)
-                  && editDayOfMonth.getValue() == null
-                  && value == null) {
-                return ValidationResult.error("Either Day of Month or Day of Week is required");
-              }
-              return ValidationResult.ok();
-            })
+        .withValidator((value, context) -> {
+          RecurrenceType type = editRecurrenceType.getValue();
+          if (type == RecurrenceType.WEEKLY && value == null) {
+            return ValidationResult.error("Day of Week is required for weekly recurrence");
+          }
+          if ((type == RecurrenceType.MONTHLY || type == RecurrenceType.ANNUAL)
+              && editDayOfMonth.getValue() == null
+              && value == null) {
+            return ValidationResult.error("Either Day of Month or Day of Week is required");
+          }
+          return ValidationResult.ok();
+        })
         .bind(ShowTemplate::getDayOfWeek, ShowTemplate::setDayOfWeek);
     binder.forField(editDayOfMonth).bind(ShowTemplate::getDayOfMonth, ShowTemplate::setDayOfMonth);
     binder
         .forField(editWeekOfMonth)
-        .withValidator(
-            (value, context) -> {
-              RecurrenceType type = editRecurrenceType.getValue();
-              if ((type == RecurrenceType.MONTHLY || type == RecurrenceType.ANNUAL)
-                  && editDayOfWeek.getValue() != null
-                  && value == null) {
-                return ValidationResult.error("Week of Month is required when using Day of Week");
-              }
-              return ValidationResult.ok();
-            })
+        .withValidator((value, context) -> {
+          RecurrenceType type = editRecurrenceType.getValue();
+          if ((type == RecurrenceType.MONTHLY || type == RecurrenceType.ANNUAL)
+              && editDayOfWeek.getValue() != null
+              && value == null) {
+            return ValidationResult.error("Week of Month is required when using Day of Week");
+          }
+          return ValidationResult.ok();
+        })
         .bind(ShowTemplate::getWeekOfMonth, ShowTemplate::setWeekOfMonth);
     binder
         .forField(editMonth)
-        .withValidator(
-            (value, context) -> {
-              if (editRecurrenceType.getValue() == RecurrenceType.ANNUAL && value == null) {
-                return ValidationResult.error("Month is required for annual recurrence");
-              }
-              return ValidationResult.ok();
-            })
+        .withValidator((value, context) -> {
+          if (editRecurrenceType.getValue() == RecurrenceType.ANNUAL && value == null) {
+            return ValidationResult.error("Month is required for annual recurrence");
+          }
+          return ValidationResult.ok();
+        })
         .bind(ShowTemplate::getMonth, ShowTemplate::setMonth);
   }
 
@@ -1002,26 +975,24 @@ public class ShowTemplateListView extends Main {
     dialogAssignments = new ArrayList<>();
     showTemplateService
         .getTemplateWithAssignments(template.getId())
-        .ifPresent(
-            fetched ->
-                fetched
-                    .getSegmentAssignments()
-                    .forEach(
-                        a -> {
-                          ShowTemplateSegmentAssignment copy = new ShowTemplateSegmentAssignment();
-                          copy.setSegmentType(a.getSegmentType());
-                          copy.setSegmentRule(a.getSegmentRule());
-                          copy.setTournament(a.getTournament());
-                          copy.setSpecName(a.getSpecName());
-                          copy.setSpecFormatId(a.getSpecFormatId());
-                          copy.setSpecEntrantCount(a.getSpecEntrantCount());
-                          copy.setSpecFinalRule(a.getSpecFinalRule());
-                          copy.setSpecTitle(a.getSpecTitle());
-                          copy.getSpecAllowedRules().addAll(a.getSpecAllowedRules());
-                          copy.setContenderTitle(a.getContenderTitle());
-                          copy.setMode(a.getMode());
-                          dialogAssignments.add(copy);
-                        }));
+        .ifPresent(fetched ->
+            fetched
+                .getSegmentAssignments()
+                .forEach(a -> {
+                  ShowTemplateSegmentAssignment copy = new ShowTemplateSegmentAssignment();
+                  copy.setSegmentType(a.getSegmentType());
+                  copy.setSegmentRule(a.getSegmentRule());
+                  copy.setTournament(a.getTournament());
+                  copy.setSpecName(a.getSpecName());
+                  copy.setSpecFormatId(a.getSpecFormatId());
+                  copy.setSpecEntrantCount(a.getSpecEntrantCount());
+                  copy.setSpecFinalRule(a.getSpecFinalRule());
+                  copy.setSpecTitle(a.getSpecTitle());
+                  copy.getSpecAllowedRules().addAll(a.getSpecAllowedRules());
+                  copy.setContenderTitle(a.getContenderTitle());
+                  copy.setMode(a.getMode());
+                  dialogAssignments.add(copy);
+                }));
     // Rebind: dialogAssignments was reassigned to a fresh list above.
     assignmentGrid.setItems(dialogAssignments);
     editDialog.setHeaderTitle("Edit Show Template");
@@ -1216,19 +1187,17 @@ public class ShowTemplateListView extends Main {
     if (nameFilterValue != null && !nameFilterValue.trim().isEmpty()) {
       templates =
           templates.stream()
-              .filter(
-                  template ->
-                      template.getName().toLowerCase().contains(nameFilterValue.toLowerCase()))
+              .filter(template ->
+                  template.getName().toLowerCase().contains(nameFilterValue.toLowerCase()))
               .toList();
     }
 
     if (showTypeFilterValue != null) {
       templates =
           templates.stream()
-              .filter(
-                  template ->
-                      template.getShowType() != null
-                          && template.getShowType().getId().equals(showTypeFilterValue.getId()))
+              .filter(template ->
+                  template.getShowType() != null
+                      && template.getShowType().getId().equals(showTypeFilterValue.getId()))
               .toList();
     }
 

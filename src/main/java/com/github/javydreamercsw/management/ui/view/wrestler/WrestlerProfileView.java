@@ -277,11 +277,10 @@ public class WrestlerProfileView extends Main implements BeforeEnterObserver {
     seasonFilter.setItems(seasons);
     seasonFilter.setItemLabelGenerator(Season::getName);
     seasonFilter.setPlaceholder("Select a season");
-    seasonFilter.addValueChangeListener(
-        event -> {
-          selectedSeason = event.getValue();
-          updateMatchAndFeudHistory();
-        });
+    seasonFilter.addValueChangeListener(event -> {
+      selectedSeason = event.getValue();
+      updateMatchAndFeudHistory();
+    });
     if (!seasons.isEmpty()) {
       seasonFilter.setValue(seasons.getLast()); // Default to latest season
     }
@@ -302,31 +301,25 @@ public class WrestlerProfileView extends Main implements BeforeEnterObserver {
     recentMatchesGrid.addColumn(segment -> segment.getShow().getName()).setHeader("Show");
     recentMatchesGrid.addColumn(segment -> segment.getSegmentType().getName()).setHeader("Type");
     recentMatchesGrid
-        .addColumn(
-            segment ->
-                segment.getSegmentRules().stream()
-                    .map(SegmentRule::getName)
-                    .collect(Collectors.joining(", ")))
+        .addColumn(segment ->
+            segment.getSegmentRules().stream()
+                .map(SegmentRule::getName)
+                .collect(Collectors.joining(", ")))
         .setHeader("Rules");
     recentMatchesGrid
-        .addColumn(
-            segment ->
-                segment.getWrestlers().stream()
-                    .map(Wrestler::getName)
-                    .collect(Collectors.joining(", ")))
+        .addColumn(segment ->
+            segment.getWrestlers().stream()
+                .map(Wrestler::getName)
+                .collect(Collectors.joining(", ")))
         .setHeader("Participants");
     recentMatchesGrid.addColumn(Segment::getSummary).setHeader("Summary");
     recentMatchesGrid
-        .addColumn(
-            segment ->
-                segment.getWinners().stream()
-                    .map(Wrestler::getName)
-                    .collect(Collectors.joining(", ")))
+        .addColumn(segment ->
+            segment.getWinners().stream().map(Wrestler::getName).collect(Collectors.joining(", ")))
         .setHeader("Winners");
     recentMatchesGrid
-        .addColumn(
-            segment ->
-                segment.getTitles().stream().map(Title::getName).collect(Collectors.joining(", ")))
+        .addColumn(segment ->
+            segment.getTitles().stream().map(Title::getName).collect(Collectors.joining(", ")))
         .setHeader("Championships");
 
     add(heroSection, secondaryInfoAccordion);
@@ -444,12 +437,11 @@ public class WrestlerProfileView extends Main implements BeforeEnterObserver {
 
       universeContextService
           .getCurrentUniverse()
-          .ifPresent(
-              universe -> {
-                WrestlerAlignment alignment =
-                    alignmentService.getOrCreateUniverseAlignment(wrestler, universe);
-                statsLayout.add(new AlignmentTrackComponent(alignment, false));
-              });
+          .ifPresent(universe -> {
+            WrestlerAlignment alignment =
+                alignmentService.getOrCreateUniverseAlignment(wrestler, universe);
+            statsLayout.add(new AlignmentTrackComponent(alignment, false));
+          });
 
       // Status Cards
       statusesLayout.removeAll();
@@ -469,42 +461,39 @@ public class WrestlerProfileView extends Main implements BeforeEnterObserver {
       } else {
         wrestler
             .getStatuses()
-            .forEach(
-                status -> {
-                  VerticalLayout card = new VerticalLayout();
-                  card.setSpacing(false);
-                  card.setPadding(true);
-                  card.addClassNames(
-                      LumoUtility.Background.CONTRAST_5,
-                      LumoUtility.BorderRadius.MEDIUM,
-                      LumoUtility.Margin.Bottom.SMALL);
+            .forEach(status -> {
+              VerticalLayout card = new VerticalLayout();
+              card.setSpacing(false);
+              card.setPadding(true);
+              card.addClassNames(
+                  LumoUtility.Background.CONTRAST_5,
+                  LumoUtility.BorderRadius.MEDIUM,
+                  LumoUtility.Margin.Bottom.SMALL);
 
-                  String nameText =
-                      status.getLevel() == 1
-                          ? status.getStatusCard().getLevel1Name()
-                          : status.getStatusCard().getLevel2Name();
-                  H4 cardName = new H4(nameText + " (Level " + status.getLevel() + ")");
-                  cardName.addClassNames(
-                      LumoUtility.Margin.NONE,
-                      status.getStatusCard().isPositive()
-                          ? LumoUtility.TextColor.SUCCESS
-                          : LumoUtility.TextColor.ERROR);
+              String nameText =
+                  status.getLevel() == 1
+                      ? status.getStatusCard().getLevel1Name()
+                      : status.getStatusCard().getLevel2Name();
+              H4 cardName = new H4(nameText + " (Level " + status.getLevel() + ")");
+              cardName.addClassNames(
+                  LumoUtility.Margin.NONE,
+                  status.getStatusCard().isPositive()
+                      ? LumoUtility.TextColor.SUCCESS
+                      : LumoUtility.TextColor.ERROR);
 
-                  Paragraph desc = new Paragraph(status.getStatusCard().getDescription());
-                  desc.addClassNames(
-                      LumoUtility.FontSize.SMALL, LumoUtility.Margin.Vertical.XSMALL);
+              Paragraph desc = new Paragraph(status.getStatusCard().getDescription());
+              desc.addClassNames(LumoUtility.FontSize.SMALL, LumoUtility.Margin.Vertical.XSMALL);
 
-                  String effect =
-                      status.getLevel() == 1
-                          ? status.getStatusCard().getLevel1Effect()
-                          : status.getStatusCard().getLevel2Effect();
-                  Span effectSpan = new Span("Effect: " + (effect != null ? effect : "None"));
-                  effectSpan.addClassNames(
-                      LumoUtility.FontSize.XSMALL, LumoUtility.FontWeight.BOLD);
+              String effect =
+                  status.getLevel() == 1
+                      ? status.getStatusCard().getLevel1Effect()
+                      : status.getStatusCard().getLevel2Effect();
+              Span effectSpan = new Span("Effect: " + (effect != null ? effect : "None"));
+              effectSpan.addClassNames(LumoUtility.FontSize.XSMALL, LumoUtility.FontWeight.BOLD);
 
-                  card.add(cardName, desc, effectSpan);
-                  statusesLayout.add(card);
-                });
+              card.add(cardName, desc, effectSpan);
+              statusesLayout.add(card);
+            });
       }
 
       // Populate biography
@@ -531,18 +520,17 @@ public class WrestlerProfileView extends Main implements BeforeEnterObserver {
       if (relationships.isEmpty()) {
         relationshipsContainer.add(new Paragraph("No active social relationships."));
       } else {
-        relationships.forEach(
-            rel -> {
-              Wrestler partner = rel.getPartner(wrestler);
-              String text =
-                  "%s: %s (Level: %d%s)"
-                      .formatted(
-                          rel.getType().getDisplayName(),
-                          partner.getName(),
-                          rel.getLevel(),
-                          rel.getIsStoryline() ? ", Storyline" : "");
-              relationshipsContainer.add(new Paragraph(text));
-            });
+        relationships.forEach(rel -> {
+          Wrestler partner = rel.getPartner(wrestler);
+          String text =
+              "%s: %s (Level: %d%s)"
+                  .formatted(
+                      rel.getType().getDisplayName(),
+                      partner.getName(),
+                      rel.getLevel(),
+                      rel.getIsStoryline() ? ", Storyline" : "");
+          relationshipsContainer.add(new Paragraph(text));
+        });
       }
 
       // Career Highlights
@@ -578,26 +566,24 @@ public class WrestlerProfileView extends Main implements BeforeEnterObserver {
       if (securityUtils.isAdmin() || securityUtils.isBooker()) {
         Button resetWearAndTearButton = new Button("Reset Wear & Tear");
         resetWearAndTearButton.addThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_SMALL);
-        resetWearAndTearButton.addClickListener(
-            e -> {
-              ConfirmDialog confirmDialog = new ConfirmDialog();
-              confirmDialog.setHeader("Reset Wear & Tear");
-              confirmDialog.setText(
-                  "Reset "
-                      + wrestler.getName()
-                      + "'s Wear & Tear to 100%? All accumulated damage will be erased. This"
-                      + " cannot be undone.");
-              confirmDialog.setCancelable(true);
-              confirmDialog.setConfirmText("Reset");
-              confirmDialog.setConfirmButtonTheme("error primary");
-              confirmDialog.addConfirmListener(
-                  ev -> {
-                    wrestlerService.resetWearAndTear(wrestler.getId(), universeId);
-                    updateView();
-                    Notification.show("Wear & Tear reset to 100%!");
-                  });
-              confirmDialog.open();
-            });
+        resetWearAndTearButton.addClickListener(e -> {
+          ConfirmDialog confirmDialog = new ConfirmDialog();
+          confirmDialog.setHeader("Reset Wear & Tear");
+          confirmDialog.setText(
+              "Reset "
+                  + wrestler.getName()
+                  + "'s Wear & Tear to 100%? All accumulated damage will be erased. This"
+                  + " cannot be undone.");
+          confirmDialog.setCancelable(true);
+          confirmDialog.setConfirmText("Reset");
+          confirmDialog.setConfirmButtonTheme("error primary");
+          confirmDialog.addConfirmListener(ev -> {
+            wrestlerService.resetWearAndTear(wrestler.getId(), universeId);
+            updateView();
+            Notification.show("Wear & Tear reset to 100%!");
+          });
+          confirmDialog.open();
+        });
         injuriesLayout.add(resetWearAndTearButton);
       }
 
@@ -700,39 +686,33 @@ public class WrestlerProfileView extends Main implements BeforeEnterObserver {
       content.add(new H4("Active Statuses — remove one at a time without closing"));
       wrestler
           .getStatuses()
-          .forEach(
-              status -> {
-                HorizontalLayout row = new HorizontalLayout();
-                row.setAlignItems(Alignment.CENTER);
-                row.setWidthFull();
-                Span statusName =
-                    new Span(
-                        (status.getLevel() == 1
-                                ? status.getStatusCard().getLevel1Name()
-                                : status.getStatusCard().getLevel2Name())
-                            + " (L"
-                            + status.getLevel()
-                            + ")");
-                Button removeBtn = new Button("Remove", VaadinIcon.TRASH.create());
-                removeBtn.addThemeVariants(
-                    ButtonVariant.LUMO_ERROR,
-                    ButtonVariant.LUMO_TERTIARY,
-                    ButtonVariant.LUMO_SMALL);
-                removeBtn.setAriaLabel(
-                    "Remove " + status.getStatusCard().getLevel1Name() + " status");
-                removeBtn.addClickListener(
-                    event -> {
-                      wrestlerStatusService.removeStatus(
-                          wrestler.getId(), status.getStatusCard().getKey());
-                      updateView();
-                      Notification.show("Status removed.");
-                      content.removeAll();
-                      buildStatusDialogContent(content);
-                    });
-                row.add(statusName, removeBtn);
-                row.setFlexGrow(1, statusName);
-                content.add(row);
-              });
+          .forEach(status -> {
+            HorizontalLayout row = new HorizontalLayout();
+            row.setAlignItems(Alignment.CENTER);
+            row.setWidthFull();
+            Span statusName =
+                new Span(
+                    (status.getLevel() == 1
+                            ? status.getStatusCard().getLevel1Name()
+                            : status.getStatusCard().getLevel2Name())
+                        + " (L"
+                        + status.getLevel()
+                        + ")");
+            Button removeBtn = new Button("Remove", VaadinIcon.TRASH.create());
+            removeBtn.addThemeVariants(
+                ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_SMALL);
+            removeBtn.setAriaLabel("Remove " + status.getStatusCard().getLevel1Name() + " status");
+            removeBtn.addClickListener(event -> {
+              wrestlerStatusService.removeStatus(wrestler.getId(), status.getStatusCard().getKey());
+              updateView();
+              Notification.show("Status removed.");
+              content.removeAll();
+              buildStatusDialogContent(content);
+            });
+            row.add(statusName, removeBtn);
+            row.setFlexGrow(1, statusName);
+            content.add(row);
+          });
     }
   }
 
@@ -771,27 +751,24 @@ public class WrestlerProfileView extends Main implements BeforeEnterObserver {
     List<Rivalry> rivalries = rivalryService.getRivalriesForWrestler(wrestler.getId());
 
     List<FeudHistoryItem> feudHistoryItems = new ArrayList<>();
-    multiWrestlerFeuds.forEach(
-        feud ->
-            feudHistoryItems.add(new FeudHistoryItem("Feud: " + feud.getName(), feud.getHeat())));
-    rivalries.forEach(
-        rivalry ->
-            feudHistoryItems.add(
-                new FeudHistoryItem(
-                    "Rivalry with "
-                        + (rivalry.getWrestler1().equals(wrestler)
-                            ? rivalry.getWrestler2().getName()
-                            : rivalry.getWrestler1().getName()),
-                    rivalry.getHeat())));
+    multiWrestlerFeuds.forEach(feud ->
+        feudHistoryItems.add(new FeudHistoryItem("Feud: " + feud.getName(), feud.getHeat())));
+    rivalries.forEach(rivalry ->
+        feudHistoryItems.add(
+            new FeudHistoryItem(
+                "Rivalry with "
+                    + (rivalry.getWrestler1().equals(wrestler)
+                        ? rivalry.getWrestler2().getName()
+                        : rivalry.getWrestler1().getName()),
+                rivalry.getHeat())));
 
     if (feudHistoryItems.isEmpty()) {
       feudHistoryLayout.add(new Paragraph("No active feuds or rivalries found."));
     } else {
       feudHistoryItems.sort(Comparator.comparingInt(FeudHistoryItem::heat).reversed());
-      feudHistoryItems.forEach(
-          item ->
-              feudHistoryLayout.add(
-                  new Paragraph("%s (Heat: %d)".formatted(item.name(), item.heat()))));
+      feudHistoryItems.forEach(item ->
+          feudHistoryLayout.add(
+              new Paragraph("%s (Heat: %d)".formatted(item.name(), item.heat()))));
     }
   }
 }

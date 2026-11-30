@@ -306,22 +306,21 @@ class RetroactiveNpcInjuryRecoveryMigrationTest {
   private void allDiceShow(int face) {
     lenient()
         .when(migration.recoveryDiceBag(ArgumentMatchers.anyInt()))
-        .thenAnswer(
-            invocation -> {
-              int diceCount = invocation.getArgument(0);
-              int[] dice = new int[Math.max(1, diceCount)];
-              Arrays.fill(dice, face);
-              // DiceBag uses random.nextInt(6)+1; a stub Random always yielding face-1
-              // produces exactly that face on every die.
-              return new DiceBag(
-                  new Random() {
-                    @Override
-                    public int nextInt(int bound) {
-                      return face - 1;
-                    }
-                  },
-                  dice);
-            });
+        .thenAnswer(invocation -> {
+          int diceCount = invocation.getArgument(0);
+          int[] dice = new int[Math.max(1, diceCount)];
+          Arrays.fill(dice, face);
+          // DiceBag uses random.nextInt(6)+1; a stub Random always yielding face-1
+          // produces exactly that face on every die.
+          return new DiceBag(
+              new Random() {
+                @Override
+                public int nextInt(int bound) {
+                  return face - 1;
+                }
+              },
+              dice);
+        });
   }
 
   /** A show with the given id, date, and the shared universe. */

@@ -209,26 +209,24 @@ class WrestlerServiceTest {
 
     lenient()
         .when(wrestlerStateRepository.findByWrestlerIsPlayerTrueAndUniverseId(anyLong()))
-        .thenAnswer(
-            invocation -> {
-              Long universeId = invocation.getArgument(0);
-              return wrestlerStates.stream()
-                  .filter(s -> s.getUniverse().getId().equals(universeId) || universeId == 1L)
-                  .filter(s -> s.getWrestler().getIsPlayer())
-                  .toList();
-            });
+        .thenAnswer(invocation -> {
+          Long universeId = invocation.getArgument(0);
+          return wrestlerStates.stream()
+              .filter(s -> s.getUniverse().getId().equals(universeId) || universeId == 1L)
+              .filter(s -> s.getWrestler().getIsPlayer())
+              .toList();
+        });
 
     lenient()
         .when(wrestlerStateRepository.findByUniverseIdAndTier(anyLong(), any(WrestlerTier.class)))
-        .thenAnswer(
-            invocation -> {
-              Long universeId = invocation.getArgument(0);
-              WrestlerTier tier = invocation.getArgument(1);
-              return wrestlerStates.stream()
-                  .filter(s -> s.getUniverse().getId().equals(universeId) || universeId == 1L)
-                  .filter(s -> s.getTier() == tier)
-                  .toList();
-            });
+        .thenAnswer(invocation -> {
+          Long universeId = invocation.getArgument(0);
+          WrestlerTier tier = invocation.getArgument(1);
+          return wrestlerStates.stream()
+              .filter(s -> s.getUniverse().getId().equals(universeId) || universeId == 1L)
+              .filter(s -> s.getTier() == tier)
+              .toList();
+        });
   }
 
   private void createAndAddWrestler(
@@ -490,13 +488,12 @@ class WrestlerServiceTest {
     when(wrestlerRepository.findAll()).thenReturn(wrestlers);
     // Stub getOrCreateState logic (which uses findByWrestlerIdAndUniverseId)
     when(wrestlerStateRepository.findByWrestlerIdAndUniverseId(anyLong(), eq(1L)))
-        .thenAnswer(
-            invocation -> {
-              Long id = invocation.getArgument(0);
-              WrestlerState s = new WrestlerState();
-              s.setTier(id <= 2 ? WrestlerTier.MAIN_EVENTER : WrestlerTier.ROOKIE);
-              return Optional.of(s);
-            });
+        .thenAnswer(invocation -> {
+          Long id = invocation.getArgument(0);
+          WrestlerState s = new WrestlerState();
+          s.setTier(id <= 2 ? WrestlerTier.MAIN_EVENTER : WrestlerTier.ROOKIE);
+          return Optional.of(s);
+        });
 
     // When
     List<Wrestler> result = wrestlerService.getWrestlersByTier(WrestlerTier.MAIN_EVENTER, 1L);

@@ -102,12 +102,11 @@ class SegmentRuleSyncTest {
             anyString(),
             any(),
             anyBoolean()))
-        .thenAnswer(
-            inv -> {
-              SegmentRule sr = rule(inv.getArgument(0), inv.getArgument(1));
-              saved.add(sr);
-              return sr;
-            });
+        .thenAnswer(inv -> {
+          SegmentRule sr = rule(inv.getArgument(0), inv.getArgument(1));
+          saved.add(sr);
+          return sr;
+        });
 
     sync.sync();
 
@@ -149,11 +148,10 @@ class SegmentRuleSyncTest {
             anyString(),
             any(),
             anyBoolean()))
-        .thenAnswer(
-            inv -> {
-              SegmentRule sr = rule(inv.getArgument(0), inv.getArgument(1));
-              return sr;
-            });
+        .thenAnswer(inv -> {
+          SegmentRule sr = rule(inv.getArgument(0), inv.getArgument(1));
+          return sr;
+        });
 
     verifySync.sync();
 
@@ -227,17 +225,15 @@ class SegmentRuleSyncTest {
             anyString(),
             any(),
             anyBoolean()))
-        .thenAnswer(
-            inv -> {
-              SegmentRule sr = rule(inv.getArgument(0), inv.getArgument(1));
-              return sr;
-            });
+        .thenAnswer(inv -> {
+          SegmentRule sr = rule(inv.getArgument(0), inv.getArgument(1));
+          return sr;
+        });
     when(segmentRuleService.saveRule(any()))
-        .thenAnswer(
-            inv -> {
-              persisted.add(inv.getArgument(0));
-              return inv.getArgument(0);
-            });
+        .thenAnswer(inv -> {
+          persisted.add(inv.getArgument(0));
+          return inv.getArgument(0);
+        });
 
     verifySync.sync();
 
@@ -263,17 +259,15 @@ class SegmentRuleSyncTest {
             anyString(),
             any(),
             anyBoolean()))
-        .thenAnswer(
-            inv -> {
-              SegmentRule sr = rule(inv.getArgument(0), inv.getArgument(1));
-              return sr;
-            });
+        .thenAnswer(inv -> {
+          SegmentRule sr = rule(inv.getArgument(0), inv.getArgument(1));
+          return sr;
+        });
     when(segmentRuleService.saveRule(any()))
-        .thenAnswer(
-            inv -> {
-              persisted.add(inv.getArgument(0));
-              return inv.getArgument(0);
-            });
+        .thenAnswer(inv -> {
+          persisted.add(inv.getArgument(0));
+          return inv.getArgument(0);
+        });
 
     sync.sync();
 
@@ -333,19 +327,18 @@ class SegmentRuleSyncTest {
             anyString(),
             any(),
             anyBoolean()))
-        .thenAnswer(
-            inv -> {
-              // Write-through on the SAME row the detection pass reads (mirrors the service's
-              // findByName + save semantics) so tier-1 writes are observable on the fixture rows.
-              String name = inv.getArgument(0);
-              SegmentRule target = "Normal".equals(name) ? tier1row : tier2row;
-              target.setDescription(inv.getArgument(1));
-              target.setIntensityRating(inv.getArgument(2));
-              target.setNoDq(inv.getArgument(3));
-              target.setBumpAddition(inv.getArgument(4));
-              target.setExpansionCode(inv.getArgument(5));
-              return target;
-            });
+        .thenAnswer(inv -> {
+          // Write-through on the SAME row the detection pass reads (mirrors the service's
+          // findByName + save semantics) so tier-1 writes are observable on the fixture rows.
+          String name = inv.getArgument(0);
+          SegmentRule target = "Normal".equals(name) ? tier1row : tier2row;
+          target.setDescription(inv.getArgument(1));
+          target.setIntensityRating(inv.getArgument(2));
+          target.setNoDq(inv.getArgument(3));
+          target.setBumpAddition(inv.getArgument(4));
+          target.setExpansionCode(inv.getArgument(5));
+          return target;
+        });
 
     Set<String> parkedCoordinates = new HashSet<>();
     Mockito.doAnswer(

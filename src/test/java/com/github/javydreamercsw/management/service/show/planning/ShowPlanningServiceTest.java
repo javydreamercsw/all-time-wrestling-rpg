@@ -1833,11 +1833,10 @@ class ShowPlanningServiceTest {
         .when(contenderSelectionService)
         .contendersMissingRankingCriteria(any(), any());
     when(contenderSelectionService.contendersMissingRankingCriteria(eq(title), any()))
-        .thenAnswer(
-            inv -> {
-              List<Wrestler> participants = inv.getArgument(1);
-              return participants; // everyone fails
-            });
+        .thenAnswer(inv -> {
+          List<Wrestler> participants = inv.getArgument(1);
+          return participants; // everyone fails
+        });
 
     ProposedSegment bad = new ProposedSegment();
     bad.setType("One on One");
@@ -2262,14 +2261,13 @@ class ShowPlanningServiceTest {
     assertEquals(2, saved.getParticipants().size());
     saved
         .getParticipants()
-        .forEach(
-            p -> {
-              if ("Wrestler A".equals(p.getWrestler().getName())) {
-                assertEquals(1, p.getTeamNumber(), "Wrestler A must be on team 1");
-              } else if ("Wrestler B".equals(p.getWrestler().getName())) {
-                assertEquals(2, p.getTeamNumber(), "Wrestler B must be on team 2");
-              }
-            });
+        .forEach(p -> {
+          if ("Wrestler A".equals(p.getWrestler().getName())) {
+            assertEquals(1, p.getTeamNumber(), "Wrestler A must be on team 1");
+          } else if ("Wrestler B".equals(p.getWrestler().getName())) {
+            assertEquals(2, p.getTeamNumber(), "Wrestler B must be on team 2");
+          }
+        });
   }
 
   @Test

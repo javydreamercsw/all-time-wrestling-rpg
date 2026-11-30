@@ -111,9 +111,8 @@ class ChampionDefeatedInboxListenerTest {
         .when(inboxService)
         .createInboxItem(any(), any(), any(), any(), any(), any());
 
-    Assertions.assertDoesNotThrow(
-        () ->
-            listener.onApplicationEvent(new ChampionDefeatedEvent(this, title, champion, winner)));
+    Assertions.assertDoesNotThrow(() ->
+        listener.onApplicationEvent(new ChampionDefeatedEvent(this, title, champion, winner)));
     verify(inboxService, Mockito.never()).save(any());
   }
 }

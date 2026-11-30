@@ -157,14 +157,13 @@ public class InboxView extends VerticalLayout {
     if (securityUtils.isPlayer() && !securityUtils.isAdmin() && !securityUtils.isBooker()) {
       securityUtils
           .getAuthenticatedUser()
-          .ifPresent(
-              user -> {
-                Wrestler wrestler = user.getWrestler();
-                if (wrestler != null) {
-                  targetFilter.setValue(Set.of(wrestler));
-                  targetFilter.setReadOnly(true);
-                }
-              });
+          .ifPresent(user -> {
+            Wrestler wrestler = user.getWrestler();
+            if (wrestler != null) {
+              targetFilter.setValue(Set.of(wrestler));
+              targetFilter.setReadOnly(true);
+            }
+          });
     }
   }
 
@@ -175,17 +174,14 @@ public class InboxView extends VerticalLayout {
         securityUtils.getAuthenticatedUser().map(u -> u.getAccount().getId()).orElse(null);
     gridRefreshRunner = new DebouncedUiRunner(attachEvent.getUI(), () -> inboxRefreshDebounceMs);
     inboxUpdateRegistration =
-        inboxUpdateBroadcaster.register(
-            event -> {
-              getUI()
-                  .filter(UI::isAttached)
-                  .ifPresent(
-                      ui ->
-                          gridRefreshRunner.schedule(
-                              () -> {
-                                refreshGridPreservingSelection();
-                              }));
-            });
+        inboxUpdateBroadcaster.register(event -> {
+          getUI()
+              .filter(UI::isAttached)
+              .ifPresent(ui ->
+                  gridRefreshRunner.schedule(() -> {
+                    refreshGridPreservingSelection();
+                  }));
+        });
   }
 
   @Override
@@ -243,75 +239,70 @@ public class InboxView extends VerticalLayout {
     eventTypeFilter.addValueChangeListener(e -> updateList());
 
     selectAllCheckbox.setId("select-all-checkbox");
-    selectAllCheckbox.addValueChangeListener(
-        event -> {
-          // Only react to browser clicks: updateSelectedButtonsState() syncs this checkbox
-          // programmatically as rows are individually (de)selected, and reacting to that
-          // would deselect everything when the user unchecks a single row.
-          if (!event.isFromClient()) {
-            return;
-          }
-          if (event.getValue()) {
-            ((GridMultiSelectionModel<InboxItem>) grid.getSelectionModel()).selectAll();
-            selectedItems.addAll(grid.getDataProvider().fetch(new Query<>()).toList());
-          } else {
-            grid.getSelectionModel().deselectAll();
-            selectedItems.clear();
-          }
-          updateSelectedButtonsState();
-        });
+    selectAllCheckbox.addValueChangeListener(event -> {
+      // Only react to browser clicks: updateSelectedButtonsState() syncs this checkbox
+      // programmatically as rows are individually (de)selected, and reacting to that
+      // would deselect everything when the user unchecks a single row.
+      if (!event.isFromClient()) {
+        return;
+      }
+      if (event.getValue()) {
+        ((GridMultiSelectionModel<InboxItem>) grid.getSelectionModel()).selectAll();
+        selectedItems.addAll(grid.getDataProvider().fetch(new Query<>()).toList());
+      } else {
+        grid.getSelectionModel().deselectAll();
+        selectedItems.clear();
+      }
+      updateSelectedButtonsState();
+    });
 
-    markSelectedReadButton.addClickListener(
-        event -> {
-          int selectedCount = selectedItems.size();
-          inboxService.markSelectedAsRead(selectedItems);
-          updateList();
-          Notification.show(selectedCount + " items marked as read.");
-          selectedItems.clear();
-          grid.deselectAll();
-          selectAllCheckbox.setValue(false);
-          updateSelectedButtonsState();
-        });
+    markSelectedReadButton.addClickListener(event -> {
+      int selectedCount = selectedItems.size();
+      inboxService.markSelectedAsRead(selectedItems);
+      updateList();
+      Notification.show(selectedCount + " items marked as read.");
+      selectedItems.clear();
+      grid.deselectAll();
+      selectAllCheckbox.setValue(false);
+      updateSelectedButtonsState();
+    });
 
-    markSelectedUnreadButton.addClickListener(
-        event -> {
-          int selectedCount = selectedItems.size();
-          inboxService.markSelectedAsUnread(selectedItems);
-          updateList();
-          Notification.show(selectedCount + " items marked as unread.");
-          selectedItems.clear();
-          grid.deselectAll();
-          selectAllCheckbox.setValue(false);
-          updateSelectedButtonsState();
-        });
+    markSelectedUnreadButton.addClickListener(event -> {
+      int selectedCount = selectedItems.size();
+      inboxService.markSelectedAsUnread(selectedItems);
+      updateList();
+      Notification.show(selectedCount + " items marked as unread.");
+      selectedItems.clear();
+      grid.deselectAll();
+      selectAllCheckbox.setValue(false);
+      updateSelectedButtonsState();
+    });
 
-    deleteSelectedButton.addClickListener(
-        event -> {
-          int selectedCount = selectedItems.size();
-          ConfirmDialog confirmDialog = new ConfirmDialog();
-          confirmDialog.setHeader("Delete messages");
-          confirmDialog.setText(
-              "Permanently delete "
-                  + selectedCount
-                  + " selected message"
-                  + (selectedCount == 1 ? "" : "s")
-                  + "? This cannot be undone.");
-          confirmDialog.setCancelable(true);
-          confirmDialog.setConfirmText("Delete");
-          confirmDialog.setConfirmButtonTheme("error primary");
-          confirmDialog.addConfirmListener(
-              e -> {
-                inboxService.deleteSelected(selectedItems);
-                updateList();
-                Notification.show(selectedCount + " items deleted.")
-                    .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-                selectedItems.clear();
-                grid.deselectAll();
-                selectAllCheckbox.setValue(false);
-                updateSelectedButtonsState();
-              });
-          confirmDialog.open();
-        });
+    deleteSelectedButton.addClickListener(event -> {
+      int selectedCount = selectedItems.size();
+      ConfirmDialog confirmDialog = new ConfirmDialog();
+      confirmDialog.setHeader("Delete messages");
+      confirmDialog.setText(
+          "Permanently delete "
+              + selectedCount
+              + " selected message"
+              + (selectedCount == 1 ? "" : "s")
+              + "? This cannot be undone.");
+      confirmDialog.setCancelable(true);
+      confirmDialog.setConfirmText("Delete");
+      confirmDialog.setConfirmButtonTheme("error primary");
+      confirmDialog.addConfirmListener(e -> {
+        inboxService.deleteSelected(selectedItems);
+        updateList();
+        Notification.show(selectedCount + " items deleted.")
+            .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+        selectedItems.clear();
+        grid.deselectAll();
+        selectAllCheckbox.setValue(false);
+        updateSelectedButtonsState();
+      });
+      confirmDialog.open();
+    });
 
     markSelectedReadButton.setVisible(securityUtils.canEdit());
     markSelectedUnreadButton.setVisible(securityUtils.canEdit());
@@ -320,11 +311,10 @@ public class InboxView extends VerticalLayout {
     updateSelectedButtonsState();
 
     Button clearTargetFilter = new Button("Clear");
-    clearTargetFilter.addClickListener(
-        event -> {
-          targetFilter.clear();
-          updateList();
-        });
+    clearTargetFilter.addClickListener(event -> {
+      targetFilter.clear();
+      updateList();
+    });
     // Hide clear target filter button if the target filter is read-only
     clearTargetFilter.setVisible(securityUtils.canEdit() && !targetFilter.isReadOnly());
 
@@ -407,12 +397,11 @@ public class InboxView extends VerticalLayout {
     grid.setSelectionMode(Grid.SelectionMode.MULTI);
 
     grid.asMultiSelect()
-        .addValueChangeListener(
-            event -> {
-              selectedItems.clear();
-              selectedItems.addAll(event.getValue());
-              updateSelectedButtonsState();
-            });
+        .addValueChangeListener(event -> {
+          selectedItems.clear();
+          selectedItems.addAll(event.getValue());
+          updateSelectedButtonsState();
+        });
 
     grid.addItemClickListener(event -> showDetails(event.getItem()));
 
@@ -452,23 +441,18 @@ public class InboxView extends VerticalLayout {
               item.getTargets().stream()
                   .filter(t -> t.getTargetType() == InboxItemTarget.TargetType.MATCH_FULFILLMENT)
                   .findFirst()
-                  .ifPresent(
-                      target -> {
-                        try {
-                          matchFulfillmentService
-                              .getFulfillmentWithDetails(Long.parseLong(target.getTargetId()))
-                              .ifPresent(
-                                  f ->
-                                      new MatchReportDialog(
-                                              matchFulfillmentService,
-                                              f,
-                                              securityUtils,
-                                              this::updateList)
-                                          .open());
-                        } catch (NumberFormatException ex) {
-                          // Ignore
-                        }
-                      });
+                  .ifPresent(target -> {
+                    try {
+                      matchFulfillmentService
+                          .getFulfillmentWithDetails(Long.parseLong(target.getTargetId()))
+                          .ifPresent(f ->
+                              new MatchReportDialog(
+                                      matchFulfillmentService, f, securityUtils, this::updateList)
+                                  .open());
+                    } catch (NumberFormatException ex) {
+                      // Ignore
+                    }
+                  });
             });
     reportButton.setId("report-result-btn-" + item.getId());
     reportButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SMALL);
@@ -522,31 +506,30 @@ public class InboxView extends VerticalLayout {
       return "N/A";
     }
     return item.getTargets().stream()
-        .map(
-            target -> {
-              try {
-                Long id = Long.parseLong(target.getTargetId());
-                switch (target.getTargetType()) {
-                  case ACCOUNT:
-                    return inboxService
-                        .getAccountRepository()
-                        .findById(id)
-                        .map(Account::getUsername)
-                        .orElse("Unknown Account (" + id + ")");
-                  case WRESTLER:
-                    return wrestlerRepository
-                        .findById(id)
-                        .map(Wrestler::getName)
-                        .orElse("Unknown Wrestler (" + id + ")");
-                  case MATCH_FULFILLMENT:
-                    return "Match Fulfillment (" + id + ")";
-                  default:
-                    return "Unknown (" + id + ")";
-                }
-              } catch (NumberFormatException e) {
-                return target.getTargetId();
-              }
-            })
+        .map(target -> {
+          try {
+            Long id = Long.parseLong(target.getTargetId());
+            switch (target.getTargetType()) {
+              case ACCOUNT:
+                return inboxService
+                    .getAccountRepository()
+                    .findById(id)
+                    .map(Account::getUsername)
+                    .orElse("Unknown Account (" + id + ")");
+              case WRESTLER:
+                return wrestlerRepository
+                    .findById(id)
+                    .map(Wrestler::getName)
+                    .orElse("Unknown Wrestler (" + id + ")");
+              case MATCH_FULFILLMENT:
+                return "Match Fulfillment (" + id + ")";
+              default:
+                return "Unknown (" + id + ")";
+            }
+          } catch (NumberFormatException e) {
+            return target.getTargetId();
+          }
+        })
         .collect(Collectors.joining(", "));
   }
 
@@ -731,11 +714,10 @@ public class InboxView extends VerticalLayout {
 
   private Button createReadToggleButton(@NonNull final InboxItem item) {
     Button button = new Button(item.isRead() ? "Mark as Unread" : "Mark as Read");
-    button.addClickListener(
-        click -> {
-          inboxService.toggleReadStatus(item);
-          updateList();
-        });
+    button.addClickListener(click -> {
+      inboxService.toggleReadStatus(item);
+      updateList();
+    });
     button.setVisible(securityUtils.canEdit(item));
     return button;
   }

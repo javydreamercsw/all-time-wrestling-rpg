@@ -262,11 +262,10 @@ class MatchViewTest extends AbstractViewTest {
     when(wrestlerService.findByIdWithDetails(2L)).thenReturn(Optional.of(wrestler2));
     lenient()
         .when(wrestlerService.getOrCreateState(anyLong(), eq(1L)))
-        .thenAnswer(
-            invocation -> {
-              Long wrestlerId = invocation.getArgument(0);
-              return (wrestlerId == 1L ? wrestler1 : wrestler2).getState(1L).orElseThrow();
-            });
+        .thenAnswer(invocation -> {
+          Long wrestlerId = invocation.getArgument(0);
+          return (wrestlerId == 1L ? wrestler1 : wrestler2).getState(1L).orElseThrow();
+        });
 
     BeforeEnterEvent event = mock(BeforeEnterEvent.class);
     when(event.getRouteParameters()).thenReturn(new RouteParameters("matchId", "1"));
@@ -455,11 +454,10 @@ class MatchViewTest extends AbstractViewTest {
     when(segmentService.findByIdWithDetails(1L)).thenReturn(Optional.of(segment));
     lenient()
         .when(wrestlerService.getOrCreateState(anyLong(), eq(1L)))
-        .thenAnswer(
-            invocation -> {
-              Long wrestlerId = invocation.getArgument(0);
-              return tagWrestlers.get((int) (wrestlerId - 1)).getState(1L).orElseThrow();
-            });
+        .thenAnswer(invocation -> {
+          Long wrestlerId = invocation.getArgument(0);
+          return tagWrestlers.get((int) (wrestlerId - 1)).getState(1L).orElseThrow();
+        });
 
     BeforeEnterEvent event = mock(BeforeEnterEvent.class);
     when(event.getRouteParameters()).thenReturn(new RouteParameters("matchId", "1"));
@@ -577,10 +575,9 @@ class MatchViewTest extends AbstractViewTest {
     assertTrue(
         UI.getCurrent()
             .getChildren()
-            .noneMatch(
-                c ->
-                    c instanceof Button
-                        && "ai-generate-narration-button".equals(c.getId().orElse(""))));
+            .noneMatch(c ->
+                c instanceof Button
+                    && "ai-generate-narration-button".equals(c.getId().orElse(""))));
 
     // Simulate clicking save winners
     _click(saveWinnersButton);
@@ -856,11 +853,10 @@ class MatchViewTest extends AbstractViewTest {
     when(wrestlerService.findByIdWithDetails(11L)).thenReturn(Optional.of(opponent));
     lenient()
         .when(wrestlerService.getOrCreateState(anyLong(), eq(1L)))
-        .thenAnswer(
-            inv -> {
-              Long wId = inv.getArgument(0);
-              return (wId.equals(10L) ? playerWrestler : opponent).getState(1L).orElseThrow();
-            });
+        .thenAnswer(inv -> {
+          Long wId = inv.getArgument(0);
+          return (wId.equals(10L) ? playerWrestler : opponent).getState(1L).orElseThrow();
+        });
     when(matchFulfillmentRepository.findBySegment(segment)).thenReturn(Optional.empty());
     when(campaignRepository.findActiveByWrestler(playerWrestler)).thenReturn(Optional.of(campaign));
     when(campaignRepository.findActiveByWrestler(opponent)).thenReturn(Optional.empty());

@@ -110,27 +110,26 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
     Checkbox rememberMeCheckbox = new Checkbox("Remember me for 7 days");
     rememberMeCheckbox.setId("remember-me-checkbox");
     rememberMeCheckbox.addClassNames(LumoUtility.Margin.Top.SMALL);
-    loginForm.addLoginListener(
-        e -> {
-          boolean checked = rememberMeCheckbox.getValue();
-          loginForm
-              .getElement()
-              .executeJs(
-                  """
-                  var f = this.shadowRoot ? this.shadowRoot.querySelector('form') : this.querySelector('form');
-                  if (!f) return;
-                  var existing = f.querySelector('input[name=\\'remember-me\\']');
-                  if (existing) existing.remove();
-                  if ($0) {
-                    var inp = document.createElement('input');
-                    inp.type = 'hidden';
-                    inp.name = 'remember-me';
-                    inp.value = 'on';
-                    f.appendChild(inp);
-                  }
-                  """,
-                  checked);
-        });
+    loginForm.addLoginListener(e -> {
+      boolean checked = rememberMeCheckbox.getValue();
+      loginForm
+          .getElement()
+          .executeJs(
+              """
+              var f = this.shadowRoot ? this.shadowRoot.querySelector('form') : this.querySelector('form');
+              if (!f) return;
+              var existing = f.querySelector('input[name=\\'remember-me\\']');
+              if (existing) existing.remove();
+              if ($0) {
+                var inp = document.createElement('input');
+                inp.type = 'hidden';
+                inp.name = 'remember-me';
+                inp.value = 'on';
+                f.appendChild(inp);
+              }
+              """,
+              checked);
+    });
 
     add(header, loginForm, rememberMeCheckbox);
   }

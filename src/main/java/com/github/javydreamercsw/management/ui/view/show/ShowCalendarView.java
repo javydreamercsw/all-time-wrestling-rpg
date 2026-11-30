@@ -135,23 +135,22 @@ public class ShowCalendarView extends Main implements BeforeEnterObserver {
     calendar.gotoDate(targetDate);
 
     // Add click listener for calendar entries
-    calendar.addEntryClickedListener(
-        event -> {
-          Entry entry = event.getEntry();
-          if (entry.getExtendedProp("showId") != null) {
-            long showId = Long.parseLong(entry.getExtendedProp("showId").toString());
+    calendar.addEntryClickedListener(event -> {
+      Entry entry = event.getEntry();
+      if (entry.getExtendedProp("showId") != null) {
+        long showId = Long.parseLong(entry.getExtendedProp("showId").toString());
 
-            // Navigate to the show's date first
-            if (entry.getStart() != null) {
-              LocalDate showDate = entry.getStart().toLocalDate();
-              currentYearMonth = YearMonth.from(showDate);
-              updateCalendarAndControls();
-            }
+        // Navigate to the show's date first
+        if (entry.getStart() != null) {
+          LocalDate showDate = entry.getStart().toLocalDate();
+          currentYearMonth = YearMonth.from(showDate);
+          updateCalendarAndControls();
+        }
 
-            // Then navigate to show detail
-            getUI().ifPresent(ui -> ui.navigate("show-detail/" + showId + "?ref=calendar"));
-          }
-        });
+        // Then navigate to show detail
+        getUI().ifPresent(ui -> ui.navigate("show-detail/" + showId + "?ref=calendar"));
+      }
+    });
 
     // Upcoming shows panel
     upcomingShowsPanel = new VerticalLayout();
@@ -201,11 +200,10 @@ public class ShowCalendarView extends Main implements BeforeEnterObserver {
     monthSelect.setValue(
         currentYearMonth.getMonth().name().substring(0, 1).toUpperCase()
             + currentYearMonth.getMonth().name().substring(1).toLowerCase());
-    monthSelect.addValueChangeListener(
-        e -> {
-          int monthNumber = getMonthNumber(e.getValue());
-          navigateToYearMonth(currentYearMonth.getYear(), monthNumber);
-        });
+    monthSelect.addValueChangeListener(e -> {
+      int monthNumber = getMonthNumber(e.getValue());
+      navigateToYearMonth(currentYearMonth.getYear(), monthNumber);
+    });
 
     // Current date label
     currentDateLabel = new H5(currentYearMonth.format(monthYearFormatter));
@@ -401,17 +399,16 @@ public class ShowCalendarView extends Main implements BeforeEnterObserver {
         LumoUtility.Border.ALL,
         LumoUtility.BorderRadius.SMALL);
     showItem.getStyle().set("cursor", "pointer");
-    showItem.addClickListener(
-        e -> {
-          // Navigate to the show's date first if it has a date
-          if (show.getShowDate() != null) {
-            currentYearMonth = YearMonth.from(show.getShowDate());
-            updateCalendarAndControls();
-          }
+    showItem.addClickListener(e -> {
+      // Navigate to the show's date first if it has a date
+      if (show.getShowDate() != null) {
+        currentYearMonth = YearMonth.from(show.getShowDate());
+        updateCalendarAndControls();
+      }
 
-          // Then navigate to show detail
-          getUI().ifPresent(ui -> ui.navigate("show-detail/" + show.getId() + "?ref=calendar"));
-        });
+      // Then navigate to show detail
+      getUI().ifPresent(ui -> ui.navigate("show-detail/" + show.getId() + "?ref=calendar"));
+    });
 
     if (!show.isPremiumLiveEvent() && !show.isWeeklyShow()) {
       showItem.getStyle().set("border-color", "var(--lumo-header-text-color)");

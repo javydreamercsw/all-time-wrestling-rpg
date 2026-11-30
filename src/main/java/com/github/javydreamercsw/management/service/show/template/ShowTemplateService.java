@@ -172,11 +172,10 @@ public class ShowTemplateService {
   public void setActive(@NonNull final Long id, final boolean active) {
     showTemplateRepository
         .findById(id)
-        .ifPresent(
-            t -> {
-              t.setActive(active);
-              showTemplateRepository.save(t);
-            });
+        .ifPresent(t -> {
+          t.setActive(active);
+          showTemplateRepository.save(t);
+        });
   }
 
   /**

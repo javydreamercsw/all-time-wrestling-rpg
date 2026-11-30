@@ -52,12 +52,11 @@ public class SecurityUtils {
    */
   public boolean hasRole(final String role) {
     return getAuthenticatedUser()
-        .map(
-            user ->
-                user.getAuthorities().stream()
-                    .map(GrantedAuthority::getAuthority)
-                    .filter(Objects::nonNull)
-                    .anyMatch(authority -> authority.equals(role)))
+        .map(user ->
+            user.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .filter(Objects::nonNull)
+                .anyMatch(authority -> authority.equals(role)))
         .orElse(false);
   }
 

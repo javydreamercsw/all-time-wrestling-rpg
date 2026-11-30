@@ -73,22 +73,20 @@ public class SegmentRuleSeedApplier implements SeedDomainApplier {
   @Override
   public void applyNew(SeedUpdateDecision decision) {
     findRule(decision)
-        .ifPresent(
-            rule -> {
-              applyFieldValue(rule, decision);
-              stamp(rule, decision);
-            });
+        .ifPresent(rule -> {
+          applyFieldValue(rule, decision);
+          stamp(rule, decision);
+        });
   }
 
   @Override
   public void applyKeepAsCustom(SeedUpdateDecision decision) {
     // Keep the value, mark it no longer seed-owned: clear the row's stamp.
     findRule(decision)
-        .ifPresent(
-            rule -> {
-              rule.setSeedFingerprint(null);
-              segmentRuleRepository.save(rule);
-            });
+        .ifPresent(rule -> {
+          rule.setSeedFingerprint(null);
+          segmentRuleRepository.save(rule);
+        });
   }
 
   @Override

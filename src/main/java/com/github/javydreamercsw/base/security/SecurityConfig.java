@@ -85,41 +85,37 @@ public class SecurityConfig {
     // The deferred handler avoids the Spring Security 6 double-read issue with Vaadin.
     CsrfTokenRequestAttributeHandler requestHandler = new CsrfTokenRequestAttributeHandler();
     requestHandler.setCsrfRequestAttributeName(null);
-    http.csrf(
-        csrf ->
-            csrf.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
-                .csrfTokenRequestHandler(requestHandler)
-                .ignoringRequestMatchers("/api/**", "/h2-console/**"));
+    http.csrf(csrf ->
+        csrf.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+            .csrfTokenRequestHandler(requestHandler)
+            .ignoringRequestMatchers("/api/**", "/h2-console/**"));
 
     // Allow framing for H2 console
     http.headers(headers -> headers.frameOptions(HeadersConfigurer.FrameOptionsConfig::sameOrigin));
 
     // Configure remember-me functionality
-    http.rememberMe(
-        rememberMe ->
-            rememberMe
-                .key(rememberMeKey)
-                .tokenValiditySeconds(rememberMeTokenValiditySeconds)
-                .userDetailsService(userDetailsService));
+    http.rememberMe(rememberMe ->
+        rememberMe
+            .key(rememberMeKey)
+            .tokenValiditySeconds(rememberMeTokenValiditySeconds)
+            .userDetailsService(userDetailsService));
 
     // Configure logout
-    http.logout(
-        logout ->
-            logout
-                .logoutUrl("/logout")
-                .logoutSuccessUrl("/login")
-                .invalidateHttpSession(true)
-                .deleteCookies("JSESSIONID", "remember-me")
-                .permitAll());
+    http.logout(logout ->
+        logout
+            .logoutUrl("/logout")
+            .logoutSuccessUrl("/login")
+            .invalidateHttpSession(true)
+            .deleteCookies("JSESSIONID", "remember-me")
+            .permitAll());
 
     // Configure form login
     http.formLogin(AbstractAuthenticationFilterConfigurer::permitAll);
 
     // Add security headers
-    http.headers(
-        headers ->
-            headers.httpStrictTransportSecurity(
-                hsts -> hsts.includeSubDomains(true).maxAgeInSeconds(31_536_000)));
+    http.headers(headers ->
+        headers.httpStrictTransportSecurity(
+            hsts -> hsts.includeSubDomains(true).maxAgeInSeconds(31_536_000)));
 
     return http.build();
   }

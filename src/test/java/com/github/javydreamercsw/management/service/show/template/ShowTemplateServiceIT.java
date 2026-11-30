@@ -85,13 +85,12 @@ class ShowTemplateServiceIT extends ManagementIntegrationTest {
         showTypeRepository.findAll().stream()
             .filter(t -> t.getCategory() == ShowCategory.PLE)
             .findFirst()
-            .orElseGet(
-                () -> {
-                  ShowType fresh = new ShowType();
-                  fresh.setName("PLE IT " + System.nanoTime());
-                  fresh.setCategory(ShowCategory.PLE);
-                  return showTypeRepository.save(fresh);
-                });
+            .orElseGet(() -> {
+              ShowType fresh = new ShowType();
+              fresh.setName("PLE IT " + System.nanoTime());
+              fresh.setCategory(ShowCategory.PLE);
+              return showTypeRepository.save(fresh);
+            });
     return type;
   }
 
@@ -177,12 +176,11 @@ class ShowTemplateServiceIT extends ManagementIntegrationTest {
     SegmentType anyType =
         segmentTypeRepository.findAll().stream()
             .findFirst()
-            .orElseGet(
-                () -> {
-                  SegmentType fresh = new SegmentType();
-                  fresh.setName("Prop IT Type " + System.nanoTime());
-                  return segmentTypeRepository.saveAndFlush(fresh);
-                });
+            .orElseGet(() -> {
+              SegmentType fresh = new SegmentType();
+              fresh.setName("Prop IT Type " + System.nanoTime());
+              return segmentTypeRepository.saveAndFlush(fresh);
+            });
     existing.setSegmentType(anyType);
     segmentRepository.save(existing);
 
@@ -275,10 +273,9 @@ class ShowTemplateServiceIT extends ManagementIntegrationTest {
   void syncSegmentAssignments_invalidRow_throws() {
     ShowTemplate template = createTemplate("IT Template Invalid " + System.nanoTime());
 
-    assertThatThrownBy(
-            () ->
-                showTemplateService.syncSegmentAssignments(
-                    template.getId(), List.of(new ShowTemplateSegmentAssignment())))
+    assertThatThrownBy(() ->
+            showTemplateService.syncSegmentAssignments(
+                template.getId(), List.of(new ShowTemplateSegmentAssignment())))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("segment type, a segment rule, or a tournament");
   }
@@ -328,13 +325,12 @@ class ShowTemplateServiceIT extends ManagementIntegrationTest {
     Universe defaultUniverse =
         universeRepository
             .findById(1L)
-            .orElseGet(
-                () -> {
-                  Universe fresh = new Universe();
-                  fresh.setId(1L);
-                  fresh.setName("Default Universe");
-                  return universeRepository.saveAndFlush(fresh);
-                });
+            .orElseGet(() -> {
+              Universe fresh = new Universe();
+              fresh.setId(1L);
+              fresh.setName("Default Universe");
+              return universeRepository.saveAndFlush(fresh);
+            });
     Title world = titleRepository.save(newTitle("ATW World " + System.nanoTime(), defaultUniverse));
 
     SegmentType eventOnlyType = new SegmentType();

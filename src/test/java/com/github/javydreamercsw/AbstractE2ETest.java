@@ -113,17 +113,16 @@ public abstract class AbstractE2ETest extends AbstractIntegrationTest {
     // Register shutdown hook to close the shared driver
     Runtime.getRuntime()
         .addShutdownHook(
-            new Thread(
-                () -> {
-                  if (driver != null) {
-                    log.info("Closing shared WebDriver...");
-                    try {
-                      driver.quit();
-                    } catch (Exception e) {
-                      log.warn("Error closing WebDriver in shutdown hook: {}", e.getMessage());
-                    }
-                  }
-                }));
+            new Thread(() -> {
+              if (driver != null) {
+                log.info("Closing shared WebDriver...");
+                try {
+                  driver.quit();
+                } catch (Exception e) {
+                  log.warn("Error closing WebDriver in shutdown hook: {}", e.getMessage());
+                }
+              }
+            }));
   }
 
   @BeforeEach
@@ -134,11 +133,10 @@ public abstract class AbstractE2ETest extends AbstractIntegrationTest {
 
     accountRepository.findAll().stream()
         .filter(a -> a.getFailedLoginAttempts() > 0 || !a.isAccountNonLocked())
-        .forEach(
-            a -> {
-              a.resetFailedAttempts();
-              accountRepository.save(a);
-            });
+        .forEach(a -> {
+          a.resetFailedAttempts();
+          accountRepository.save(a);
+        });
 
     RoleName testRole = getTestRole();
     accountRepository
@@ -552,49 +550,46 @@ public abstract class AbstractE2ETest extends AbstractIntegrationTest {
 
     // Keep the previous semantics: we expect at least one row.
     WebDriverWait wait = new WebDriverWait(driver, getWaitTimeout());
-    wait.until(
-        d -> {
-          try {
-            WebElement grid = d.findElement(By.id(gridId));
-            List<WebElement> rows = grid.findElements(By.tagName("vaadin-grid-cell-content"));
-            return !rows.isEmpty();
-          } catch (Exception e) {
-            return false;
-          }
-        });
+    wait.until(d -> {
+      try {
+        WebElement grid = d.findElement(By.id(gridId));
+        List<WebElement> rows = grid.findElements(By.tagName("vaadin-grid-cell-content"));
+        return !rows.isEmpty();
+      } catch (Exception e) {
+        return false;
+      }
+    });
   }
 
   protected void waitForVaadinClientToLoad() {
     WebDriverWait wait = new WebDriverWait(driver, getWaitTimeout());
 
     // Wait for document.readyState to be 'complete'
-    wait.until(
-        webDriver ->
-            Objects.equals(
-                ((JavascriptExecutor) webDriver).executeScript("return document.readyState"),
-                "complete"));
+    wait.until(webDriver ->
+        Objects.equals(
+            ((JavascriptExecutor) webDriver).executeScript("return document.readyState"),
+            "complete"));
 
     // Wait for Vaadin to be present and idle.
     // Return true immediately when window.Vaadin.Flow.clients is absent — this covers
     // non-Flow pages and Vaadin 25 login pages where the clients map is not yet registered.
-    wait.until(
-        webDriver -> {
-          try {
-            return (Boolean)
-                ((JavascriptExecutor) webDriver)
-                    .executeScript(
-                        """
-                        if (!window.Vaadin || !window.Vaadin.Flow
-                            || !window.Vaadin.Flow.clients) {
-                          return true;
-                        }
-                        return Object.values(window.Vaadin.Flow.clients)
-                            .every(function(c) { return !c.isActive(); });
-                        """);
-          } catch (Exception e) {
-            return false;
-          }
-        });
+    wait.until(webDriver -> {
+      try {
+        return (Boolean)
+            ((JavascriptExecutor) webDriver)
+                .executeScript(
+                    """
+                    if (!window.Vaadin || !window.Vaadin.Flow
+                        || !window.Vaadin.Flow.clients) {
+                      return true;
+                    }
+                    return Object.values(window.Vaadin.Flow.clients)
+                        .every(function(c) { return !c.isActive(); });
+                    """);
+      } catch (Exception e) {
+        return false;
+      }
+    });
 
     // Wait for the main Vaadin app layout element to be present (best effort)
     try {
@@ -620,11 +615,10 @@ public abstract class AbstractE2ETest extends AbstractIntegrationTest {
     try {
       accountRepository.findAll().stream()
           .filter(account -> account.getFailedLoginAttempts() > 0 || !account.isAccountNonLocked())
-          .forEach(
-              account -> {
-                account.resetFailedAttempts();
-                accountRepository.save(account);
-              });
+          .forEach(account -> {
+            account.resetFailedAttempts();
+            accountRepository.save(account);
+          });
       accountRepository.flush();
     } catch (Exception e) {
       // Teardown must not hide the original test failure or prevent browser cleanup.
@@ -787,31 +781,30 @@ public abstract class AbstractE2ETest extends AbstractIntegrationTest {
     // If no items appear, retry opening (handles lazy data providers or slow Vaadin push).
     WebDriverWait wait = new WebDriverWait(driver, getWaitTimeout());
     WebElement item =
-        wait.until(
-            d -> {
-              Object found =
-                  js.executeScript(
-                      """
-                      const items = Array.from(document.querySelectorAll(\
-                      'vaadin-combo-box-item'));\
-                      const visible = items.filter(el => {\
-                        const r = el.getBoundingClientRect();\
-                        return r.width > 0 && r.height > 0;\
-                      });\
-                      if (visible.length === 0) {\
-                        const cb = arguments[1];\
-                        const inp = cb.shadowRoot && cb.shadowRoot.querySelector('input');\
-                        if (inp) { inp.click(); }\
-                        cb.opened = true;\
-                      }\
-                      return visible.find(\
-                        el => (el.innerText || el.textContent).trim().includes(arguments[0])\
-                      ) || null;\
-                      """,
-                      itemText,
-                      comboBox);
-              return found instanceof WebElement ? (WebElement) found : null;
-            });
+        wait.until(d -> {
+          Object found =
+              js.executeScript(
+                  """
+                  const items = Array.from(document.querySelectorAll(\
+                  'vaadin-combo-box-item'));\
+                  const visible = items.filter(el => {\
+                    const r = el.getBoundingClientRect();\
+                    return r.width > 0 && r.height > 0;\
+                  });\
+                  if (visible.length === 0) {\
+                    const cb = arguments[1];\
+                    const inp = cb.shadowRoot && cb.shadowRoot.querySelector('input');\
+                    if (inp) { inp.click(); }\
+                    cb.opened = true;\
+                  }\
+                  return visible.find(\
+                    el => (el.innerText || el.textContent).trim().includes(arguments[0])\
+                  ) || null;\
+                  """,
+                  itemText,
+                  comboBox);
+          return found instanceof WebElement ? (WebElement) found : null;
+        });
 
     scrollIntoView(item);
     item.click();
@@ -831,19 +824,18 @@ public abstract class AbstractE2ETest extends AbstractIntegrationTest {
     // Wait until a visible overlay item whose text matches the target appears.
     // This ensures the item data is loaded before we read its .item property.
     WebDriverWait wait = new WebDriverWait(driver, getWaitTimeout());
-    wait.until(
-        d ->
-            js.executeScript(
-                """
-                const items=Array.from(document.querySelectorAll(\
-                'vaadin-multi-select-combo-box-item'));\
-                return items.some(el=>{\
-                const r=el.getBoundingClientRect();\
-                return r.width>0&&r.height>0\
-                &&(el.innerText||el.textContent).trim().includes(arguments[0]);\
-                });\
-                """,
-                itemText));
+    wait.until(d ->
+        js.executeScript(
+            """
+            const items=Array.from(document.querySelectorAll(\
+            'vaadin-multi-select-combo-box-item'));\
+            return items.some(el=>{\
+            const r=el.getBoundingClientRect();\
+            return r.width>0&&r.height>0\
+            &&(el.innerText||el.textContent).trim().includes(arguments[0]);\
+            });\
+            """,
+            itemText));
 
     // Native Selenium click on overlay items fails (ElementNotInteractableException).
     // The actual click path in Vaadin 25 is:
@@ -890,21 +882,20 @@ public abstract class AbstractE2ETest extends AbstractIntegrationTest {
     // vaadin-menu-bar-list-box whose children are the clickable menu items.
     WebDriverWait wait = new WebDriverWait(driver, getWaitTimeout());
     WebElement item =
-        wait.until(
-            d -> {
-              Object found =
-                  js.executeScript(
-                      """
-                      const\
-                       openSub=Array.from(document.querySelectorAll('vaadin-menu-bar-submenu')).find(s=>s.opened);if(!openSub)return\
-                       null;const\
-                       listBox=openSub.querySelector('vaadin-menu-bar-list-box');if(!listBox)return\
-                       null;return\
-                       Array.from(listBox.children).find(el=>el.textContent.trim().includes(arguments[0]))||null;\
-                      """,
-                      itemText);
-              return found instanceof WebElement ? (WebElement) found : null;
-            });
+        wait.until(d -> {
+          Object found =
+              js.executeScript(
+                  """
+                  const\
+                   openSub=Array.from(document.querySelectorAll('vaadin-menu-bar-submenu')).find(s=>s.opened);if(!openSub)return\
+                   null;const\
+                   listBox=openSub.querySelector('vaadin-menu-bar-list-box');if(!listBox)return\
+                   null;return\
+                   Array.from(listBox.children).find(el=>el.textContent.trim().includes(arguments[0]))||null;\
+                  """,
+                  itemText);
+          return found instanceof WebElement ? (WebElement) found : null;
+        });
     js.executeScript("arguments[0].click();", item);
   }
 
@@ -956,24 +947,23 @@ public abstract class AbstractE2ETest extends AbstractIntegrationTest {
   protected void waitForGridContains(@NonNull final String gridId, @NonNull final String text) {
     JavascriptExecutor js = (JavascriptExecutor) driver;
     new WebDriverWait(driver, getWaitTimeout())
-        .until(
-            d -> {
-              try {
-                WebElement grid = d.findElement(By.id(gridId));
-                js.executeScript("arguments[0].scrollToIndex(0);", grid);
-                return Boolean.TRUE.equals(
-                    js.executeScript(
-                        """
-                        const grid=arguments[0];const needle=arguments[1];
-                        return Array.from(grid.querySelectorAll('vaadin-grid-cell-content'))
-                          .some(c=>c.innerText&&c.innerText.includes(needle));
-                        """,
-                        grid,
-                        text));
-              } catch (Exception e) {
-                return false;
-              }
-            });
+        .until(d -> {
+          try {
+            WebElement grid = d.findElement(By.id(gridId));
+            js.executeScript("arguments[0].scrollToIndex(0);", grid);
+            return Boolean.TRUE.equals(
+                js.executeScript(
+                    """
+                    const grid=arguments[0];const needle=arguments[1];
+                    return Array.from(grid.querySelectorAll('vaadin-grid-cell-content'))
+                      .some(c=>c.innerText&&c.innerText.includes(needle));
+                    """,
+                    grid,
+                    text));
+          } catch (Exception e) {
+            return false;
+          }
+        });
   }
 
   /**
@@ -984,25 +974,24 @@ public abstract class AbstractE2ETest extends AbstractIntegrationTest {
   protected void waitForGridNotContains(@NonNull final String gridId, @NonNull final String text) {
     JavascriptExecutor js = (JavascriptExecutor) driver;
     new WebDriverWait(driver, getWaitTimeout())
-        .until(
-            d -> {
-              try {
-                WebElement grid = d.findElement(By.id(gridId));
-                return Boolean.TRUE.equals(
-                    js.executeScript(
-                        """
-                        const grid=arguments[0];const needle=arguments[1];
-                        try{grid.scrollToIndex(0);}catch(e){}
-                        if(typeof grid.size==='number'&&grid.size===0)return true;
-                        return !Array.from(grid.querySelectorAll('vaadin-grid-cell-content'))
-                          .some(c=>c.innerText&&c.innerText.includes(needle));
-                        """,
-                        grid,
-                        text));
-              } catch (Exception e) {
-                return false;
-              }
-            });
+        .until(d -> {
+          try {
+            WebElement grid = d.findElement(By.id(gridId));
+            return Boolean.TRUE.equals(
+                js.executeScript(
+                    """
+                    const grid=arguments[0];const needle=arguments[1];
+                    try{grid.scrollToIndex(0);}catch(e){}
+                    if(typeof grid.size==='number'&&grid.size===0)return true;
+                    return !Array.from(grid.querySelectorAll('vaadin-grid-cell-content'))
+                      .some(c=>c.innerText&&c.innerText.includes(needle));
+                    """,
+                    grid,
+                    text));
+          } catch (Exception e) {
+            return false;
+          }
+        });
   }
 
   protected List<WebElement> getGridRows(@NonNull final String gridId) {
@@ -1106,19 +1095,18 @@ public abstract class AbstractE2ETest extends AbstractIntegrationTest {
   protected void waitForGridToSettle(
       @NonNull final String gridId, @NonNull final Duration timeout) {
     new WebDriverWait(driver, timeout)
-        .until(
-            d -> {
-              try {
-                WebElement grid = d.findElement(By.id(gridId));
-                Object result =
-                    ((JavascriptExecutor) d)
-                        .executeScript(
-                            "return !!(arguments[0].loading || arguments[0].pending);", grid);
-                return result == null || !(Boolean) result;
-              } catch (NoSuchElementException e) {
-                return false;
-              }
-            });
+        .until(d -> {
+          try {
+            WebElement grid = d.findElement(By.id(gridId));
+            Object result =
+                ((JavascriptExecutor) d)
+                    .executeScript(
+                        "return !!(arguments[0].loading || arguments[0].pending);", grid);
+            return result == null || !(Boolean) result;
+          } catch (NoSuchElementException e) {
+            return false;
+          }
+        });
   }
 
   protected void waitForNotification(@NonNull final String text) {
@@ -1574,14 +1562,13 @@ public abstract class AbstractE2ETest extends AbstractIntegrationTest {
     // Drain stdout/stderr on a separate thread to prevent pipe-buffer deadlock
     StringBuilder output = new StringBuilder();
     Thread reader =
-        new Thread(
-            () -> {
-              try (BufferedReader br =
-                  new BufferedReader(new InputStreamReader(process.getInputStream()))) {
-                br.lines().forEach(line -> output.append(line).append('\n'));
-              } catch (IOException ignored) {
-              }
-            });
+        new Thread(() -> {
+          try (BufferedReader br =
+              new BufferedReader(new InputStreamReader(process.getInputStream()))) {
+            br.lines().forEach(line -> output.append(line).append('\n'));
+          } catch (IOException ignored) {
+          }
+        });
     reader.start();
     int rc = process.waitFor();
     reader.join(5000);

@@ -309,11 +309,9 @@ class OutcomeMatrixSyncTest {
         "the tier-1 entry re-stamps with the incoming content hash");
     verify(entryRepository)
         .saveAll(
-            Mockito.argThat(
-                l ->
-                    StreamSupport.stream(l.spliterator(), false).anyMatch(e -> e == drift)
-                        && StreamSupport.stream(l.spliterator(), false)
-                            .anyMatch(e -> e == stampOnly)));
+            Mockito.argThat(l ->
+                StreamSupport.stream(l.spliterator(), false).anyMatch(e -> e == drift)
+                    && StreamSupport.stream(l.spliterator(), false).anyMatch(e -> e == stampOnly)));
     Mockito.verify(parking, Mockito.never())
         .parkFieldConflict(
             anyString(), anyString(), anyString(), anyString(), any(), any(), anyString());

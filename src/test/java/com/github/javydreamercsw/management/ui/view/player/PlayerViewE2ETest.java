@@ -112,11 +112,10 @@ public class PlayerViewE2ETest extends AbstractE2ETest {
     campaignRepository.deleteAllInBatch();
     titleReignRepository
         .findAll()
-        .forEach(
-            reign -> {
-              reign.setWonAtSegment(null);
-              titleReignRepository.save(reign);
-            });
+        .forEach(reign -> {
+          reign.setWonAtSegment(null);
+          titleReignRepository.save(reign);
+        });
     titleReignRepository.deleteAll();
     segmentRepository.deleteAll();
     rivalryRepository.deleteAll();
@@ -229,52 +228,49 @@ public class PlayerViewE2ETest extends AbstractE2ETest {
     final Wrestler finalWrestler = wrestler;
 
     // Navigate to the PlayerView
-    assertDoesNotThrow(
-        () -> {
-          // Retry-enabled navigation — a login redirect race can swallow a plain driver.get()
-          // and leave the browser on the Home view instead of the Player dashboard.
-          navigateToAndWaitForElement("player", By.id("wrestler-name"));
-          assertEquals(
-              finalWrestler.getName(),
-              waitForVaadinElement(driver, By.id("wrestler-name")).getText());
-          assertEquals(
-              WrestlerTier.MIDCARDER.getDisplayName(),
-              waitForVaadinElement(driver, By.id("wrestler-tier")).getText());
-          assertEquals("Bumps\n0", waitForVaadinElement(driver, By.id("wrestler-bumps")).getText());
-          assertEquals("Wins\n1", waitForVaadinElement(driver, By.id("wrestler-wins")).getText());
-          assertEquals(
-              "Losses\n1", waitForVaadinElement(driver, By.id("wrestler-losses")).getText());
+    assertDoesNotThrow(() -> {
+      // Retry-enabled navigation — a login redirect race can swallow a plain driver.get()
+      // and leave the browser on the Home view instead of the Player dashboard.
+      navigateToAndWaitForElement("player", By.id("wrestler-name"));
+      assertEquals(
+          finalWrestler.getName(), waitForVaadinElement(driver, By.id("wrestler-name")).getText());
+      assertEquals(
+          WrestlerTier.MIDCARDER.getDisplayName(),
+          waitForVaadinElement(driver, By.id("wrestler-tier")).getText());
+      assertEquals("Bumps\n0", waitForVaadinElement(driver, By.id("wrestler-bumps")).getText());
+      assertEquals("Wins\n1", waitForVaadinElement(driver, By.id("wrestler-wins")).getText());
+      assertEquals("Losses\n1", waitForVaadinElement(driver, By.id("wrestler-losses")).getText());
 
-          captureCaption(
-              "Player Dashboard — shows wrestler name, tier, win/loss record, and bumps at a"
-                  + " glance. The Upcoming Matches grid lists every scheduled segment; click"
-                  + " 'Go to Match' to open the match detail view for that event.",
-              4500);
+      captureCaption(
+          "Player Dashboard — shows wrestler name, tier, win/loss record, and bumps at a"
+              + " glance. The Upcoming Matches grid lists every scheduled segment; click"
+              + " 'Go to Match' to open the match detail view for that event.",
+          4500);
 
-          // Check that the grids have the correct number of rows
-          assertGridContains("upcoming-matches-grid", "Test Show");
-          assertGridContains("upcoming-matches-grid", "Test Show 2");
+      // Check that the grids have the correct number of rows
+      assertGridContains("upcoming-matches-grid", "Test Show");
+      assertGridContains("upcoming-matches-grid", "Test Show 2");
 
-          click("vaadin-tab", "Rivalries");
-          waitForVaadinElementVisible(By.id("active-rivalries-grid"));
-          assertGridContains("active-rivalries-grid", "Opponent");
+      click("vaadin-tab", "Rivalries");
+      waitForVaadinElementVisible(By.id("active-rivalries-grid"));
+      assertGridContains("active-rivalries-grid", "Opponent");
 
-          captureCaption(
-              "Rivalries tab — shows all active feuds the player's wrestler is involved in."
-                  + " Heat level and opponent are displayed so the player can track which"
-                  + " storylines are hottest and plan their next promo or match accordingly.",
-              4500);
+      captureCaption(
+          "Rivalries tab — shows all active feuds the player's wrestler is involved in."
+              + " Heat level and opponent are displayed so the player can track which"
+              + " storylines are hottest and plan their next promo or match accordingly.",
+          4500);
 
-          click("vaadin-tab", "Inbox");
-          waitForVaadinElementVisible(By.id("inbox-grid"));
-          assertGridContains("inbox-grid", "Test Message");
+      click("vaadin-tab", "Inbox");
+      waitForVaadinElementVisible(By.id("inbox-grid"));
+      assertGridContains("inbox-grid", "Test Message");
 
-          captureCaption(
-              "Inbox tab — booker messages, angle updates, and match announcements arrive here."
-                  + " Players stay informed about story directions and upcoming bookings"
-                  + " without needing to contact the booker directly.",
-              4000);
-        });
+      captureCaption(
+          "Inbox tab — booker messages, angle updates, and match announcements arrive here."
+              + " Players stay informed about story directions and upcoming bookings"
+              + " without needing to contact the booker directly.",
+          4000);
+    });
   }
 
   @Test
@@ -348,20 +344,18 @@ public class PlayerViewE2ETest extends AbstractE2ETest {
     // Verify that we navigated to the correct match view
     final Show finalShow = show;
     final Segment finalSegment = segment;
-    assertDoesNotThrow(
-        () -> {
-          waitForVaadinElement(driver, By.id("match-view-" + finalSegment.getId()));
-          assertEquals(
-              finalShow.getName(), waitForVaadinElement(driver, By.id("show-name")).getText());
-          assertEquals(
-              finalSegment.getSegmentType().getName(),
-              waitForVaadinElement(driver, By.id("match-type")).getText());
-          captureCaption(
-              "Match view loaded — shows the show name, match type, and participants."
-                  + " Players can submit results, request AI narration, or start an"
-                  + " interactive promo depending on the segment type.",
-              4000);
-        });
+    assertDoesNotThrow(() -> {
+      waitForVaadinElement(driver, By.id("match-view-" + finalSegment.getId()));
+      assertEquals(finalShow.getName(), waitForVaadinElement(driver, By.id("show-name")).getText());
+      assertEquals(
+          finalSegment.getSegmentType().getName(),
+          waitForVaadinElement(driver, By.id("match-type")).getText());
+      captureCaption(
+          "Match view loaded — shows the show name, match type, and participants."
+              + " Players can submit results, request AI narration, or start an"
+              + " interactive promo depending on the segment type.",
+          4000);
+    });
   }
 
   @Test
@@ -388,17 +382,16 @@ public class PlayerViewE2ETest extends AbstractE2ETest {
     // and leave the browser on the Home view instead of the Player dashboard.
     navigateToAndWaitForElement("player", By.id("effective-stats-section"));
 
-    assertDoesNotThrow(
-        () -> {
-          WebElement statsSection = waitForVaadinElement(driver, By.id("effective-stats-section"));
-          assertNotNull(statsSection);
+    assertDoesNotThrow(() -> {
+      WebElement statsSection = waitForVaadinElement(driver, By.id("effective-stats-section"));
+      assertNotNull(statsSection);
 
-          // Base values: HP=15, Stamina=15, Momentum=0, Hand=5
-          waitForVaadinElement(driver, By.xpath("//span[contains(text(), 'HP: 15')]"));
-          waitForVaadinElement(driver, By.xpath("//span[contains(text(), 'Stamina: 15')]"));
-          waitForVaadinElement(driver, By.xpath("//span[contains(text(), 'Momentum: 0')]"));
-          waitForVaadinElement(driver, By.xpath("//span[contains(text(), 'Hand: 5')]"));
-        });
+      // Base values: HP=15, Stamina=15, Momentum=0, Hand=5
+      waitForVaadinElement(driver, By.xpath("//span[contains(text(), 'HP: 15')]"));
+      waitForVaadinElement(driver, By.xpath("//span[contains(text(), 'Stamina: 15')]"));
+      waitForVaadinElement(driver, By.xpath("//span[contains(text(), 'Momentum: 0')]"));
+      waitForVaadinElement(driver, By.xpath("//span[contains(text(), 'Hand: 5')]"));
+    });
   }
 
   @Test
@@ -443,26 +436,25 @@ public class PlayerViewE2ETest extends AbstractE2ETest {
     // and leave the browser on the Home view instead of the Player dashboard.
     navigateToAndWaitForElement("player", By.xpath("//span[text()='Draw']"));
 
-    assertDoesNotThrow(
-        () -> {
-          // Status badge must appear
-          waitForVaadinElement(driver, By.xpath("//span[text()='Draw']"));
+    assertDoesNotThrow(() -> {
+      // Status badge must appear
+      waitForVaadinElement(driver, By.xpath("//span[text()='Draw']"));
 
-          captureCaption(
-              "Status card badge visible on the dashboard — 'Draw' is a campaign-earned"
-                  + " ability that boosts Momentum by +4, shown directly on the stat panel."
-                  + " Multiple status cards stack, and all bonuses apply during match play.",
-              4500);
+      captureCaption(
+          "Status card badge visible on the dashboard — 'Draw' is a campaign-earned"
+              + " ability that boosts Momentum by +4, shown directly on the stat panel."
+              + " Multiple status cards stack, and all bonuses apply during match play.",
+          4500);
 
-          // Momentum boosted by +4 from the status card
-          waitForVaadinElement(driver, By.xpath("//span[contains(text(), 'Momentum: 4')]"));
+      // Momentum boosted by +4 from the status card
+      waitForVaadinElement(driver, By.xpath("//span[contains(text(), 'Momentum: 4')]"));
 
-          captureCaption(
-              "Momentum reflects all active status card bonuses — the effective stat shown"
-                  + " here is exactly what the match engine uses when drawing cards in combat."
-                  + " Higher momentum increases the chance of landing powerful moves.",
-              4500);
-        });
+      captureCaption(
+          "Momentum reflects all active status card bonuses — the effective stat shown"
+              + " here is exactly what the match engine uses when drawing cards in combat."
+              + " Higher momentum increases the chance of landing powerful moves.",
+          4500);
+    });
   }
 
   @Test
@@ -534,32 +526,31 @@ public class PlayerViewE2ETest extends AbstractE2ETest {
     navigateToAndWaitForElement(
         "player", By.xpath("//h4[contains(text(), 'Test Season 2026 Summary')]"));
 
-    assertDoesNotThrow(
-        () -> {
-          WebElement summaryTitle =
-              waitForVaadinElement(
-                  driver, By.xpath("//h4[contains(text(), 'Test Season 2026 Summary')]"));
-          assertNotNull(summaryTitle);
+    assertDoesNotThrow(() -> {
+      WebElement summaryTitle =
+          waitForVaadinElement(
+              driver, By.xpath("//h4[contains(text(), 'Test Season 2026 Summary')]"));
+      assertNotNull(summaryTitle);
 
-          captureCaption(
-              "Season Summary panel shows the wrestler's W-L-D record and fan growth for the"
-                  + " current season. It updates automatically after every show the wrestler"
-                  + " appears on, giving a running picture of seasonal performance.",
-              4500);
+      captureCaption(
+          "Season Summary panel shows the wrestler's W-L-D record and fan growth for the"
+              + " current season. It updates automatically after every show the wrestler"
+              + " appears on, giving a running picture of seasonal performance.",
+          4500);
 
-          WebElement recordSpan =
-              waitForVaadinElement(driver, By.xpath("//span[contains(text(), 'Record: 1-0-0')]"));
-          assertNotNull(recordSpan);
+      WebElement recordSpan =
+          waitForVaadinElement(driver, By.xpath("//span[contains(text(), 'Record: 1-0-0')]"));
+      assertNotNull(recordSpan);
 
-          WebElement fanGrowth =
-              waitForVaadinElement(driver, By.xpath("//span[contains(text(), '0 fans')]"));
-          assertNotNull(fanGrowth);
+      WebElement fanGrowth =
+          waitForVaadinElement(driver, By.xpath("//span[contains(text(), '0 fans')]"));
+      assertNotNull(fanGrowth);
 
-          captureCaption(
-              "Fan growth tracks audience gained or lost this season — wins and title feuds"
-                  + " push it up, while losses and inactivity drag it down. The net change"
-                  + " is displayed so players can see the impact of their booking outcomes.",
-              4500);
-        });
+      captureCaption(
+          "Fan growth tracks audience gained or lost this season — wins and title feuds"
+              + " push it up, while losses and inactivity drag it down. The net change"
+              + " is displayed so players can see the impact of their booking outcomes.",
+          4500);
+    });
   }
 }

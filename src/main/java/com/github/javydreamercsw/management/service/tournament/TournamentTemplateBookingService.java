@@ -360,14 +360,12 @@ public class TournamentTemplateBookingService {
             adjudicatedPle.getShowDate().plusDays(1), adjudicatedPle.getShowDate().plusYears(1))
         .stream()
         .filter(Show::isPremiumLiveEvent)
-        .filter(
-            s ->
-                s.getTemplate() != null
-                    && s.getTemplate().getTournamentAssignments().stream()
-                        .anyMatch(
-                            a ->
-                                a.getTournament() != null
-                                    && tournament.getId().equals(a.getTournament().getId())))
+        .filter(s ->
+            s.getTemplate() != null
+                && s.getTemplate().getTournamentAssignments().stream()
+                    .anyMatch(a ->
+                        a.getTournament() != null
+                            && tournament.getId().equals(a.getTournament().getId())))
         .findFirst();
   }
 
@@ -703,14 +701,12 @@ public class TournamentTemplateBookingService {
         .findFormat(tournament.getFormatId())
         .flatMap(fmt -> fmt.projectBracket(tournament))
         .map(TournamentFormat.BracketProjection::matches)
-        .flatMap(
-            matches ->
-                matches.stream()
-                    .max(Comparator.comparingInt(TournamentFormat.ProjectedMatch::roundNumber)))
+        .flatMap(matches ->
+            matches.stream()
+                .max(Comparator.comparingInt(TournamentFormat.ProjectedMatch::roundNumber)))
         .map(TournamentFormat.ProjectedMatch::slots)
-        .filter(
-            slots ->
-                slots.stream().allMatch(s -> s.entrantName() != null && !s.entrantName().isBlank()))
+        .filter(slots ->
+            slots.stream().allMatch(s -> s.entrantName() != null && !s.entrantName().isBlank()))
         .map(slots -> slots.stream().map(s -> List.of(s.entrantName())).toList())
         .filter(teams -> teams.size() >= 2)
         .orElse(List.of());
@@ -967,15 +963,14 @@ public class TournamentTemplateBookingService {
     }
     return segmentTypeService
         .findByCode(WellKnownSegmentType.ONE_ON_ONE.getCode())
-        .orElseGet(
-            () -> {
-              log.warn(
-                  "Tournament '{}' has no payoff type and the standard one-on-one segment type is"
-                      + " missing — cannot book payoff for show '{}'",
-                  tournament.getName(),
-                  show.getName());
-              return null;
-            });
+        .orElseGet(() -> {
+          log.warn(
+              "Tournament '{}' has no payoff type and the standard one-on-one segment type is"
+                  + " missing — cannot book payoff for show '{}'",
+              tournament.getName(),
+              show.getName());
+          return null;
+        });
   }
 
   /**
@@ -1495,15 +1490,13 @@ public class TournamentTemplateBookingService {
         .getShowsByDateRange(from.getShowDate(), from.getShowDate().plusYears(1))
         .stream()
         .filter(Show::isPremiumLiveEvent)
-        .filter(
-            s ->
-                s.getTemplate() != null
-                    && s.getTemplate().getTournamentAssignments().stream()
-                        .anyMatch(
-                            a ->
-                                a.getTournament() != null
-                                    && tournament.getId() != null
-                                    && tournament.getId().equals(a.getTournament().getId())))
+        .filter(s ->
+            s.getTemplate() != null
+                && s.getTemplate().getTournamentAssignments().stream()
+                    .anyMatch(a ->
+                        a.getTournament() != null
+                            && tournament.getId() != null
+                            && tournament.getId().equals(a.getTournament().getId())))
         .findFirst();
   }
 

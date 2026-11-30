@@ -97,40 +97,37 @@ public class WrestlerDTO implements Serializable {
 
     wrestler
         .getDecks()
-        .forEach(
-            deck ->
-                deck.getCards()
-                    .forEach(
-                        deckCard -> { // deckCard is of type DeckCard
-                          Card card = deckCard.getCard(); // Get the actual Card object
-                          String moveDescription =
-                              card.getName(); // Start with the card name as description
+        .forEach(deck ->
+            deck.getCards()
+                .forEach(deckCard -> { // deckCard is of type DeckCard
+                  Card card = deckCard.getCard(); // Get the actual Card object
+                  String moveDescription =
+                      card.getName(); // Start with the card name as description
 
-                          // Enhance description based on card properties
-                          if (card.getFinisher()) {
-                            moveDescription += " (Finisher)";
-                          } else if (card.getSignature()) {
-                            moveDescription += " (Signature)";
-                          } else if (card.getTaunt()) {
-                            moveDescription += " (Taunt)";
-                          } else if (card.getRecover()) {
-                            moveDescription += " (Recovery)";
-                          } else if (card.getPin()) {
-                            moveDescription += " (Pin Attempt)";
-                          }
+                  // Enhance description based on card properties
+                  if (card.getFinisher()) {
+                    moveDescription += " (Finisher)";
+                  } else if (card.getSignature()) {
+                    moveDescription += " (Signature)";
+                  } else if (card.getTaunt()) {
+                    moveDescription += " (Taunt)";
+                  } else if (card.getRecover()) {
+                    moveDescription += " (Recovery)";
+                  } else if (card.getPin()) {
+                    moveDescription += " (Pin Attempt)";
+                  }
 
-                          // Use card.getType() for the Move's type
-                          Move move = new Move(card.getName(), moveDescription, card.getType());
+                  // Use card.getType() for the Move's type
+                  Move move = new Move(card.getName(), moveDescription, card.getType());
 
-                          if (card.getFinisher()) {
-                            finishers.add(move);
-                          } else if (card
-                              .getSignature()) { // Assuming signature cards are trademarks
-                            trademarks.add(move);
-                          } else { // All other cards can be considered common moves
-                            commonMoves.add(move);
-                          }
-                        }));
+                  if (card.getFinisher()) {
+                    finishers.add(move);
+                  } else if (card.getSignature()) { // Assuming signature cards are trademarks
+                    trademarks.add(move);
+                  } else { // All other cards can be considered common moves
+                    commonMoves.add(move);
+                  }
+                }));
 
     ms.setFinishers(finishers);
     ms.setTrademarks(trademarks);

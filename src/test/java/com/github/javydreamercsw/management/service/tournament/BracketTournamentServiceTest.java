@@ -568,10 +568,9 @@ class BracketTournamentServiceTest {
     existing.setUniverse(universe);
     when(tournamentRepository.findById(1L)).thenReturn(Optional.of(existing));
 
-    Assertions.assertThatThrownBy(
-            () ->
-                tournamentService.updateTournament(
-                    1L, "Crown Cup", null, null, null, List.of(), null, null, null, true, true))
+    Assertions.assertThatThrownBy(() ->
+            tournamentService.updateTournament(
+                1L, "Crown Cup", null, null, null, List.of(), null, null, null, true, true))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("title");
   }
@@ -579,15 +578,13 @@ class BracketTournamentServiceTest {
   @Test
   void updateTournament_nullRequiredFields_rejected() {
     // The 11-arg overload's @NonNull guard rejects a missing id/name outright.
-    Assertions.assertThatThrownBy(
-            () ->
-                tournamentService.updateTournament(
-                    null, "Crown Cup", null, null, null, List.of(), null, null, null, true, true))
+    Assertions.assertThatThrownBy(() ->
+            tournamentService.updateTournament(
+                null, "Crown Cup", null, null, null, List.of(), null, null, null, true, true))
         .isInstanceOf(NullPointerException.class);
-    Assertions.assertThatThrownBy(
-            () ->
-                tournamentService.updateTournament(
-                    1L, null, null, null, null, List.of(), null, null, null, true, true))
+    Assertions.assertThatThrownBy(() ->
+            tournamentService.updateTournament(
+                1L, null, null, null, null, List.of(), null, null, null, true, true))
         .isInstanceOf(NullPointerException.class);
   }
 
@@ -624,20 +621,19 @@ class BracketTournamentServiceTest {
     Universe universe = new Universe();
     universe.setId(1L);
 
-    Assertions.assertThatThrownBy(
-            () ->
-                tournamentService.createTournament(
-                    "Contender Cup",
-                    "SINGLE_ELIMINATION",
-                    universe,
-                    null,
-                    LocalDate.of(2026, 6, 1),
-                    List.of(),
-                    null,
-                    null,
-                    null,
-                    null,
-                    true))
+    Assertions.assertThatThrownBy(() ->
+            tournamentService.createTournament(
+                "Contender Cup",
+                "SINGLE_ELIMINATION",
+                universe,
+                null,
+                LocalDate.of(2026, 6, 1),
+                List.of(),
+                null,
+                null,
+                null,
+                null,
+                true))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("title");
   }
@@ -696,18 +692,17 @@ class BracketTournamentServiceTest {
     payoffShow.setId(3L);
     payoffShow.setUniverse(otherUniverse);
 
-    Assertions.assertThatThrownBy(
-            () ->
-                tournamentService.createTournament(
-                    "Crown Cup",
-                    "SINGLE_ELIMINATION",
-                    universe,
-                    null,
-                    null,
-                    List.of(),
-                    payoffShow,
-                    null,
-                    null))
+    Assertions.assertThatThrownBy(() ->
+            tournamentService.createTournament(
+                "Crown Cup",
+                "SINGLE_ELIMINATION",
+                universe,
+                null,
+                null,
+                List.of(),
+                payoffShow,
+                null,
+                null))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("universe");
   }
@@ -765,19 +760,18 @@ class BracketTournamentServiceTest {
     foreignShow.setId(9L);
     foreignShow.setUniverse(otherUniverse);
 
-    Assertions.assertThatThrownBy(
-            () ->
-                tournamentService.updateTournament(
-                    1L,
-                    "Crown Cup",
-                    "SINGLE_ELIMINATION",
-                    null,
-                    null,
-                    List.of(),
-                    foreignShow,
-                    null,
-                    null,
-                    true))
+    Assertions.assertThatThrownBy(() ->
+            tournamentService.updateTournament(
+                1L,
+                "Crown Cup",
+                "SINGLE_ELIMINATION",
+                null,
+                null,
+                List.of(),
+                foreignShow,
+                null,
+                null,
+                true))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("universe");
   }
@@ -839,11 +833,10 @@ class BracketTournamentServiceTest {
     assertThat(result).containsExactly(generatedFinal);
     assertThat(tournament.getRounds())
         .as("the generated final must be visible on the in-memory instance")
-        .anySatisfy(
-            r -> {
-              assertThat(r.getRoundNumber()).isEqualTo(2);
-              assertThat(r.getMatches()).contains(generatedFinal);
-            });
+        .anySatisfy(r -> {
+          assertThat(r.getRoundNumber()).isEqualTo(2);
+          assertThat(r.getMatches()).contains(generatedFinal);
+        });
   }
 
   // --- Manual-completion briefcase grant (ATW-8p72) ---
