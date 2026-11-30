@@ -43,7 +43,7 @@
     <maven.compiler.release>25</maven.compiler.release>
     <maven.compiler.source>25</maven.compiler.source>
     <maven.compiler.target>25</maven.compiler.target>
-    <selenium.version>4.53.0</selenium.version>
+    <selenium.version>4.54.0</selenium.version>
     <skipTests>false</skipTests>
     <!-- Surefire forked-JVM parallelism for unit tests (ATW-5jhs). "1C" = one fork
          per core. Each fork runs its classes sequentially, so test isolation is
@@ -597,7 +597,7 @@
     <dependency>
       <groupId>io.swagger.core.v3</groupId>
       <artifactId>swagger-annotations-jakarta</artifactId>
-      <version>2.2.55</version>
+      <version>2.2.56</version>
     </dependency>
     <dependency>
       <groupId>jakarta.persistence</groupId>
@@ -1350,7 +1350,7 @@
           <plugin>
             <groupId>org.graalvm.buildtools</groupId>
             <artifactId>native-maven-plugin</artifactId>
-            <version>1.1.18</version>
+            <version>1.1.20</version>
             <extensions>true</extensions>
             <configuration>
               <imageName>${project.artifactId}</imageName>
