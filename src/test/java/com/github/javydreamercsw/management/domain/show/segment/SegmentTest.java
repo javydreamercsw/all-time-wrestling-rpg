@@ -98,4 +98,42 @@ class SegmentTest {
     assertEquals(SegmentResult.WINNERS, segment.getResult());
     assertEquals(1, segment.getWinners().size());
   }
+
+  @Test
+  void involvesPlayerWrestlerTrueWhenAnyParticipantIsPlayer() {
+    Segment segment = new Segment();
+    Wrestler npc = new Wrestler();
+    npc.setName("NPC");
+    npc.setIsPlayer(false);
+    Wrestler player = new Wrestler();
+    player.setName("Player");
+    player.setIsPlayer(true);
+    segment.addParticipant(npc);
+    segment.addParticipant(player);
+
+    assertTrue(segment.involvesPlayerWrestler());
+  }
+
+  @Test
+  void involvesPlayerWrestlerFalseWhenAllParticipantsAreNpcs() {
+    Segment segment = segmentWithParticipant();
+    segment.getWrestlers().forEach(w -> w.setIsPlayer(false));
+
+    assertFalse(segment.involvesPlayerWrestler());
+  }
+
+  @Test
+  void involvesPlayerWrestlerFalseWhenPlayerFlagIsNull() {
+    Segment segment = segmentWithParticipant();
+    segment.getWrestlers().forEach(w -> w.setIsPlayer(null));
+
+    assertFalse(segment.involvesPlayerWrestler());
+  }
+
+  @Test
+  void involvesPlayerWrestlerFalseWithNoParticipants() {
+    Segment segment = new Segment();
+
+    assertFalse(segment.involvesPlayerWrestler());
+  }
 }

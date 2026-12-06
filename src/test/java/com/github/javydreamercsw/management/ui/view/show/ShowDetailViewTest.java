@@ -16,6 +16,7 @@
 */
 package com.github.javydreamercsw.management.ui.view.show;
 
+import static com.github.mvysny.kaributesting.v10.LocatorJ._find;
 import static com.github.mvysny.kaributesting.v10.LocatorJ._get;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -107,6 +108,7 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.listbox.ListBox;
@@ -115,6 +117,7 @@ import com.vaadin.flow.data.provider.Query;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
 import com.vaadin.flow.router.BeforeEvent;
 import com.vaadin.flow.router.Location;
+import com.vaadin.flow.theme.lumo.LumoUtility;
 import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -1505,5 +1508,110 @@ class ShowDetailViewTest extends AbstractViewTest {
 
     Dialog dialog = _get(Dialog.class, spec -> spec.withId("ai-onboarding-dialog"));
     Assertions.assertThat(dialog.isOpened()).isTrue();
+  }
+
+  @Test
+  void viewerFeed_playerSegmentGetsTintAndBadge() {
+    when(securityUtils.isViewer()).thenReturn(true);
+
+    ShowType showType = new ShowType();
+    showType.setName("Test");
+    Show show = new Show();
+    show.setId(1L);
+    show.setName("Test Show");
+    show.setType(showType);
+
+    Segment playerSegment = new Segment();
+    playerSegment.setId(10L);
+    playerSegment.setSegmentType(new SegmentType());
+    playerSegment.setSegmentDate(Instant.parse("2026-09-01T00:00:00Z"));
+    Wrestler player = new Wrestler();
+    player.setId(1L);
+    player.setName("Player One");
+    player.setIsPlayer(true);
+    playerSegment.addParticipant(player);
+
+    Segment npcSegment = new Segment();
+    npcSegment.setId(11L);
+    npcSegment.setSegmentType(new SegmentType());
+    npcSegment.setSegmentDate(Instant.parse("2026-09-02T00:00:00Z"));
+    Wrestler npc = new Wrestler();
+    npc.setId(2L);
+    npc.setName("NPC One");
+    npc.setIsPlayer(false);
+    npcSegment.addParticipant(npc);
+
+    when(showService.getShowById(any())).thenReturn(Optional.of(show));
+    when(segmentRepository.findByShow(any(Show.class)))
+        .thenReturn(List.of(playerSegment, npcSegment));
+    when(segmentRepository.findByShowOrderBySegmentOrderAsc(any(Show.class)))
+        .thenReturn(List.of(playerSegment, npcSegment));
+
+    ShowDetailView view = buildView(securityUtils);
+    BeforeEvent event = Mockito.mock(BeforeEvent.class);
+    Mockito.when(event.getLocation()).thenReturn(new Location(""));
+    view.setParameter(event, 1L);
+
+    // Player card: primary tint + border (WrestlerSummaryCard convention) and the 🎮 badge
+    Div playerCard = _get(view, Div.class, spec -> spec.withId("player-segment-card-10"));
+    assertThat(playerCard.getClassNames())
+        .contains(LumoUtility.Background.PRIMARY_10, LumoUtility.BorderColor.PRIMARY);
+    _get(view, Span.class, spec -> spec.withId("player-segment-badge-10"));
+
+    // NPC card keeps the neutral look — no player id/tint class, no badge
+    assertThat(_find(view, Div.class, spec -> spec.withId("player-segment-card-11"))).isEmpty();
+    assertThat(_find(view, Span.class, spec -> spec.withId("player-segment-badge-11"))).isEmpty();
+  }
+
+  @Test
+  void segmentGrid_playerSegmentGetsRowPartAndMarker() {
+    when(securityUtils.isViewer()).thenReturn(false);
+
+    ShowType showType = new ShowType();
+    showType.setName("Test");
+    Show show = new Show();
+    show.setId(1L);
+    show.setName("Test Show");
+    show.setType(showType);
+
+    Segment playerSegment = new Segment();
+    playerSegment.setId(10L);
+    playerSegment.setSegmentType(new SegmentType());
+    playerSegment.setSegmentDate(Instant.parse("2026-09-01T00:00:00Z"));
+    Wrestler player = new Wrestler();
+    player.setId(1L);
+    player.setName("Player One");
+    player.setIsPlayer(true);
+    playerSegment.addParticipant(player);
+
+    Segment npcSegment = new Segment();
+    npcSegment.setId(11L);
+    npcSegment.setSegmentType(new SegmentType());
+    npcSegment.setSegmentDate(Instant.parse("2026-09-02T00:00:00Z"));
+
+    when(showService.getShowById(any())).thenReturn(Optional.of(show));
+    when(segmentRepository.findByShow(any(Show.class)))
+        .thenReturn(List.of(playerSegment, npcSegment));
+    when(segmentRepository.findByShowOrderBySegmentOrderAsc(any(Show.class)))
+        .thenReturn(List.of(playerSegment, npcSegment));
+
+    ShowDetailView view = buildView(securityUtils);
+    BeforeEvent event = Mockito.mock(BeforeEvent.class);
+    Mockito.when(event.getLocation()).thenReturn(new Location(""));
+    view.setParameter(event, 1L);
+
+    Grid<Segment> grid = _get(view, Grid.class, spec -> spec.withId("segments-grid"));
+
+    // Row part drives the ::part(player-segment) CSS accent
+    assertThat(grid.getPartNameGenerator().apply(playerSegment)).isEqualTo("player-segment");
+    assertThat(grid.getPartNameGenerator().apply(npcSegment)).isNull();
+
+    // 🎮 marker rides in the Segment type cell
+    List<String> cells = renderSegmentCells(view, playerSegment);
+    assertThat(String.join(" | ", cells)).contains("🎮");
+
+    // No marker for the NPC-only segment
+    List<String> npcCells = renderSegmentCells(view, npcSegment);
+    assertThat(String.join(" | ", npcCells)).doesNotContain("🎮");
   }
 }

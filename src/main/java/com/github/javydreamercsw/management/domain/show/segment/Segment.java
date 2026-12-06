@@ -258,6 +258,15 @@ public class Segment extends AbstractEntity<Long> {
         .collect(Collectors.toCollection(ArrayList::new));
   }
 
+  /**
+   * Whether any participant is a player-controlled wrestler. Same predicate the adjudication
+   * pre-flight uses to exclude segments from AI auto-adjudication — a player's outcome is theirs to
+   * report, so the UI flags these segments for bookers and players at a glance.
+   */
+  public boolean involvesPlayerWrestler() {
+    return getWrestlers().stream().anyMatch(w -> Boolean.TRUE.equals(w.getIsPlayer()));
+  }
+
   public List<Wrestler> getWinners() {
     if (participants == null) {
       return new ArrayList<>();

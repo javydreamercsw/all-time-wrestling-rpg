@@ -410,6 +410,14 @@ vaadin-grid::part(ple-show) {
     box-shadow: inset 3px 0 0 var(--lumo-warning-color);
 }
 
+/* Player-involved segment rows on the Show Detail grid get a primary accent.
+   setPartNameGenerator("player-segment") marks each row's cells; ::part() on the
+   grid host reaches into the shadow DOM. */
+vaadin-grid::part(player-segment) {
+    box-shadow: inset 3px 0 0 var(--lumo-primary-color);
+    background-color: var(--lumo-primary-color-10pct);
+}
+
 /* Manual toolbars (Season/Teams/Inbox) — the old .toolbar hook finally works:
    wraps on narrow screens so the controls stay reachable. */
 .toolbar {

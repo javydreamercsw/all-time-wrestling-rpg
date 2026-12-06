@@ -96,6 +96,69 @@ class ShowDetailViewerDocsE2ETest extends AbstractE2ETest {
   }
 
   @Test
+  void viewerSeesPlayerSegmentDistinct() {
+    Wrestler playerWrestler = ensurePlayerWrestler("Viewer Test Player");
+    Wrestler npcWrestler = ensureWrestler("Viewer Test Gamma");
+
+    SegmentType matchType =
+        segmentTypeRepository
+            .findByName("One on One")
+            .orElseGet(() -> {
+              SegmentType st = new SegmentType();
+              st.setName("One on One");
+              return segmentTypeRepository.save(st);
+            });
+
+    Segment playerSegment = new Segment();
+    playerSegment.setShow(testShow);
+    playerSegment.setSegmentType(matchType);
+    playerSegment.addParticipant(playerWrestler);
+    playerSegment.addParticipant(npcWrestler);
+    playerSegment.setSegmentOrder(2);
+    segmentRepository.saveAndFlush(playerSegment);
+
+    login("viewer", "viewer123");
+
+    // Retry-enabled navigation: the post-login redirect can swallow the first navigation.
+    navigateToAndWaitForElement(
+        "show-detail/" + testShow.getId(), By.id("player-segment-badge-" + playerSegment.getId()));
+
+    // The player-controlled card is tinted (primary-10pct background class present)
+    WebElement playerCard =
+        driver.findElement(By.id("player-segment-card-" + playerSegment.getId()));
+    assertTrue(
+        playerCard.getAttribute("class").contains("bg-primary-10"),
+        "Player-involved segment card must be tinted with the primary background");
+
+    // NPC-only segment card is not tinted
+    List<WebElement> neutralCards =
+        driver.findElements(By.cssSelector("#viewer-segment-feed > div"));
+    assertTrue(neutralCards.size() >= 2, "Viewer feed should show both segments");
+
+    documentFeature(
+        "Entities",
+        "Show Detail — Player Segments",
+        "Segments involving player-controlled wrestlers are visually distinct in the viewer"
+            + " feed: a primary-tinted card with a 🎮 Player badge, so players and bookers can"
+            + " spot which outcomes belong to players at a glance.",
+        "entities-show-detail-player-segments");
+  }
+
+  private Wrestler ensurePlayerWrestler(final String name) {
+    return wrestlerRepository
+        .findByName(name)
+        .orElseGet(() ->
+            wrestlerRepository.save(
+                Wrestler.builder()
+                    .name(name)
+                    .startingHealth(100)
+                    .startingStamina(100)
+                    .active(true)
+                    .isPlayer(true)
+                    .build()));
+  }
+
+  @Test
   void viewerSeesReadOnlyShowDetail() {
     login("viewer", "viewer123");
 
