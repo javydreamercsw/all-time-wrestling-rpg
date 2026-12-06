@@ -879,11 +879,22 @@ public class ShowDetailView extends Main
       @NonNull final Map<String, String> alignments,
       @NonNull final Map<Long, String> championNames) {
     Div card = new Div();
-    card.addClassNames(
-        LumoUtility.Padding.MEDIUM,
-        LumoUtility.Border.ALL,
-        LumoUtility.BorderRadius.MEDIUM,
-        LumoUtility.Background.CONTRAST_5);
+    if (segment.involvesPlayerWrestler()) {
+      // Same player convention as WrestlerSummaryCard: primary tint + border.
+      card.addClassNames(
+          LumoUtility.Padding.MEDIUM,
+          LumoUtility.Border.ALL,
+          LumoUtility.BorderColor.PRIMARY,
+          LumoUtility.BorderRadius.MEDIUM,
+          LumoUtility.Background.PRIMARY_10);
+      card.setId("player-segment-card-" + segment.getId());
+    } else {
+      card.addClassNames(
+          LumoUtility.Padding.MEDIUM,
+          LumoUtility.Border.ALL,
+          LumoUtility.BorderRadius.MEDIUM,
+          LumoUtility.Background.CONTRAST_5);
+    }
 
     // Badge row: type + main-event + title on the left, date on the right
     HorizontalLayout badgeRow = new HorizontalLayout();
@@ -906,6 +917,20 @@ public class ShowDetailView extends Main
           .set("font-size", "var(--lumo-font-size-s)")
           .set("font-weight", "bold");
       leftBadges.add(typeBadge);
+    }
+
+    if (segment.involvesPlayerWrestler()) {
+      Span playerBadge = new Span("🎮 Player");
+      playerBadge.setId("player-segment-badge-" + segment.getId());
+      playerBadge
+          .getStyle()
+          .set("background", "var(--lumo-primary-color)")
+          .set("color", "var(--lumo-primary-contrast-color)")
+          .set("border-radius", "4px")
+          .set("padding", "2px 8px")
+          .set("font-size", "var(--lumo-font-size-s)")
+          .set("font-weight", "bold");
+      leftBadges.add(playerBadge);
     }
 
     if (isMainEvent) {
@@ -1044,6 +1069,10 @@ public class ShowDetailView extends Main
     Grid<Segment> grid = new Grid<>(Segment.class, false);
     grid.addThemeVariants(GridVariant.LUMO_ROW_STRIPES);
     grid.setItems(segments);
+    // Player-involved rows get a primary accent via ::part() CSS ("player-segment"),
+    // the same shadow-DOM styling route as the PLE rows on Show List.
+    grid.setPartNameGenerator(
+        segment -> segment.involvesPlayerWrestler() ? "player-segment" : null);
 
     grid.setRowsDraggable(true);
     grid.setDropMode(GridDropMode.BETWEEN);
@@ -1105,7 +1134,11 @@ public class ShowDetailView extends Main
             })
         .setHeader("Source")
         .setAutoWidth(true)
-        .setFlexGrow(0);
+        .setFlexGrow(0)
+        // Solid left edge for player rows — a column-scoped part so the bar paints
+        // only on the first cell instead of striping every column boundary.
+        .setPartNameGenerator(
+            segment -> segment.involvesPlayerWrestler() ? "player-segment-edge" : null);
 
     // Date + segment type merged — one identity column instead of two thin ones
     grid.addComponentColumn(
@@ -1116,7 +1149,13 @@ public class ShowDetailView extends Main
               Span typeSpan = new Span();
               String typeName =
                   segment.getSegmentType() != null ? segment.getSegmentType().getName() : "N/A";
-              typeSpan.setText(typeName);
+              // 🎮 leads the text so column truncation can't hide it
+              boolean playerSegment = segment.involvesPlayerWrestler();
+              typeSpan.setText(playerSegment ? "🎮 " + typeName : typeName);
+              if (playerSegment) {
+                typeSpan.setId("player-segment-badge-" + segment.getId());
+                Tooltip.forComponent(typeSpan).setText("Involves a player-controlled wrestler");
+              }
               if (segment.isContenderMatch()) {
                 Span star = new Span(" ⭐");
                 star.setId("contender-match-badge-" + segment.getId());

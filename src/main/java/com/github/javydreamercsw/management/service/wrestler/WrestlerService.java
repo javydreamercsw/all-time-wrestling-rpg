@@ -518,6 +518,9 @@ public class WrestlerService {
                     accountRepository.save(previousOwner);
                   }
                   w.setAccount(account);
+                  // Keep the legacy flag aligned with ownership — the column stays truthful
+                  // for as long as it exists, and readers of the raw flag see one story.
+                  w.setIsPlayer(true);
                   log.info("Setting account {} for wrestler {}", accountId, wrestlerId);
                 });
           } else {
@@ -528,6 +531,7 @@ public class WrestlerService {
               accountRepository.save(previousOwner);
             }
             w.setAccount(null);
+            w.setIsPlayer(false);
           }
           wrestlerRepository.save(w);
         });
