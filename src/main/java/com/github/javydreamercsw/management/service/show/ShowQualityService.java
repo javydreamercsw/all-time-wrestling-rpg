@@ -17,6 +17,7 @@
 package com.github.javydreamercsw.management.service.show;
 
 import com.github.javydreamercsw.management.domain.deck.DeckCard;
+import com.github.javydreamercsw.management.domain.deck.DeckRepository;
 import com.github.javydreamercsw.management.domain.show.Show;
 import com.github.javydreamercsw.management.domain.show.segment.Segment;
 import com.github.javydreamercsw.management.domain.show.segment.SegmentParticipant;
@@ -81,6 +82,7 @@ public class ShowQualityService {
 
   private final SegmentRepository segmentRepository;
   private final WrestlerStateRepository wrestlerStateRepository;
+  private final DeckRepository deckRepository;
   private final WrestlerService wrestlerService;
   private final RivalryService rivalryService;
   private final PromoBookingService promoBookingService;
@@ -310,9 +312,16 @@ public class ShowQualityService {
     return (int) (minBurnPct * 10);
   }
 
-  /** Returns card names in the wrestler's deck(s) that are signatures (or finishers if true). */
+  /**
+   * Returns card names in the wrestler's deck(s) that are signatures (or finishers if true).
+   *
+   * <p>Fetches through {@link DeckRepository} rather than the entity graph: callers may pass
+   * wrestlers whose lazy {@code decks} collection is uninitialized (detached input from boot-time
+   * syncs), and touching it outside the loading session throws. A fetch-join repository lookup
+   * needs only the wrestler's identity — no session on the entity itself.
+   */
   private Set<String> signatureCardNames(final Wrestler wrestler, final boolean finisherOnly) {
-    return wrestler.getDecks().stream()
+    return deckRepository.findByWrestlerWithCards(wrestler).stream()
         .flatMap(deck -> deck.getCards().stream())
         .map(DeckCard::getCard)
         .filter(card ->
