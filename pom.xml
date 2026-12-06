@@ -1251,7 +1251,7 @@
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>exec-maven-plugin</artifactId>
-        <version>3.7.0</version>
+        <version>3.8.0</version>
         <executions>
           <execution>
             <id>configure-git-hooks-path</id>
@@ -2081,7 +2081,7 @@
           <plugin>
             <groupId>org.codehaus.mojo</groupId>
             <artifactId>exec-maven-plugin</artifactId>
-            <version>3.7.0</version>
+            <version>3.8.0</version>
             <executions>
               <execution>
                 <id>generate-seed-provenance</id>
