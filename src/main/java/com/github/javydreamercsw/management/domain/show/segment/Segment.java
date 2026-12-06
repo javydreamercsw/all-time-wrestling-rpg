@@ -259,15 +259,12 @@ public class Segment extends AbstractEntity<Long> {
   }
 
   /**
-   * Whether any participant is a player-controlled wrestler. Account ownership is the authoritative
-   * player signal (it is what WrestlerListView, MatchView, and the achievement system key on, and
-   * every flow that sets the isPlayer flag also assigns the account), with the legacy flag as an
-   * OR-fallback. Segments involving players are excluded from AI auto-adjudication — the player's
-   * outcome is theirs to report — so the UI flags them for bookers and players at a glance.
+   * Whether any participant is a player-controlled wrestler. Segments involving players are
+   * excluded from AI auto-adjudication — the player's outcome is theirs to report — so the UI flags
+   * them for bookers and players at a glance.
    */
   public boolean involvesPlayerWrestler() {
-    return getWrestlers().stream()
-        .anyMatch(w -> w.getAccount() != null || Boolean.TRUE.equals(w.getIsPlayer()));
+    return getWrestlers().stream().anyMatch(Wrestler::isPlayerControlled);
   }
 
   public List<Wrestler> getWinners() {

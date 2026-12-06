@@ -221,8 +221,7 @@ public class ShowQualityService {
     }
 
     // --- Player-match bonus factors ---
-    boolean hasPlayer =
-        segment.getWrestlers().stream().anyMatch(w -> Boolean.TRUE.equals(w.getIsPlayer()));
+    boolean hasPlayer = segment.getWrestlers().stream().anyMatch(Wrestler::isPlayerControlled);
     if (hasPlayer) {
       score += scorePlayerFactors(segment);
     }

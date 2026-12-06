@@ -584,7 +584,7 @@ public class ShowService {
   private Set<Long> findPlayerWrestlerIds(@NonNull final Show show) {
     return segmentRepository.findByShow(show).stream()
         .flatMap(s -> s.getWrestlers().stream())
-        .filter(w -> w.getAccount() != null || Boolean.TRUE.equals(w.getIsPlayer()))
+        .filter(Wrestler::isPlayerControlled)
         .map(Wrestler::getId)
         .collect(Collectors.toSet());
   }
