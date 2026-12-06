@@ -979,7 +979,7 @@
       <plugin>
         <groupId>com.diffplug.spotless</groupId>
         <artifactId>spotless-maven-plugin</artifactId>
-        <version>3.11.0</version>
+        <version>3.12.0</version>
         <configuration>
           <!-- optional: limit format enforcement to just the files changed by this feature branch
                 <ratchetFrom>origin/master</ratchetFrom>-->
@@ -1215,7 +1215,7 @@
       <plugin>
         <groupId>com.google.cloud.tools</groupId>
         <artifactId>jib-maven-plugin</artifactId>
-        <version>3.5.2</version>
+        <version>3.5.3</version>
         <configuration>
           <from>
             <image>eclipse-temurin:25-jre</image>
@@ -1251,7 +1251,7 @@
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>exec-maven-plugin</artifactId>
-        <version>3.7.0</version>
+        <version>3.8.0</version>
         <executions>
           <execution>
             <id>configure-git-hooks-path</id>
@@ -2081,7 +2081,7 @@
           <plugin>
             <groupId>org.codehaus.mojo</groupId>
             <artifactId>exec-maven-plugin</artifactId>
-            <version>3.7.0</version>
+            <version>3.8.0</version>
             <executions>
               <execution>
                 <id>generate-seed-provenance</id>
