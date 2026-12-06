@@ -410,11 +410,11 @@ vaadin-grid::part(ple-show) {
     box-shadow: inset 3px 0 0 var(--lumo-warning-color);
 }
 
-/* Player-involved segment rows on the Show Detail grid get a primary accent.
+/* Player-involved segment rows on the Show Detail grid get a primary tint.
    setPartNameGenerator("player-segment") marks each row's cells; ::part() on the
-   grid host reaches into the shadow DOM. */
+   grid host reaches into the shadow DOM. No inset bar here: the part is applied
+   per cell, so a box-shadow would paint a stripe at every column boundary. */
 vaadin-grid::part(player-segment) {
-    box-shadow: inset 3px 0 0 var(--lumo-primary-color);
     background-color: var(--lumo-primary-color-10pct);
 }
 

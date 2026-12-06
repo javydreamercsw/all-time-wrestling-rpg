@@ -1145,7 +1145,13 @@ public class ShowDetailView extends Main
               Span typeSpan = new Span();
               String typeName =
                   segment.getSegmentType() != null ? segment.getSegmentType().getName() : "N/A";
-              typeSpan.setText(typeName);
+              // 🎮 leads the text so column truncation can't hide it
+              boolean playerSegment = segment.involvesPlayerWrestler();
+              typeSpan.setText(playerSegment ? "🎮 " + typeName : typeName);
+              if (playerSegment) {
+                typeSpan.setId("player-segment-badge-" + segment.getId());
+                Tooltip.forComponent(typeSpan).setText("Involves a player-controlled wrestler");
+              }
               if (segment.isContenderMatch()) {
                 Span star = new Span(" ⭐");
                 star.setId("contender-match-badge-" + segment.getId());
@@ -1153,13 +1159,6 @@ public class ShowDetailView extends Main
                 Tooltip.forComponent(star)
                     .setText("#1 Contender Match — the winner becomes the next challenger");
                 typeSpan.add(star);
-              }
-              if (segment.involvesPlayerWrestler()) {
-                Span playerMark = new Span(" 🎮");
-                playerMark.setId("player-segment-badge-" + segment.getId());
-                playerMark.getStyle().set("color", "var(--lumo-primary-text-color)");
-                Tooltip.forComponent(playerMark).setText("Involves a player-controlled wrestler");
-                typeSpan.add(playerMark);
               }
               typeSpan.addClassNames(LumoUtility.FontWeight.SEMIBOLD);
               Span dateSpan =
