@@ -33,7 +33,6 @@ import org.springframework.security.config.ObjectPostProcessor;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractAuthenticationFilterConfigurer;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -107,9 +106,13 @@ class RememberMeChainContractTest {
     sharedObjects.put(AuthenticationManagerBuilder.class, authBuilder);
 
     HttpSecurity http = new HttpSecurity(identity, authBuilder, sharedObjects);
-    // CSRF is enabled on the production chain (the login form POSTs a real token); this pin
-    // exercises the remember-me contract, so CSRF is switched off to keep the harness minimal.
-    http.csrf(AbstractHttpConfigurer::disable);
+    // CSRF stays ENABLED as in production; the /login processing URL is exempted so the
+    // harness can drive plain login POSTs without token plumbing. A blanket disable() is
+    // flagged by code scanning (java/spring-disabled-csrf-protection) — the scoped
+    // ignoringRequestMatchers keeps protection on for every other request, matching the
+    // production chain's own exemption style (SecurityConfig#vaadinSecurityFilterChain).
+    http.csrf(
+        csrf -> csrf.ignoringRequestMatchers(request -> "/login".equals(request.getServletPath())));
     http.anonymous(withDefaults());
     http.exceptionHandling(withDefaults());
     http.formLogin(AbstractAuthenticationFilterConfigurer::permitAll);
