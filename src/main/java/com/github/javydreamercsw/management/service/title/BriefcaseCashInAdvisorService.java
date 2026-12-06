@@ -180,7 +180,7 @@ public class BriefcaseCashInAdvisorService {
     }
     Wrestler holder = opportunity.getWrestler();
     if (holder == null
-        || Boolean.TRUE.equals(holder.getIsPlayer())
+        || holder.isPlayerControlled()
         || holder.getId() == null
         || !Boolean.TRUE.equals(holder.getActive())) {
       return false;
