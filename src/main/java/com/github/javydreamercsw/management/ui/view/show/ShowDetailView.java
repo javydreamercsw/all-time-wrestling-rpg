@@ -1134,7 +1134,11 @@ public class ShowDetailView extends Main
             })
         .setHeader("Source")
         .setAutoWidth(true)
-        .setFlexGrow(0);
+        .setFlexGrow(0)
+        // Solid left edge for player rows — a column-scoped part so the bar paints
+        // only on the first cell instead of striping every column boundary.
+        .setPartNameGenerator(
+            segment -> segment.involvesPlayerWrestler() ? "player-segment-edge" : null);
 
     // Date + segment type merged — one identity column instead of two thin ones
     grid.addComponentColumn(

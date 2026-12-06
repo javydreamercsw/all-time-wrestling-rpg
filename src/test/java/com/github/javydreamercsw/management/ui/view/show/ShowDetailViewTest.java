@@ -1602,9 +1602,15 @@ class ShowDetailViewTest extends AbstractViewTest {
 
     Grid<Segment> grid = _get(view, Grid.class, spec -> spec.withId("segments-grid"));
 
-    // Row part drives the ::part(player-segment) CSS accent
+    // Row part drives the ::part(player-segment) CSS tint
     assertThat(grid.getPartNameGenerator().apply(playerSegment)).isEqualTo("player-segment");
     assertThat(grid.getPartNameGenerator().apply(npcSegment)).isNull();
+
+    // First-column part drives the ::part(player-segment-edge) left bar
+    var sourceColumn = grid.getColumns().get(0);
+    assertThat(sourceColumn.getPartNameGenerator().apply(playerSegment))
+        .isEqualTo("player-segment-edge");
+    assertThat(sourceColumn.getPartNameGenerator().apply(npcSegment)).isNull();
 
     // 🎮 marker rides in the Segment type cell
     List<String> cells = renderSegmentCells(view, playerSegment);

@@ -410,12 +410,16 @@ vaadin-grid::part(ple-show) {
     box-shadow: inset 3px 0 0 var(--lumo-warning-color);
 }
 
-/* Player-involved segment rows on the Show Detail grid get a primary tint.
-   setPartNameGenerator("player-segment") marks each row's cells; ::part() on the
-   grid host reaches into the shadow DOM. No inset bar here: the part is applied
-   per cell, so a box-shadow would paint a stripe at every column boundary. */
+/* Player-involved segment rows on the Show Detail grid: a primary wash on every
+   cell, plus a solid left edge on the first cell only. The row generator marks
+   every cell "player-segment" (tint); the Source column adds "player-segment-edge"
+   on its own cell, so the bar paints once instead of striping every boundary. */
 vaadin-grid::part(player-segment) {
-    background-color: var(--lumo-primary-color-10pct);
+    background-color: color-mix(in srgb, var(--lumo-primary-color) 18%, transparent);
+}
+
+vaadin-grid::part(player-segment-edge) {
+    box-shadow: inset 3px 0 0 var(--lumo-primary-color);
 }
 
 /* Manual toolbars (Season/Teams/Inbox) — the old .toolbar hook finally works:
