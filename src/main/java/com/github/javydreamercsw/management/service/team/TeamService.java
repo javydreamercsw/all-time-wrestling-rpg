@@ -149,11 +149,11 @@ public class TeamService {
     return teamRepository.findById(id);
   }
 
-  /** Get team by name. */
+  /** Get team by name, with members eagerly loaded for detached callers (startup seed sync). */
   @Transactional(readOnly = true)
   @PreAuthorize("isAuthenticated()")
   public Optional<Team> getTeamByName(final String name) {
-    return teamRepository.findByName(name);
+    return teamRepository.findByNameWithMembers(name);
   }
 
   /**
