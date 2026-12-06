@@ -106,32 +106,23 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
     // Create header with logo placeholder
     Div header = createHeader();
 
-    // Remember-me checkbox: when checked, injects a hidden remember-me field before form submission
+    // Remember-me checkbox: slotted into the login form's custom-form-area. The login
+    // connector appends named slotted children to the submitted form data at submit time
+    // (skipping unchecked checkboxes), so the remember-me parameter reaches the POST
+    // synchronously with the credentials — no server round-trip involved.
     Checkbox rememberMeCheckbox = new Checkbox("Remember me for 7 days");
     rememberMeCheckbox.setId("remember-me-checkbox");
     rememberMeCheckbox.addClassNames(LumoUtility.Margin.Top.SMALL);
-    loginForm.addLoginListener(e -> {
-      boolean checked = rememberMeCheckbox.getValue();
-      loginForm
-          .getElement()
-          .executeJs(
-              """
-              var f = this.shadowRoot ? this.shadowRoot.querySelector('form') : this.querySelector('form');
-              if (!f) return;
-              var existing = f.querySelector('input[name=\\'remember-me\\']');
-              if (existing) existing.remove();
-              if ($0) {
-                var inp = document.createElement('input');
-                inp.type = 'hidden';
-                inp.name = 'remember-me';
-                inp.value = 'on';
-                f.appendChild(inp);
-              }
-              """,
-              checked);
-    });
+    rememberMeCheckbox.setValue(false);
+    // The connector reads the client-side value property; Spring Security only accepts
+    // true/on/yes/1 as the remember-me parameter, and the checkbox's client value defaults
+    // to empty string — set it explicitly.
+    rememberMeCheckbox.getElement().setProperty("value", "on");
+    rememberMeCheckbox.getElement().setAttribute("name", "remember-me");
+    rememberMeCheckbox.getElement().setAttribute("slot", "custom-form-area");
+    loginForm.getElement().appendChild(rememberMeCheckbox.getElement());
 
-    add(header, loginForm, rememberMeCheckbox);
+    add(header, loginForm);
   }
 
   private Div createHeader() {
