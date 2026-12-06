@@ -1005,6 +1005,9 @@
                      and edited by tooling; formatting them breaks spotless:check when
                      the ledger drifts. -->
                 <exclude>.superpowers/**</exclude>
+                <!-- Superpowers working docs (plans etc.), git-ignored by design;
+                     must stay out of format-check like .superpowers/** above. -->
+                <exclude>docs/superpowers/**</exclude>
               </excludes>
               <!-- define the steps to apply to those files -->
               <trimTrailingWhitespace/>
@@ -1128,6 +1131,9 @@
                    and edited by tooling; formatting them breaks spotless:check when
                    the ledger drifts. -->
               <exclude>.superpowers/**</exclude>
+              <!-- Superpowers working docs (plans etc.), git-ignored by design;
+                   must stay out of format-check like .superpowers/** above. -->
+              <exclude>docs/superpowers/**</exclude>
             </excludes>
           </markdown>
           <json>
