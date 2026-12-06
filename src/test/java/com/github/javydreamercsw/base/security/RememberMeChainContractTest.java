@@ -120,12 +120,11 @@ class RememberMeChainContractTest {
     // the bean directly — a bare (context-free) builder has no global bean-manager init to
     // discover one from shared objects. (Production chains built through EnableWebSecurity get
     // anonymous + exception-handling defaults for free; a bare HttpSecurity must opt in.)
-    http.rememberMe(
-        rememberMe ->
-            rememberMe
-                .key(REMEMBER_ME_KEY)
-                .tokenValiditySeconds(SEVEN_DAYS_SECONDS)
-                .userDetailsService(userDetailsService));
+    http.rememberMe(rememberMe ->
+        rememberMe
+            .key(REMEMBER_ME_KEY)
+            .tokenValiditySeconds(SEVEN_DAYS_SECONDS)
+            .userDetailsService(userDetailsService));
     // The production chain delegates route access to Vaadin's configurer; here a plain
     // authenticated() rule turns the chain into an observable auto-login oracle: a request
     // carrying a valid remember-me cookie reaches the terminal filter, one without it is
