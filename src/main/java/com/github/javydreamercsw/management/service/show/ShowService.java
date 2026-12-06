@@ -580,11 +580,11 @@ public class ShowService {
         pendingSegmentCount);
   }
 
-  /** IDs of participants on this show's segments flagged as player-controlled. */
+  /** IDs of participants on this show's segments that are player-controlled. */
   private Set<Long> findPlayerWrestlerIds(@NonNull final Show show) {
     return segmentRepository.findByShow(show).stream()
         .flatMap(s -> s.getWrestlers().stream())
-        .filter(w -> Boolean.TRUE.equals(w.getIsPlayer()))
+        .filter(w -> w.getAccount() != null || Boolean.TRUE.equals(w.getIsPlayer()))
         .map(Wrestler::getId)
         .collect(Collectors.toSet());
   }

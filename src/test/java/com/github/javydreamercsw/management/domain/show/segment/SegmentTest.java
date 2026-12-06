@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.github.javydreamercsw.base.domain.account.Account;
 import com.github.javydreamercsw.management.domain.show.segment.type.SegmentType;
 import com.github.javydreamercsw.management.domain.title.Title;
 import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
@@ -135,5 +136,20 @@ class SegmentTest {
     Segment segment = new Segment();
 
     assertFalse(segment.involvesPlayerWrestler());
+  }
+
+  @Test
+  void involvesPlayerWrestlerTrueForAccountLinkedWrestlerWithoutFlag() {
+    // The manual account-assignment path (WrestlerDialog → setAccountForWrestler) sets the
+    // account but not the isPlayer flag — account ownership is the authoritative player
+    // signal everywhere else in the app, so the segment predicate must match.
+    Segment segment = new Segment();
+    Wrestler owned = new Wrestler();
+    owned.setName("Owned");
+    owned.setIsPlayer(false);
+    owned.setAccount(new Account());
+    segment.addParticipant(owned);
+
+    assertTrue(segment.involvesPlayerWrestler());
   }
 }
