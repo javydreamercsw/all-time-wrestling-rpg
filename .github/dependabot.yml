@@ -46,11 +46,13 @@ updates:
       - dependency-name: "lit"
       - dependency-name: "@typescript/native"
       - dependency-name: "typescript"
-      # fullcalendar2 add-on pins (@NpmPackage on fullcalendar2 7.x — v8
-      # migrates to the unscoped "fullcalendar" package):
+      # fullcalendar2 add-on pins (@NpmPackage on fullcalendar2 8.0.1):
+      # the unscoped "fullcalendar", "temporal-polyfill", and three scoped
+      # plugin packages. (v7 also pinned moment/moment-timezone — dropped in
+      # v8, so those ignores were removed.)
+      - dependency-name: "fullcalendar"
+      - dependency-name: "temporal-polyfill"
       - dependency-name: "@fullcalendar/*"
-      - dependency-name: "moment"
-      - dependency-name: "moment-timezone"
       # NOT ignored: @vaadin/* npm packages — dependabot bumps there align
       # package.json with the vaadin.version BOM in pom.xml, which the build
       # accepts; upgrade the platform via the maven ecosystem instead.
