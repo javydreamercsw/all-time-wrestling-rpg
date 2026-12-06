@@ -21,6 +21,7 @@ import com.github.javydreamercsw.base.security.WithCustomMockUserSecurityContext
 import com.github.javydreamercsw.management.config.InboxEventTypeConfig;
 import com.vaadin.flow.spring.security.AuthenticationContext;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -30,6 +31,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -63,9 +65,18 @@ public class TestE2ESecurityConfig {
     return new WithCustomMockUserSecurityContextFactory();
   }
 
+  @Value("${security.remember-me.key:atwrpg-remember-me-key}")
+  private String rememberMeKey;
+
+  @Value("${security.remember-me.token-validity-seconds:604800}")
+  private int rememberMeTokenValiditySeconds;
+
   @Bean
   public SecurityFilterChain testSecurityFilterChain(
-      final HttpSecurity http, final AuthenticationContext authenticationContext) throws Exception {
+      final HttpSecurity http,
+      final AuthenticationContext authenticationContext,
+      final UserDetailsService userDetailsService)
+      throws Exception {
     http.authorizeHttpRequests(
         auth ->
             auth.requestMatchers(
@@ -114,13 +125,25 @@ public class TestE2ESecurityConfig {
                     })
                 .permitAll());
 
+    // Mirror the production chain's remember-me wiring (SecurityConfig#vaadinSecurityFilterChain):
+    // without it the E2E profile cannot verify that the remember-me cookie is issued on login
+    // and honored on later requests.
+    http.rememberMe(
+        rememberMe ->
+            rememberMe
+                .key(rememberMeKey)
+                .tokenValiditySeconds(rememberMeTokenValiditySeconds)
+                .userDetailsService(userDetailsService));
+
     http.logout(
         logout ->
             logout
                 .logoutUrl("/logout")
                 .logoutSuccessUrl("/login")
                 .invalidateHttpSession(true)
-                .deleteCookies("JSESSIONID")
+                // Production deletes the remember-me cookie on logout too — logout must end
+                // the persisted login, not just the session.
+                .deleteCookies("JSESSIONID", "remember-me")
                 .permitAll());
 
     // Build first, then wire AuthenticationContext — applySecurityConfiguration calls
