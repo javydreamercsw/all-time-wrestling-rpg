@@ -568,6 +568,15 @@
       <artifactId>spring-security-test</artifactId>
       <scope>test</scope>
     </dependency>
+    <!-- Mock HTTP server for the fake OIDC provider fixture: full login handshake against a
+         stand-in IdP (discovery, JWKS, token, userinfo) with real JWT validation, no real
+         provider credentials. Only used by OidcHandshakeIT. -->
+    <dependency>
+      <groupId>com.squareup.okhttp3</groupId>
+      <artifactId>mockwebserver</artifactId>
+      <version>4.12.0</version>
+      <scope>test</scope>
+    </dependency>
     <dependency>
       <groupId>io.github.bonigarcia</groupId>
       <artifactId>webdrivermanager</artifactId>
