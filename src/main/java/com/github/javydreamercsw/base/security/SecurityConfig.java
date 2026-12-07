@@ -54,6 +54,8 @@ public class SecurityConfig {
 
   @Autowired private IdpLoginConfig idpLoginConfig;
 
+  @Autowired private OidcProvisioningUserService oidcProvisioningUserService;
+
   // Registered here (in a @Configuration class, not @AutoConfiguration) so that Spring Security
   // 7's PrePostMethodSecurityConfiguration can @Autowired it early — before Vaadin's
   // SpringSecurityAutoConfiguration runs — preventing a ThreadLocal mismatch on ForkJoinPool
@@ -83,15 +85,20 @@ public class SecurityConfig {
         VaadinSecurityConfigurer.vaadin(),
         customizer -> {
           customizer.loginView("/login");
-          // External IdP login is wired ONLY when a provider registration exists
-          // (config-absence flag) — never a blank IdP route on unconfigured installs.
-          // Single-arg overload: the second parameter of the two-arg variant is a
-          // postLogoutRedirectUri, not an authorization pattern; the default
-          // /oauth2/authorization/{registrationId} endpoint is what we want.
-          if (idpLoginConfig.isEnabled()) {
-            customizer.oauth2LoginPage("/oauth2-login");
-          }
         });
+
+    // External IdP login is wired ONLY when a provider registration exists (config-absence
+    // flag) — never a blank IdP route on unconfigured installs. Called directly on
+    // HttpSecurity (what VaadinSecurityConfigurer.oauth2LoginPage does internally, see its
+    // bytecode) so the userInfoEndpoint extension point stays reachable for the
+    // provisioning user service. The Vaadin login view stays the default entry point;
+    // the oauth2Login default login page (/oauth2-login) is the fallback/direct-entry
+    // provider route.
+    if (idpLoginConfig.isEnabled()) {
+      http.oauth2Login(oauth2 ->
+          oauth2.userInfoEndpoint(
+              userInfo -> userInfo.oidcUserService(oidcProvisioningUserService)));
+    }
 
     // 2. Public access to static resources and specific API endpoints
     http.authorizeHttpRequests(SecurityConfig::applyAuthorizationRules);
