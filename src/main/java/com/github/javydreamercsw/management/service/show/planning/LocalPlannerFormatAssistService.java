@@ -28,7 +28,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
+import lombok.AccessLevel;
+import lombok.Builder;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.jackson.Jacksonized;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -277,19 +281,14 @@ public class LocalPlannerFormatAssistService {
   }
 
   /** Response shape per slot. {@code @Jacksonized} gives Jackson builder-based deserialization. */
-  @lombok.Builder
-  @lombok.extern.jackson.Jacksonized
+  @Builder
+  @Jacksonized
   static class FormatAssistEntry {
+    @Getter(AccessLevel.PACKAGE)
     private final String format;
+
+    @Getter(AccessLevel.PACKAGE)
     private final Boolean confrontation;
-
-    String getFormat() {
-      return format;
-    }
-
-    Boolean getConfrontation() {
-      return confrontation;
-    }
   }
 
   private boolean isPromoRow(ProposedSegment row) {
