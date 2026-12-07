@@ -186,11 +186,19 @@ public class OidcProvisioningUserService extends OidcUserService {
                 ? emailClaim.substring(0, emailClaim.indexOf('@'))
                 : null,
             "idpuser");
-    String candidate = base;
+    // Account.username is @Size(min=3, max=50): a Google/IdP local-part of 1-2 chars (e.g.
+    // email a@b.c) would crash provisioning at persist time. Pad a too-short base and reserve
+    // room for the collision suffix (base capped at 46 so "base+9999" stays inside 50).
+    String padded = base;
+    while (padded.length() < 3) {
+      padded += "0";
+    }
+    String truncated = padded.length() > 46 ? padded.substring(0, 46) : padded;
+    String candidate = truncated;
     int suffix = 0;
     while (accountRepository.findByUsername(candidate).isPresent()) {
       suffix++;
-      candidate = base + suffix;
+      candidate = truncated + suffix;
     }
     return candidate;
   }
