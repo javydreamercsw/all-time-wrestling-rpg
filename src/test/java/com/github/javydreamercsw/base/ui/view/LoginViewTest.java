@@ -182,5 +182,12 @@ class LoginViewTest extends AbstractViewTest {
         "With a single provider the anchor targets Spring Security's standard"
             + " authorization endpoint directly through the servlet context — one click,"
             + " no intermediate page");
+    // Flow's client-side router must NOT intercept the click: the authorization endpoint
+    // is a full-page IdP redirect, not a Vaadin route (a missing router-ignore produced
+    // "Could not navigate to 'oauth2/authorization/google'" in the browser).
+    assertEquals(
+        "",
+        anchor.getElement().getAttribute("router-ignore"),
+        "The anchor must opt out of Vaadin's client-side router");
   }
 }

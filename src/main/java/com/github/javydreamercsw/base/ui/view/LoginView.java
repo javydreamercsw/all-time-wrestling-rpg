@@ -151,6 +151,10 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
       Anchor googleAnchor =
           new Anchor(contextPath + "/oauth2/authorization/google", "Sign in with Google");
       googleAnchor.setId("google-login-anchor");
+      // Vaadin Flow's client-side router intercepts same-origin anchor clicks and tries to
+      // navigate in-app — the OAuth2 authorization endpoint is a full-page redirect to the
+      // IdP, not a Vaadin route, so opt out (same mechanism Flow's Download helper uses).
+      googleAnchor.getElement().setAttribute("router-ignore", "");
       googleAnchor.addClassNames(LumoUtility.Margin.Top.SMALL);
       add(googleAnchor);
     }
