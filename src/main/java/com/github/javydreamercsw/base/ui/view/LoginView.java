@@ -18,8 +18,10 @@ package com.github.javydreamercsw.base.ui.view;
 
 import com.github.javydreamercsw.base.domain.account.Account;
 import com.github.javydreamercsw.base.domain.account.AccountRepository;
+import com.github.javydreamercsw.base.security.IdpLoginConfig;
 import com.github.javydreamercsw.management.ui.view.account.ForgotPasswordView;
 import com.vaadin.flow.component.checkbox.Checkbox;
+import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Image;
@@ -52,12 +54,17 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
 
   private final LoginForm loginForm = new LoginForm();
 
+  private final transient IdpLoginConfig idpLoginConfig;
+
   public LoginView(
-      final AccountRepository accountRepository, final PasswordEncoder passwordEncoder) {
+      final AccountRepository accountRepository,
+      final PasswordEncoder passwordEncoder,
+      final IdpLoginConfig idpLoginConfig) {
     addClassName("login-view");
     setSizeFull();
     setAlignItems(Alignment.CENTER);
     setJustifyContentMode(JustifyContentMode.CENTER);
+    this.idpLoginConfig = idpLoginConfig;
 
     // Create login form with custom i18n (unset properties fall back to component defaults)
     LoginI18n i18n = new LoginI18n();
@@ -123,6 +130,18 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
     loginForm.getElement().appendChild(rememberMeCheckbox.getElement());
 
     add(header, loginForm);
+
+    // External IdP sign-in: rendered only when a provider registration is configured
+    // (config-absence flag). The anchor targets Spring Security's standard authorization
+    // endpoint directly — with a single provider (Google, phase 1) that skips the
+    // provider-list intermediate page; when more providers arrive the target becomes the
+    // built-in provider-list page instead.
+    if (idpLoginConfig.isEnabled()) {
+      Anchor googleAnchor = new Anchor("/oauth2/authorization/google", "Sign in with Google");
+      googleAnchor.setId("google-login-anchor");
+      googleAnchor.addClassNames(LumoUtility.Margin.Top.SMALL);
+      add(googleAnchor);
+    }
   }
 
   private Div createHeader() {

@@ -85,8 +85,11 @@ public class SecurityConfig {
           customizer.loginView("/login");
           // External IdP login is wired ONLY when a provider registration exists
           // (config-absence flag) — never a blank IdP route on unconfigured installs.
+          // Single-arg overload: the second parameter of the two-arg variant is a
+          // postLogoutRedirectUri, not an authorization pattern; the default
+          // /oauth2/authorization/{registrationId} endpoint is what we want.
           if (idpLoginConfig.isEnabled()) {
-            customizer.oauth2LoginPage("/oauth2-login", "/oauth2/authorization/%s");
+            customizer.oauth2LoginPage("/oauth2-login");
           }
         });
 
