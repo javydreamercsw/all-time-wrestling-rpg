@@ -1766,6 +1766,44 @@
               <classifier>exec</classifier>
             </configuration>
           </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-antrun-plugin</artifactId>
+            <version>3.2.0</version>
+            <executions>
+              <execution>
+                <id>guard-against-dev-mode-war</id>
+                <goals>
+                  <goal>run</goal>
+                </goals>
+                <!-- Declared after maven-war-plugin so the packaged artifact exists when the
+                     guard inspects it. A -Pwar build without -Pproduction ships Vaadin dev
+                     mode and hangs a cold Tomcat start (DevModeUsageStatistics); deploys of
+                     such a WAR are the trap this guard closes (ATW-xvce). -->
+                <phase>package</phase>
+                <configuration>
+                  <target>
+                    <!-- Fail when a WAR was packaged without vaadin.productionMode=true and no
+                         explicit -Dallow.dev.war=true override was passed. The production
+                         profile sets the property; when inactive the reference stays an
+                         unexpanded Ant placeholder, which never equals "true". -->
+                    <condition property="dev.war.fail">
+                      <and>
+                        <available file="${project.build.directory}/${project.artifactId}.war"/>
+                        <not>
+                          <equals arg1="${vaadin.productionMode}" arg2="true"/>
+                        </not>
+                        <not>
+                          <equals arg1="${allow.dev.war}" arg2="true"/>
+                        </not>
+                      </and>
+                    </condition>
+                    <fail if="dev.war.fail" message="The war profile built a dev-mode WAR (vaadin.productionMode was not set). Deploying it hangs a cold Tomcat start. Rebuild with -Pwar,production, or pass -Dallow.dev.war=true if you really need a dev-mode WAR (CI coverage builds do)."/>
+                  </target>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
         </plugins>
       </build>
     </profile>
