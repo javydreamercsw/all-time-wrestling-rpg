@@ -42,7 +42,9 @@ public class LinkingSession {
 
   /**
    * Arm the marker with the linking account's id — captured from the authenticated session at
-   * link-initiation.
+   * link-initiation. The HTTP session is shared between Spring Security and Vaadin's wrapped
+   * session, so the marker set here by the UI is visible to the callback handler's servlet-session
+   * lookup on the same request cycle.
    */
   public void beginLinking(final HttpSession session, final Long accountId) {
     session.setAttribute(MARKER_ATTRIBUTE, accountId);
