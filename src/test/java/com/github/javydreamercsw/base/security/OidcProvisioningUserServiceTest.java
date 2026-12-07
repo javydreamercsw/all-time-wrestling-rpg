@@ -27,6 +27,7 @@ import com.github.javydreamercsw.base.domain.account.AccountRepository;
 import com.github.javydreamercsw.base.domain.account.Role;
 import com.github.javydreamercsw.base.domain.account.RoleName;
 import com.github.javydreamercsw.base.domain.account.RoleRepository;
+import com.github.javydreamercsw.base.service.account.AccountLinkingService;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.Map;
@@ -58,6 +59,8 @@ class OidcProvisioningUserServiceTest {
   private AccountRepository accountRepository;
   private RoleRepository roleRepository;
   private PasswordEncoder passwordEncoder;
+  private LinkingSession linkingSession;
+  private AccountLinkingService linkingService;
   private OidcProvisioningUserService service;
 
   @BeforeEach
@@ -65,12 +68,16 @@ class OidcProvisioningUserServiceTest {
     accountRepository = mock(AccountRepository.class);
     roleRepository = mock(RoleRepository.class);
     passwordEncoder = mock(PasswordEncoder.class);
+    linkingSession = mock(LinkingSession.class);
+    linkingService = mock(AccountLinkingService.class);
     when(passwordEncoder.encode(anyString())).thenReturn("$2a$10$sentinelhash");
     Role viewerRole = new Role(RoleName.VIEWER, "VIEWER");
     when(roleRepository.findByName(RoleName.VIEWER)).thenReturn(Optional.of(viewerRole));
     when(accountRepository.findByUsername(anyString())).thenReturn(Optional.empty());
     when(accountRepository.findByEmail(anyString())).thenReturn(Optional.empty());
-    service = new OidcProvisioningUserService(accountRepository, roleRepository, passwordEncoder);
+    service =
+        new OidcProvisioningUserService(
+            accountRepository, roleRepository, passwordEncoder, linkingSession, linkingService);
   }
 
   private OAuth2User idpUser(Map<String, Object> claims) {
@@ -191,7 +198,8 @@ class OidcProvisioningUserServiceTest {
     // Point the service at a stubbed super.loadUser via a subclass — the OidcUserService
     // fetches userinfo over HTTP; that path is Spring's, already covered by its own tests.
     OidcProvisioningUserService stubbedService =
-        new OidcProvisioningUserService(accountRepository, roleRepository, passwordEncoder) {
+        new OidcProvisioningUserService(
+            accountRepository, roleRepository, passwordEncoder, linkingSession, linkingService) {
           @Override
           public OidcUser loadUser(OidcUserRequest req) throws OAuth2AuthenticationException {
             String regId = req.getClientRegistration().getRegistrationId();

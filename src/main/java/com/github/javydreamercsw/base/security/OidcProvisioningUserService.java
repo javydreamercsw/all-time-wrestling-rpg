@@ -21,7 +21,11 @@ import com.github.javydreamercsw.base.domain.account.AccountRepository;
 import com.github.javydreamercsw.base.domain.account.Role;
 import com.github.javydreamercsw.base.domain.account.RoleName;
 import com.github.javydreamercsw.base.domain.account.RoleRepository;
+import com.github.javydreamercsw.base.service.account.AccountLinkingService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import java.util.HashSet;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
@@ -29,10 +33,13 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest;
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserService;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
+import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 /**
  * Loads (or provisions) the local {@link Account} behind an OAuth2/OIDC login.
@@ -61,19 +68,25 @@ import org.springframework.transaction.annotation.Transactional;
 public class OidcProvisioningUserService extends OidcUserService {
 
   /** Namespace for synthetic contact emails; non-routable by project convention. */
-  static final String SYNTHETIC_EMAIL_NAMESPACE = "users.atw.local";
+  public static final String SYNTHETIC_EMAIL_NAMESPACE = "users.atw.local";
 
   private final AccountRepository accountRepository;
   private final RoleRepository roleRepository;
   private final PasswordEncoder passwordEncoder;
+  private final LinkingSession linkingSession;
+  private final AccountLinkingService linkingService;
 
   public OidcProvisioningUserService(
       final AccountRepository accountRepository,
       final RoleRepository roleRepository,
-      final PasswordEncoder passwordEncoder) {
+      final PasswordEncoder passwordEncoder,
+      final LinkingSession linkingSession,
+      final AccountLinkingService linkingService) {
     this.accountRepository = accountRepository;
     this.roleRepository = roleRepository;
     this.passwordEncoder = passwordEncoder;
+    this.linkingSession = linkingSession;
+    this.linkingService = linkingService;
   }
 
   @Override
@@ -81,13 +94,44 @@ public class OidcProvisioningUserService extends OidcUserService {
   public OidcUser loadUser(final OidcUserRequest userRequest) throws OAuth2AuthenticationException {
     OidcUser idpUser = super.loadUser(userRequest);
     String registrationId = userRequest.getClientRegistration().getRegistrationId();
-    Account account = loadOrProvision(registrationId, idpUser);
+    // Linking-mode callback: the session marker (armed at link-initiation with the linking
+    // account's id) routes this round-trip to the bind path. The SecurityContext here is
+    // the OAuth2 handshake's — NOT the linking user's — so the marker's captured id is the
+    // only reliable "who wanted to link". Without the marker this method never binds.
+    HttpSession session = currentSession();
+    Optional<Long> linkingAccountId = linkingSession.consumeIfLinking(session);
+    Account account;
+    if (linkingAccountId.isPresent()) {
+      Account linkingAccount =
+          accountRepository
+              .findById(linkingAccountId.get())
+              .orElseThrow(() ->
+                  new OAuth2AuthenticationException(
+                      new OAuth2Error("linking_account_gone"),
+                      "The account being linked no longer exists."));
+      String contactEmail = idpUser.<String>getAttribute("email");
+      account =
+          linkingService.bindIdentity(
+              linkingAccount, registrationId, idpUser.getName(), contactEmail);
+    } else {
+      account = loadOrProvision(registrationId, idpUser);
+    }
     // The principal must be BOTH the app's CustomUserDetails (SecurityUtils resolves the
     // current account by filtering for it) and an OidcUser (the OAuth2 login machinery
     // requires it). OidcAccountUserDetails keeps the IdP-validated token/claims untouched
     // — token handling stays Spring's — while app identity derives from the provisioned
     // account, with IdP-granted authorities merged into the account's roles.
     return new OidcAccountUserDetails(account, idpUser);
+  }
+
+  /** Current HTTP session, or null outside a request scope (defensive for test contexts). */
+  private static HttpSession currentSession() {
+    return Optional.ofNullable(RequestContextHolder.getRequestAttributes())
+        .filter(attrs -> attrs instanceof ServletRequestAttributes)
+        .map(attrs -> (ServletRequestAttributes) attrs)
+        .map(ServletRequestAttributes::getRequest)
+        .map(HttpServletRequest::getSession)
+        .orElse(null);
   }
 
   /**
