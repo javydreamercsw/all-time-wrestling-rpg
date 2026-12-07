@@ -29,9 +29,11 @@ import com.github.javydreamercsw.base.domain.account.RoleName;
 import com.github.javydreamercsw.base.domain.account.RoleRepository;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentMatchers;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.core.user.DefaultOAuth2User;
 import org.springframework.security.oauth2.core.user.OAuth2User;
@@ -63,7 +65,7 @@ class OidcProvisioningUserServiceTest {
 
   private OAuth2User idpUser(Map<String, Object> claims) {
     return new DefaultOAuth2User(
-        java.util.Set.of(), claims, claims.containsKey("sub") ? "sub" : "preferred_username");
+        Set.of(), claims, claims.containsKey("sub") ? "sub" : "preferred_username");
   }
 
   @Test
@@ -86,7 +88,7 @@ class OidcProvisioningUserServiceTest {
   @DisplayName("First sight auto-provisions VIEWER with sentinel password")
   void firstSightProvisionsViewerWithSentinelPassword() {
     Account saved = new Account();
-    when(accountRepository.save(org.mockito.ArgumentMatchers.<Account>any()))
+    when(accountRepository.save(ArgumentMatchers.<Account>any()))
         .thenAnswer(inv -> inv.getArgument(0));
 
     Account result =
@@ -105,7 +107,7 @@ class OidcProvisioningUserServiceTest {
   @Test
   @DisplayName("Missing email claim stores synthetic non-routable contact email")
   void missingEmailGetsSyntheticContactEmail() {
-    when(accountRepository.save(org.mockito.ArgumentMatchers.<Account>any()))
+    when(accountRepository.save(ArgumentMatchers.<Account>any()))
         .thenAnswer(inv -> inv.getArgument(0));
 
     Account result = service.loadOrProvision("google", idpUser(Map.of("sub", "sub-no-email")));
@@ -118,7 +120,7 @@ class OidcProvisioningUserServiceTest {
   @DisplayName("Colliding email claim never overwrites the existing account's email")
   void collidingEmailGetsSyntheticContactEmail() {
     when(accountRepository.findByEmail("taken@example.com")).thenReturn(Optional.of(new Account()));
-    when(accountRepository.save(org.mockito.ArgumentMatchers.<Account>any()))
+    when(accountRepository.save(ArgumentMatchers.<Account>any()))
         .thenAnswer(inv -> inv.getArgument(0));
 
     Account result =
@@ -135,7 +137,7 @@ class OidcProvisioningUserServiceTest {
     // "stan" and "stan1" both exist — the loop must reach "stan2".
     when(accountRepository.findByUsername("stan")).thenReturn(Optional.of(new Account()));
     when(accountRepository.findByUsername("stan1")).thenReturn(Optional.of(new Account()));
-    when(accountRepository.save(org.mockito.ArgumentMatchers.<Account>any()))
+    when(accountRepository.save(ArgumentMatchers.<Account>any()))
         .thenAnswer(inv -> inv.getArgument(0));
 
     Account result =
