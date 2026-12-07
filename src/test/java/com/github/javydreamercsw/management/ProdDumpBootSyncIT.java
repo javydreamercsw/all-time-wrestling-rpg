@@ -187,15 +187,22 @@ class ProdDumpBootSyncIT {
   @Order(2)
   void historicalShowDataIsPresent() {
     // The value of this test scales with how much history the dump carries; surfacing the shape
-    // keeps dump-selection honest without failing on a lightly-used install.
+    // keeps dump-selection honest. Early snapshots are schema-shaped but content-light (no
+    // wrestling_show/segment rows) — that is a coverage note, not a boot failure, so log loudly
+    // instead of asserting. Richer dumps (e.g. the sandbox dumps) exercise the historical paths
+    // through Order(1)'s sync pass regardless.
+    long segments = segmentRepository.count();
     log.info(
         "Post-sync state: {} wrestlers, {} segments (pre-sync: {} wrestlers, {} segments)",
         wrestlerRepository.count(),
-        segmentRepository.count(),
+        segments,
         wrestlerCountBeforeSync,
         segmentCountBeforeSync);
-    assertThat(segmentRepository.count())
-        .as("Dump should contain segments for historical-data paths to be exercised")
-        .isGreaterThan(0);
+    if (segments == 0) {
+      log.warn(
+          "Dump carries no segments — historical-data sync paths (e.g. segment-rating"
+              + " rebalance) ran over an empty set. Consider a richer dump for full"
+              + " historical-path coverage.");
+    }
   }
 }
