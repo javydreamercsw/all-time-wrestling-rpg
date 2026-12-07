@@ -1932,10 +1932,10 @@ class ShowPlanningServiceTest {
   }
 
   @Test
-  void validateCard_contenderMatch_unresolvableNames_gateSilentlyPasses() {
-    // M2 deferred-minor coverage: names that resolve to nobody leave the participant list empty,
-    // so the gate has no one to reject — the later approval-time participant resolution is what
-    // surfaces the error. Pinned so the silent-pass behavior is a documented decision.
+  void validateCard_contenderMatch_unresolvableNames_isError() {
+    // Names that resolve to nobody used to leave the participant list empty, so the ranking
+    // gate had no one to reject and the card silently passed — the failure surfaced later at
+    // approval's participant resolution. Validation now fails with the actionable cause.
     Title title = new Title();
     title.setId(77L);
     title.setName("ATW World");
@@ -1952,7 +1952,77 @@ class ShowPlanningServiceTest {
 
     CardValidationResult result = showPlanningService.validateCard(List.of(ghost), List.of());
 
-    assertTrue(result.isValid(), "No resolvable participants means no gate rejections");
+    assertFalse(result.isValid(), "Unresolvable names must fail validation, not pass silently");
+    assertTrue(
+        result.getErrors().getFirst().contains("Participants unresolvable"),
+        "The error must name the unresolvable-participants cause");
+    assertTrue(result.getErrors().getFirst().contains("Ghost A, Ghost B"));
+  }
+
+  @Test
+  void validateCard_twoContenderMatchesForSameTitle_isError() {
+    // A rule-only contender-deciding template assignment flags EVERY approved segment carrying
+    // that rule; two qualifying segments both adjudicate as designations and the
+    // last-adjudicated winner silently replaces the first. The card shape itself is ambiguous
+    // regardless of where the flags came from — gate it.
+    Title title = new Title();
+    title.setId(77L);
+    title.setName("ATW World");
+    when(titleService.getTitleById(77L)).thenReturn(Optional.of(title));
+    when(contenderSelectionService.contendersMissingRankingCriteria(eq(title), any()))
+        .thenReturn(List.of());
+
+    ProposedSegment first =
+        contenderMatch(77L, "One on One", List.of(List.of("Wrestler A"), List.of("Wrestler B")));
+    ProposedSegment second =
+        contenderMatch(77L, "One on One", List.of(List.of("Wrestler C"), List.of("Wrestler D")));
+    when(wrestlerRepository.findByName(any())).thenReturn(Optional.of(wrestlerNamed(9L, "X")));
+
+    CardValidationResult result =
+        showPlanningService.validateCard(List.of(first, second), List.of());
+
+    assertFalse(result.isValid(), "Two contender matches for one title must be a hard error");
+    assertTrue(
+        result.getErrors().getFirst().contains("Multiple #1 contender matches for 'ATW World'"));
+    assertTrue(result.getErrors().getFirst().contains("One on One, One on One"));
+  }
+
+  @Test
+  void validateCard_contenderMatchesForDifferentTitles_noError() {
+    // Distinct titles on one card are legitimate (e.g. two mid-card titles each crowning a
+    // challenger on the same show) — only same-title duplication is ambiguous.
+    Title world = new Title();
+    world.setId(77L);
+    world.setName("ATW World");
+    Title midcard = new Title();
+    midcard.setId(88L);
+    midcard.setName("ATW Midcard");
+    when(titleService.getTitleById(77L)).thenReturn(Optional.of(world));
+    when(titleService.getTitleById(88L)).thenReturn(Optional.of(midcard));
+    when(contenderSelectionService.contendersMissingRankingCriteria(any(), any()))
+        .thenReturn(List.of());
+
+    ProposedSegment worldMatch =
+        contenderMatch(77L, "One on One", List.of(List.of("Wrestler A"), List.of("Wrestler B")));
+    ProposedSegment midcardMatch =
+        contenderMatch(88L, "One on One", List.of(List.of("Wrestler C"), List.of("Wrestler D")));
+    when(wrestlerRepository.findByName(any())).thenReturn(Optional.of(wrestlerNamed(9L, "X")));
+
+    CardValidationResult result =
+        showPlanningService.validateCard(List.of(worldMatch, midcardMatch), List.of());
+
+    assertTrue(result.isValid(), "Contender matches for different titles don't collide");
+  }
+
+  /** A #1 contender match row with resolved participants for validation tests. */
+  private ProposedSegment contenderMatch(long titleId, String type, List<List<String>> teams) {
+    ProposedSegment row = new ProposedSegment();
+    row.setType(type);
+    row.setIsTitleSegment(false);
+    row.setIsContenderMatch(true);
+    row.setContenderTitleId(titleId);
+    row.setTeams(teams);
+    return row;
   }
 
   @Test

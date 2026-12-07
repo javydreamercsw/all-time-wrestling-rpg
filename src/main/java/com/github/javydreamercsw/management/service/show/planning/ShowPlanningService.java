@@ -68,9 +68,11 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -598,6 +600,45 @@ public class ShowPlanningService {
       }
     }
 
+    // One contender designation per title per card: two #1 contender matches for the
+    // same title on one show both adjudicate as designations, and the second winner silently
+    // replaces the first. Happens when a rule-only contender-deciding template assignment (e.g.
+    // "Royal Rumble match decides the ATW Title's contender") matches multiple approved segments
+    // carrying that rule. Any source — template assignment, AI, or hand-built card — is ambiguous
+    // the same way, so this gates on the card shape, not on where the flags came from.
+    Map<Long, List<String>> contenderTitlesOnCard = new LinkedHashMap<>();
+    for (ProposedSegment segment : proposedSegments) {
+      if (!Boolean.TRUE.equals(segment.getIsContenderMatch())
+          || segment.getContenderTitleId() == null) {
+        continue;
+      }
+      List<String> types =
+          contenderTitlesOnCard.computeIfAbsent(
+              segment.getContenderTitleId(), k -> new ArrayList<>());
+      types.add(segment.getType() == null ? "<untyped>" : segment.getType());
+    }
+    for (Map.Entry<Long, List<String>> entry : contenderTitlesOnCard.entrySet()) {
+      if (entry.getValue().size() > 1) {
+        titleService
+            .getTitleById(entry.getKey())
+            .ifPresentOrElse(
+                title ->
+                    errors.add(
+                        "Multiple #1 contender matches for '"
+                            + title.getName()
+                            + "' on one card ("
+                            + entry.getValue().stream().collect(Collectors.joining(", "))
+                            + ") — only the last-adjudicated winner would be designated. Keep one"
+                            + " contender-deciding segment for the title"),
+                () ->
+                    errors.add(
+                        "Multiple #1 contender matches for title id "
+                            + entry.getKey()
+                            + " on one card — only the last-adjudicated winner would be"
+                            + " designated. Keep one contender-deciding segment for the title"));
+      }
+    }
+
     for (Rivalry rivalry : requiredRivalries) {
       String w1 = rivalry.getWrestler1().getName();
       String w2 = rivalry.getWrestler2().getName();
@@ -731,6 +772,30 @@ public class ShowPlanningService {
           .getTitleById(segment.getContenderTitleId())
           .ifPresent(title -> {
             List<Wrestler> participants = resolveParticipants(segment);
+            // Unresolvable names must not silently pass the gate — an empty
+            // participant list would make contendersMissingRankingCriteria report nothing,
+            // deferring the failure to approval's participant resolution. Fail here with the
+            // actionable cause instead.
+            List<String> proposedNames =
+                segment.getTeams() == null
+                    ? List.of()
+                    : segment.getTeams().stream()
+                        .filter(Objects::nonNull)
+                        .flatMap(List::stream)
+                        .filter(name -> name != null && !name.isBlank())
+                        .toList();
+            if (participants.size() < proposedNames.size()) {
+              errors.add(
+                  "Participants unresolvable for the #1 contender match for '"
+                      + title.getName()
+                      + "': proposed ["
+                      + String.join(", ", proposedNames)
+                      + "] but "
+                      + (proposedNames.size() - participants.size())
+                      + " name(s) match no wrestler — fix the names or drop the contender"
+                      + " designation");
+              return;
+            }
             List<Wrestler> missing =
                 contenderSelectionService.contendersMissingRankingCriteria(title, participants);
             for (Wrestler wrestler : missing) {
