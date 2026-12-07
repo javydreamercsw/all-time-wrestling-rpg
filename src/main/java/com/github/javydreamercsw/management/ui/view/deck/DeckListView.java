@@ -68,30 +68,27 @@ public class DeckListView extends VerticalLayout {
         .setHeader("Wrestler")
         .setSortable(true);
     deckGrid
-        .addComponentColumn(
-            deck -> {
-              Button viewBtn = new Button("View");
-              viewBtn.addClickListener(e -> openDeckView(deck));
-              return viewBtn;
-            })
+        .addComponentColumn(deck -> {
+          Button viewBtn = new Button("View");
+          viewBtn.addClickListener(e -> openDeckView(deck));
+          return viewBtn;
+        })
         .setHeader("View");
     deckGrid
-        .addComponentColumn(
-            deck -> {
-              Button edit = new Button("Edit");
-              edit.addClickListener(e -> openDeckEditor(deck));
-              edit.setVisible(securityUtils.canEdit());
-              return edit;
-            })
+        .addComponentColumn(deck -> {
+          Button edit = new Button("Edit");
+          edit.addClickListener(e -> openDeckEditor(deck));
+          edit.setVisible(securityUtils.canEdit());
+          return edit;
+        })
         .setHeader("Actions");
 
     if (securityUtils.isPlayer() && !securityUtils.isAdmin() && !securityUtils.isBooker()) {
       securityUtils
           .getAuthenticatedUser()
-          .ifPresent(
-              user -> {
-                deckGrid.setItems(deckService.findByWrestler(user.getWrestler()));
-              });
+          .ifPresent(user -> {
+            deckGrid.setItems(deckService.findByWrestler(user.getWrestler()));
+          });
     } else {
       deckGrid.setItems(deckService.findAll());
     }
@@ -119,28 +116,25 @@ public class DeckListView extends VerticalLayout {
 
     if (securityUtils.canEdit()) {
       cardGrid
-          .addComponentColumn(
-              dc -> {
-                Button editBtn = new Button("Edit");
-                editBtn.addClickListener(e -> openDeckCardEditor(dc, cardGrid, deck));
-                return editBtn;
-              })
+          .addComponentColumn(dc -> {
+            Button editBtn = new Button("Edit");
+            editBtn.addClickListener(e -> openDeckCardEditor(dc, cardGrid, deck));
+            return editBtn;
+          })
           .setHeader("Edit");
 
       cardGrid
-          .addComponentColumn(
-              dc -> {
-                Button removeBtn = new Button("Remove");
-                removeBtn.addClickListener(
-                    e -> {
-                      deckCardService.delete(dc);
-                      deck.getCards().remove(dc);
-                      deckService.save(deck);
-                      cardGrid.setItems(deckService.getCards(deck.getId()));
-                    });
-                removeBtn.setVisible(securityUtils.canDelete());
-                return removeBtn;
-              })
+          .addComponentColumn(dc -> {
+            Button removeBtn = new Button("Remove");
+            removeBtn.addClickListener(e -> {
+              deckCardService.delete(dc);
+              deck.getCards().remove(dc);
+              deckService.save(deck);
+              cardGrid.setItems(deckService.getCards(deck.getId()));
+            });
+            removeBtn.setVisible(securityUtils.canDelete());
+            return removeBtn;
+          })
           .setHeader("Remove");
     }
 
@@ -160,12 +154,11 @@ public class DeckListView extends VerticalLayout {
               dialog.close();
             });
 
-    editor.addSaveListener(
-        event -> {
-          DeckCard updated = event.getItem();
-          deckCardService.save(updated);
-          cardGrid.setItems(deckService.getCards(deck.getId()));
-        });
+    editor.addSaveListener(event -> {
+      DeckCard updated = event.getItem();
+      deckCardService.save(updated);
+      cardGrid.setItems(deckService.getCards(deck.getId()));
+    });
 
     cardGrid.setItems(deckService.getCards(deck.getId()));
 

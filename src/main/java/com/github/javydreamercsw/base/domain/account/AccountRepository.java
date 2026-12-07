@@ -42,6 +42,10 @@ public interface AccountRepository extends JpaRepository<Account, Long> {
    */
   Optional<Account> findByEmail(String email);
 
+  /** Account bound to an external IdP identity; both parts form the unique key. */
+  Optional<Account> findByOauthProviderAndOauthProviderId(
+      String oauthProvider, String oauthProviderId);
+
   @Query(
       "SELECT a FROM Account a WHERE a.id NOT IN "
           + "(SELECT DISTINCT w.account.id FROM Wrestler w WHERE w.account IS NOT NULL)")

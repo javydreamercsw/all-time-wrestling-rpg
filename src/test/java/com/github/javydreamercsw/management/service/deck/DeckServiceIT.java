@@ -58,25 +58,24 @@ class DeckServiceIT extends ManagementIntegrationTest {
     viewerUsername = "deck_viewer_" + suffix;
     adminUsername = "deck_admin_" + suffix;
 
-    GeneralSecurityUtils.runAsAdmin(
-        () -> {
-          Account booker = createTestAccount(bookerUsername, RoleName.BOOKER);
-          Account player = createTestAccount(playerUsername, RoleName.PLAYER);
-          createTestAccount(viewerUsername, RoleName.VIEWER);
-          createTestAccount(adminUsername, RoleName.ADMIN);
+    GeneralSecurityUtils.runAsAdmin(() -> {
+      Account booker = createTestAccount(bookerUsername, RoleName.BOOKER);
+      Account player = createTestAccount(playerUsername, RoleName.PLAYER);
+      createTestAccount(viewerUsername, RoleName.VIEWER);
+      createTestAccount(adminUsername, RoleName.ADMIN);
 
-          bookerWrestler = new Wrestler();
-          bookerWrestler.setName("Booker " + suffix);
-          bookerWrestler.setAccount(booker);
-          bookerWrestler.setIsPlayer(true);
-          bookerWrestler = wrestlerRepository.saveAndFlush(bookerWrestler);
+      bookerWrestler = new Wrestler();
+      bookerWrestler.setName("Booker " + suffix);
+      bookerWrestler.setAccount(booker);
+      bookerWrestler.setIsPlayer(true);
+      bookerWrestler = wrestlerRepository.saveAndFlush(bookerWrestler);
 
-          playerWrestler = new Wrestler();
-          playerWrestler.setName("Player " + suffix);
-          playerWrestler.setAccount(player);
-          playerWrestler.setIsPlayer(true);
-          playerWrestler = wrestlerRepository.saveAndFlush(playerWrestler);
-        });
+      playerWrestler = new Wrestler();
+      playerWrestler.setName("Player " + suffix);
+      playerWrestler.setAccount(player);
+      playerWrestler.setIsPlayer(true);
+      playerWrestler = wrestlerRepository.saveAndFlush(playerWrestler);
+    });
   }
 
   @Test

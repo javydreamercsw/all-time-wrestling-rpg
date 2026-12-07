@@ -91,20 +91,19 @@ public class UniverseExportService {
 
   private List<Map<String, Object>> collectUniverseState(List<WrestlerState> states) {
     return states.stream()
-        .map(
-            s -> {
-              Map<String, Object> row = new LinkedHashMap<>();
-              row.put("wrestler", s.getWrestler().getName());
-              row.put("tier", s.getTier() != null ? s.getTier().name() : "");
-              row.put("fans", s.getFans());
-              row.put("bumps", s.getBumps());
-              row.put("morale", s.getMorale());
-              row.put("currentHealth", s.getCurrentHealth());
-              row.put("managementStamina", s.getManagementStamina());
-              row.put("physicalCondition", s.getPhysicalCondition());
-              row.put("faction", s.getFaction() != null ? s.getFaction().getName() : "");
-              return row;
-            })
+        .map(s -> {
+          Map<String, Object> row = new LinkedHashMap<>();
+          row.put("wrestler", s.getWrestler().getName());
+          row.put("tier", s.getTier() != null ? s.getTier().name() : "");
+          row.put("fans", s.getFans());
+          row.put("bumps", s.getBumps());
+          row.put("morale", s.getMorale());
+          row.put("currentHealth", s.getCurrentHealth());
+          row.put("managementStamina", s.getManagementStamina());
+          row.put("physicalCondition", s.getPhysicalCondition());
+          row.put("faction", s.getFaction() != null ? s.getFaction().getName() : "");
+          return row;
+        })
         .toList();
   }
 
@@ -176,14 +175,13 @@ public class UniverseExportService {
     for (WrestlerState state : states) {
       wrestlerAlignmentRepository
           .findByWrestlerAndUniverseId(state.getWrestler(), universe.getId())
-          .ifPresent(
-              a -> {
-                Map<String, Object> row = new LinkedHashMap<>();
-                row.put("wrestler", state.getWrestler().getName());
-                row.put("alignmentType", a.getAlignmentType().name());
-                row.put("level", a.getLevel());
-                rows.add(row);
-              });
+          .ifPresent(a -> {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("wrestler", state.getWrestler().getName());
+            row.put("alignmentType", a.getAlignmentType().name());
+            row.put("level", a.getLevel());
+            rows.add(row);
+          });
     }
     return rows;
   }

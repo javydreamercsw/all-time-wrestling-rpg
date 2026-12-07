@@ -348,10 +348,8 @@ public class ShowService {
       show.setCommentaryTeam(
           commentaryTeamRepository
               .findById(commentaryTeamId)
-              .orElseThrow(
-                  () ->
-                      new IllegalArgumentException(
-                          "Commentary team not found: " + commentaryTeamId)));
+              .orElseThrow(() ->
+                  new IllegalArgumentException("Commentary team not found: " + commentaryTeamId)));
     }
 
     if (arenaId != null) {
@@ -428,105 +426,100 @@ public class ShowService {
 
     return showRepository
         .findById(id)
-        .map(
-            show -> {
-              if (name != null) {
-                show.setName(name);
-              }
-              if (description != null) {
-                show.setDescription(description);
-              }
-              if (showDate != null) {
-                show.setShowDate(showDate);
-              }
+        .map(show -> {
+          if (name != null) {
+            show.setName(name);
+          }
+          if (description != null) {
+            show.setDescription(description);
+          }
+          if (showDate != null) {
+            show.setShowDate(showDate);
+          }
 
-              if (showTypeId != null) {
-                ShowType showType =
-                    showTypeRepository
-                        .findById(showTypeId)
-                        .orElseThrow(
-                            () ->
-                                new IllegalArgumentException("Show type not found: " + showTypeId));
-                show.setType(showType);
-              }
+          if (showTypeId != null) {
+            ShowType showType =
+                showTypeRepository
+                    .findById(showTypeId)
+                    .orElseThrow(
+                        () -> new IllegalArgumentException("Show type not found: " + showTypeId));
+            show.setType(showType);
+          }
 
-              if (seasonId != null) {
-                Season season =
-                    seasonRepository
-                        .findById(seasonId)
-                        .orElseThrow(
-                            () -> new IllegalArgumentException("Season not found: " + seasonId));
-                show.setSeason(season);
-              } else {
-                show.setSeason(null);
-              }
+          if (seasonId != null) {
+            Season season =
+                seasonRepository
+                    .findById(seasonId)
+                    .orElseThrow(
+                        () -> new IllegalArgumentException("Season not found: " + seasonId));
+            show.setSeason(season);
+          } else {
+            show.setSeason(null);
+          }
 
-              if (templateId != null) {
-                ShowTemplate template =
-                    showTemplateRepository
-                        .findById(templateId)
-                        .orElseThrow(
-                            () ->
-                                new IllegalArgumentException("Template not found: " + templateId));
-                show.setTemplate(template);
-              } else {
-                show.setTemplate(null);
-              }
+          if (templateId != null) {
+            ShowTemplate template =
+                showTemplateRepository
+                    .findById(templateId)
+                    .orElseThrow(
+                        () -> new IllegalArgumentException("Template not found: " + templateId));
+            show.setTemplate(template);
+          } else {
+            show.setTemplate(null);
+          }
 
-              if (universeId != null) {
-                Universe universe =
-                    universeRepository
-                        .findById(universeId)
-                        .orElseThrow(
-                            () ->
-                                new IllegalArgumentException("Universe not found: " + universeId));
-                show.setUniverse(universe);
-              } else {
-                show.setUniverse(null);
-              }
+          if (universeId != null) {
+            Universe universe =
+                universeRepository
+                    .findById(universeId)
+                    .orElseThrow(
+                        () -> new IllegalArgumentException("Universe not found: " + universeId));
+            show.setUniverse(universe);
+          } else {
+            show.setUniverse(null);
+          }
 
-              if (commentaryTeamId != null) {
-                show.setCommentaryTeam(
-                    commentaryTeamRepository
-                        .findById(commentaryTeamId)
-                        .orElseThrow(
-                            () ->
-                                new IllegalArgumentException(
-                                    "Commentary team not found: " + commentaryTeamId)));
-              } else {
-                show.setCommentaryTeam(null);
-              }
+          if (commentaryTeamId != null) {
+            show.setCommentaryTeam(
+                commentaryTeamRepository
+                    .findById(commentaryTeamId)
+                    .orElseThrow(() ->
+                        new IllegalArgumentException(
+                            "Commentary team not found: " + commentaryTeamId)));
+          } else {
+            show.setCommentaryTeam(null);
+          }
 
-              if (arenaId != null) {
-                show.setArena(
-                    arenaRepository
-                        .findById(arenaId)
-                        .orElseThrow(
-                            () -> new IllegalArgumentException("Arena not found: " + arenaId)));
-              } else {
-                show.setArena(null);
-              }
+          if (arenaId != null) {
+            show.setArena(
+                arenaRepository
+                    .findById(arenaId)
+                    .orElseThrow(
+                        () -> new IllegalArgumentException("Arena not found: " + arenaId)));
+          } else {
+            show.setArena(null);
+          }
 
-              if (leagueId != null) {
-                show.setLeague(
-                    leagueRepository
-                        .findById(leagueId)
-                        .orElseThrow(
-                            () -> new IllegalArgumentException("League not found: " + leagueId)));
-              } else {
-                show.setLeague(null);
-              }
+          if (leagueId != null) {
+            show.setLeague(
+                leagueRepository
+                    .findById(leagueId)
+                    .orElseThrow(
+                        () -> new IllegalArgumentException("League not found: " + leagueId)));
+          } else {
+            show.setLeague(null);
+          }
 
-              if (attendance != null) {
-                show.setAttendance(attendance);
-              }
+          if (attendance != null) {
+            show.setAttendance(attendance);
+          }
 
-              if (gateRevenue != null) {
-                show.setGateRevenue(gateRevenue);
-              }
+          if (gateRevenue != null) {
+            show.setGateRevenue(gateRevenue);
+          }
 
-              return showRepository.saveAndFlush(show);
-            });
+          return showRepository.saveAndFlush(show);
+        });
   }
 
   @PreAuthorize(
@@ -587,11 +580,11 @@ public class ShowService {
         pendingSegmentCount);
   }
 
-  /** IDs of participants on this show's segments flagged as player-controlled. */
+  /** IDs of participants on this show's segments that are player-controlled. */
   private Set<Long> findPlayerWrestlerIds(@NonNull final Show show) {
     return segmentRepository.findByShow(show).stream()
         .flatMap(s -> s.getWrestlers().stream())
-        .filter(w -> Boolean.TRUE.equals(w.getIsPlayer()))
+        .filter(Wrestler::isPlayerControlled)
         .map(Wrestler::getId)
         .collect(Collectors.toSet());
   }
@@ -721,15 +714,14 @@ public class ShowService {
     // wrestled, and must not roll recovery for them (their segment didn't happen here).
     segmentRepository
         .findByShow(show)
-        .forEach(
-            segment -> {
-              if (!WellKnownSegmentType.PROMO.matches(segment.getSegmentType())
-                  && !excludesPlayerSegment(segment, playerWrestlerIds, includePlayerSegments)) {
-                segment
-                    .getParticipants()
-                    .forEach(p -> participatingWrestlerIds.add(p.getWrestler().getId()));
-              }
-            });
+        .forEach(segment -> {
+          if (!WellKnownSegmentType.PROMO.matches(segment.getSegmentType())
+              && !excludesPlayerSegment(segment, playerWrestlerIds, includePlayerSegments)) {
+            segment
+                .getParticipants()
+                .forEach(p -> participatingWrestlerIds.add(p.getWrestler().getId()));
+          }
+        });
     if (!includePlayerSegments) {
       participatingWrestlerIds.addAll(playerWrestlerIds);
     }
@@ -807,9 +799,8 @@ public class ShowService {
     List<Segment> segmentsToAdjudicate =
         segmentRepository.findByShow(show).stream()
             .filter(segment -> segment.getAdjudicationStatus() == AdjudicationStatus.PENDING)
-            .filter(
-                segment ->
-                    !excludesPlayerSegment(segment, playerWrestlerIds, includePlayerSegments))
+            .filter(segment ->
+                !excludesPlayerSegment(segment, playerWrestlerIds, includePlayerSegments))
             .toList();
     int adjudicationTarget = segmentsToAdjudicate.size();
     eventPublisher.publishEvent(
@@ -862,18 +853,16 @@ public class ShowService {
       List<NpcRecoveryResult> recoveries = new ArrayList<>();
       wrestlerRepository.findAll().stream()
           .filter(w -> !participatingWrestlerIds.contains(w.getId()))
-          .forEach(
-              resting -> {
-                Long universeId = show.getUniverse() != null ? show.getUniverse().getId() : 1L;
-                // ATW recovery: one die per Resilience point, 4+ per die is a success.
-                int resilience = resting.getResilience() != null ? resting.getResilience() : 1;
-                int[] dice = new int[Math.max(1, resilience)];
-                Arrays.fill(dice, 6);
-                recoveries.add(
-                    wrestlerService.performNpcRecovery(
-                        resting.getId(), universeId, new DiceBag(dice)));
-                wrestlerService.recoverCondition(resting.getId(), universeId, 5);
-              });
+          .forEach(resting -> {
+            Long universeId = show.getUniverse() != null ? show.getUniverse().getId() : 1L;
+            // ATW recovery: one die per Resilience point, 4+ per die is a success.
+            int resilience = resting.getResilience() != null ? resting.getResilience() : 1;
+            int[] dice = new int[Math.max(1, resilience)];
+            Arrays.fill(dice, 6);
+            recoveries.add(
+                wrestlerService.performNpcRecovery(resting.getId(), universeId, new DiceBag(dice)));
+            wrestlerService.recoverCondition(resting.getId(), universeId, 5);
+          });
       long injuryHeals = recoveries.stream().filter(NpcRecoveryResult::injuryHealed).count();
       long bumpsHealed = recoveries.stream().mapToLong(NpcRecoveryResult::bumpsHealed).sum();
       log.info(
@@ -930,16 +919,14 @@ public class ShowService {
 
     List<Long> retryableIds =
         segmentIds.stream()
-            .filter(
-                id ->
-                    segmentRepository
-                        .findById(id)
-                        .map(
-                            s ->
-                                s.getShow() != null
-                                    && showId.equals(s.getShow().getId())
-                                    && !s.isNarrationGenerated())
-                        .orElse(false))
+            .filter(id ->
+                segmentRepository
+                    .findById(id)
+                    .map(s ->
+                        s.getShow() != null
+                            && showId.equals(s.getShow().getId())
+                            && !s.isNarrationGenerated())
+                    .orElse(false))
             .toList();
 
     List<Long> failedSegmentIds = new ArrayList<>();
@@ -1040,11 +1027,10 @@ public class ShowService {
         segments.stream()
             .flatMap(s -> s.getWrestlers().stream())
             .filter(w -> w.getId() != null && seen.add(w.getId()))
-            .mapToLong(
-                w -> {
-                  Long universeId = show.getUniverse() != null ? show.getUniverse().getId() : null;
-                  return w.getFanWeight(universeId);
-                })
+            .mapToLong(w -> {
+              Long universeId = show.getUniverse() != null ? show.getUniverse().getId() : null;
+              return w.getFanWeight(universeId);
+            })
             .sum();
 
     int baseAttendance =
@@ -1116,14 +1102,12 @@ public class ShowService {
     boolean isHardcore = t.contains("hardcore") || t.contains("barbed-wire");
     if (isHardcore) {
       return segments.stream()
-          .anyMatch(
-              s ->
-                  s.getSegmentRules().stream()
-                      .anyMatch(
-                          r ->
-                              Boolean.TRUE.equals(r.getNoDq())
-                                  || r.getName().toLowerCase().contains("hardcore")
-                                  || r.getName().toLowerCase().contains("extreme")));
+          .anyMatch(s ->
+              s.getSegmentRules().stream()
+                  .anyMatch(r ->
+                      Boolean.TRUE.equals(r.getNoDq())
+                          || r.getName().toLowerCase().contains("hardcore")
+                          || r.getName().toLowerCase().contains("extreme")));
     }
     return false;
   }

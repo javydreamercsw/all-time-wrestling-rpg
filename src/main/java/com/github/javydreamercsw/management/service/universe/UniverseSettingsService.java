@@ -71,14 +71,13 @@ public class UniverseSettingsService {
     return expansionSettingRepository
         .findByUniverseAndExpansionCode(universe, expansionCode)
         .map(UniverseExpansionSetting::isEnabled)
-        .orElseGet(
-            () -> {
-              String key = ExpansionService.SET_ENABLED_PREFIX + expansionCode;
-              return gameSettingService
-                  .findByKeyForUniverse(key, universe.getId())
-                  .map(s -> Boolean.parseBoolean(s.getValue()))
-                  .orElse(true);
-            });
+        .orElseGet(() -> {
+          String key = ExpansionService.SET_ENABLED_PREFIX + expansionCode;
+          return gameSettingService
+              .findByKeyForUniverse(key, universe.getId())
+              .map(s -> Boolean.parseBoolean(s.getValue()))
+              .orElse(true);
+        });
   }
 
   /**
@@ -94,13 +93,12 @@ public class UniverseSettingsService {
     UniverseExpansionSetting setting =
         expansionSettingRepository
             .findByUniverseAndExpansionCode(universe, expansionCode)
-            .orElseGet(
-                () -> {
-                  UniverseExpansionSetting s = new UniverseExpansionSetting();
-                  s.setUniverse(universe);
-                  s.setExpansionCode(expansionCode);
-                  return s;
-                });
+            .orElseGet(() -> {
+              UniverseExpansionSetting s = new UniverseExpansionSetting();
+              s.setUniverse(universe);
+              s.setExpansionCode(expansionCode);
+              return s;
+            });
     setting.setEnabled(enabled);
     expansionSettingRepository.save(setting);
     eventPublisher.publishEvent(

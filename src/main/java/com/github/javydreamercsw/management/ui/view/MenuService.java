@@ -51,6 +51,7 @@ public class MenuService {
     dashboards.addChild(new MenuItem("Wrestling World Feed", VaadinIcon.CHAT, "news/feed"));
     dashboards.addChild(new MenuItem("Hall of Fame", VaadinIcon.ACADEMY_CAP, "hall-of-fame"));
     dashboards.addChild(new MenuItem("Weekly Challenges", VaadinIcon.TROPHY, "challenges"));
+    dashboards.addChild(new MenuItem("Account Security", VaadinIcon.KEY, "account-security"));
 
     // Booker Dashboard: Only BOOKER and ADMIN
     MenuItem bookerDashboard =

@@ -62,25 +62,22 @@ class AutomaticShowCreationDocsE2ETest extends AbstractE2ETest {
     cleanupLeagues();
     showService
         .findAll()
-        .forEach(
-            s -> {
-              assert s.getId() != null;
-              showService.deleteShow(s.getId());
-            });
+        .forEach(s -> {
+          assert s.getId() != null;
+          showService.deleteShow(s.getId());
+        });
     seasonService
         .getAllSeasons(PageRequest.of(0, Integer.MAX_VALUE))
-        .forEach(
-            s -> { // Corrected line
-              assert s.getId() != null;
-              seasonService.deleteSeason(s.getId());
-            });
+        .forEach(s -> { // Corrected line
+          assert s.getId() != null;
+          seasonService.deleteSeason(s.getId());
+        });
     showTemplateService
         .findAll()
-        .forEach(
-            t -> {
-              assert t.getId() != null;
-              showTemplateService.deleteTemplate(t.getId());
-            });
+        .forEach(t -> {
+          assert t.getId() != null;
+          showTemplateService.deleteTemplate(t.getId());
+        });
 
     // Set a consistent game date for testing purposes
     gameSettingService.saveCurrentGameDate(LocalDate.of(2026, 1, 15)); // Mid-January
@@ -94,10 +91,9 @@ class AutomaticShowCreationDocsE2ETest extends AbstractE2ETest {
     pleShowType =
         showTypeService
             .findByName("Premium Live Event (PLE)")
-            .orElseGet(
-                () ->
-                    showTypeService.createOrUpdateShowType(
-                        "Premium Live Event (PLE)", "Premium Live Event", 7, 3));
+            .orElseGet(() ->
+                showTypeService.createOrUpdateShowType(
+                    "Premium Live Event (PLE)", "Premium Live Event", 7, 3));
 
     // Create a season that spans at least two months
     Season currentSeason = new Season();

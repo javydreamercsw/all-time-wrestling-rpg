@@ -100,12 +100,11 @@ class SeasonServiceTest {
     when(seasonRepository.findActiveSeason()).thenReturn(Optional.empty());
 
     when(seasonRepository.saveAndFlush(any(Season.class)))
-        .thenAnswer(
-            invocation -> {
-              Season season = invocation.getArgument(0);
-              season.setId(1L);
-              return season;
-            });
+        .thenAnswer(invocation -> {
+          Season season = invocation.getArgument(0);
+          season.setId(1L);
+          return season;
+        });
 
     // When
     Season result = seasonService.createSeason("Test Season", "Test description", null);
@@ -124,12 +123,11 @@ class SeasonServiceTest {
     // Given
     when(seasonRepository.findActiveSeason()).thenReturn(Optional.empty());
     when(seasonRepository.saveAndFlush(any(Season.class)))
-        .thenAnswer(
-            inv -> {
-              Season s = inv.getArgument(0);
-              s.setId(10L);
-              return s;
-            });
+        .thenAnswer(inv -> {
+          Season s = inv.getArgument(0);
+          s.setId(10L);
+          return s;
+        });
 
     Wrestler w = new Wrestler();
     w.setId(42L);
@@ -157,12 +155,11 @@ class SeasonServiceTest {
   void shouldSaveNoSnapshotsWhenNoActiveWrestlers() {
     when(seasonRepository.findActiveSeason()).thenReturn(Optional.empty());
     when(seasonRepository.saveAndFlush(any(Season.class)))
-        .thenAnswer(
-            inv -> {
-              Season s = inv.getArgument(0);
-              s.setId(11L);
-              return s;
-            });
+        .thenAnswer(inv -> {
+          Season s = inv.getArgument(0);
+          s.setId(11L);
+          return s;
+        });
     when(wrestlerRepository.findAllByActiveTrue()).thenReturn(List.of());
 
     seasonService.createSeason("Empty Season", "desc", null);
@@ -177,12 +174,11 @@ class SeasonServiceTest {
     when(seasonRepository.findActiveSeason()).thenReturn(Optional.empty());
 
     when(seasonRepository.saveAndFlush(any(Season.class)))
-        .thenAnswer(
-            invocation -> {
-              Season season = invocation.getArgument(0);
-              season.setId(1L);
-              return season;
-            });
+        .thenAnswer(invocation -> {
+          Season season = invocation.getArgument(0);
+          season.setId(1L);
+          return season;
+        });
 
     // When
     Season result = seasonService.createSeason("Test Season", "Test description", 4);
@@ -201,14 +197,13 @@ class SeasonServiceTest {
     when(seasonRepository.findActiveSeason()).thenReturn(Optional.of(activeSeason));
 
     when(seasonRepository.saveAndFlush(any(Season.class)))
-        .thenAnswer(
-            invocation -> {
-              Season season = invocation.getArgument(0);
-              if (season.getId() == null) {
-                season.setId(2L);
-              }
-              return season;
-            });
+        .thenAnswer(invocation -> {
+          Season season = invocation.getArgument(0);
+          if (season.getId() == null) {
+            season.setId(2L);
+          }
+          return season;
+        });
 
     // When
     Season result = seasonService.createSeason("New Season", "New description", null);

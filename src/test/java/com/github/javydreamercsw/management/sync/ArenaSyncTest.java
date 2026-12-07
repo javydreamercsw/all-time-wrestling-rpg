@@ -280,11 +280,10 @@ class ArenaSyncTest {
     when(arenaRepository.count()).thenReturn(2L);
     when(arenaRepository.findAllWithLocation()).thenReturn(List.of(tier1row, egg));
     when(locationRepository.findByName(anyString()))
-        .thenAnswer(
-            inv ->
-                "New York City".equals(inv.getArgument(0))
-                    ? Optional.of(location("New York City"))
-                    : Optional.empty());
+        .thenAnswer(inv ->
+            "New York City".equals(inv.getArgument(0))
+                ? Optional.of(location("New York City"))
+                : Optional.empty());
 
     SeedUpdateReviewService parking = Mockito.mock(SeedUpdateReviewService.class);
     ArenaSync detectionSync =

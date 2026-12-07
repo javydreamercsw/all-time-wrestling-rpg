@@ -242,10 +242,9 @@ class NPCSegmentResolutionServiceTest extends ManagementIntegrationTest {
   void shouldThrowExceptionForInvalidMultiPersonMatch() {
     // When/Then
     List<SegmentTeam> twoTeams = Arrays.asList(new SegmentTeam(rookie1), new SegmentTeam(rookie2));
-    assertThatThrownBy(
-            () ->
-                npcSegmentResolutionService.resolveMultiTeamSegment(
-                    twoTeams, tagTeamType, testShow, "Invalid Match"))
+    assertThatThrownBy(() ->
+            npcSegmentResolutionService.resolveMultiTeamSegment(
+                twoTeams, tagTeamType, testShow, "Invalid Match"))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("Multi-team segment requires at least 3 teams");
   }

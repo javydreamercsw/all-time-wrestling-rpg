@@ -105,12 +105,11 @@ class InjuryServiceTest {
     // Given
     Wrestler wrestler = createWrestler("Test Wrestler", 50_000L);
     when(injuryRepository.saveAndFlush(any(Injury.class)))
-        .thenAnswer(
-            invocation -> {
-              Injury injury = invocation.getArgument(0);
-              injury.setId(1L);
-              return injury;
-            });
+        .thenAnswer(invocation -> {
+          Injury injury = invocation.getArgument(0);
+          injury.setId(1L);
+          return injury;
+        });
     when(random.nextInt(any(int.class))).thenReturn(1); // Control random for health penalty
 
     // When
@@ -236,12 +235,11 @@ class InjuryServiceTest {
     Assertions.assertNotNull(wrestler.getId());
 
     when(injuryRepository.saveAndFlush(any(Injury.class)))
-        .thenAnswer(
-            invocation -> {
-              Injury injury = invocation.getArgument(0);
-              injury.setId(1L);
-              return injury;
-            });
+        .thenAnswer(invocation -> {
+          Injury injury = invocation.getArgument(0);
+          injury.setId(1L);
+          return injury;
+        });
 
     // When
     Optional<Injury> result = injuryService.createInjuryFromBumps(wrestler.getId(), 1L);

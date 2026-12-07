@@ -191,11 +191,10 @@ class WrestlerSyncTest {
     // re-saved (data-protection guarantee) and user modifications must survive.
     verify(wrestlerRepository, never())
         .saveAll(
-            argThat(
-                list ->
-                    list != null
-                        && StreamSupport.stream(list.spliterator(), false)
-                            .anyMatch(w -> w == existing)));
+            argThat(list ->
+                list != null
+                    && StreamSupport.stream(list.spliterator(), false)
+                        .anyMatch(w -> w == existing)));
     assertEquals("user-modified description", existing.getDescription());
   }
 
@@ -271,14 +270,13 @@ class WrestlerSyncTest {
                 new PathMatchingResourcePatternResolver()
                     .getResources("classpath*:wrestlers/*.json"))
             .filter(Resource::exists)
-            .mapToLong(
-                r -> {
-                  try (var is = r.getInputStream()) {
-                    return new ObjectMapper().readValue(is, List.class).size();
-                  } catch (IOException e) {
-                    return 0L;
-                  }
-                })
+            .mapToLong(r -> {
+              try (var is = r.getInputStream()) {
+                return new ObjectMapper().readValue(is, List.class).size();
+              } catch (IOException e) {
+                return 0L;
+              }
+            })
             .sum();
     assertEquals(
         seededCount - 1,

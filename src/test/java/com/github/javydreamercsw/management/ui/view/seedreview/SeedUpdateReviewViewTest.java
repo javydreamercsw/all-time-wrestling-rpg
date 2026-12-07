@@ -81,6 +81,14 @@ class SeedUpdateReviewViewTest extends AbstractViewTest {
 
   private SeedUpdateReviewView view;
 
+  /**
+   * Strong reference to the mock UI installed by {@link #swapInMockUi()}. Vaadin's CurrentInstance
+   * holds swapped-in values via WeakReference, so a mock referenced only by a helper's local
+   * variable can be garbage-collected mid-test and read back as null — pinning it here keeps it
+   * alive for the verify() calls.
+   */
+  private UI mockUi;
+
   // ── Fixtures ────────────────────────────────────────────────────────────────
 
   /** Two domains × two entities of field conflicts: the base review tree. */
@@ -173,7 +181,7 @@ class SeedUpdateReviewViewTest extends AbstractViewTest {
   /** Swaps the live Karibu UI for a mock so {@code navigate(...)} calls can be verified. */
   private UI swapInMockUi() {
     UI karibuUi = UI.getCurrent();
-    UI mockUi = mock(UI.class);
+    mockUi = mock(UI.class);
     UI.setCurrent(mockUi);
     return karibuUi;
   }

@@ -169,54 +169,52 @@ public class ShowPlanningPromptBuilder {
 
     if (context.getShowDate() != null) {
       Optional<String> holidayTheme = holidayService.getHolidayTheme(context.getShowDate());
-      holidayTheme.ifPresent(
-          theme ->
-              prompt
-                  .append("\nHoliday Theme: ")
-                  .append(sanitize(theme))
-                  .append(
-                      """
-                      . Please incorporate this theme into the show's segments where\
-                       appropriate. Including, but not limited to, commentators mentioning\
-                       them, wrestlers, referencing them in promos and having matches with\
-                       the themes.
-                      """));
+      holidayTheme.ifPresent(theme ->
+          prompt
+              .append("\nHoliday Theme: ")
+              .append(sanitize(theme))
+              .append(
+                  """
+                  . Please incorporate this theme into the show's segments where\
+                   appropriate. Including, but not limited to, commentators mentioning\
+                   them, wrestlers, referencing them in promos and having matches with\
+                   the themes.
+                  """));
     }
 
     if (context.getRecentSegments() != null && !context.getRecentSegments().isEmpty()) {
       prompt.append("Recent Segments (last 3 weeks, up to 20):\n");
       context.getRecentSegments().stream()
           .limit(20)
-          .forEach(
-              segment -> {
-                prompt
-                    .append("- Type: ")
-                    .append(
-                        segment.getSegmentType() != null
-                            ? sanitize(segment.getSegmentType())
-                            : "Unknown")
-                    .append(", Name: ")
-                    .append(sanitize(segment.getName()))
-                    .append(", Participants: ")
-                    .append(
-                        segment.getParticipants().stream()
-                            .map(ShowPlanningPromptBuilder::sanitize)
-                            .collect(Collectors.joining(", ")));
-                if (segment.getWinners() != null && !segment.getWinners().isEmpty()) {
-                  prompt
-                      .append(", Winners: ")
-                      .append(
-                          segment.getWinners().stream()
-                              .map(ShowPlanningPromptBuilder::sanitize)
-                              .collect(Collectors.joining(", ")));
-                }
-                prompt
-                    .append(", Show: ")
-                    .append(sanitize(segment.getShowName()))
-                    .append(", Date: ")
-                    .append(segment.getShowDate())
-                    .append("\n");
-              });
+          .forEach(segment -> {
+            prompt
+                .append("- Type: ")
+                .append(
+                    segment.getSegmentType() != null
+                        ? sanitize(segment.getSegmentType())
+                        : "Unknown")
+                .append(", Name: ")
+                .append(sanitize(segment.getName()))
+                .append(", Participants: ")
+                .append(
+                    segment.getParticipants().stream()
+                        .map(ShowPlanningPromptBuilder::sanitize)
+                        .collect(Collectors.joining(", ")));
+            if (segment.getWinners() != null && !segment.getWinners().isEmpty()) {
+              prompt
+                  .append(", Winners: ")
+                  .append(
+                      segment.getWinners().stream()
+                          .map(ShowPlanningPromptBuilder::sanitize)
+                          .collect(Collectors.joining(", ")));
+            }
+            prompt
+                .append(", Show: ")
+                .append(sanitize(segment.getShowName()))
+                .append(", Date: ")
+                .append(segment.getShowDate())
+                .append("\n");
+          });
       prompt.append(
           """
           **Anti-Repetition Rules (based on Recent Segments above):**
@@ -243,38 +241,37 @@ public class ShowPlanningPromptBuilder {
       prompt.append("Current Rivalries (heat ≥ 25 only):\n");
       context
           .getCurrentRivalries()
-          .forEach(
-              rivalry -> {
-                // Shared classifier — the planner books exactly the doctrine the prompt describes.
-                String classification =
-                    RivalryClassifier.classify(
-                        rivalry,
-                        context.isIntergenderAllowed(),
-                        isMixedGender(rivalry, genderByName),
-                        context.isPremiumLiveEvent());
-                prompt
-                    .append("- Id: ")
-                    .append(rivalry.getId())
-                    .append(", Name: ")
-                    .append(sanitize(rivalry.getName()))
-                    .append(", Participants: ")
-                    .append(
-                        rivalry.getParticipants().stream()
-                            .map(ShowPlanningPromptBuilder::sanitize)
-                            .collect(Collectors.joining(", ")))
-                    .append(", Heat: ")
-                    .append(rivalry.getHeat())
-                    .append(", Priority: ")
-                    .append(rivalry.getPriority())
-                    .append(", Classification: ")
-                    .append(classification);
-                if (rivalry.getLastRuleNames() != null && !rivalry.getLastRuleNames().isEmpty()) {
-                  prompt
-                      .append(", Last stipulation: ")
-                      .append(String.join(" + ", rivalry.getLastRuleNames()));
-                }
-                prompt.append("\n");
-              });
+          .forEach(rivalry -> {
+            // Shared classifier — the planner books exactly the doctrine the prompt describes.
+            String classification =
+                RivalryClassifier.classify(
+                    rivalry,
+                    context.isIntergenderAllowed(),
+                    isMixedGender(rivalry, genderByName),
+                    context.isPremiumLiveEvent());
+            prompt
+                .append("- Id: ")
+                .append(rivalry.getId())
+                .append(", Name: ")
+                .append(sanitize(rivalry.getName()))
+                .append(", Participants: ")
+                .append(
+                    rivalry.getParticipants().stream()
+                        .map(ShowPlanningPromptBuilder::sanitize)
+                        .collect(Collectors.joining(", ")))
+                .append(", Heat: ")
+                .append(rivalry.getHeat())
+                .append(", Priority: ")
+                .append(rivalry.getPriority())
+                .append(", Classification: ")
+                .append(classification);
+            if (rivalry.getLastRuleNames() != null && !rivalry.getLastRuleNames().isEmpty()) {
+              prompt
+                  .append(", Last stipulation: ")
+                  .append(String.join(" + ", rivalry.getLastRuleNames()));
+            }
+            prompt.append("\n");
+          });
       prompt.append("\n**Rivalry Classification Rules:**\n");
       prompt.append(
           """
@@ -308,10 +305,8 @@ public class ShowPlanningPromptBuilder {
     if (!standardRules.isEmpty()) {
       List<String> standardRuleDescriptions =
           standardRules.stream()
-              .map(
-                  rule ->
-                      "%s (%s)"
-                          .formatted(sanitize(rule.getName()), sanitize(rule.getDescription())))
+              .map(rule ->
+                  "%s (%s)".formatted(sanitize(rule.getName()), sanitize(rule.getDescription())))
               .collect(Collectors.toList());
       prompt
           .append("Available Standard Rules: ")
@@ -334,24 +329,23 @@ public class ShowPlanningPromptBuilder {
       prompt.append("Championships:\n");
       context
           .getChampionships()
-          .forEach(
-              championship ->
-                  prompt
-                      .append("- Name: ")
-                      .append(sanitize(championship.getChampionshipName()))
-                      .append(", Champion: ")
-                      .append(sanitize(championship.getChampionName()))
-                      .append(", Contender: ")
-                      .append(sanitize(championship.getContenderName()))
-                      .append(", Defense Frequency: ")
-                      .append(
-                          championship.getDefenseFrequencyType() != null
-                              ? championship.getDefenseFrequencyType().getDisplayName()
-                              : "None")
-                      .append(", Days since last defense: ")
-                      .append(championship.getDaysSinceLastDefense())
-                      .append(championship.isOverdue() ? " (OVERDUE)" : "")
-                      .append("\n"));
+          .forEach(championship ->
+              prompt
+                  .append("- Name: ")
+                  .append(sanitize(championship.getChampionshipName()))
+                  .append(", Champion: ")
+                  .append(sanitize(championship.getChampionName()))
+                  .append(", Contender: ")
+                  .append(sanitize(championship.getContenderName()))
+                  .append(", Defense Frequency: ")
+                  .append(
+                      championship.getDefenseFrequencyType() != null
+                          ? championship.getDefenseFrequencyType().getDisplayName()
+                          : "None")
+                  .append(", Days since last defense: ")
+                  .append(championship.getDaysSinceLastDefense())
+                  .append(championship.isOverdue() ? " (OVERDUE)" : "")
+                  .append("\n"));
     }
 
     if (context.getHeldBriefcases() != null && !context.getHeldBriefcases().isEmpty()) {
@@ -388,22 +382,21 @@ public class ShowPlanningPromptBuilder {
       prompt.append("\nFull Roster:\n");
       context.getFullRoster().stream()
           .filter(w -> !preBookedNames.contains(sanitize(w.getName())))
-          .forEach(
-              wrestler -> {
-                prompt
-                    .append("- Id: ")
-                    .append(wrestler.getId())
-                    .append(", Name: ")
-                    .append(sanitize(wrestler.getName()))
-                    .append(", Gender: ")
-                    .append(wrestler.getGender())
-                    .append(", Tier: ")
-                    .append(wrestler.getTier());
-                if (wrestler.getAlignment() != null) {
-                  prompt.append(", Alignment: ").append(wrestler.getAlignment());
-                }
-                prompt.append("\n");
-              });
+          .forEach(wrestler -> {
+            prompt
+                .append("- Id: ")
+                .append(wrestler.getId())
+                .append(", Name: ")
+                .append(sanitize(wrestler.getName()))
+                .append(", Gender: ")
+                .append(wrestler.getGender())
+                .append(", Tier: ")
+                .append(wrestler.getTier());
+            if (wrestler.getAlignment() != null) {
+              prompt.append(", Alignment: ").append(wrestler.getAlignment());
+            }
+            prompt.append("\n");
+          });
       prompt.append(
           "IMPORTANT: You MUST only book wrestlers listed in the Full Roster above."
               + " Do not use names from other sections (e.g. recent segments or rivalries)"
@@ -414,22 +407,21 @@ public class ShowPlanningPromptBuilder {
       prompt.append("\nFactions:\n");
       context
           .getFactions()
-          .forEach(
-              faction -> {
-                prompt.append("- Name: ").append(sanitize(faction.getName()));
-                if (faction.getLeader() != null) {
-                  prompt.append(", Leader: ").append(sanitize(faction.getLeader()));
-                }
-                if (faction.getMembers() != null && !faction.getMembers().isEmpty()) {
-                  prompt
-                      .append(", Members: ")
-                      .append(
-                          faction.getMembers().stream()
-                              .map(ShowPlanningPromptBuilder::sanitize)
-                              .collect(Collectors.joining(", ")));
-                }
-                prompt.append("\n");
-              });
+          .forEach(faction -> {
+            prompt.append("- Name: ").append(sanitize(faction.getName()));
+            if (faction.getLeader() != null) {
+              prompt.append(", Leader: ").append(sanitize(faction.getLeader()));
+            }
+            if (faction.getMembers() != null && !faction.getMembers().isEmpty()) {
+              prompt
+                  .append(", Members: ")
+                  .append(
+                      faction.getMembers().stream()
+                          .map(ShowPlanningPromptBuilder::sanitize)
+                          .collect(Collectors.joining(", ")));
+            }
+            prompt.append("\n");
+          });
     }
 
     if (context.getNextPle() != null) {
@@ -443,17 +435,16 @@ public class ShowPlanningPromptBuilder {
         context
             .getNextPle()
             .getMatches()
-            .forEach(
-                match ->
-                    prompt
-                        .append("  - Name: ")
-                        .append(sanitize(match.getName()))
-                        .append(", Participants: ")
-                        .append(
-                            match.getParticipants().stream()
-                                .map(ShowPlanningPromptBuilder::sanitize)
-                                .collect(Collectors.joining(", ")))
-                        .append("\n"));
+            .forEach(match ->
+                prompt
+                    .append("  - Name: ")
+                    .append(sanitize(match.getName()))
+                    .append(", Participants: ")
+                    .append(
+                        match.getParticipants().stream()
+                            .map(ShowPlanningPromptBuilder::sanitize)
+                            .collect(Collectors.joining(", ")))
+                    .append("\n"));
       }
     }
 
@@ -530,9 +521,8 @@ public class ShowPlanningPromptBuilder {
         segmentTypeService.findAll().stream().filter(type -> !type.isEventOnly()).toList();
     List<String> segmentTypeDescriptions =
         segmentTypes.stream()
-            .map(
-                type ->
-                    "%s (%s)".formatted(sanitize(type.getName()), sanitize(type.getDescription())))
+            .map(type ->
+                "%s (%s)".formatted(sanitize(type.getName()), sanitize(type.getDescription())))
             .collect(Collectors.toList());
     prompt
         .append("\nAvailable Segment Types: ")
@@ -712,16 +702,15 @@ public class ShowPlanningPromptBuilder {
         context.getChampionships().stream()
             .filter(c -> segment.getTitleId().equals(c.getTitleId()))
             .findFirst()
-            .ifPresent(
-                title ->
-                    prompt
-                        .append("   THIS IS A TITLE DEFENSE: ")
-                        .append(sanitize(title.getChampionshipName()))
-                        .append(" — the champion is ")
-                        .append(sanitize(title.getChampionName()))
-                        .append(" and ONLY ")
-                        .append(sanitize(title.getChampionName()))
-                        .append(" may be called champion in this segment.\n"));
+            .ifPresent(title ->
+                prompt
+                    .append("   THIS IS A TITLE DEFENSE: ")
+                    .append(sanitize(title.getChampionshipName()))
+                    .append(" — the champion is ")
+                    .append(sanitize(title.getChampionName()))
+                    .append(" and ONLY ")
+                    .append(sanitize(title.getChampionName()))
+                    .append(" may be called champion in this segment.\n"));
       }
       if (segment.getTeams() != null) {
         String titleNote =
@@ -730,16 +719,15 @@ public class ShowPlanningPromptBuilder {
             .flatMap(List::stream)
             .filter(championByWrestler::containsKey)
             .distinct()
-            .forEach(
-                champion ->
-                    prompt
-                        .append("   NOTE: ")
-                        .append(sanitize(champion))
-                        .append(" is the reigning ")
-                        .append(sanitize(championByWrestler.get(champion)))
-                        .append(" champion")
-                        .append(titleNote)
-                        .append("\n"));
+            .forEach(champion ->
+                prompt
+                    .append("   NOTE: ")
+                    .append(sanitize(champion))
+                    .append(" is the reigning ")
+                    .append(sanitize(championByWrestler.get(champion)))
+                    .append(" champion")
+                    .append(titleNote)
+                    .append("\n"));
       }
       if (segment.getSummary() != null && !segment.getSummary().isBlank()) {
         prompt.append("   Context: ").append(sanitize(segment.getSummary())).append("\n");
@@ -750,37 +738,34 @@ public class ShowPlanningPromptBuilder {
       prompt.append("\nActive Rivalries (for storyline color):\n");
       context
           .getCurrentRivalries()
-          .forEach(
-              rivalry ->
-                  prompt
-                      .append("- ")
-                      .append(sanitize(rivalry.getName()))
-                      .append(" (heat ")
-                      .append(rivalry.getHeat())
-                      .append(")\n"));
+          .forEach(rivalry ->
+              prompt
+                  .append("- ")
+                  .append(sanitize(rivalry.getName()))
+                  .append(" (heat ")
+                  .append(rivalry.getHeat())
+                  .append(")\n"));
     }
     if (context.getChampionships() != null && !context.getChampionships().isEmpty()) {
       prompt.append("\nChampionships (background color ONLY — title defenses are already on the");
       prompt.append(" card where they belong; do NOT invent champions or add title changes):\n");
       context
           .getChampionships()
-          .forEach(
-              championship -> {
-                prompt.append("- ").append(sanitize(championship.getChampionshipName()));
-                if (championship.getChampionName() != null) {
-                  prompt.append(" — champion: ").append(sanitize(championship.getChampionName()));
-                }
-                prompt.append("\n");
-              });
+          .forEach(championship -> {
+            prompt.append("- ").append(sanitize(championship.getChampionshipName()));
+            if (championship.getChampionName() != null) {
+              prompt.append(" — champion: ").append(sanitize(championship.getChampionName()));
+            }
+            prompt.append("\n");
+          });
     }
     if (context.getRecentSegments() != null && !context.getRecentSegments().isEmpty()) {
       prompt.append("\nRecent story beats (last 3 weeks, for continuity):\n");
       context.getRecentSegments().stream()
           .limit(10)
-          .forEach(
-              segment -> {
-                prompt.append("- ").append(sanitize(segment.getSummary())).append("\n");
-              });
+          .forEach(segment -> {
+            prompt.append("- ").append(sanitize(segment.getSummary())).append("\n");
+          });
     }
 
     prompt.append(

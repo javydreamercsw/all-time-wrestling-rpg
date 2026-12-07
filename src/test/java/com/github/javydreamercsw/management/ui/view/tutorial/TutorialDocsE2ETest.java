@@ -48,9 +48,8 @@ class TutorialDocsE2ETest extends AbstractDocsE2ETest {
   void resetTutorialState() {
     accountRepository
         .findByUsername("player")
-        .ifPresent(
-            account ->
-                tutorialService.markIncomplete(account.getId(), Universe.UniverseType.GLOBAL));
+        .ifPresent(account ->
+            tutorialService.markIncomplete(account.getId(), Universe.UniverseType.GLOBAL));
   }
 
   @Test
@@ -71,9 +70,8 @@ class TutorialDocsE2ETest extends AbstractDocsE2ETest {
   void playerTutorialStep2Navigation() {
     accountRepository
         .findByUsername("player")
-        .ifPresent(
-            account ->
-                tutorialService.advanceStep(account.getId(), Universe.UniverseType.GLOBAL, 1, 5));
+        .ifPresent(account ->
+            tutorialService.advanceStep(account.getId(), Universe.UniverseType.GLOBAL, 1, 5));
 
     login("player", "player123");
     navigateTo("tutorial");
@@ -90,9 +88,8 @@ class TutorialDocsE2ETest extends AbstractDocsE2ETest {
   void playerTutorialStep3Navigation() {
     accountRepository
         .findByUsername("player")
-        .ifPresent(
-            account ->
-                tutorialService.advanceStep(account.getId(), Universe.UniverseType.GLOBAL, 2, 5));
+        .ifPresent(account ->
+            tutorialService.advanceStep(account.getId(), Universe.UniverseType.GLOBAL, 2, 5));
 
     login("player", "player123");
     navigateTo("tutorial");
@@ -109,9 +106,8 @@ class TutorialDocsE2ETest extends AbstractDocsE2ETest {
   void playerTutorialStep4Navigation() {
     accountRepository
         .findByUsername("player")
-        .ifPresent(
-            account ->
-                tutorialService.advanceStep(account.getId(), Universe.UniverseType.GLOBAL, 3, 5));
+        .ifPresent(account ->
+            tutorialService.advanceStep(account.getId(), Universe.UniverseType.GLOBAL, 3, 5));
 
     login("player", "player123");
     navigateTo("tutorial");
@@ -128,9 +124,8 @@ class TutorialDocsE2ETest extends AbstractDocsE2ETest {
   void playerTutorialStep5Navigation() {
     accountRepository
         .findByUsername("player")
-        .ifPresent(
-            account ->
-                tutorialService.advanceStep(account.getId(), Universe.UniverseType.GLOBAL, 4, 5));
+        .ifPresent(account ->
+            tutorialService.advanceStep(account.getId(), Universe.UniverseType.GLOBAL, 4, 5));
 
     login("player", "player123");
     navigateTo("tutorial");
@@ -150,10 +145,9 @@ class TutorialDocsE2ETest extends AbstractDocsE2ETest {
     // markIncomplete() in @BeforeEach deletes the completion record but not the universe.
     accountRepository
         .findByUsername("player")
-        .ifPresent(
-            account ->
-                tutorialService.createTutorialUniverse(
-                    account, Universe.UniverseType.GLOBAL, Map.of()));
+        .ifPresent(account ->
+            tutorialService.createTutorialUniverse(
+                account, Universe.UniverseType.GLOBAL, Map.of()));
 
     login("player", "player123");
     navigateTo("tutorial");

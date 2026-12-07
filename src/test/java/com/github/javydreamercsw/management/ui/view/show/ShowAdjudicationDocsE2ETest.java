@@ -61,15 +61,14 @@ class ShowAdjudicationDocsE2ETest extends AbstractDocsE2ETest {
     ShowType showType =
         showTypeRepository
             .findByName("Weekly")
-            .orElseGet(
-                () -> {
-                  ShowType st = new ShowType();
-                  st.setName("Weekly");
-                  st.setDescription("Weekly Show Docs");
-                  st.setExpectedMatches(2);
-                  st.setExpectedPromos(1);
-                  return showTypeRepository.saveAndFlush(st);
-                });
+            .orElseGet(() -> {
+              ShowType st = new ShowType();
+              st.setName("Weekly");
+              st.setDescription("Weekly Show Docs");
+              st.setExpectedMatches(2);
+              st.setExpectedPromos(1);
+              return showTypeRepository.saveAndFlush(st);
+            });
 
     Universe universe =
         universeRepository

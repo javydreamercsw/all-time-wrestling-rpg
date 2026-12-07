@@ -223,6 +223,7 @@ jobs:
         -Dunit.shard.index=${{ matrix.shard }} -Dunit.shard.total=3
         -Djunit.jupiter.extensions.autodetection.enabled=true
         -Djacoco.ut.destFile=target/jacoco-unit-${{ matrix.shard }}.exec
+        -Dallow.dev.war=true
 
     - name: Test release-cleanup helper scripts
       # cleanup-rc-releases.sh deletes superseded RC releases on final releases

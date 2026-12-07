@@ -78,11 +78,10 @@ class DramaEventServiceIT extends ManagementIntegrationTest {
     // Ensure no wrestler is associated with this account from previous tests
     wrestlerRepository
         .findByAccount(dramaPlayerAccount)
-        .forEach(
-            w -> {
-              wrestlerRepository.delete(w);
-              wrestlerRepository.flush();
-            });
+        .forEach(w -> {
+          wrestlerRepository.delete(w);
+          wrestlerRepository.flush();
+        });
 
     String uuid1 = UUID.randomUUID().toString();
     Account testAccount1 =

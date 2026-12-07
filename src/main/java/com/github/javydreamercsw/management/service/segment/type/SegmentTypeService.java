@@ -143,11 +143,10 @@ public class SegmentTypeService {
   public void setActive(@NonNull final Long id, final boolean active) {
     segmentTypeRepository
         .findById(id)
-        .ifPresent(
-            st -> {
-              st.setActive(active);
-              segmentTypeRepository.save(st);
-            });
+        .ifPresent(st -> {
+          st.setActive(active);
+          segmentTypeRepository.save(st);
+        });
   }
 
   /**
@@ -169,10 +168,9 @@ public class SegmentTypeService {
     List<SegmentType> result =
         all.stream()
             .filter(SegmentType::isActive)
-            .filter(
-                st ->
-                    st.getExpansionCode() == null
-                        || enabledExpansionCodes.contains(st.getExpansionCode()))
+            .filter(st ->
+                st.getExpansionCode() == null
+                    || enabledExpansionCodes.contains(st.getExpansionCode()))
             .collect(
                 Collectors.toMap(
                     SegmentType::getName,

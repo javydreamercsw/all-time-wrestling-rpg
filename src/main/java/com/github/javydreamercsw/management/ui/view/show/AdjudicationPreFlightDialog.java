@@ -69,11 +69,10 @@ public class AdjudicationPreFlightDialog extends Dialog {
       confirmButton.setText("Adjudicate Anyway");
       confirmButton.addThemeVariants(ButtonVariant.LUMO_ERROR);
     }
-    confirmButton.addClickListener(
-        e -> {
-          close();
-          callbacks.onConfirm(includePlayerSegments);
-        });
+    confirmButton.addClickListener(e -> {
+      close();
+      callbacks.onConfirm(includePlayerSegments);
+    });
     Button cancelButton =
         new Button(
             "Go Back",
@@ -143,20 +142,19 @@ public class AdjudicationPreFlightDialog extends Dialog {
       nothingLeftWarning.setVisible(false);
       boolean nothingLeftWithoutPlayers =
           preFlight.pendingSegmentCount() == preFlight.playerSegments().size();
-      includeChoice.addValueChangeListener(
-          e -> {
-            includePlayerSegments = "Include (their outcomes count)".equals(e.getValue());
-            if (includePlayerSegments || !nothingLeftWithoutPlayers) {
-              nothingLeftWarning.setVisible(false);
-              confirmButton.setEnabled(true);
-            } else {
-              nothingLeftWarning.setText(
-                  "Nothing to adjudicate — every pending segment involves player wrestlers.");
-              nothingLeftWarning.addClassNames(LumoUtility.TextColor.ERROR);
-              nothingLeftWarning.setVisible(true);
-              confirmButton.setEnabled(false);
-            }
-          });
+      includeChoice.addValueChangeListener(e -> {
+        includePlayerSegments = "Include (their outcomes count)".equals(e.getValue());
+        if (includePlayerSegments || !nothingLeftWithoutPlayers) {
+          nothingLeftWarning.setVisible(false);
+          confirmButton.setEnabled(true);
+        } else {
+          nothingLeftWarning.setText(
+              "Nothing to adjudicate — every pending segment involves player wrestlers.");
+          nothingLeftWarning.addClassNames(LumoUtility.TextColor.ERROR);
+          nothingLeftWarning.setVisible(true);
+          confirmButton.setEnabled(false);
+        }
+      });
       content.add(includeChoice, nothingLeftWarning);
     }
     add(content);

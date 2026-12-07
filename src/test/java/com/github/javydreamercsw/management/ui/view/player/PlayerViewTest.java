@@ -100,11 +100,10 @@ class PlayerViewTest extends AbstractViewTest {
   @SuppressWarnings("unchecked")
   private PlayerDashboardView buildView() {
     when(transactionTemplate.execute(any(TransactionCallback.class)))
-        .thenAnswer(
-            inv -> {
-              TransactionCallback<?> callback = inv.getArgument(0);
-              return callback.doInTransaction(null);
-            });
+        .thenAnswer(inv -> {
+          TransactionCallback<?> callback = inv.getArgument(0);
+          return callback.doInTransaction(null);
+        });
     when(newsService.getLatestNews()).thenReturn(Collections.emptyList());
     when(campaignService.getCampaignForWrestler(any(Wrestler.class))).thenReturn(Optional.empty());
 
@@ -213,11 +212,10 @@ class PlayerViewTest extends AbstractViewTest {
     @SuppressWarnings("unchecked")
     private PlayerDashboardView buildViewWithCampaign(Campaign campaign) {
       when(transactionTemplate.execute(any(TransactionCallback.class)))
-          .thenAnswer(
-              inv -> {
-                TransactionCallback<?> callback = inv.getArgument(0);
-                return callback.doInTransaction(null);
-              });
+          .thenAnswer(inv -> {
+            TransactionCallback<?> callback = inv.getArgument(0);
+            return callback.doInTransaction(null);
+          });
       when(newsService.getLatestNews()).thenReturn(Collections.emptyList());
       when(campaignService.getCampaignForWrestler(any(Wrestler.class)))
           .thenReturn(Optional.of(campaign));
@@ -330,10 +328,9 @@ class PlayerViewTest extends AbstractViewTest {
       // Inactive tabs are INVIS so the karibu locator skips them — walk the tree.
       long wrappers =
           walk(view).stream()
-              .filter(
-                  d ->
-                      d.getElement().getAttribute("class") != null
-                          && d.getElement().getAttribute("class").contains("grid-scroll-container"))
+              .filter(d ->
+                  d.getElement().getAttribute("class") != null
+                      && d.getElement().getAttribute("class").contains("grid-scroll-container"))
               .count();
       Assertions.assertEquals(4, wrappers, "All four tab grids should sit in scroll wrappers");
     }

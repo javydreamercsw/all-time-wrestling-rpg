@@ -6,7 +6,10 @@
 # hand and copied into webapps/. This script runs every check that has bitten
 # a deploy before, in order, and only touches webapps/ if all of them pass:
 #   1. Builds -Pwar,production by default. A -Pwar-only build ships Vaadin
-#      dev mode, which hangs a cold Tomcat start (DevModeUsageStatistics).
+#      dev mode, which hangs a cold Tomcat start (DevModeUsageStatistics) —
+#      and now FAILS at build time: the war profile's package-phase guard
+#      rejects a dev-mode WAR unless -Dallow.dev.war=true is passed (CI
+#      coverage builds pass that override; deploy builds never should).
 #   2. ReleasedMigrationChecksumTest — released-script checksums, version
 #      gaps, and duplicate versions in the source tree.
 #   3. WAR parity — the packaged migration set must exactly match

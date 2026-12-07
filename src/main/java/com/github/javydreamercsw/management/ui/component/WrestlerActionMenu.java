@@ -171,26 +171,24 @@ public class WrestlerActionMenu extends MenuBar {
               fanAmount.setMin(1);
               Button confirmButton = new Button("Confirm");
               confirmButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-              confirmButton.addClickListener(
-                  event -> {
-                    if (fanAmount.getValue() != null) {
-                      wrestlerService
-                          .awardFans(wrestler.getId(), universeId, fanAmount.getValue().longValue())
-                          .ifPresent(
-                              w -> {
-                                refreshProvider.run();
-                                Notification.show(
-                                        "Added "
-                                            + fanAmount.getValue().longValue()
-                                            + " fans to "
-                                            + wrestler.getName(),
-                                        3000,
-                                        Notification.Position.BOTTOM_END)
-                                    .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-                              });
-                      dialog.close();
-                    }
-                  });
+              confirmButton.addClickListener(event -> {
+                if (fanAmount.getValue() != null) {
+                  wrestlerService
+                      .awardFans(wrestler.getId(), universeId, fanAmount.getValue().longValue())
+                      .ifPresent(w -> {
+                        refreshProvider.run();
+                        Notification.show(
+                                "Added "
+                                    + fanAmount.getValue().longValue()
+                                    + " fans to "
+                                    + wrestler.getName(),
+                                3000,
+                                Notification.Position.BOTTOM_END)
+                            .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                      });
+                  dialog.close();
+                }
+              });
               Button cancelButton = new Button("Cancel", event -> dialog.close());
               dialog.add(
                   new VerticalLayout(fanAmount, new HorizontalLayout(confirmButton, cancelButton)));
@@ -209,27 +207,24 @@ public class WrestlerActionMenu extends MenuBar {
               fanAmount.setMin(1);
               Button confirmButton = new Button("Confirm");
               confirmButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_ERROR);
-              confirmButton.addClickListener(
-                  event -> {
-                    if (fanAmount.getValue() != null) {
-                      wrestlerService
-                          .awardFans(
-                              wrestler.getId(), universeId, -fanAmount.getValue().longValue())
-                          .ifPresent(
-                              w -> {
-                                refreshProvider.run();
-                                Notification.show(
-                                        "Removed "
-                                            + fanAmount.getValue().longValue()
-                                            + " fans from "
-                                            + wrestler.getName(),
-                                        3000,
-                                        Notification.Position.BOTTOM_END)
-                                    .addThemeVariants(NotificationVariant.LUMO_ERROR);
-                              });
-                      dialog.close();
-                    }
-                  });
+              confirmButton.addClickListener(event -> {
+                if (fanAmount.getValue() != null) {
+                  wrestlerService
+                      .awardFans(wrestler.getId(), universeId, -fanAmount.getValue().longValue())
+                      .ifPresent(w -> {
+                        refreshProvider.run();
+                        Notification.show(
+                                "Removed "
+                                    + fanAmount.getValue().longValue()
+                                    + " fans from "
+                                    + wrestler.getName(),
+                                3000,
+                                Notification.Position.BOTTOM_END)
+                            .addThemeVariants(NotificationVariant.LUMO_ERROR);
+                      });
+                  dialog.close();
+                }
+              });
               Button cancelButton = new Button("Cancel", event -> dialog.close());
               dialog.add(
                   new VerticalLayout(fanAmount, new HorizontalLayout(confirmButton, cancelButton)));
@@ -245,15 +240,14 @@ public class WrestlerActionMenu extends MenuBar {
             e -> {
               wrestlerService
                   .addBump(wrestler.getId(), universeId)
-                  .ifPresent(
-                      w -> {
-                        refreshProvider.run();
-                        Notification.show(
-                                "Added bump to " + wrestler.getName(),
-                                3000,
-                                Notification.Position.BOTTOM_END)
-                            .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-                      });
+                  .ifPresent(w -> {
+                    refreshProvider.run();
+                    Notification.show(
+                            "Added bump to " + wrestler.getName(),
+                            3000,
+                            Notification.Position.BOTTOM_END)
+                        .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                  });
             });
     addBumpItem.setId("add-bump-" + wrestler.getId());
     addBumpItem.addComponentAsFirst(new Icon(VaadinIcon.PLUS_CIRCLE));
@@ -265,15 +259,14 @@ public class WrestlerActionMenu extends MenuBar {
             e -> {
               wrestlerService
                   .healBump(wrestler.getId(), universeId)
-                  .ifPresent(
-                      w -> {
-                        refreshProvider.run();
-                        Notification.show(
-                                "Healed bump for " + wrestler.getName(),
-                                3000,
-                                Notification.Position.BOTTOM_END)
-                            .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-                      });
+                  .ifPresent(w -> {
+                    refreshProvider.run();
+                    Notification.show(
+                            "Healed bump for " + wrestler.getName(),
+                            3000,
+                            Notification.Position.BOTTOM_END)
+                        .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                  });
             });
     healBump.addComponentAsFirst(new Icon(VaadinIcon.HEART));
     healBump.setId("heal-bump-" + wrestler.getId());

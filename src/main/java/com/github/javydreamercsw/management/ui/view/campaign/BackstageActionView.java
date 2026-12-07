@@ -111,20 +111,19 @@ public class BackstageActionView extends VerticalLayout implements BeforeEnterOb
   private void loadCampaign() {
     securityUtils
         .getAuthenticatedUser()
-        .ifPresent(
-            user -> {
-              Account account = user.getAccount();
-              List<Wrestler> wrestlers = wrestlerRepository.findByAccount(account);
-              Wrestler active =
-                  wrestlers.stream()
-                      .filter(w -> w.getId().equals(account.getActiveWrestlerId()))
-                      .findFirst()
-                      .orElse(wrestlers.isEmpty() ? null : wrestlers.get(0));
+        .ifPresent(user -> {
+          Account account = user.getAccount();
+          List<Wrestler> wrestlers = wrestlerRepository.findByAccount(account);
+          Wrestler active =
+              wrestlers.stream()
+                  .filter(w -> w.getId().equals(account.getActiveWrestlerId()))
+                  .findFirst()
+                  .orElse(wrestlers.isEmpty() ? null : wrestlers.get(0));
 
-              if (active != null) {
-                campaignService.getCampaignForWrestler(active).ifPresent(c -> currentCampaign = c);
-              }
-            });
+          if (active != null) {
+            campaignService.getCampaignForWrestler(active).ifPresent(c -> currentCampaign = c);
+          }
+        });
   }
 
   private void initUI() {
@@ -262,12 +261,11 @@ public class BackstageActionView extends VerticalLayout implements BeforeEnterOb
 
     mechContent
         .getChildren()
-        .forEach(
-            c -> {
-              if (c instanceof Span) {
-                ((Span) c).addClassNames(FontSize.SMALL, Margin.Bottom.XSMALL);
-              }
-            });
+        .forEach(c -> {
+          if (c instanceof Span) {
+            ((Span) c).addClassNames(FontSize.SMALL, Margin.Bottom.XSMALL);
+          }
+        });
 
     mechanicsCard.add(mechContent);
 
@@ -306,22 +304,21 @@ public class BackstageActionView extends VerticalLayout implements BeforeEnterOb
     actionBtn.setId("action-button-" + type.name());
     actionBtn.setEnabled(enabled);
     actionBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SMALL);
-    actionBtn.addClickListener(
-        e -> {
-          if (type == BackstageActionType.PROMO) {
-            UI.getCurrent().navigate(PromoView.class);
-            return;
-          }
-          var outcome = backstageActionService.performAction(currentCampaign, type, attrValue);
-          if (outcome.successes() > 0) {
-            Notification.show("Success! " + outcome.description())
-                .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-          } else {
-            Notification.show("Failure... " + outcome.description())
-                .addThemeVariants(NotificationVariant.LUMO_ERROR);
-          }
-          refreshUI();
-        });
+    actionBtn.addClickListener(e -> {
+      if (type == BackstageActionType.PROMO) {
+        UI.getCurrent().navigate(PromoView.class);
+        return;
+      }
+      var outcome = backstageActionService.performAction(currentCampaign, type, attrValue);
+      if (outcome.successes() > 0) {
+        Notification.show("Success! " + outcome.description())
+            .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+      } else {
+        Notification.show("Failure... " + outcome.description())
+            .addThemeVariants(NotificationVariant.LUMO_ERROR);
+      }
+      refreshUI();
+    });
 
     row.add(textPart, actionBtn);
     row.expand(textPart);
@@ -352,20 +349,19 @@ public class BackstageActionView extends VerticalLayout implements BeforeEnterOb
     standardBtn.setEnabled(enabled);
     standardBtn.setTooltipText("Standard dice-based promo. No AI required. Saves tokens.");
     standardBtn.addThemeVariants(ButtonVariant.LUMO_SMALL);
-    standardBtn.addClickListener(
-        e -> {
-          var outcome =
-              backstageActionService.performAction(
-                  currentCampaign, BackstageActionType.PROMO, attrValue);
-          if (outcome.successes() > 0) {
-            Notification.show("Success! " + outcome.description())
-                .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-          } else {
-            Notification.show("Failure... " + outcome.description())
-                .addThemeVariants(NotificationVariant.LUMO_ERROR);
-          }
-          refreshUI();
-        });
+    standardBtn.addClickListener(e -> {
+      var outcome =
+          backstageActionService.performAction(
+              currentCampaign, BackstageActionType.PROMO, attrValue);
+      if (outcome.successes() > 0) {
+        Notification.show("Success! " + outcome.description())
+            .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+      } else {
+        Notification.show("Failure... " + outcome.description())
+            .addThemeVariants(NotificationVariant.LUMO_ERROR);
+      }
+      refreshUI();
+    });
 
     Button interactiveBtn = new Button("Interactive Story (AI)");
     interactiveBtn.setId("action-button-PROMO-INTERACTIVE");

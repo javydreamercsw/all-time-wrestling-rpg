@@ -66,12 +66,11 @@ class FeudScriptWizardDialogTest extends AbstractViewTest {
     wrestler2 = wrestler(2L, "Bob Boulder");
     wrestler3 = wrestler(3L, "Chip Cutter");
     when(feudScriptService.createScriptWithBeats(anyString(), anyList(), anyInt(), anyList()))
-        .thenAnswer(
-            inv -> {
-              FeudScript script = new FeudScript();
-              script.setName(inv.getArgument(0));
-              return script;
-            });
+        .thenAnswer(inv -> {
+          FeudScript script = new FeudScript();
+          script.setName(inv.getArgument(0));
+          return script;
+        });
   }
 
   private static Wrestler wrestler(Long id, String name) {

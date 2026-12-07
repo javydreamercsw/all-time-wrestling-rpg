@@ -257,14 +257,13 @@ class HomeViewTest extends AbstractViewTest {
 
   private List<NewsItem> buildNewsItems(final int count) {
     return IntStream.range(0, count)
-        .mapToObj(
-            i ->
-                NewsItem.builder()
-                    .headline("Headline " + i)
-                    .category(NewsCategory.BREAKING)
-                    .isRumor(false)
-                    .publishDate(Instant.now())
-                    .build())
+        .mapToObj(i ->
+            NewsItem.builder()
+                .headline("Headline " + i)
+                .category(NewsCategory.BREAKING)
+                .isRumor(false)
+                .publishDate(Instant.now())
+                .build())
         .toList();
   }
 

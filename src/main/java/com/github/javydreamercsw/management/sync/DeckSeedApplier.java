@@ -130,10 +130,9 @@ public class DeckSeedApplier implements SeedDomainApplier {
     // The SPI passes the entity key only; a slug round-trip is ambiguous, so match the key exactly
     // the way detection minted it. A deck is always owned by its wrestler — removal is refused.
     return deckService.findAllWithCards().stream()
-        .filter(
-            d ->
-                d.getWrestler() != null
-                    && entityKey.equals(DeckSync.entityKeyFor(d.getWrestler().getName())))
+        .filter(d ->
+            d.getWrestler() != null
+                && entityKey.equals(DeckSync.entityKeyFor(d.getWrestler().getName())))
         .findFirst()
         .isPresent();
   }

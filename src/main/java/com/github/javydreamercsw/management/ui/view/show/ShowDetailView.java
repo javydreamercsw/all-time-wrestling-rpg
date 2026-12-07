@@ -69,6 +69,7 @@ import com.github.javydreamercsw.management.service.show.planning.ShowPlanningSe
 import com.github.javydreamercsw.management.service.show.template.ShowTemplateService;
 import com.github.javydreamercsw.management.service.show.type.ShowTypeService;
 import com.github.javydreamercsw.management.service.team.TeamService;
+import com.github.javydreamercsw.management.service.title.ContenderSelectionService;
 import com.github.javydreamercsw.management.service.title.TitleOpportunityService;
 import com.github.javydreamercsw.management.service.title.TitleService;
 import com.github.javydreamercsw.management.service.tournament.TournamentService;
@@ -123,6 +124,7 @@ import jakarta.annotation.security.PermitAll;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -156,6 +158,7 @@ public class ShowDetailView extends Main
   private final SegmentTypeService segmentTypeService;
   private final SegmentRuleService segmentRuleService;
   private final NpcService npcService;
+  private final ContenderSelectionService contenderSelectionService;
   private final WrestlerService wrestlerService;
   private final WrestlerStatsService wrestlerStatsService;
   private final TitleOpportunityService titleOpportunityService;
@@ -241,6 +244,7 @@ public class ShowDetailView extends Main
     this.segmentTypeService = showFacade.getSegmentTypeService();
     this.segmentRuleService = showFacade.getSegmentRuleService();
     this.npcService = showFacade.getNpcService();
+    this.contenderSelectionService = showFacade.getContenderSelectionService();
     this.wrestlerService = wrestlerFacade.getWrestlerService();
     this.wrestlerStatsService = wrestlerFacade.getWrestlerStatsService();
     this.titleOpportunityService = wrestlerFacade.getTitleOpportunityService();
@@ -316,14 +320,13 @@ public class ShowDetailView extends Main
     super.onAttach(attachEvent);
     if (adjudicationProgressBroadcaster != null) {
       adjudicationProgressRegistration =
-          adjudicationProgressBroadcaster.register(
-              event -> {
-                UI ui = getUI().orElse(null);
-                if (ui == null || !ui.isAttached()) {
-                  return;
-                }
-                ui.access(() -> adjudicationOverlay.onProgress(event));
-              });
+          adjudicationProgressBroadcaster.register(event -> {
+            UI ui = getUI().orElse(null);
+            if (ui == null || !ui.isAttached()) {
+              return;
+            }
+            ui.access(() -> adjudicationOverlay.onProgress(event));
+          });
     }
   }
 
@@ -639,15 +642,13 @@ public class ShowDetailView extends Main
       showTemplateService
           .getTemplateWithAssignments(show.getTemplate().getId())
           .map(ShowTemplate::getTournamentAssignments)
-          .ifPresent(
-              assignments ->
-                  assignments.forEach(
-                      a -> {
-                        Tournament t = a.getTournament();
-                        if (t != null && attached.stream().noneMatch(e -> e.equals(t))) {
-                          attached.add(t);
-                        }
-                      }));
+          .ifPresent(assignments ->
+              assignments.forEach(a -> {
+                Tournament t = a.getTournament();
+                if (t != null && attached.stream().noneMatch(e -> e.equals(t))) {
+                  attached.add(t);
+                }
+              }));
     }
 
     if (attached.isEmpty()) {
@@ -656,10 +657,8 @@ public class ShowDetailView extends Main
 
     HorizontalLayout tournamentValues = new HorizontalLayout();
     tournamentValues.setSpacing(true);
-    attached.forEach(
-        t ->
-            tournamentValues.add(
-                createTournamentLink(t, t.getStatus() == TournamentStatus.COMPLETE)));
+    attached.forEach(t ->
+        tournamentValues.add(createTournamentLink(t, t.getStatus() == TournamentStatus.COMPLETE)));
 
     detailsLayout.add(createDetailRow("Tournaments:", tournamentValues));
   }
@@ -847,12 +846,11 @@ public class ShowDetailView extends Main
     if (show.getCommentaryTeam() != null) {
       show.getCommentaryTeam()
           .getCommentators()
-          .forEach(
-              c -> {
-                if (c.getNpc().getAlignment() != null) {
-                  alignments.put(c.getNpc().getName(), c.getNpc().getAlignment().name());
-                }
-              });
+          .forEach(c -> {
+            if (c.getNpc().getAlignment() != null) {
+              alignments.put(c.getNpc().getName(), c.getNpc().getAlignment().name());
+            }
+          });
     }
 
     Long mainEventId = null;
@@ -881,11 +879,22 @@ public class ShowDetailView extends Main
       @NonNull final Map<String, String> alignments,
       @NonNull final Map<Long, String> championNames) {
     Div card = new Div();
-    card.addClassNames(
-        LumoUtility.Padding.MEDIUM,
-        LumoUtility.Border.ALL,
-        LumoUtility.BorderRadius.MEDIUM,
-        LumoUtility.Background.CONTRAST_5);
+    if (segment.involvesPlayerWrestler()) {
+      // Same player convention as WrestlerSummaryCard: primary tint + border.
+      card.addClassNames(
+          LumoUtility.Padding.MEDIUM,
+          LumoUtility.Border.ALL,
+          LumoUtility.BorderColor.PRIMARY,
+          LumoUtility.BorderRadius.MEDIUM,
+          LumoUtility.Background.PRIMARY_10);
+      card.setId("player-segment-card-" + segment.getId());
+    } else {
+      card.addClassNames(
+          LumoUtility.Padding.MEDIUM,
+          LumoUtility.Border.ALL,
+          LumoUtility.BorderRadius.MEDIUM,
+          LumoUtility.Background.CONTRAST_5);
+    }
 
     // Badge row: type + main-event + title on the left, date on the right
     HorizontalLayout badgeRow = new HorizontalLayout();
@@ -908,6 +917,20 @@ public class ShowDetailView extends Main
           .set("font-size", "var(--lumo-font-size-s)")
           .set("font-weight", "bold");
       leftBadges.add(typeBadge);
+    }
+
+    if (segment.involvesPlayerWrestler()) {
+      Span playerBadge = new Span("🎮 Player");
+      playerBadge.setId("player-segment-badge-" + segment.getId());
+      playerBadge
+          .getStyle()
+          .set("background", "var(--lumo-primary-color)")
+          .set("color", "var(--lumo-primary-contrast-color)")
+          .set("border-radius", "4px")
+          .set("padding", "2px 8px")
+          .set("font-size", "var(--lumo-font-size-s)")
+          .set("font-weight", "bold");
+      leftBadges.add(playerBadge);
     }
 
     if (isMainEvent) {
@@ -1032,14 +1055,12 @@ public class ShowDetailView extends Main
     // League status
     matchFulfillmentRepository
         .findBySegment(segment)
-        .ifPresent(
-            f -> {
-              Span leagueStatus = new Span("League: " + f.getStatus());
-              leagueStatus.addClassNames(
-                  LumoUtility.FontSize.SMALL, LumoUtility.TextColor.SECONDARY);
-              leagueStatus.getStyle().set("display", "block");
-              card.add(leagueStatus);
-            });
+        .ifPresent(f -> {
+          Span leagueStatus = new Span("League: " + f.getStatus());
+          leagueStatus.addClassNames(LumoUtility.FontSize.SMALL, LumoUtility.TextColor.SECONDARY);
+          leagueStatus.getStyle().set("display", "block");
+          card.add(leagueStatus);
+        });
 
     return card;
   }
@@ -1048,25 +1069,27 @@ public class ShowDetailView extends Main
     Grid<Segment> grid = new Grid<>(Segment.class, false);
     grid.addThemeVariants(GridVariant.LUMO_ROW_STRIPES);
     grid.setItems(segments);
+    // Player-involved rows get a primary accent via ::part() CSS ("player-segment"),
+    // the same shadow-DOM styling route as the PLE rows on Show List.
+    grid.setPartNameGenerator(
+        segment -> segment.involvesPlayerWrestler() ? "player-segment" : null);
 
     grid.setRowsDraggable(true);
     grid.setDropMode(GridDropMode.BETWEEN);
     grid.addDragStartListener(
         e -> e.getDraggedItems().stream().findFirst().ifPresent(s -> draggedSegment = s));
     grid.addDragEndListener(e -> draggedSegment = null);
-    grid.addDropListener(
-        e -> {
-          if (draggedSegment == null) {
-            return;
-          }
-          e.getDropTargetItem()
-              .ifPresent(
-                  target -> {
-                    if (!draggedSegment.getId().equals(target.getId())) {
-                      moveSegmentToPosition(draggedSegment, target);
-                    }
-                  });
-        });
+    grid.addDropListener(e -> {
+      if (draggedSegment == null) {
+        return;
+      }
+      e.getDropTargetItem()
+          .ifPresent(target -> {
+            if (!draggedSegment.getId().equals(target.getId())) {
+              moveSegmentToPosition(draggedSegment, target);
+            }
+          });
+    });
 
     // Source badge — shows where the segment came from: a story-arc beat, a tournament slot
     // (fed from the bracket), or nothing for AI-proposed/manual segments.
@@ -1111,7 +1134,11 @@ public class ShowDetailView extends Main
             })
         .setHeader("Source")
         .setAutoWidth(true)
-        .setFlexGrow(0);
+        .setFlexGrow(0)
+        // Solid left edge for player rows — a column-scoped part so the bar paints
+        // only on the first cell instead of striping every column boundary.
+        .setPartNameGenerator(
+            segment -> segment.involvesPlayerWrestler() ? "player-segment-edge" : null);
 
     // Date + segment type merged — one identity column instead of two thin ones
     grid.addComponentColumn(
@@ -1122,7 +1149,13 @@ public class ShowDetailView extends Main
               Span typeSpan = new Span();
               String typeName =
                   segment.getSegmentType() != null ? segment.getSegmentType().getName() : "N/A";
-              typeSpan.setText(typeName);
+              // 🎮 leads the text so column truncation can't hide it
+              boolean playerSegment = segment.involvesPlayerWrestler();
+              typeSpan.setText(playerSegment ? "🎮 " + typeName : typeName);
+              if (playerSegment) {
+                typeSpan.setId("player-segment-badge-" + segment.getId());
+                Tooltip.forComponent(typeSpan).setText("Involves a player-controlled wrestler");
+              }
               if (segment.isContenderMatch()) {
                 Span star = new Span(" ⭐");
                 star.setId("contender-match-badge-" + segment.getId());
@@ -1276,12 +1309,11 @@ public class ShowDetailView extends Main
         .setFlexGrow(2);
 
     // League Status column
-    grid.addColumn(
-            segment ->
-                matchFulfillmentRepository
-                    .findBySegment(segment)
-                    .map(f -> f.getStatus().toString())
-                    .orElse("N/A"))
+    grid.addColumn(segment ->
+            matchFulfillmentRepository
+                .findBySegment(segment)
+                .map(f -> f.getStatus().toString())
+                .orElse("N/A"))
         .setHeader("League")
         .setAutoWidth(true)
         .setFlexGrow(0);
@@ -1433,37 +1465,33 @@ public class ShowDetailView extends Main
                 segmentRepository.saveAll(changed);
               }
             })
-        .thenRun(
-            () -> {
-              if (ui != null) {
-                ui.access(
-                    () -> {
-                      orderDirty = false;
-                      if (saveOrderButton != null) {
-                        saveOrderButton.setVisible(false);
-                        saveOrderButton.setEnabled(true);
-                      }
-                      showSegmentsProgress(false);
-                      notificationService.showSuccess("Segment order saved.");
-                      segmentsGrid.setItems(new ArrayList<>(segmentOrder));
-                    });
+        .thenRun(() -> {
+          if (ui != null) {
+            ui.access(() -> {
+              orderDirty = false;
+              if (saveOrderButton != null) {
+                saveOrderButton.setVisible(false);
+                saveOrderButton.setEnabled(true);
               }
-            })
-        .exceptionally(
-            ex -> {
-              log.error("Error persisting segment order", ex);
-              if (ui != null) {
-                ui.access(
-                    () -> {
-                      if (saveOrderButton != null) {
-                        saveOrderButton.setEnabled(true);
-                      }
-                      showSegmentsProgress(false);
-                      notificationService.showError("Failed to save order: " + ex.getMessage());
-                    });
-              }
-              return null;
+              showSegmentsProgress(false);
+              notificationService.showSuccess("Segment order saved.");
+              segmentsGrid.setItems(new ArrayList<>(segmentOrder));
             });
+          }
+        })
+        .exceptionally(ex -> {
+          log.error("Error persisting segment order", ex);
+          if (ui != null) {
+            ui.access(() -> {
+              if (saveOrderButton != null) {
+                saveOrderButton.setEnabled(true);
+              }
+              showSegmentsProgress(false);
+              notificationService.showError("Failed to save order: " + ex.getMessage());
+            });
+          }
+          return null;
+        });
   }
 
   @Override
@@ -1530,11 +1558,9 @@ public class ShowDetailView extends Main
         segment.getSegmentType() != null && segment.getSegmentType().getGuide() != null;
     boolean hasRuleGuide = segment.getSegmentRules().stream().anyMatch(r -> r.getGuide() != null);
     infoButton.setVisible(hasTypeGuide || hasRuleGuide);
-    infoButton.addClickListener(
-        e ->
-            new MatchInfoDialog(
-                    segment.getSegmentType(), segment.getSegmentRules().stream().toList())
-                .open());
+    infoButton.addClickListener(e ->
+        new MatchInfoDialog(segment.getSegmentType(), segment.getSegmentRules().stream().toList())
+            .open());
 
     return new VerticalLayout(
         summaryButton, narrateButton, editButton, deleteButton, qrButton, infoButton);
@@ -1543,43 +1569,35 @@ public class ShowDetailView extends Main
   /** Opens the narration dialog with preloaded context (extracted for testability). */
   private void openNarrationDialog(@NonNull Segment segment) {
     final UI ui = UI.getCurrent();
-    GeneralSecurityUtils.runAsAdminAsync(
-            () ->
-                NarrationDialog.PreloadedData.load(
-                    segmentService,
-                    npcService,
-                    wrestlerStatsService,
-                    universeContextService,
-                    segment))
-        .thenAccept(
-            preloaded ->
-                ui.access(
-                    () ->
-                        new NarrationDialog(
-                                preloaded,
-                                wrestlerService,
-                                showService,
-                                segmentService,
-                                updatedSegment -> refreshSegmentsGrid(),
-                                rivalryService,
-                                segmentNarrationController,
-                                segmentNarrationServiceFactory,
-                                ringsideActionService,
-                                relationshipService,
-                                universeContextService,
-                                notificationService,
-                                wrestlerStatsService,
-                                dramaEventService,
-                                titleOpportunityService,
-                                trophyReignService,
-                                viewContext)
-                            .open()))
-        .exceptionally(
-            ex -> {
-              log.error("Error loading narration dialog data", ex);
-              ui.access(() -> notificationService.showError("Failed to open narration dialog."));
-              return null;
-            });
+    GeneralSecurityUtils.runAsAdminAsync(() ->
+            NarrationDialog.PreloadedData.load(
+                segmentService, npcService, wrestlerStatsService, universeContextService, segment))
+        .thenAccept(preloaded ->
+            ui.access(() ->
+                new NarrationDialog(
+                        preloaded,
+                        wrestlerService,
+                        showService,
+                        segmentService,
+                        updatedSegment -> refreshSegmentsGrid(),
+                        rivalryService,
+                        segmentNarrationController,
+                        segmentNarrationServiceFactory,
+                        ringsideActionService,
+                        relationshipService,
+                        universeContextService,
+                        notificationService,
+                        wrestlerStatsService,
+                        dramaEventService,
+                        titleOpportunityService,
+                        trophyReignService,
+                        viewContext)
+                    .open()))
+        .exceptionally(ex -> {
+          log.error("Error loading narration dialog data", ex);
+          ui.access(() -> notificationService.showError("Failed to open narration dialog."));
+          return null;
+        });
   }
 
   private void generateSummary(@NonNull Segment segment) {
@@ -1591,27 +1609,22 @@ public class ShowDetailView extends Main
     final UI ui = UI.getCurrent();
     GeneralSecurityUtils.runAsAdminAsync(
             () -> segmentNarrationServiceFactory.summarizeNarration(segment.getNarration()))
-        .thenAccept(
-            summary ->
-                ui.access(
-                    () -> {
-                      segment.setSummary(summary);
-                      segmentService.updateSegment(segment);
-                      notificationService.showSuccess("Summary generated successfully!");
-                      refreshSegmentsGrid();
-                      ui.push();
-                    }))
-        .exceptionally(
-            ex -> {
-              log.error("Error generating summary", ex);
-              ui.access(
-                  () -> {
-                    notificationService.showAIServiceError(
-                        ex.getCause() != null ? ex.getCause() : ex);
-                    ui.push();
-                  });
-              return null;
-            });
+        .thenAccept(summary ->
+            ui.access(() -> {
+              segment.setSummary(summary);
+              segmentService.updateSegment(segment);
+              notificationService.showSuccess("Summary generated successfully!");
+              refreshSegmentsGrid();
+              ui.push();
+            }))
+        .exceptionally(ex -> {
+          log.error("Error generating summary", ex);
+          ui.access(() -> {
+            notificationService.showAIServiceError(ex.getCause() != null ? ex.getCause() : ex);
+            ui.push();
+          });
+          return null;
+        });
   }
 
   private void openAddSegmentDialog(@NonNull final Show show) {
@@ -1814,15 +1827,14 @@ public class ShowDetailView extends Main
           if (!initialWrestlers.isEmpty()) {
             teamCombo.setValue(initialWrestlers);
           }
-          teamCombo.addValueChangeListener(
-              e -> {
-                refreshAddWinners.run();
-                // Only user-originated selections re-lock the gender filter; the internal
-                // value-change events fired by setItems() during a refresh must not recurse.
-                if (e.isFromClient() && !intergenderCheckbox.getValue()) {
-                  refreshAddTeamItems.run();
-                }
-              });
+          teamCombo.addValueChangeListener(e -> {
+            refreshAddWinners.run();
+            // Only user-originated selections re-lock the gender filter; the internal
+            // value-change events fired by setItems() during a refresh must not recurse.
+            if (e.isFromClient() && !intergenderCheckbox.getValue()) {
+              refreshAddTeamItems.run();
+            }
+          });
           addTeamCombos.add(teamCombo);
 
           Button removeTeamButton = new Button(new Icon(VaadinIcon.MINUS));
@@ -1833,15 +1845,14 @@ public class ShowDetailView extends Main
           teamRow.setFlexGrow(1, teamCombo);
           teamRow.setAlignItems(HorizontalLayout.Alignment.END);
           teamRow.setWidthFull();
-          removeTeamButton.addClickListener(
-              e -> {
-                addTeamsLayout.remove(teamRow);
-                addTeamCombos.remove(teamCombo);
-                for (int i = 0; i < addTeamCombos.size(); i++) {
-                  addTeamCombos.get(i).setLabel("Team " + (i + 1));
-                }
-                refreshAddWinners.run();
-              });
+          removeTeamButton.addClickListener(e -> {
+            addTeamsLayout.remove(teamRow);
+            addTeamCombos.remove(teamCombo);
+            for (int i = 0; i < addTeamCombos.size(); i++) {
+              addTeamCombos.get(i).setLabel("Team " + (i + 1));
+            }
+            refreshAddWinners.run();
+          });
           addTeamsLayout.add(teamRow);
           refreshAddWinners.run();
         };
@@ -1856,18 +1867,16 @@ public class ShowDetailView extends Main
           .getChildren()
           .filter(c -> c.getId().map(id -> id.equals("suggest-rivalry-" + r.getId())).orElse(false))
           .findFirst()
-          .ifPresent(
-              c -> {
-                ((Button) c)
-                    .addClickListener(
-                        ev -> {
-                          if (addTeamCombos.size() >= 2) {
-                            addTeamCombos.get(0).setValue(Set.of(r.getWrestler1()));
-                            addTeamCombos.get(1).setValue(Set.of(r.getWrestler2()));
-                          }
-                          refreshAddWinners.run();
-                        });
-              });
+          .ifPresent(c -> {
+            ((Button) c)
+                .addClickListener(ev -> {
+                  if (addTeamCombos.size() >= 2) {
+                    addTeamCombos.get(0).setValue(Set.of(r.getWrestler1()));
+                    addTeamCombos.get(1).setValue(Set.of(r.getWrestler2()));
+                  }
+                  refreshAddWinners.run();
+                });
+          });
     }
 
     // Evaluate stipulation advisory whenever participants change
@@ -1881,10 +1890,9 @@ public class ShowDetailView extends Main
           boolean hotRivalryNeedsStipulation =
               rivalryService.getActiveRivalries().stream()
                   .filter(r -> r.getHeat() >= 75)
-                  .anyMatch(
-                      r ->
-                          selectedNames.contains(r.getWrestler1().getName())
-                              && selectedNames.contains(r.getWrestler2().getName()));
+                  .anyMatch(r ->
+                      selectedNames.contains(r.getWrestler1().getName())
+                          && selectedNames.contains(r.getWrestler2().getName()));
           if (hotRivalryNeedsStipulation && rulesCombo.getValue().isEmpty()) {
             stipulationAdvisory.setText(
                 "These wrestlers have a high-heat rivalry (heat ≥30)."
@@ -2070,152 +2078,141 @@ public class ShowDetailView extends Main
                       universeId);
               return new Object[] {seg, preloaded};
             })
-        .thenAccept(
-            result ->
-                ui.access(
-                    () -> {
-                      Segment seg = (Segment) result[0];
-                      EditSegmentDialog.PreloadedData preloaded =
-                          (EditSegmentDialog.PreloadedData) result[1];
-                      // Tournament-bound segments stay resolvable: non-admin bookers can't
-                      // book a draw/no-contest on them from the edit dialog. Admins may
-                      // always edit (owner decision).
-                      boolean tournamentBound =
-                          tournamentMatchRepository.findBySegmentId(seg.getId()).isPresent()
-                              && !securityUtils.isAdmin();
-                      EditSegmentDialog.SegmentDialogData initial =
-                          EditSegmentDialog.SegmentDialogData.from(seg, tournamentBound);
+        .thenAccept(result ->
+            ui.access(() -> {
+              Segment seg = (Segment) result[0];
+              EditSegmentDialog.PreloadedData preloaded =
+                  (EditSegmentDialog.PreloadedData) result[1];
+              // Tournament-bound segments stay resolvable: non-admin bookers can't
+              // book a draw/no-contest on them from the edit dialog. Admins may
+              // always edit (owner decision).
+              boolean tournamentBound =
+                  tournamentMatchRepository.findBySegmentId(seg.getId()).isPresent()
+                      && !securityUtils.isAdmin();
+              EditSegmentDialog.SegmentDialogData initial =
+                  EditSegmentDialog.SegmentDialogData.from(seg, tournamentBound);
 
-                      EditSegmentDialog[] dialogHolder = new EditSegmentDialog[1];
-                      dialogHolder[0] =
-                          new EditSegmentDialog(
-                              preloaded,
-                              initial,
-                              wrestlerService,
-                              defaultGender,
-                              gameSettingService.isIntergenderMatchesEnabled(),
-                              universeId,
-                              saveData -> {
-                                // Non-DB field assignments
-                                seg.setNarration(saveData.narration());
-                                seg.setSummary(saveData.summary());
-                                seg.setNotes(saveData.notes());
-                                seg.setReferee(saveData.referee());
-                                seg.setIsTitleSegment(saveData.isTitleSegment());
-                                seg.setContenderMatch(saveData.isContenderMatch());
-                                if (saveData.isTitleSegment() || saveData.isContenderMatch()) {
-                                  seg.setTitles(saveData.titles());
-                                }
-                                // Inline validation (no DB)
-                                Set<Wrestler> wrestlers =
-                                    saveData.teams().values().stream()
-                                        .flatMap(List::stream)
-                                        .collect(Collectors.toSet());
-                                if (saveData.segmentType() == null) {
-                                  notificationService.showError("Please select a segment type");
-                                  return;
-                                }
-                                if (!WellKnownSegmentType.PROMO.matches(saveData.segmentType())) {
-                                  if (wrestlers.isEmpty()) {
-                                    notificationService.showError(
-                                        "Please select at least one wrestler");
-                                    return;
-                                  }
-                                  if (wrestlers.size() < 2) {
-                                    notificationService.showError(
-                                        "Please select at least two wrestlers for a match");
-                                    return;
-                                  }
-                                }
-                                if (saveData.winners() != null) {
-                                  for (Wrestler winner : saveData.winners()) {
-                                    if (!wrestlers.contains(winner)) {
-                                      notificationService.showError(
-                                          "Winner must be one of the selected wrestlers");
-                                      return;
-                                    }
-                                  }
-                                }
-                                // In-memory sync (no DB)
-                                seg.syncParticipants(saveData.teams());
-                                if (saveData.finalHealthValues() != null
-                                    && !saveData.finalHealthValues().isEmpty()) {
-                                  for (var p : seg.getParticipants()) {
-                                    Integer health =
-                                        saveData.finalHealthValues().get(p.getWrestler().getId());
-                                    if (health != null) {
-                                      p.setFinalHealth(health);
-                                    }
-                                  }
-                                }
-                                seg.syncSegmentRules(new ArrayList<>(saveData.rules()));
-                                seg.setAdjudicationStatus(AdjudicationStatus.PENDING);
-                                seg.setSegmentType(saveData.segmentType());
-                                // Declared result first: DRAW/NO_CONTEST clear any winner flags.
-                                seg.declareResult(
-                                    saveData.result() != null
-                                        ? saveData.result()
-                                        : SegmentResult.WINNERS);
-                                if (saveData.winners() != null
-                                    && seg.getResult() == SegmentResult.WINNERS) {
-                                  seg.setWinners(new ArrayList<>(saveData.winners()));
-                                }
-                                // Async DB write
-                                dialogHolder[0].getSaveButton().setEnabled(false);
-                                Optional<?>[] linkedBeatHolder = new Optional[] {Optional.empty()};
-                                GeneralSecurityUtils.runAsAdminAsync(
-                                        () -> {
-                                          segmentService.updateSegment(seg);
-                                          linkedBeatHolder[0] =
-                                              feudScriptService.autoCompleteBeatForSegment(seg);
-                                        })
-                                    .thenRun(
-                                        () ->
-                                            ui.access(
-                                                () -> {
-                                                  notificationService.showSuccess(
-                                                      "Segment updated successfully!");
-                                                  linkedBeatHolder[0].ifPresent(
-                                                      b -> {
-                                                        FeudScriptBeat beat = (FeudScriptBeat) b;
-                                                        Notification.show(
-                                                                "Story arc beat #"
-                                                                    + beat.getBeatOrder()
-                                                                    + " of \""
-                                                                    + beat.getScript().getName()
-                                                                    + "\" auto-completed!",
-                                                                4000,
-                                                                Notification.Position.BOTTOM_END)
-                                                            .addThemeVariants(
-                                                                NotificationVariant.LUMO_SUCCESS);
-                                                      });
-                                                  dialogHolder[0].close();
-                                                  refreshSegmentsGrid();
-                                                }))
-                                    .exceptionally(
-                                        ex -> {
-                                          log.error("Error saving segment", ex);
-                                          ui.access(
-                                              () -> {
-                                                dialogHolder[0].getSaveButton().setEnabled(true);
-                                                notificationService.showError(
-                                                    "Error saving segment: " + ex.getMessage());
-                                              });
-                                          return null;
-                                        });
+              EditSegmentDialog[] dialogHolder = new EditSegmentDialog[1];
+              dialogHolder[0] =
+                  new EditSegmentDialog(
+                      preloaded,
+                      initial,
+                      wrestlerService,
+                      defaultGender,
+                      gameSettingService.isIntergenderMatchesEnabled(),
+                      universeId,
+                      saveData -> {
+                        // Non-DB field assignments
+                        seg.setNarration(saveData.narration());
+                        seg.setSummary(saveData.summary());
+                        seg.setNotes(saveData.notes());
+                        seg.setReferee(saveData.referee());
+                        seg.setIsTitleSegment(saveData.isTitleSegment());
+                        seg.setContenderMatch(saveData.isContenderMatch());
+                        if (saveData.isTitleSegment() || saveData.isContenderMatch()) {
+                          seg.setTitles(saveData.titles());
+                        }
+                        // Inline validation (no DB)
+                        Set<Wrestler> wrestlers =
+                            saveData.teams().values().stream()
+                                .flatMap(List::stream)
+                                .collect(Collectors.toSet());
+                        if (saveData.segmentType() == null) {
+                          notificationService.showError("Please select a segment type");
+                          return;
+                        }
+                        if (!WellKnownSegmentType.PROMO.matches(saveData.segmentType())) {
+                          if (wrestlers.isEmpty()) {
+                            notificationService.showError("Please select at least one wrestler");
+                            return;
+                          }
+                          if (wrestlers.size() < 2) {
+                            notificationService.showError(
+                                "Please select at least two wrestlers for a match");
+                            return;
+                          }
+                        }
+                        if (saveData.winners() != null) {
+                          for (Wrestler winner : saveData.winners()) {
+                            if (!wrestlers.contains(winner)) {
+                              notificationService.showError(
+                                  "Winner must be one of the selected wrestlers");
+                              return;
+                            }
+                          }
+                        }
+                        // In-memory sync (no DB)
+                        seg.syncParticipants(saveData.teams());
+                        // Same ranking advisory the add path shows — the edit dialog
+                        // saves via raw SegmentService, so without this a booker could
+                        // swap an unranked wrestler into a #1 contender match silently.
+                        warnIfContenderMatchMissingRanking(seg, wrestlers);
+                        if (saveData.finalHealthValues() != null
+                            && !saveData.finalHealthValues().isEmpty()) {
+                          for (var p : seg.getParticipants()) {
+                            Integer health =
+                                saveData.finalHealthValues().get(p.getWrestler().getId());
+                            if (health != null) {
+                              p.setFinalHealth(health);
+                            }
+                          }
+                        }
+                        seg.syncSegmentRules(new ArrayList<>(saveData.rules()));
+                        seg.setAdjudicationStatus(AdjudicationStatus.PENDING);
+                        seg.setSegmentType(saveData.segmentType());
+                        // Declared result first: DRAW/NO_CONTEST clear any winner flags.
+                        seg.declareResult(
+                            saveData.result() != null ? saveData.result() : SegmentResult.WINNERS);
+                        if (saveData.winners() != null
+                            && seg.getResult() == SegmentResult.WINNERS) {
+                          seg.setWinners(new ArrayList<>(saveData.winners()));
+                        }
+                        // Async DB write
+                        dialogHolder[0].getSaveButton().setEnabled(false);
+                        Optional<?>[] linkedBeatHolder = new Optional[] {Optional.empty()};
+                        GeneralSecurityUtils.runAsAdminAsync(
+                                () -> {
+                                  segmentService.updateSegment(seg);
+                                  linkedBeatHolder[0] =
+                                      feudScriptService.autoCompleteBeatForSegment(seg);
+                                })
+                            .thenRun(() ->
+                                ui.access(() -> {
+                                  notificationService.showSuccess("Segment updated successfully!");
+                                  linkedBeatHolder[0].ifPresent(b -> {
+                                    FeudScriptBeat beat = (FeudScriptBeat) b;
+                                    Notification.show(
+                                            "Story arc beat #"
+                                                + beat.getBeatOrder()
+                                                + " of \""
+                                                + beat.getScript().getName()
+                                                + "\" auto-completed!",
+                                            4000,
+                                            Notification.Position.BOTTOM_END)
+                                        .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                                  });
+                                  dialogHolder[0].close();
+                                  refreshSegmentsGrid();
+                                }))
+                            .exceptionally(ex -> {
+                              log.error("Error saving segment", ex);
+                              ui.access(() -> {
+                                dialogHolder[0].getSaveButton().setEnabled(true);
+                                notificationService.showError(
+                                    "Error saving segment: " + ex.getMessage());
                               });
-                      dialogHolder[0].setHeaderTitle("Edit Segment for " + currentShow.getName());
-                      dialogHolder[0].open();
-                    }))
-        .exceptionally(
-            ex -> {
-              log.error("Error loading segment edit data", ex);
-              ui.access(
-                  () ->
-                      notificationService.showError(
-                          "Failed to load segment data: " + ex.getMessage()));
-              return null;
-            });
+                              return null;
+                            });
+                      });
+              dialogHolder[0].setHeaderTitle("Edit Segment for " + currentShow.getName());
+              dialogHolder[0].open();
+            }))
+        .exceptionally(ex -> {
+          log.error("Error loading segment edit data", ex);
+          ui.access(() ->
+              notificationService.showError("Failed to load segment data: " + ex.getMessage()));
+          return null;
+        });
   }
 
   private void deleteSegment(@NonNull Segment segment) {
@@ -2259,6 +2256,39 @@ public class ShowDetailView extends Main
     confirmDialog.open();
   }
 
+  /**
+   * Ranking-criteria advisory (ATW-9ub4): a booker MAY book anyone into a #1 contender match, but
+   * participants who fail the title's ranking criteria (ranked, or already a designated challenger)
+   * get a warning — the booker decides whether to proceed. Non-blocking by design; shared by both
+   * segment save paths (add-segment dialog and edit-segment dialog).
+   */
+  private void warnOnRankingCriteria(Collection<Title> titles, Collection<Wrestler> wrestlers) {
+    for (Title title : titles) {
+      List<Wrestler> missing =
+          contenderSelectionService.contendersMissingRankingCriteria(
+              title, new ArrayList<>(wrestlers));
+      if (!missing.isEmpty()) {
+        notificationService.showWarning(
+            "Ranking warning: "
+                + missing.stream().map(Wrestler::getName).collect(Collectors.joining(", "))
+                + " do not meet ranking criteria for a #1 contender match for '"
+                + title.getName()
+                + "'");
+      }
+    }
+  }
+
+  /**
+   * Edit-path advisory seam: the edit-segment dialog's save callback delegates here so both save
+   * paths share the ranking check. Package-private for unit testing (the callback itself sits
+   * inside an async dialog flow).
+   */
+  void warnIfContenderMatchMissingRanking(Segment seg, Collection<Wrestler> wrestlers) {
+    if (Boolean.TRUE.equals(seg.isContenderMatch())) {
+      warnOnRankingCriteria(seg.getTitles(), wrestlers);
+    }
+  }
+
   private boolean validateAndSaveSegment(
       @NonNull final Show show,
       final SegmentType segmentType,
@@ -2298,6 +2328,11 @@ public class ShowDetailView extends Main
           return false;
         }
       }
+    }
+
+    // Ranking-criteria advisory — see warnOnRankingCriteria.
+    if (segmentToUpdate != null && Boolean.TRUE.equals(segmentToUpdate.isContenderMatch())) {
+      warnOnRankingCriteria(segmentToUpdate.getTitles(), wrestlers);
     }
 
     try {
@@ -2426,37 +2461,32 @@ public class ShowDetailView extends Main
     }
     GeneralSecurityUtils.runAsAdminAsync(
             () -> showService.adjudicateShow(show.getId(), includePlayerSegments))
-        .thenAccept(
-            result ->
-                ui.access(
-                    () -> {
-                      lastAdjudicationResult = result;
-                      if (adjudicationProgressBroadcaster != null) {
-                        adjudicationProgressBroadcaster.clear(show.getId());
-                      }
-                      notificationService.showSuccess("Fan adjudication completed!");
-                      refreshSegmentsGrid();
-                      if (adjudicationOverlay != null) {
-                        adjudicationOverlay.onCompleted(
-                            result, this::retryFailedNarration, () -> adjudicationOverlay.hide());
-                      }
-                    }))
-        .exceptionally(
-            ex -> {
-              log.error("Error adjudicating show", ex);
-              ui.access(
-                  () -> {
-                    if (adjudicationProgressBroadcaster != null) {
-                      adjudicationProgressBroadcaster.clear(show.getId());
-                    }
-                    notificationService.showError("Adjudication failed: " + ex.getMessage());
-                    if (adjudicationOverlay != null) {
-                      adjudicationOverlay.onRunFailed(
-                          ex.getMessage(), () -> adjudicationOverlay.hide());
-                    }
-                  });
-              return null;
-            });
+        .thenAccept(result ->
+            ui.access(() -> {
+              lastAdjudicationResult = result;
+              if (adjudicationProgressBroadcaster != null) {
+                adjudicationProgressBroadcaster.clear(show.getId());
+              }
+              notificationService.showSuccess("Fan adjudication completed!");
+              refreshSegmentsGrid();
+              if (adjudicationOverlay != null) {
+                adjudicationOverlay.onCompleted(
+                    result, this::retryFailedNarration, () -> adjudicationOverlay.hide());
+              }
+            }))
+        .exceptionally(ex -> {
+          log.error("Error adjudicating show", ex);
+          ui.access(() -> {
+            if (adjudicationProgressBroadcaster != null) {
+              adjudicationProgressBroadcaster.clear(show.getId());
+            }
+            notificationService.showError("Adjudication failed: " + ex.getMessage());
+            if (adjudicationOverlay != null) {
+              adjudicationOverlay.onRunFailed(ex.getMessage(), () -> adjudicationOverlay.hide());
+            }
+          });
+          return null;
+        });
   }
 
   /** Overlay "Retry failed" action: narration-only rerun for the last result's failed ids. */
@@ -2469,42 +2499,37 @@ public class ShowDetailView extends Main
     List<Long> failedIds = List.copyOf(lastAdjudicationResult.failedSegmentIds());
     UI ui = UI.getCurrent();
     GeneralSecurityUtils.runAsAdminAsync(() -> showService.retryNarration(currentShowId, failedIds))
-        .thenAccept(
-            result ->
-                ui.access(
-                    () -> {
-                      lastAdjudicationResult = result;
-                      if (adjudicationProgressBroadcaster != null) {
-                        adjudicationProgressBroadcaster.clear(currentShowId);
-                      }
-                      refreshSegmentsGrid();
-                      if (adjudicationOverlay != null) {
-                        adjudicationOverlay.onCompleted(
-                            result, this::retryFailedNarration, () -> adjudicationOverlay.hide());
-                      }
-                      notificationService.showSuccess(
-                          "Narration retry finished: "
-                              + result.narratedCount()
-                              + " succeeded"
-                              + (result.failedSegmentIds().isEmpty()
-                                  ? ""
-                                  : " — " + result.failedSegmentIds().size() + " still failing"));
-                    }))
-        .exceptionally(
-            ex -> {
-              log.error("Error retrying narration", ex);
-              ui.access(
-                  () -> {
-                    if (adjudicationProgressBroadcaster != null) {
-                      adjudicationProgressBroadcaster.clear(currentShowId);
-                    }
-                    if (adjudicationOverlay != null) {
-                      adjudicationOverlay.onRunFailed(
-                          ex.getMessage(), () -> adjudicationOverlay.hide());
-                    }
-                  });
-              return null;
-            });
+        .thenAccept(result ->
+            ui.access(() -> {
+              lastAdjudicationResult = result;
+              if (adjudicationProgressBroadcaster != null) {
+                adjudicationProgressBroadcaster.clear(currentShowId);
+              }
+              refreshSegmentsGrid();
+              if (adjudicationOverlay != null) {
+                adjudicationOverlay.onCompleted(
+                    result, this::retryFailedNarration, () -> adjudicationOverlay.hide());
+              }
+              notificationService.showSuccess(
+                  "Narration retry finished: "
+                      + result.narratedCount()
+                      + " succeeded"
+                      + (result.failedSegmentIds().isEmpty()
+                          ? ""
+                          : " — " + result.failedSegmentIds().size() + " still failing"));
+            }))
+        .exceptionally(ex -> {
+          log.error("Error retrying narration", ex);
+          ui.access(() -> {
+            if (adjudicationProgressBroadcaster != null) {
+              adjudicationProgressBroadcaster.clear(currentShowId);
+            }
+            if (adjudicationOverlay != null) {
+              adjudicationOverlay.onRunFailed(ex.getMessage(), () -> adjudicationOverlay.hide());
+            }
+          });
+          return null;
+        });
   }
 
   private void showSegmentsProgress(final boolean visible) {
@@ -2531,46 +2556,40 @@ public class ShowDetailView extends Main
     Show show = currentShow;
     GeneralSecurityUtils.runAsAdminAsync(
             () -> segmentRepository.findByShowOrderBySegmentOrderAsc(show))
-        .thenAccept(
-            updatedSegments ->
-                ui.access(
-                    () -> {
-                      showSegmentsProgress(false);
-                      segmentOrder = new ArrayList<>(updatedSegments);
-                      orderDirty = false;
-                      if (saveOrderButton != null) {
-                        saveOrderButton.setVisible(false);
-                      }
-                      segmentsGrid.setItems(updatedSegments);
-                      boolean hasSegments = !updatedSegments.isEmpty();
-                      segmentsGrid.setVisible(hasSegments);
-                      if (noSegmentsMessage != null) {
-                        noSegmentsMessage.setVisible(!hasSegments);
-                      }
-                      boolean hasPending =
-                          updatedSegments.stream()
-                              .anyMatch(
-                                  s -> s.getAdjudicationStatus() == AdjudicationStatus.PENDING);
-                      boolean allAdjudicated =
-                          hasSegments
-                              && updatedSegments.stream()
-                                  .allMatch(
-                                      s ->
-                                          s.getAdjudicationStatus()
-                                              == AdjudicationStatus.ADJUDICATED);
-                      if (adjudicateButton != null) {
-                        adjudicateButton.setEnabled(hasPending);
-                      }
-                      if (addSegmentButton != null) {
-                        addSegmentButton.setEnabled(!allAdjudicated);
-                      }
-                    }))
-        .exceptionally(
-            ex -> {
-              log.error("Error refreshing segments grid", ex);
-              ui.access(() -> showSegmentsProgress(false));
-              return null;
-            });
+        .thenAccept(updatedSegments ->
+            ui.access(() -> {
+              showSegmentsProgress(false);
+              segmentOrder = new ArrayList<>(updatedSegments);
+              orderDirty = false;
+              if (saveOrderButton != null) {
+                saveOrderButton.setVisible(false);
+              }
+              segmentsGrid.setItems(updatedSegments);
+              boolean hasSegments = !updatedSegments.isEmpty();
+              segmentsGrid.setVisible(hasSegments);
+              if (noSegmentsMessage != null) {
+                noSegmentsMessage.setVisible(!hasSegments);
+              }
+              boolean hasPending =
+                  updatedSegments.stream()
+                      .anyMatch(s -> s.getAdjudicationStatus() == AdjudicationStatus.PENDING);
+              boolean allAdjudicated =
+                  hasSegments
+                      && updatedSegments.stream()
+                          .allMatch(
+                              s -> s.getAdjudicationStatus() == AdjudicationStatus.ADJUDICATED);
+              if (adjudicateButton != null) {
+                adjudicateButton.setEnabled(hasPending);
+              }
+              if (addSegmentButton != null) {
+                addSegmentButton.setEnabled(!allAdjudicated);
+              }
+            }))
+        .exceptionally(ex -> {
+          log.error("Error refreshing segments grid", ex);
+          ui.access(() -> showSegmentsProgress(false));
+          return null;
+        });
   }
 
   @Override

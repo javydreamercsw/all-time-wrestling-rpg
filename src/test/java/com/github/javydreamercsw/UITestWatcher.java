@@ -54,44 +54,43 @@ public class UITestWatcher implements AfterTestExecutionCallback, BeforeAllCallb
     if (context.getExecutionException().isPresent()) {
       context
           .getTestInstance()
-          .ifPresent(
-              testInstance -> {
-                if (testInstance instanceof AbstractE2ETest) {
-                  WebDriver driver = AbstractE2ETest.driver;
-                  if (driver != null) {
-                    // Print the page source to the console
-                    log.debug("--- Page Source on Failure ---");
-                    String pageSource = driver.getPageSource();
-                    log.debug(pageSource);
-                    log.debug("--- End Page Source ---");
+          .ifPresent(testInstance -> {
+            if (testInstance instanceof AbstractE2ETest) {
+              WebDriver driver = AbstractE2ETest.driver;
+              if (driver != null) {
+                // Print the page source to the console
+                log.debug("--- Page Source on Failure ---");
+                String pageSource = driver.getPageSource();
+                log.debug(pageSource);
+                log.debug("--- End Page Source ---");
 
-                    try {
-                      // Create a directory for the test output
-                      Files.createDirectories(outputDir);
+                try {
+                  // Create a directory for the test output
+                  Files.createDirectories(outputDir);
 
-                      String testName = context.getDisplayName().replaceAll("[^a-zA-Z0-9.-]", "_");
+                  String testName = context.getDisplayName().replaceAll("[^a-zA-Z0-9.-]", "_");
 
-                      // Capture screenshot
-                      File screenshot = ((TakesScreenshot) driver).getScreenshotAs(OutputType.FILE);
-                      Path screenshotPath = outputDir.resolve("failure-" + testName + ".png");
-                      Files.copy(
-                          screenshot.toPath(), screenshotPath, StandardCopyOption.REPLACE_EXISTING);
-                      log.debug("Screenshot saved to: {}", screenshotPath);
+                  // Capture screenshot
+                  File screenshot = ((TakesScreenshot) driver).getScreenshotAs(OutputType.FILE);
+                  Path screenshotPath = outputDir.resolve("failure-" + testName + ".png");
+                  Files.copy(
+                      screenshot.toPath(), screenshotPath, StandardCopyOption.REPLACE_EXISTING);
+                  log.debug("Screenshot saved to: {}", screenshotPath);
 
-                      // Save page source to file
-                      Path pageSourcePath = outputDir.resolve("failure-" + testName + ".html");
-                      if (pageSource == null) {
-                        pageSource = "";
-                        log.debug("Page source was null!");
-                      }
-                      Files.writeString(pageSourcePath, pageSource);
-                      log.debug("Page source saved to: {}", pageSourcePath);
-                    } catch (IOException e) {
-                      log.error("Failed to capture screenshot or page source: {}", e.getMessage());
-                    }
+                  // Save page source to file
+                  Path pageSourcePath = outputDir.resolve("failure-" + testName + ".html");
+                  if (pageSource == null) {
+                    pageSource = "";
+                    log.debug("Page source was null!");
                   }
+                  Files.writeString(pageSourcePath, pageSource);
+                  log.debug("Page source saved to: {}", pageSourcePath);
+                } catch (IOException e) {
+                  log.error("Failed to capture screenshot or page source: {}", e.getMessage());
                 }
-              });
+              }
+            }
+          });
     } else // Test was successful, clean up the directory for this test.
     if (Files.exists(outputDir)) {
       try {

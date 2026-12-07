@@ -91,17 +91,16 @@ public class ChallengeService {
             .filter(p -> !p.startsWith(contentDir.resolve("images")))
             .filter(
                 p -> !p.getFileName().toString().toLowerCase(Locale.ROOT).contains("achievements"))
-            .forEach(
-                p -> {
-                  log.debug("Loading challenges from filesystem: {}", p);
-                  try (InputStream is = Files.newInputStream(p)) {
-                    List<ChallengeDTO> batch =
-                        objectMapper.readValue(is, new TypeReference<List<ChallengeDTO>>() {});
-                    batch.forEach(c -> byId.put(c.getId(), c));
-                  } catch (IOException e) {
-                    log.error("Error loading challenges from {}", p, e);
-                  }
-                });
+            .forEach(p -> {
+              log.debug("Loading challenges from filesystem: {}", p);
+              try (InputStream is = Files.newInputStream(p)) {
+                List<ChallengeDTO> batch =
+                    objectMapper.readValue(is, new TypeReference<List<ChallengeDTO>>() {});
+                batch.forEach(c -> byId.put(c.getId(), c));
+              } catch (IOException e) {
+                log.error("Error loading challenges from {}", p, e);
+              }
+            });
       } catch (IOException e) {
         log.error("Error scanning content dir for challenge files", e);
       }

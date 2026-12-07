@@ -132,14 +132,13 @@ class ChallengeServiceTest {
   void customWeekNumbersAppearOnlyOnTheDeadlyCombatArc() {
     service
         .getCustomChallenges()
-        .forEach(
-            c ->
-                assertEquals(
-                    c.getId().contains("deadly_combat"),
-                    c.getWeekNumber() != null,
-                    "Custom challenges must be weekless unless they belong to the Deadly Combat"
-                        + " arc: "
-                        + c.getId()));
+        .forEach(c ->
+            assertEquals(
+                c.getId().contains("deadly_combat"),
+                c.getWeekNumber() != null,
+                "Custom challenges must be weekless unless they belong to the Deadly Combat"
+                    + " arc: "
+                    + c.getId()));
   }
 
   @Test
@@ -183,10 +182,9 @@ class ChallengeServiceTest {
       ChallengeDTO challenge =
           service
               .getChallenge("custom_s1_%02d_deadly_combat_year_%d".formatted(week + 2, year))
-              .orElseThrow(
-                  () ->
-                      new AssertionError(
-                          "Deadly Combat year " + year + " (week " + weekNum + ") is missing"));
+              .orElseThrow(() ->
+                  new AssertionError(
+                      "Deadly Combat year " + year + " (week " + weekNum + ") is missing"));
       assertEquals("Season 1", challenge.getSeason());
       assertEquals(week, challenge.getWeekNumber());
       assertEquals("OMZ", challenge.getRequiredWrestlerNames().getFirst());
@@ -205,13 +203,12 @@ class ChallengeServiceTest {
             Difficulty.MEDIUM, Difficulty.HARD, Difficulty.HARD, Difficulty.HARD, Difficulty.HARD);
     List<Difficulty> actual =
         IntStream.rangeClosed(7, 11)
-            .mapToObj(
-                week ->
-                    service
-                        .getChallenge(
-                            "custom_s1_%02d_deadly_combat_year_%d".formatted(week + 2, week - 6))
-                        .orElseThrow()
-                        .getDifficulty())
+            .mapToObj(week ->
+                service
+                    .getChallenge(
+                        "custom_s1_%02d_deadly_combat_year_%d".formatted(week + 2, week - 6))
+                    .orElseThrow()
+                    .getDifficulty())
             .toList();
     assertEquals(expected, actual);
   }
@@ -231,21 +228,18 @@ class ChallengeServiceTest {
               .forEach(shippedRuleNames::add);
     }
     IntStream.rangeClosed(7, 11)
-        .mapToObj(
-            week ->
-                service
-                    .getChallenge(
-                        "custom_s1_%02d_deadly_combat_year_%d".formatted(week + 2, week - 6))
-                    .orElseThrow())
-        .forEach(
-            challenge -> {
-              assertTrue(
-                  shippedRuleNames.contains(challenge.getMatchType()),
-                  challenge.getId()
-                      + " matchType '"
-                      + challenge.getMatchType()
-                      + "' does not match any shipped SegmentRule name");
-            });
+        .mapToObj(week ->
+            service
+                .getChallenge("custom_s1_%02d_deadly_combat_year_%d".formatted(week + 2, week - 6))
+                .orElseThrow())
+        .forEach(challenge -> {
+          assertTrue(
+              shippedRuleNames.contains(challenge.getMatchType()),
+              challenge.getId()
+                  + " matchType '"
+                  + challenge.getMatchType()
+                  + "' does not match any shipped SegmentRule name");
+        });
   }
 
   /** The gauntlet finale draws all four opponents from the Extreme roster. */
@@ -308,15 +302,14 @@ class ChallengeServiceTest {
 
     service.getAllChallenges().stream()
         .filter(c -> c.getAchievementKey() != null && !c.getAchievementKey().isBlank())
-        .forEach(
-            c ->
-                assertTrue(
-                    knownKeys.contains(c.getAchievementKey()),
-                    "Challenge '"
-                        + c.getId()
-                        + "' has achievementKey '"
-                        + c.getAchievementKey()
-                        + "' not found in any shipped achievements file"));
+        .forEach(c ->
+            assertTrue(
+                knownKeys.contains(c.getAchievementKey()),
+                "Challenge '"
+                    + c.getId()
+                    + "' has achievementKey '"
+                    + c.getAchievementKey()
+                    + "' not found in any shipped achievements file"));
   }
 
   /**

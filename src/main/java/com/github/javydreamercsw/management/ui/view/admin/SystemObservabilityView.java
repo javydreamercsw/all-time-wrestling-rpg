@@ -143,12 +143,11 @@ public class SystemObservabilityView extends VerticalLayout {
 
     Button refreshBtn = new Button("Refresh Data", new Icon(VaadinIcon.REFRESH));
     refreshBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SMALL);
-    refreshBtn.addClickListener(
-        e -> {
-          performanceService.captureSnapshot();
-          updateContent(tabs.getSelectedTab());
-          Notification.show("Performance snapshot captured");
-        });
+    refreshBtn.addClickListener(e -> {
+      performanceService.captureSnapshot();
+      updateContent(tabs.getSelectedTab());
+      Notification.show("Performance snapshot captured");
+    });
 
     List<PerformanceSnapshot> history = performanceService.getHistory();
     log.info("Creating performance page with {} history points", history.size());
@@ -173,11 +172,10 @@ public class SystemObservabilityView extends VerticalLayout {
         history.stream().map(PerformanceSnapshot::getHeapUsagePercent).toArray(Double[]::new);
     String[] labels =
         history.stream()
-            .map(
-                s ->
-                    s.getTimestamp()
-                        .atZone(ZoneId.systemDefault())
-                        .format(DateTimeFormatter.ofPattern("HH:mm:ss")))
+            .map(s ->
+                s.getTimestamp()
+                    .atZone(ZoneId.systemDefault())
+                    .format(DateTimeFormatter.ofPattern("HH:mm:ss")))
             .toArray(String[]::new);
 
     ApexCharts memoryChart = createAreaChart("Memory Usage (%)", memoryData, labels, "#2ecc71");
@@ -224,11 +222,10 @@ public class SystemObservabilityView extends VerticalLayout {
                 XAxisBuilder.get()
                     .withCategories(
                         history.stream()
-                            .map(
-                                s ->
-                                    s.getTimestamp()
-                                        .atZone(ZoneId.systemDefault())
-                                        .format(DateTimeFormatter.ofPattern("HH:mm:ss")))
+                            .map(s ->
+                                s.getTimestamp()
+                                    .atZone(ZoneId.systemDefault())
+                                    .format(DateTimeFormatter.ofPattern("HH:mm:ss")))
                             .toArray(String[]::new))
                     .build());
 
@@ -268,11 +265,10 @@ public class SystemObservabilityView extends VerticalLayout {
                 XAxisBuilder.get()
                     .withCategories(
                         history.stream()
-                            .map(
-                                s ->
-                                    s.getTimestamp()
-                                        .atZone(ZoneId.systemDefault())
-                                        .format(DateTimeFormatter.ofPattern("HH:mm:ss")))
+                            .map(s ->
+                                s.getTimestamp()
+                                    .atZone(ZoneId.systemDefault())
+                                    .format(DateTimeFormatter.ofPattern("HH:mm:ss")))
                             .toArray(String[]::new))
                     .build());
 
@@ -338,30 +334,27 @@ public class SystemObservabilityView extends VerticalLayout {
     cacheGrid.addColumn(m -> m.getOrDefault("evictionCount", "N/A")).setHeader("Evictions");
 
     cacheGrid
-        .addComponentColumn(
-            m -> {
-              Button clearBtn = new Button(new Icon(VaadinIcon.TRASH));
-              clearBtn.addThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_TERTIARY);
-              clearBtn.addClickListener(
-                  e -> {
-                    cacheMonitor.clearCache((String) m.get("name"));
-                    Notification.show("Cache cleared: " + m.get("name"));
-                    cacheGrid.setItems(cacheMonitor.getDetailedCacheStatistics());
-                  });
-              return clearBtn;
-            })
+        .addComponentColumn(m -> {
+          Button clearBtn = new Button(new Icon(VaadinIcon.TRASH));
+          clearBtn.addThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_TERTIARY);
+          clearBtn.addClickListener(e -> {
+            cacheMonitor.clearCache((String) m.get("name"));
+            Notification.show("Cache cleared: " + m.get("name"));
+            cacheGrid.setItems(cacheMonitor.getDetailedCacheStatistics());
+          });
+          return clearBtn;
+        })
         .setHeader("Actions");
 
     cacheGrid.setItems(cacheMonitor.getDetailedCacheStatistics());
 
     Button clearAllBtn = new Button("Clear All Caches", new Icon(VaadinIcon.ERASER));
     clearAllBtn.addThemeVariants(ButtonVariant.LUMO_ERROR);
-    clearAllBtn.addClickListener(
-        e -> {
-          cacheMonitor.clearAllCaches();
-          Notification.show("All caches cleared");
-          cacheGrid.setItems(cacheMonitor.getDetailedCacheStatistics());
-        });
+    clearAllBtn.addClickListener(e -> {
+      cacheMonitor.clearAllCaches();
+      Notification.show("All caches cleared");
+      cacheGrid.setItems(cacheMonitor.getDetailedCacheStatistics());
+    });
 
     layout.add(clearAllBtn, cacheGrid);
     return layout;
@@ -381,28 +374,26 @@ public class SystemObservabilityView extends VerticalLayout {
     // Actions
     HorizontalLayout actions = new HorizontalLayout();
     Button optimizeBtn = new Button("Optimize Indexes", new Icon(VaadinIcon.MAGIC));
-    optimizeBtn.addClickListener(
-        e -> {
-          databaseConfig.createDatabaseIndexes();
-          Notification.show("Index creation triggered");
-          statsGrid.setItems(databaseConfig.getDatabaseStatistics().entrySet());
-        });
+    optimizeBtn.addClickListener(e -> {
+      databaseConfig.createDatabaseIndexes();
+      Notification.show("Index creation triggered");
+      statsGrid.setItems(databaseConfig.getDatabaseStatistics().entrySet());
+    });
 
     Button analyzeBtn = new Button("Analyze Performance", new Icon(VaadinIcon.DOCTOR));
-    analyzeBtn.addClickListener(
-        e -> {
-          List<String> suggestions = databaseConfig.analyzeQueryPerformance();
-          if (suggestions.isEmpty()) {
-            Notification.show("No issues found.");
-          } else {
-            VerticalLayout messages = new VerticalLayout();
-            suggestions.forEach(s -> messages.add(new Span(s)));
-            Notification notification = new Notification(messages);
-            notification.setDuration(5000);
-            notification.setPosition(Notification.Position.MIDDLE);
-            notification.open();
-          }
-        });
+    analyzeBtn.addClickListener(e -> {
+      List<String> suggestions = databaseConfig.analyzeQueryPerformance();
+      if (suggestions.isEmpty()) {
+        Notification.show("No issues found.");
+      } else {
+        VerticalLayout messages = new VerticalLayout();
+        suggestions.forEach(s -> messages.add(new Span(s)));
+        Notification notification = new Notification(messages);
+        notification.setDuration(5000);
+        notification.setPosition(Notification.Position.MIDDLE);
+        notification.open();
+      }
+    });
 
     actions.add(optimizeBtn, analyzeBtn);
     layout.add(new H3("Actions"), actions);

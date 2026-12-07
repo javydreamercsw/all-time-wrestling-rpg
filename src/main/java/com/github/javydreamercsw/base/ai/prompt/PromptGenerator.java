@@ -52,13 +52,12 @@ public class PromptGenerator {
     if (segmentContext.getWrestlers() != null && !segmentContext.getWrestlers().isEmpty()) {
       List<String> participantNames =
           segmentContext.getWrestlers().stream()
-              .map(
-                  w -> {
-                    if (w.getManagerName() != null && !w.getManagerName().isEmpty()) {
-                      return w.getName() + " accompanied to the ring by " + w.getManagerName();
-                    }
-                    return w.getName();
-                  })
+              .map(w -> {
+                if (w.getManagerName() != null && !w.getManagerName().isEmpty()) {
+                  return w.getName() + " accompanied to the ring by " + w.getManagerName();
+                }
+                return w.getName();
+              })
               .collect(Collectors.toList());
       prompt
           .append(

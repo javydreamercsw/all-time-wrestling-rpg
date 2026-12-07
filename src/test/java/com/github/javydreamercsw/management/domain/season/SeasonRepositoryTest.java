@@ -64,26 +64,24 @@ class SeasonRepositoryTest extends AbstractJpaTest {
     SegmentType type =
         segmentTypeRepository
             .findByName("Match")
-            .orElseGet(
-                () -> {
-                  SegmentType st = new SegmentType();
-                  st.setName("Match");
-                  st.setDescription("Match Segment Type");
-                  return segmentTypeRepository.save(st);
-                });
+            .orElseGet(() -> {
+              SegmentType st = new SegmentType();
+              st.setName("Match");
+              st.setDescription("Match Segment Type");
+              return segmentTypeRepository.save(st);
+            });
 
     ShowType showType =
         showTypeRepository
             .findByName("Weekly")
-            .orElseGet(
-                () -> {
-                  ShowType st = new ShowType();
-                  st.setName("Weekly");
-                  st.setDescription("Weekly Show Type");
-                  st.setExpectedMatches(3);
-                  st.setExpectedPromos(2);
-                  return showTypeRepository.save(st);
-                });
+            .orElseGet(() -> {
+              ShowType st = new ShowType();
+              st.setName("Weekly");
+              st.setDescription("Weekly Show Type");
+              st.setExpectedMatches(3);
+              st.setExpectedPromos(2);
+              return showTypeRepository.save(st);
+            });
 
     Show show1 = new Show();
     show1.setName("Show 1");

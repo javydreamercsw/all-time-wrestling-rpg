@@ -56,15 +56,13 @@ public class UpdateAvailableInboxListener implements ApplicationListener<UpdateA
     String subject = "Update Available: v" + event.getNewVersion();
 
     List<InboxService.TargetInfo> adminTargets =
-        GeneralSecurityUtils.runAsAdmin(
-            () ->
-                accountRepository.findAllByRoles_Name(RoleName.ADMIN).stream()
-                    .filter(a -> a.getId() != null)
-                    .map(
-                        a ->
-                            new InboxService.TargetInfo(
-                                a.getId().toString(), InboxItemTarget.TargetType.ACCOUNT))
-                    .toList());
+        GeneralSecurityUtils.runAsAdmin(() ->
+            accountRepository.findAllByRoles_Name(RoleName.ADMIN).stream()
+                .filter(a -> a.getId() != null)
+                .map(a ->
+                    new InboxService.TargetInfo(
+                        a.getId().toString(), InboxItemTarget.TargetType.ACCOUNT))
+                .toList());
 
     if (adminTargets.isEmpty()) {
       log.warn("No ADMIN accounts found to notify about update v{}", event.getNewVersion());
@@ -85,10 +83,9 @@ public class UpdateAvailableInboxListener implements ApplicationListener<UpdateA
         "A new version of All Time Wrestling RPG is available: v%s. Visit %s to download."
             .formatted(event.getNewVersion(), event.getReleaseUrl());
 
-    GeneralSecurityUtils.runAsAdmin(
-        () ->
-            inboxService.createInboxItem(
-                updateAvailableEventType, subject, message, InboxItem.Urgency.INFO, adminTargets));
+    GeneralSecurityUtils.runAsAdmin(() ->
+        inboxService.createInboxItem(
+            updateAvailableEventType, subject, message, InboxItem.Urgency.INFO, adminTargets));
 
     inboxUpdateBroadcaster.broadcast(new InboxUpdateEvent(this));
     log.info(

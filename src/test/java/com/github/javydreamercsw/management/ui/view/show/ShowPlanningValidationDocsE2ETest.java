@@ -63,14 +63,13 @@ class ShowPlanningValidationDocsE2ETest extends AbstractE2ETest {
     ShowType weekly =
         showTypeRepository
             .findByName("Weekly")
-            .orElseGet(
-                () -> {
-                  ShowType st = new ShowType();
-                  st.setName("Weekly");
-                  st.setExpectedMatches(3);
-                  st.setExpectedPromos(2);
-                  return showTypeRepository.save(st);
-                });
+            .orElseGet(() -> {
+              ShowType st = new ShowType();
+              st.setName("Weekly");
+              st.setExpectedMatches(3);
+              st.setExpectedPromos(2);
+              return showTypeRepository.save(st);
+            });
 
     testShow = new Show();
     testShow.setName("Validation Docs Show");
@@ -207,23 +206,22 @@ class ShowPlanningValidationDocsE2ETest extends AbstractE2ETest {
   private Wrestler ensureWrestler(final String name) {
     return wrestlerRepository
         .findByName(name)
-        .orElseGet(
-            () -> {
-              Account account = new Account();
-              String uid = name.replaceAll("\\s+", "_") + "_" + System.currentTimeMillis();
-              account.setUsername(uid);
-              account.setEmail(uid + "@example.com");
-              account.setPassword("password");
-              account = accountRepository.save(account);
-              return wrestlerRepository.save(
-                  Wrestler.builder()
-                      .name(name)
-                      .startingHealth(100)
-                      .startingStamina(100)
-                      .account(account)
-                      .active(true)
-                      .build());
-            });
+        .orElseGet(() -> {
+          Account account = new Account();
+          String uid = name.replaceAll("\\s+", "_") + "_" + System.currentTimeMillis();
+          account.setUsername(uid);
+          account.setEmail(uid + "@example.com");
+          account.setPassword("password");
+          account = accountRepository.save(account);
+          return wrestlerRepository.save(
+              Wrestler.builder()
+                  .name(name)
+                  .startingHealth(100)
+                  .startingStamina(100)
+                  .account(account)
+                  .active(true)
+                  .build());
+        });
   }
 
   private void waitForNonEmptyText(final By locator) {

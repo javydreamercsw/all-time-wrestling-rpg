@@ -229,15 +229,14 @@ public class BeatEditor extends VerticalLayout {
     extrasMulti.setVisible(!candidates.isEmpty());
 
     // Keep the two external widgets disjoint.
-    opponentCombo.addValueChangeListener(
-        e -> {
-          Wrestler opponent = e.getValue();
-          if (opponent != null && extrasMulti.getValue().contains(opponent)) {
-            var remaining = new HashSet<>(extrasMulti.getValue());
-            remaining.remove(opponent);
-            extrasMulti.setValue(remaining);
-          }
-        });
+    opponentCombo.addValueChangeListener(e -> {
+      Wrestler opponent = e.getValue();
+      if (opponent != null && extrasMulti.getValue().contains(opponent)) {
+        var remaining = new HashSet<>(extrasMulti.getValue());
+        remaining.remove(opponent);
+        extrasMulti.setValue(remaining);
+      }
+    });
 
     rationaleLabel = new Span();
     rationaleLabel.setVisible(false);
@@ -264,26 +263,25 @@ public class BeatEditor extends VerticalLayout {
     teamRowsArea.setSpacing(false);
     teamRowsArea.setWidthFull();
     teamRowsArea.setVisible(false);
-    customTeamsCheck.addValueChangeListener(
-        e -> {
-          boolean custom = Boolean.TRUE.equals(e.getValue());
-          teamRowsArea.setVisible(custom);
-          externalRow.setVisible(!custom && !candidates.isEmpty());
-          if (custom) {
-            if (teamRows == null) {
-              teamRows =
-                  new TeamRowsEditor(participantsAndCandidates(participants, candidates), () -> {});
-              teamRowsArea.add(teamRows);
-            }
-            // Pre-seed team 1 with the arc's own wrestlers; the booker arranges from there.
-            if (teamRows.getTeams().isEmpty()) {
-              teamRows.addTeamRow(participants);
-              teamRows.addTeamRow();
-            }
-            opponentCombo.clear();
-            extrasMulti.clear();
-          }
-        });
+    customTeamsCheck.addValueChangeListener(e -> {
+      boolean custom = Boolean.TRUE.equals(e.getValue());
+      teamRowsArea.setVisible(custom);
+      externalRow.setVisible(!custom && !candidates.isEmpty());
+      if (custom) {
+        if (teamRows == null) {
+          teamRows =
+              new TeamRowsEditor(participantsAndCandidates(participants, candidates), () -> {});
+          teamRowsArea.add(teamRows);
+        }
+        // Pre-seed team 1 with the arc's own wrestlers; the booker arranges from there.
+        if (teamRows.getTeams().isEmpty()) {
+          teamRows.addTeamRow(participants);
+          teamRows.addTeamRow();
+        }
+        opponentCombo.clear();
+        extrasMulti.clear();
+      }
+    });
 
     // Title stakes: title match and/or #1 contender designation.
     titleMatchCheck = new Checkbox("Title on the line");
@@ -294,13 +292,12 @@ public class BeatEditor extends VerticalLayout {
     titlesMulti.setClearButtonVisible(true);
     titlesMulti.setWidthFull();
     titlesMulti.setVisible(false);
-    titleMatchCheck.addValueChangeListener(
-        e -> {
-          titlesMulti.setVisible(Boolean.TRUE.equals(e.getValue()));
-          if (!Boolean.TRUE.equals(e.getValue())) {
-            titlesMulti.clear();
-          }
-        });
+    titleMatchCheck.addValueChangeListener(e -> {
+      titlesMulti.setVisible(Boolean.TRUE.equals(e.getValue()));
+      if (!Boolean.TRUE.equals(e.getValue())) {
+        titlesMulti.clear();
+      }
+    });
 
     contenderMatchCheck = new Checkbox("Winner becomes #1 contender for…");
     contenderTitleCombo = new ComboBox<>("Contender Title");
@@ -311,25 +308,21 @@ public class BeatEditor extends VerticalLayout {
     contenderTitleCombo.setClearButtonVisible(true);
     contenderTitleCombo.setWidthFull();
     contenderTitleCombo.setVisible(false);
-    contenderMatchCheck.addValueChangeListener(
-        e -> {
-          contenderTitleCombo.setVisible(Boolean.TRUE.equals(e.getValue()));
-          if (!Boolean.TRUE.equals(e.getValue())) {
-            contenderTitleCombo.clear();
-          }
-        });
-    contenderTitleCombo.addValueChangeListener(
-        e -> {
-          Title picked = e.getValue();
-          if (picked != null
-              && titleMatchCheck.getValue()
-              && titlesMulti.getValue().contains(picked)) {
-            // Same title cannot be both defended and a contender slot in one beat.
-            var remaining = new HashSet<>(titlesMulti.getValue());
-            remaining.remove(picked);
-            titlesMulti.setValue(remaining);
-          }
-        });
+    contenderMatchCheck.addValueChangeListener(e -> {
+      contenderTitleCombo.setVisible(Boolean.TRUE.equals(e.getValue()));
+      if (!Boolean.TRUE.equals(e.getValue())) {
+        contenderTitleCombo.clear();
+      }
+    });
+    contenderTitleCombo.addValueChangeListener(e -> {
+      Title picked = e.getValue();
+      if (picked != null && titleMatchCheck.getValue() && titlesMulti.getValue().contains(picked)) {
+        // Same title cannot be both defended and a contender slot in one beat.
+        var remaining = new HashSet<>(titlesMulti.getValue());
+        remaining.remove(picked);
+        titlesMulti.setValue(remaining);
+      }
+    });
 
     // Target show (optional): upcoming shows, PLEs flagged; the PLE appearance cap is enforced
     // server-side at add/edit time.
@@ -576,37 +569,32 @@ public class BeatEditor extends VerticalLayout {
       }
       return;
     }
-    GeneralSecurityUtils.runAsAdminAsync(
-            () ->
-                opponentAssistant.suggestOpponent(
-                    script,
-                    feudParticipants,
-                    segmentTypeCombo.getValue(),
-                    segmentRuleCombo.getValue(),
-                    notesField.getValue()))
-        .thenAccept(
-            dto ->
-                ui.access(
-                    () -> {
-                      applySuggestion(dto);
-                      suggestOpponentButton.setEnabled(true);
-                      suggestOpponentButton.setText("✨ AI Suggest Opponent");
-                    }))
-        .exceptionally(
-            ex -> {
-              Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
-              ui.access(
-                  () -> {
-                    Notification.show(
-                            "AI Suggest Opponent failed: " + rootMessage(cause),
-                            5000,
-                            Notification.Position.BOTTOM_END)
-                        .addThemeVariants(NotificationVariant.LUMO_ERROR);
-                    suggestOpponentButton.setEnabled(true);
-                    suggestOpponentButton.setText("✨ AI Suggest Opponent");
-                  });
-              return null;
-            });
+    GeneralSecurityUtils.runAsAdminAsync(() ->
+            opponentAssistant.suggestOpponent(
+                script,
+                feudParticipants,
+                segmentTypeCombo.getValue(),
+                segmentRuleCombo.getValue(),
+                notesField.getValue()))
+        .thenAccept(dto ->
+            ui.access(() -> {
+              applySuggestion(dto);
+              suggestOpponentButton.setEnabled(true);
+              suggestOpponentButton.setText("✨ AI Suggest Opponent");
+            }))
+        .exceptionally(ex -> {
+          Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
+          ui.access(() -> {
+            Notification.show(
+                    "AI Suggest Opponent failed: " + rootMessage(cause),
+                    5000,
+                    Notification.Position.BOTTOM_END)
+                .addThemeVariants(NotificationVariant.LUMO_ERROR);
+            suggestOpponentButton.setEnabled(true);
+            suggestOpponentButton.setText("✨ AI Suggest Opponent");
+          });
+          return null;
+        });
   }
 
   private void applySuggestion(AiSuggestedOpponentDTO dto) {

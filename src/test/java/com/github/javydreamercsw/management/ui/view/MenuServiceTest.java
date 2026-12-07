@@ -185,13 +185,12 @@ class MenuServiceTest {
     items.stream()
         .filter(item -> "Entities".equals(item.getTitle()))
         .findFirst()
-        .ifPresent(
-            entitiesItem -> {
-              List<String> childTitles =
-                  entitiesItem.getChildren().stream().map(MenuItem::getTitle).toList();
-              List<String> sortedChildTitles = childTitles.stream().sorted().toList();
-              assertThat(childTitles).isEqualTo(sortedChildTitles);
-            });
+        .ifPresent(entitiesItem -> {
+          List<String> childTitles =
+              entitiesItem.getChildren().stream().map(MenuItem::getTitle).toList();
+          List<String> sortedChildTitles = childTitles.stream().sorted().toList();
+          assertThat(childTitles).isEqualTo(sortedChildTitles);
+        });
   }
 
   @Test
