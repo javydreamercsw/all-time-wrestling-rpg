@@ -33,10 +33,13 @@ import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.server.VaadinRequest;
+import com.vaadin.flow.server.VaadinService;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.vaadin.flow.theme.lumo.LumoUtility;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 /** Login view for the application. */
@@ -137,7 +140,16 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
     // provider-list intermediate page; when more providers arrive the target becomes the
     // built-in provider-list page instead.
     if (idpLoginConfig.isEnabled()) {
-      Anchor googleAnchor = new Anchor("/oauth2/authorization/google", "Sign in with Google");
+      // An Anchor href starting with "/" resolves against the SERVER ROOT, not the servlet
+      // context — with the /atw-rpg context path (Boot dev config and the Tomcat WAR
+      // deployment alike) the bare href 404s in the browser at /oauth2/authorization/google.
+      // Prefix the context path so the browser reaches the endpoint through the context.
+      String contextPath =
+          Optional.ofNullable(VaadinService.getCurrentRequest())
+              .map(VaadinRequest::getContextPath)
+              .orElse("");
+      Anchor googleAnchor =
+          new Anchor(contextPath + "/oauth2/authorization/google", "Sign in with Google");
       googleAnchor.setId("google-login-anchor");
       googleAnchor.addClassNames(LumoUtility.Margin.Top.SMALL);
       add(googleAnchor);

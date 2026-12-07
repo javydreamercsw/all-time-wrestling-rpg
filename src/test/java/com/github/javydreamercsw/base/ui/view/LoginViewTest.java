@@ -33,6 +33,7 @@ import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.login.LoginForm;
+import com.vaadin.flow.server.VaadinService;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -161,16 +162,25 @@ class LoginViewTest extends AbstractViewTest {
   }
 
   @Test
-  @DisplayName("IdP anchor targets the Google authorization endpoint when configured")
+  @DisplayName("IdP anchor targets the Google authorization endpoint, context path included")
   void idpAnchorRenderedWhenIdpEnabled() {
     when(idpLoginConfig.isEnabled()).thenReturn(true);
     LoginView view = buildView();
     Anchor anchor = _get(view, Anchor.class, spec -> spec.withId("google-login-anchor"));
     assertTrue(anchor.isVisible());
+    // The href MUST carry the servlet context path: an Anchor href starting with "/"
+    // resolves against the server root, and with the /atw-rpg context path the bare
+    // endpoint form 404s in the browser (a real regression this test pins).
+    String expected =
+        (VaadinService.getCurrentRequest() != null
+                ? VaadinService.getCurrentRequest().getContextPath()
+                : "")
+            + "/oauth2/authorization/google";
     assertEquals(
-        "/oauth2/authorization/google",
+        expected,
         anchor.getHref(),
         "With a single provider the anchor targets Spring Security's standard"
-            + " authorization endpoint directly — one click, no intermediate page");
+            + " authorization endpoint directly through the servlet context — one click,"
+            + " no intermediate page");
   }
 }
