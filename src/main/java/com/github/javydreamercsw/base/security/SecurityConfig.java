@@ -95,9 +95,15 @@ public class SecurityConfig {
     // the oauth2Login default login page (/oauth2-login) is the fallback/direct-entry
     // provider route.
     if (idpLoginConfig.isEnabled()) {
-      http.oauth2Login(oauth2 ->
-          oauth2.userInfoEndpoint(
-              userInfo -> userInfo.oidcUserService(oidcProvisioningUserService)));
+      http.oauth2Login(oauth2 -> {
+        // Mirror VaadinSecurityConfigurer's own oauth2LoginPage lambda (bytecode-
+        // verified): without an explicit loginPage, oauth2Login registers Spring's
+        // GENERATED provider page at /login, shadowing the custom Vaadin login view.
+        // Pointing the oauth2 login page at /oauth2-login keeps /login as the
+        // username/password front door while the provider route moves aside.
+        oauth2.loginPage("/oauth2-login").permitAll();
+        oauth2.userInfoEndpoint(userInfo -> userInfo.oidcUserService(oidcProvisioningUserService));
+      });
     }
 
     // 2. Public access to static resources and specific API endpoints
