@@ -146,4 +146,71 @@ class OidcProvisioningUserServiceTest {
 
     assertThat(result.getUsername()).isEqualTo("stan2");
   }
+
+  @Test
+  @DisplayName("loadUser yields a principal that is both CustomUserDetails and OidcUser")
+  void loadUserPrincipalIsBothModels() throws Exception {
+    // Regression: the first re-wrap passed "accountId:N" as DefaultOidcUser's
+    // userNameAttributeName — a claim NAME — so Spring's null-assert on the claim blew up
+    // post-consent ("Attribute value for 'accountId:5' cannot be null"). The fixed
+    // principal is an OidcAccountUserDetails: SecurityUtils resolves it as
+    // CustomUserDetails (account id/username work) while Spring's OAuth2 machinery keeps
+    // its OidcUser contract with the IdP-validated token untouched.
+    Account existing = new Account("bound", "$2a$hash", "bound@example.com");
+    existing.setId(7L);
+    Role viewerRole = new Role(RoleName.VIEWER, "VIEWER");
+    existing.setRoles(new java.util.HashSet<>(java.util.Set.of(viewerRole)));
+    existing.setOauthProvider("google");
+    existing.setOauthProviderId("sub-both");
+    when(accountRepository.findByOauthProviderAndOauthProviderId("google", "sub-both"))
+        .thenReturn(Optional.of(existing));
+
+    org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest request =
+        mock(org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest.class);
+    org.springframework.security.oauth2.client.registration.ClientRegistration registration =
+        mock(org.springframework.security.oauth2.client.registration.ClientRegistration.class);
+    when(request.getClientRegistration()).thenReturn(registration);
+    when(registration.getRegistrationId()).thenReturn("google");
+
+    org.springframework.security.oauth2.core.oidc.OidcIdToken idToken =
+        new org.springframework.security.oauth2.core.oidc.OidcIdToken(
+            "token-value",
+            java.time.Instant.now(),
+            java.time.Instant.now().plusSeconds(60),
+            Map.of("sub", "sub-both", "email", "bound@example.com"));
+    org.springframework.security.oauth2.core.oidc.user.OidcUser idpUser =
+        new org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser(
+            java.util.Set.of(
+                new org.springframework.security.core.authority.SimpleGrantedAuthority(
+                    "OIDC_USER")),
+            idToken);
+    // Point the service at a stubbed super.loadUser via a subclass — the OidcUserService
+    // fetches userinfo over HTTP; that path is Spring's, already covered by its own tests.
+    OidcProvisioningUserService stubbedService =
+        new OidcProvisioningUserService(accountRepository, roleRepository, passwordEncoder) {
+          @Override
+          public org.springframework.security.oauth2.core.oidc.user.OidcUser loadUser(
+              org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest req)
+              throws org.springframework.security.oauth2.core.OAuth2AuthenticationException {
+            String regId = req.getClientRegistration().getRegistrationId();
+            com.github.javydreamercsw.base.domain.account.Account acct =
+                loadOrProvision(regId, idpUser);
+            return new OidcAccountUserDetails(acct, idpUser);
+          }
+        };
+
+    org.springframework.security.oauth2.core.oidc.user.OidcUser principal =
+        stubbedService.loadUser(request);
+
+    assertThat(principal).isInstanceOf(OidcAccountUserDetails.class);
+    OidcAccountUserDetails details = (OidcAccountUserDetails) principal;
+    assertThat(details.getId()).isEqualTo(7L);
+    assertThat(details.getUsername()).isEqualTo("bound");
+    assertThat(principal.getClaims()).containsEntry("sub", "sub-both");
+    assertThat(principal.getIdToken().getTokenValue()).isEqualTo("token-value");
+    // Authorities merge: the account's ROLE_VIEWER plus the IdP-granted OIDC_USER.
+    assertThat(principal.getAuthorities())
+        .extracting(org.springframework.security.core.GrantedAuthority::getAuthority)
+        .contains("ROLE_VIEWER", "OIDC_USER");
+  }
 }

@@ -25,13 +25,10 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest;
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserService;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
-import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
@@ -85,15 +82,12 @@ public class OidcProvisioningUserService extends OidcUserService {
     OidcUser idpUser = super.loadUser(userRequest);
     String registrationId = userRequest.getClientRegistration().getRegistrationId();
     Account account = loadOrProvision(registrationId, idpUser);
-    // Re-wrap the library user: keep the IdP-validated idToken/userInfo (token handling
-    // stays Spring's) and append the provisioned account's role to the IdP authorities.
-    Set<GrantedAuthority> authorities = new HashSet<>(idpUser.getAuthorities());
-    account
-        .getRoles()
-        .forEach(
-            role -> authorities.add(new SimpleGrantedAuthority("ROLE_" + role.getName().name())));
-    return new DefaultOidcUser(
-        authorities, idpUser.getIdToken(), idpUser.getUserInfo(), "accountId:" + account.getId());
+    // The principal must be BOTH the app's CustomUserDetails (SecurityUtils resolves the
+    // current account by filtering for it) and an OidcUser (the OAuth2 login machinery
+    // requires it). OidcAccountUserDetails keeps the IdP-validated token/claims untouched
+    // — token handling stays Spring's — while app identity derives from the provisioned
+    // account, with IdP-granted authorities merged into the account's roles.
+    return new OidcAccountUserDetails(account, idpUser);
   }
 
   /**
