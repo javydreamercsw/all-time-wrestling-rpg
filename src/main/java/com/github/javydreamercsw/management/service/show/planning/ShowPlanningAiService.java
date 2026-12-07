@@ -59,6 +59,7 @@ public class ShowPlanningAiService {
   private final HolidayService holidayService;
   private final ShowPlanningPromptBuilder promptBuilder;
   private final LocalShowPlanner localShowPlanner;
+  private final LocalPlannerFormatAssistService formatAssistService;
   private final GameSettingService gameSettingService;
 
   @Autowired
@@ -69,6 +70,7 @@ public class ShowPlanningAiService {
       final SegmentRuleService segmentRuleService,
       final HolidayService holidayService,
       final LocalShowPlanner localShowPlanner,
+      final LocalPlannerFormatAssistService formatAssistService,
       final GameSettingService gameSettingService) {
     this.narrationServiceFactory = narrationServiceFactory;
     this.objectMapper = objectMapper;
@@ -76,6 +78,7 @@ public class ShowPlanningAiService {
     this.segmentRuleService = segmentRuleService;
     this.holidayService = holidayService;
     this.localShowPlanner = localShowPlanner;
+    this.formatAssistService = formatAssistService;
     this.gameSettingService = gameSettingService;
     this.promptBuilder =
         new ShowPlanningPromptBuilder(segmentTypeService, segmentRuleService, holidayService);
@@ -152,6 +155,10 @@ public class ShowPlanningAiService {
     proposedShow.getSegments().addAll(planned);
     // Heat-based stipulations land BEFORE narration so the prompt shows the final rules.
     localShowPlanner.applyHeatBasedStipulations(proposedShow.getSegments(), context);
+    // Optional Ollama format-flavor pass (ATW-iipg): ONE constrained call suggests per-slot match
+    // formats and promo-vs-confrontation flavor; validated against the catalog, silent fallback
+    // to the deterministic rotation when Ollama is absent or the output is invalid.
+    formatAssistService.enrich(planned, context);
     log.info(
         "Local planner flow: {} deterministic + {} planned row(s) on the card ({} free slots)",
         proposedShow.getSegments().size() - planned.size(),

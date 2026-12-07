@@ -72,6 +72,7 @@ class OllamaTournamentFedPleIT extends AbstractTournamentFedPleIT {
   @Autowired private OllamaSegmentNarrationService ollamaService;
   @Autowired private HolidayService holidayService;
   @Autowired private SegmentRepository segmentRepository;
+  @Autowired private LocalPlannerFormatAssistService formatAssistService;
 
   @Autowired private SegmentRuleService segmentRuleService;
 
@@ -93,6 +94,7 @@ class OllamaTournamentFedPleIT extends AbstractTournamentFedPleIT {
             segmentRuleService,
             holidayService,
             new LocalShowPlanner(new WeeklyParticipationTracker(), segmentRuleService),
+            formatAssistService,
             gameSettingService);
   }
 
