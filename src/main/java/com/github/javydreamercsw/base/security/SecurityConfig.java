@@ -19,6 +19,7 @@ package com.github.javydreamercsw.base.security;
 import com.github.javydreamercsw.base.domain.account.RoleName;
 import com.vaadin.flow.spring.security.VaadinAwareSecurityContextHolderStrategy;
 import com.vaadin.flow.spring.security.VaadinSecurityConfigurer;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -51,6 +52,10 @@ public class SecurityConfig {
   @Value("${security.remember-me.token-validity-seconds:604800}")
   private int rememberMeTokenValiditySeconds;
 
+  @Autowired private IdpLoginConfig idpLoginConfig;
+
+  @Autowired private OidcProvisioningUserService oidcProvisioningUserService;
+
   // Registered here (in a @Configuration class, not @AutoConfiguration) so that Spring Security
   // 7's PrePostMethodSecurityConfiguration can @Autowired it early — before Vaadin's
   // SpringSecurityAutoConfiguration runs — preventing a ThreadLocal mismatch on ForkJoinPool
@@ -76,7 +81,30 @@ public class SecurityConfig {
   public SecurityFilterChain vaadinSecurityFilterChain(
       final HttpSecurity http, final UserDetailsService userDetailsService) {
     // 1. Apply Vaadin security configurer first
-    http.with(VaadinSecurityConfigurer.vaadin(), customizer -> customizer.loginView("/login"));
+    http.with(
+        VaadinSecurityConfigurer.vaadin(),
+        customizer -> {
+          customizer.loginView("/login");
+        });
+
+    // External IdP login is wired ONLY when a provider registration exists (config-absence
+    // flag) — never a blank IdP route on unconfigured installs. Called directly on
+    // HttpSecurity (what VaadinSecurityConfigurer.oauth2LoginPage does internally, see its
+    // bytecode) so the userInfoEndpoint extension point stays reachable for the
+    // provisioning user service. The Vaadin login view stays the default entry point;
+    // the oauth2Login default login page (/oauth2-login) is the fallback/direct-entry
+    // provider route.
+    if (idpLoginConfig.isEnabled()) {
+      http.oauth2Login(oauth2 -> {
+        // Mirror VaadinSecurityConfigurer's own oauth2LoginPage lambda (bytecode-
+        // verified): without an explicit loginPage, oauth2Login registers Spring's
+        // GENERATED provider page at /login, shadowing the custom Vaadin login view.
+        // Pointing the oauth2 login page at /oauth2-login keeps /login as the
+        // username/password front door while the provider route moves aside.
+        oauth2.loginPage("/oauth2-login").permitAll();
+        oauth2.userInfoEndpoint(userInfo -> userInfo.oidcUserService(oidcProvisioningUserService));
+      });
+    }
 
     // 2. Public access to static resources and specific API endpoints
     http.authorizeHttpRequests(SecurityConfig::applyAuthorizationRules);

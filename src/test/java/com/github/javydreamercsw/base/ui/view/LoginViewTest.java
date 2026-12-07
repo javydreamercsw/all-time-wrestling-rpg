@@ -26,11 +26,14 @@ import static org.mockito.Mockito.when;
 
 import com.github.javydreamercsw.base.domain.account.Account;
 import com.github.javydreamercsw.base.domain.account.AccountRepository;
+import com.github.javydreamercsw.base.security.IdpLoginConfig;
 import com.github.javydreamercsw.management.ui.view.AbstractViewTest;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.checkbox.Checkbox;
+import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.login.LoginForm;
+import com.vaadin.flow.server.VaadinService;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -42,17 +45,20 @@ class LoginViewTest extends AbstractViewTest {
 
   private AccountRepository accountRepository;
   private PasswordEncoder passwordEncoder;
+  private IdpLoginConfig idpLoginConfig;
 
   @BeforeEach
   void setup() {
     accountRepository = mock(AccountRepository.class);
     passwordEncoder = mock(PasswordEncoder.class);
+    idpLoginConfig = mock(IdpLoginConfig.class);
+    when(idpLoginConfig.isEnabled()).thenReturn(false);
     when(accountRepository.findByUsername(ArgumentMatchers.anyString()))
         .thenReturn(Optional.empty());
   }
 
   private LoginView buildView() {
-    LoginView view = new LoginView(accountRepository, passwordEncoder);
+    LoginView view = new LoginView(accountRepository, passwordEncoder, idpLoginConfig);
     UI.getCurrent().add(view);
     return view;
   }
@@ -142,5 +148,46 @@ class LoginViewTest extends AbstractViewTest {
         "The connector reads the client-side value property, and Spring Security only"
             + " accepts true/on/yes/1 as the remember-me parameter value — the checkbox's"
             + " client value otherwise defaults to empty string");
+  }
+
+  @Test
+  @DisplayName("No IdP anchor renders when no provider registration is configured")
+  void idpAnchorHiddenWhenIdpDisabled() {
+    LoginView view = buildView();
+    boolean anchorPresent = view.getChildren().anyMatch(child -> child instanceof Anchor);
+    assertFalse(
+        anchorPresent,
+        "Without a provider registration the login view must not offer IdP"
+            + " sign-in — the config-absence flag keeps unconfigured installs unchanged");
+  }
+
+  @Test
+  @DisplayName("IdP anchor targets the Google authorization endpoint, context path included")
+  void idpAnchorRenderedWhenIdpEnabled() {
+    when(idpLoginConfig.isEnabled()).thenReturn(true);
+    LoginView view = buildView();
+    Anchor anchor = _get(view, Anchor.class, spec -> spec.withId("google-login-anchor"));
+    assertTrue(anchor.isVisible());
+    // The href MUST carry the servlet context path: an Anchor href starting with "/"
+    // resolves against the server root, and with the /atw-rpg context path the bare
+    // endpoint form 404s in the browser (a real regression this test pins).
+    String expected =
+        (VaadinService.getCurrentRequest() != null
+                ? VaadinService.getCurrentRequest().getContextPath()
+                : "")
+            + "/oauth2/authorization/google";
+    assertEquals(
+        expected,
+        anchor.getHref(),
+        "With a single provider the anchor targets Spring Security's standard"
+            + " authorization endpoint directly through the servlet context — one click,"
+            + " no intermediate page");
+    // Flow's client-side router must NOT intercept the click: the authorization endpoint
+    // is a full-page IdP redirect, not a Vaadin route (a missing router-ignore produced
+    // "Could not navigate to 'oauth2/authorization/google'" in the browser).
+    assertEquals(
+        "",
+        anchor.getElement().getAttribute("router-ignore"),
+        "The anchor must opt out of Vaadin's client-side router");
   }
 }
