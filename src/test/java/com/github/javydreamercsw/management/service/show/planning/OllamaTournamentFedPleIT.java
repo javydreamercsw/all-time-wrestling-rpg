@@ -72,6 +72,7 @@ class OllamaTournamentFedPleIT extends AbstractTournamentFedPleIT {
   @Autowired private OllamaSegmentNarrationService ollamaService;
   @Autowired private HolidayService holidayService;
   @Autowired private SegmentRepository segmentRepository;
+  @Autowired private LocalPlannerFormatAssistService formatAssistService;
 
   @Autowired private SegmentRuleService segmentRuleService;
 
@@ -93,6 +94,7 @@ class OllamaTournamentFedPleIT extends AbstractTournamentFedPleIT {
             segmentRuleService,
             holidayService,
             new LocalShowPlanner(new WeeklyParticipationTracker(), segmentRuleService),
+            formatAssistService,
             gameSettingService);
   }
 
@@ -219,10 +221,8 @@ class OllamaTournamentFedPleIT extends AbstractTournamentFedPleIT {
         showTemplateRepository.findByIdWithAssignments(show.getTemplate().getId()).orElseThrow();
     boolean pointsAtSuccessor =
         reloaded.getTournamentAssignments().stream()
-            .anyMatch(
-                a ->
-                    a.getTournament() != null
-                        && a.getTournament().getId().equals(successor.getId()));
+            .anyMatch(a ->
+                a.getTournament() != null && a.getTournament().getId().equals(successor.getId()));
     assertThat(pointsAtSuccessor)
         .as("Template pairing must re-point to the successor edition")
         .isTrue();

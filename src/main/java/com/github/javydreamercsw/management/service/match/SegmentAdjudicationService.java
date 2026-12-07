@@ -37,6 +37,7 @@ import com.github.javydreamercsw.management.domain.team.TeamRepository;
 import com.github.javydreamercsw.management.domain.title.ChampionshipType;
 import com.github.javydreamercsw.management.domain.title.Title;
 import com.github.javydreamercsw.management.domain.title.TitleReign;
+import com.github.javydreamercsw.management.domain.title.TitleRepository;
 import com.github.javydreamercsw.management.domain.tournament.TournamentEntry;
 import com.github.javydreamercsw.management.domain.tournament.TournamentEntryStatus;
 import com.github.javydreamercsw.management.domain.tournament.TournamentMatch;
@@ -47,6 +48,7 @@ import com.github.javydreamercsw.management.domain.world.Location;
 import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerRepository;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerState;
+import com.github.javydreamercsw.management.event.ChampionDefeatedEvent;
 import com.github.javydreamercsw.management.event.ChampionshipChangeEvent;
 import com.github.javydreamercsw.management.event.ChampionshipDefendedEvent;
 import com.github.javydreamercsw.management.service.GameSettingService;
@@ -146,6 +148,11 @@ public class SegmentAdjudicationService {
   // when null (unit tests).
   @Setter(onMethod_ = {@Autowired})
   private ContenderSelectionService contenderSelectionService;
+
+  // Field-injected for the same reason — null-safe, champion-slayer detection is skipped
+  // when null (unit tests).
+  @Setter(onMethod_ = {@Autowired})
+  private TitleRepository titleRepository;
 
   // Field-injected for the same reason — null-safe, briefcase grants are skipped when null
   // (unit tests). Lazy because TitleOpportunityService depends on NPCSegmentResolutionService,
@@ -332,16 +339,15 @@ public class SegmentAdjudicationService {
     // on booked draws/no-contests).
     matchFulfillmentRepository
         .findBySegment(segment)
-        .ifPresent(
-            fulfillment -> {
-              if (fulfillment.getReportedWinner() != null
-                  && segment.getResult() == SegmentResult.WINNERS
-                  && segment.getWinners().isEmpty()) {
-                segment.setWinners(List.of(fulfillment.getReportedWinner()));
-              }
-              fulfillment.setStatus(MatchFulfillment.FulfillmentStatus.FINALIZED);
-              matchFulfillmentRepository.save(fulfillment);
-            });
+        .ifPresent(fulfillment -> {
+          if (fulfillment.getReportedWinner() != null
+              && segment.getResult() == SegmentResult.WINNERS
+              && segment.getWinners().isEmpty()) {
+            segment.setWinners(List.of(fulfillment.getReportedWinner()));
+          }
+          fulfillment.setStatus(MatchFulfillment.FulfillmentStatus.FINALIZED);
+          matchFulfillmentRepository.save(fulfillment);
+        });
 
     List<Wrestler> winners = segment.getWinners();
     List<Wrestler> losers = new ArrayList<>(segment.getWrestlers());
@@ -365,6 +371,7 @@ public class SegmentAdjudicationService {
     Map<Title, Optional<TitleReign>> reignsBefore = snapshotCurrentReigns(segment);
     applyTitleChange(segment, winners, losers);
     applyContenderOutcomes(segment, winners);
+    applyChampionSlayerOutcomes(segment, winners);
     applyBriefcaseOutcomes(segment, winners);
     applyTeamPayoffOutcomes(segment, winners, reignsBefore);
     // Advisor-booked ambush (ATW-2b9u): carry the champion's same-show wear into the ambush
@@ -494,14 +501,13 @@ public class SegmentAdjudicationService {
       final Long finalChartUniverseId = chartUniverseId;
       outcomeMatrixService
           .resolveRandomRoll(category, chartVars)
-          .ifPresent(
-              result ->
-                  outcomeMatrixService.applyEffects(
-                      result.entry(),
-                      chartPrimaryId,
-                      chartSecondaryId,
-                      finalChartUniverseId,
-                      result.renderedText()));
+          .ifPresent(result ->
+              outcomeMatrixService.applyEffects(
+                  result.entry(),
+                  chartPrimaryId,
+                  chartSecondaryId,
+                  finalChartUniverseId,
+                  result.renderedText()));
     }
   }
 
@@ -576,15 +582,61 @@ public class SegmentAdjudicationService {
         || WellKnownSegmentType.PROMO.matches(segment.getSegmentType())) {
       return;
     }
-    // Contender match (title not on the line): the winner is the new #1 contender.
+    // Contender match (title not on the line): the winner EARNED the #1 contender spot —
+    // designation bypasses the tier gate (cooldown is enforced inside the earned path).
     if (segment.isContenderMatch() && !segment.getIsTitleSegment() && !winners.isEmpty()) {
       for (Title title : segment.getTitles()) {
-        contenderSelectionService.designateAsContender(title, winners.get(0));
+        contenderSelectionService.designateEarnedContender(title, winners.get(0));
       }
     }
     // After a title defence or title change, rotate to the next contender.
     if (segment.getIsTitleSegment()) {
       segment.getTitles().forEach(contenderSelectionService::autoSelectNextContender);
+    }
+  }
+
+  /**
+   * Champion-slayer rule (ATW-9ub4): beating the reigning champion of an active SINGLE-type title
+   * in a NON-title match makes the winner available as a challenger for that title — appended to
+   * the challenger list, never displacing the designated #1 contender. Title segments are excluded
+   * (applyTitleChange owns their outcomes); empty winner lists (booked draws/no-contests) fire
+   * nothing. Null-safe (unit tests) and failure-isolated — a grant problem never fails
+   * adjudication.
+   */
+  private void applyChampionSlayerOutcomes(
+      @NonNull final Segment segment, @NonNull final List<Wrestler> winners) {
+    if (contenderSelectionService == null
+        || titleRepository == null
+        || WellKnownSegmentType.PROMO.matches(segment.getSegmentType())
+        || Boolean.TRUE.equals(segment.getIsTitleSegment())
+        || winners.isEmpty()) {
+      return;
+    }
+    try {
+      Long universeId =
+          segment.getShow().getUniverse() != null ? segment.getShow().getUniverse().getId() : null;
+      if (universeId == null) {
+        return;
+      }
+      List<Wrestler> losers = new ArrayList<>(segment.getWrestlers());
+      losers.removeAll(winners);
+      for (Wrestler loser : losers) {
+        for (Title title : titleRepository.findTitlesHeldByWrestler(loser, universeId)) {
+          if (!title.getIsActive()
+              || title.getChampionshipType() != ChampionshipType.SINGLE
+              || title.getUniverse() == null
+              || !universeId.equals(title.getUniverse().getId())) {
+            continue;
+          }
+          if (contenderSelectionService.grantChampionSlayerAvailability(title, winners.get(0))) {
+            eventPublisher.publishEvent(
+                new ChampionDefeatedEvent(this, title, loser, winners.get(0)));
+          }
+        }
+      }
+    } catch (Exception e) {
+      log.error(
+          "Champion-slayer grant after adjudication failed for segment {}", segment.getId(), e);
     }
   }
 
@@ -836,12 +888,11 @@ public class SegmentAdjudicationService {
     Set<Long> winnerIds = winners.stream().map(Wrestler::getId).collect(Collectors.toSet());
     return match.entrants().stream()
         .filter(e -> e.getTeam() != null && !e.getTeam().getMembers().isEmpty())
-        .filter(
-            e ->
-                e.getTeam().getMembers().stream()
-                    .map(TeamMember::getWrestler)
-                    .map(Wrestler::getId)
-                    .allMatch(winnerIds::contains))
+        .filter(e ->
+            e.getTeam().getMembers().stream()
+                .map(TeamMember::getWrestler)
+                .map(Wrestler::getId)
+                .allMatch(winnerIds::contains))
         .map(TournamentEntry::getTeam)
         .findFirst()
         .orElse(null);
@@ -868,34 +919,33 @@ public class SegmentAdjudicationService {
     }
 
     // Reward factions for participation and victory
-    factionParticipants.forEach(
-        (factionId, count) -> {
-          if (count > 1) {
-            int affinityGain = count - 1; // Base participation gain
+    factionParticipants.forEach((factionId, count) -> {
+      if (count > 1) {
+        int affinityGain = count - 1; // Base participation gain
 
-            // Victory bonus: +2 if multiple members from the same faction won
-            if (factionWinners.getOrDefault(factionId, 0) > 1) {
-              affinityGain += 2;
-            }
+        // Victory bonus: +2 if multiple members from the same faction won
+        if (factionWinners.getOrDefault(factionId, 0) > 1) {
+          affinityGain += 2;
+        }
 
-            // Context multipliers
-            if (segment.isMainEvent()) {
-              affinityGain *= 2;
-            }
-            if (segment.getShow().isPremiumLiveEvent()) {
-              affinityGain *= 2;
-            }
+        // Context multipliers
+        if (segment.isMainEvent()) {
+          affinityGain *= 2;
+        }
+        if (segment.getShow().isPremiumLiveEvent()) {
+          affinityGain *= 2;
+        }
 
-            // Promo bonus: +1 for shared spotlight
-            if (WellKnownSegmentType.PROMO.matches(segment.getSegmentType())) {
-              affinityGain += 1;
-            }
+        // Promo bonus: +1 for shared spotlight
+        if (WellKnownSegmentType.PROMO.matches(segment.getSegmentType())) {
+          affinityGain += 1;
+        }
 
-            if (affinityGain > 0) {
-              factionService.addAffinity(factionId, affinityGain);
-            }
-          }
-        });
+        if (affinityGain > 0) {
+          factionService.addAffinity(factionId, affinityGain);
+        }
+      }
+    });
   }
 
   /**
@@ -926,9 +976,8 @@ public class SegmentAdjudicationService {
       var taggedRivalryOpt = rivalryService.getRivalryByIdWithWrestlers(segment.getRivalryId());
       boolean factionMates =
           taggedRivalryOpt
-              .map(
-                  rivalry ->
-                      areFactionMates(rivalry.getWrestler1(), rivalry.getWrestler2(), universeId))
+              .map(rivalry ->
+                  areFactionMates(rivalry.getWrestler1(), rivalry.getWrestler2(), universeId))
               .orElse(false);
       if (factionMates) {
         log.debug(
@@ -997,22 +1046,19 @@ public class SegmentAdjudicationService {
             // spawn new ones for every random pairing.
             rivalryService
                 .getRivalryBetweenWrestlers(wi.getId(), wj.getId())
-                .ifPresent(
-                    r ->
-                        rivalryService.addHeat(
-                            r.getId(), heat, "From segment: " + segmentTypeCode));
+                .ifPresent(r ->
+                    rivalryService.addHeat(r.getId(), heat, "From segment: " + segmentTypeCode));
           }
           if (segment.isContenderMatch() && !isAiTargeted) {
             // Contender matches are high-stakes: boost any established rivalry further. For the
             // AI-targeted rivalry the bonus is already folded into the targeted branch above.
             rivalryService
                 .getRivalryBetweenWrestlers(wi.getId(), wj.getId())
-                .ifPresent(
-                    r ->
-                        rivalryService.addHeat(
-                            r.getId(),
-                            gameSettingService.getContenderMatchHeatBonus(),
-                            "Number one contender match"));
+                .ifPresent(r ->
+                    rivalryService.addHeat(
+                        r.getId(),
+                        gameSettingService.getContenderMatchHeatBonus(),
+                        "Number one contender match"));
           }
         }
       }
@@ -1066,19 +1112,18 @@ public class SegmentAdjudicationService {
     rivalryService
         .getRivalryById(segment.getRivalryId())
         .filter(Rivalry::getIsActive)
-        .ifPresent(
-            rivalry -> {
-              rivalryService.addHeat(
-                  rivalry.getId(), -vent, "Blowoff: " + segment.getSegmentType().getName());
-              log.info(
-                  "Blowoff vent: -{} heat on rivalry {} from {}",
-                  vent,
-                  rivalry.getId(),
-                  segment.getSegmentRules().stream()
-                      .filter(r -> r.getIntensityRating() >= 75)
-                      .map(SegmentRule::getName)
-                      .collect(Collectors.joining(", ")));
-            });
+        .ifPresent(rivalry -> {
+          rivalryService.addHeat(
+              rivalry.getId(), -vent, "Blowoff: " + segment.getSegmentType().getName());
+          log.info(
+              "Blowoff vent: -{} heat on rivalry {} from {}",
+              vent,
+              rivalry.getId(),
+              segment.getSegmentRules().stream()
+                  .filter(r -> r.getIntensityRating() >= 75)
+                  .map(SegmentRule::getName)
+                  .collect(Collectors.joining(", ")));
+        });
   }
 
   private void resolveRivalriesAndFeuds(
@@ -1301,9 +1346,8 @@ public class SegmentAdjudicationService {
                 participant.getId(), participant.getEffectiveStartingMomentum());
         participant
             .getStatuses()
-            .forEach(
-                status ->
-                    wrestlerStatusService.evaluateTriggerConditions(status, finalMomentum, lost));
+            .forEach(status ->
+                wrestlerStatusService.evaluateTriggerConditions(status, finalMomentum, lost));
       }
     }
   }
@@ -1461,12 +1505,11 @@ public class SegmentAdjudicationService {
     }
     Set<Long> sideIds = side.stream().map(Wrestler::getId).collect(Collectors.toSet());
     return teamRepository.findByWrestler(side.get(0)).stream()
-        .filter(
-            team ->
-                team.getMembers().stream()
-                    .map(m -> m.getWrestler().getId())
-                    .collect(Collectors.toSet())
-                    .equals(sideIds))
+        .filter(team ->
+            team.getMembers().stream()
+                .map(m -> m.getWrestler().getId())
+                .collect(Collectors.toSet())
+                .equals(sideIds))
         .findFirst();
   }
 
@@ -1553,10 +1596,9 @@ public class SegmentAdjudicationService {
             segment.getShow().getUniverse() != null ? segment.getShow().getUniverse().getId() : 1L;
         GeneralSecurityUtils.runAsAdmin(
                 () -> wrestlerService.awardFans(participant.getId(), universeId, awardToGrant))
-            .ifPresent(
-                w ->
-                    log.debug(
-                        "Awarded {} fans to wrestler {} during promo", awardToGrant, w.getName()));
+            .ifPresent(w ->
+                log.debug(
+                    "Awarded {} fans to wrestler {} during promo", awardToGrant, w.getName()));
       }
     }
 
@@ -1603,10 +1645,8 @@ public class SegmentAdjudicationService {
 
       for (Wrestler participant : segment.getWrestlers()) {
         if (!currentChampions.contains(participant)) {
-          GeneralSecurityUtils.runAsAdmin(
-                  () ->
-                      wrestlerService.awardFans(
-                          participant.getId(), universeId, -contenderEntryFee))
+          GeneralSecurityUtils.runAsAdmin(() ->
+                  wrestlerService.awardFans(participant.getId(), universeId, -contenderEntryFee))
               .ifPresentOrElse(
                   w ->
                       log.info(
@@ -1663,9 +1703,8 @@ public class SegmentAdjudicationService {
         case ALL:
           for (Wrestler participant : segment.getWrestlers()) {
             if (participant.getId() != null && !alreadyBumpedIds.contains(participant.getId())) {
-              GeneralSecurityUtils.runAsAdmin(
-                      () ->
-                          wrestlerService.addBump(participant.getId(), universeId, BumpSource.RULE))
+              GeneralSecurityUtils.runAsAdmin(() ->
+                      wrestlerService.addBump(participant.getId(), universeId, BumpSource.RULE))
                   .ifPresent(w -> log.debug("Added rule bump to participant {}", w.getName()));
             } else if (participant.getId() != null) {
               log.debug(
@@ -1691,19 +1730,18 @@ public class SegmentAdjudicationService {
     DiceBag diceBag = new DiceBag(20);
     Optional<Rivalry> rivalryBetweenWrestlers =
         rivalryService.getRivalryBetweenWrestlers(w1.getId(), w2.getId());
-    rivalryBetweenWrestlers.ifPresent(
-        rivalry -> {
-          if (!attemptedRivalryIds.add(rivalry.getId())) {
-            // Already attempted this segment (e.g. as the AI-tagged rivalry) — one roll only.
-            return;
-          }
-          if (isPle) {
-            rivalryService.resolveAtPle(rivalry.getId(), diceBag.roll(), diceBag.roll(), showId);
-          } else {
-            rivalryService.attemptResolution(
-                rivalry.getId(), diceBag.roll(), diceBag.roll(), threshold);
-          }
-        });
+    rivalryBetweenWrestlers.ifPresent(rivalry -> {
+      if (!attemptedRivalryIds.add(rivalry.getId())) {
+        // Already attempted this segment (e.g. as the AI-tagged rivalry) — one roll only.
+        return;
+      }
+      if (isPle) {
+        rivalryService.resolveAtPle(rivalry.getId(), diceBag.roll(), diceBag.roll(), showId);
+      } else {
+        rivalryService.attemptResolution(
+            rivalry.getId(), diceBag.roll(), diceBag.roll(), threshold);
+      }
+    });
   }
 
   private Set<Long> applyWearAndTear(@NonNull final Segment segment) {
@@ -1717,12 +1755,11 @@ public class SegmentAdjudicationService {
     int baseLoss = 1 + random.nextInt(3); // 1-3% base loss
     boolean isIntense =
         segment.getSegmentRules().stream()
-            .anyMatch(
-                r ->
-                    r.getName() != null
-                        && ("Extreme".equalsIgnoreCase(r.getName())
-                            || "No DQ".equalsIgnoreCase(r.getName())
-                            || "Cage".equalsIgnoreCase(r.getName())));
+            .anyMatch(r ->
+                r.getName() != null
+                    && ("Extreme".equalsIgnoreCase(r.getName())
+                        || "No DQ".equalsIgnoreCase(r.getName())
+                        || "Cage".equalsIgnoreCase(r.getName())));
 
     if (isIntense) {
       baseLoss *= 2;

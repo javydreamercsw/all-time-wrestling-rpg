@@ -47,12 +47,11 @@ public class SeasonSummaryComponent extends VerticalLayout {
     seasonSelector.setItems(seasons);
     seasonSelector.setItemLabelGenerator(Season::getName);
     seasonSelector.setWidthFull();
-    seasonSelector.addValueChangeListener(
-        event -> {
-          if (event.getValue() != null) {
-            onSeasonChange.accept(event.getValue());
-          }
-        });
+    seasonSelector.addValueChangeListener(event -> {
+      if (event.getValue() != null) {
+        onSeasonChange.accept(event.getValue());
+      }
+    });
 
     statsLayout = new VerticalLayout();
     statsLayout.setId("season-stats-layout");

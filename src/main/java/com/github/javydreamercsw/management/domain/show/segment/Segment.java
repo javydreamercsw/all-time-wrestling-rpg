@@ -258,6 +258,15 @@ public class Segment extends AbstractEntity<Long> {
         .collect(Collectors.toCollection(ArrayList::new));
   }
 
+  /**
+   * Whether any participant is a player-controlled wrestler. Segments involving players are
+   * excluded from AI auto-adjudication — the player's outcome is theirs to report — so the UI flags
+   * them for bookers and players at a glance.
+   */
+  public boolean involvesPlayerWrestler() {
+    return getWrestlers().stream().anyMatch(Wrestler::isPlayerControlled);
+  }
+
   public List<Wrestler> getWinners() {
     if (participants == null) {
       return new ArrayList<>();
@@ -321,9 +330,8 @@ public class Segment extends AbstractEntity<Long> {
 
   public void syncParticipants(final List<Wrestler> newParticipantWrestlers) {
     // Remove participants that are no longer in the new list
-    participants.removeIf(
-        existingParticipant ->
-            !newParticipantWrestlers.contains(existingParticipant.getWrestler()));
+    participants.removeIf(existingParticipant ->
+        !newParticipantWrestlers.contains(existingParticipant.getWrestler()));
 
     // Add new participants that are not already in the list
     for (Wrestler newWrestler : newParticipantWrestlers) {

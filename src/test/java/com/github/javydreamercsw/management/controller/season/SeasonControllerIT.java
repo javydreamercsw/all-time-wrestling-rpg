@@ -60,13 +60,12 @@ class SeasonControllerIT extends AbstractRestControllerIT {
     Universe universe =
         universeRepository.findAll().stream()
             .findFirst()
-            .orElseGet(
-                () ->
-                    universeRepository.saveAndFlush(
-                        Universe.builder()
-                            .name("Default Universe")
-                            .type(Universe.UniverseType.GLOBAL)
-                            .build()));
+            .orElseGet(() ->
+                universeRepository.saveAndFlush(
+                    Universe.builder()
+                        .name("Default Universe")
+                        .type(Universe.UniverseType.GLOBAL)
+                        .build()));
   }
 
   @Test

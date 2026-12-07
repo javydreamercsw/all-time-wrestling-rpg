@@ -781,11 +781,10 @@ class CampaignChapterSimulationTest {
     // Use the best possible per-win VP to avoid false "unreachable" failures for champion chapters.
     int titleBonus =
         Optional.ofNullable(chapter.getRules())
-            .map(
-                r ->
-                    Math.max(
-                        r.getTitleDefenseVP() == 0 ? 0 : r.getTitleDefenseVP(),
-                        r.getTitleWinVP() == 0 ? 0 : r.getTitleWinVP()))
+            .map(r ->
+                Math.max(
+                    r.getTitleDefenseVP() == 0 ? 0 : r.getTitleDefenseVP(),
+                    r.getTitleWinVP() == 0 ? 0 : r.getTitleWinVP()))
             .orElse(0);
     return base + titleBonus;
   }
@@ -921,38 +920,37 @@ class CampaignChapterSimulationTest {
       return "(none)";
     }
     return criteria.stream()
-        .map(
-            c -> {
-              List<String> parts = new ArrayList<>();
-              if (c.getMinVictoryPoints() != null) {
-                parts.add("minVP=" + c.getMinVictoryPoints());
-              }
-              if (c.getMaxVictoryPoints() != null) {
-                parts.add("maxVP=" + c.getMaxVictoryPoints());
-              }
-              if (c.getMinMatchesPlayed() != null) {
-                parts.add("minMatches=" + c.getMinMatchesPlayed());
-              }
-              if (c.getMinWins() != null) {
-                parts.add("minWins=" + c.getMinWins());
-              }
-              if (c.getTournamentWinner() != null) {
-                parts.add("tournamentWinner=" + c.getTournamentWinner());
-              }
-              if (c.getFailedToQualify() != null) {
-                parts.add("failedToQualify=" + c.getFailedToQualify());
-              }
-              if (c.getWonFinale() != null) {
-                parts.add("wonFinale=" + c.getWonFinale());
-              }
-              if (c.getIsChampion() != null) {
-                parts.add("isChampion=" + c.getIsChampion());
-              }
-              if (c.getHasFaction() != null) {
-                parts.add("hasFaction=" + c.getHasFaction());
-              }
-              return "{" + String.join(", ", parts) + "}";
-            })
+        .map(c -> {
+          List<String> parts = new ArrayList<>();
+          if (c.getMinVictoryPoints() != null) {
+            parts.add("minVP=" + c.getMinVictoryPoints());
+          }
+          if (c.getMaxVictoryPoints() != null) {
+            parts.add("maxVP=" + c.getMaxVictoryPoints());
+          }
+          if (c.getMinMatchesPlayed() != null) {
+            parts.add("minMatches=" + c.getMinMatchesPlayed());
+          }
+          if (c.getMinWins() != null) {
+            parts.add("minWins=" + c.getMinWins());
+          }
+          if (c.getTournamentWinner() != null) {
+            parts.add("tournamentWinner=" + c.getTournamentWinner());
+          }
+          if (c.getFailedToQualify() != null) {
+            parts.add("failedToQualify=" + c.getFailedToQualify());
+          }
+          if (c.getWonFinale() != null) {
+            parts.add("wonFinale=" + c.getWonFinale());
+          }
+          if (c.getIsChampion() != null) {
+            parts.add("isChampion=" + c.getIsChampion());
+          }
+          if (c.getHasFaction() != null) {
+            parts.add("hasFaction=" + c.getHasFaction());
+          }
+          return "{" + String.join(", ", parts) + "}";
+        })
         .collect(Collectors.joining(", "));
   }
 }

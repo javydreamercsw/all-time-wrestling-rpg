@@ -128,11 +128,10 @@ public class AccountService {
   public void delete(final Long id) {
     accountRepository
         .findById(id)
-        .ifPresent(
-            account -> {
-              account.setEnabled(false);
-              accountRepository.save(account);
-            });
+        .ifPresent(account -> {
+          account.setEnabled(false);
+          accountRepository.save(account);
+        });
   }
 
   public void hardDelete(final Long id) {
@@ -142,11 +141,10 @@ public class AccountService {
   public void enable(final Long id) {
     accountRepository
         .findById(id)
-        .ifPresent(
-            account -> {
-              account.setEnabled(true);
-              accountRepository.save(account);
-            });
+        .ifPresent(account -> {
+          account.setEnabled(true);
+          accountRepository.save(account);
+        });
   }
 
   public Page<Account> list(final Pageable pageable) {
@@ -211,10 +209,9 @@ public class AccountService {
     Account reloadedAccount =
         accountRepository
             .findById(account.getId())
-            .orElseThrow(
-                () ->
-                    new RuntimeException(
-                        "Account not found for setLockExpiredAndSave: " + account.getUsername()));
+            .orElseThrow(() ->
+                new RuntimeException(
+                    "Account not found for setLockExpiredAndSave: " + account.getUsername()));
     reloadedAccount.setLockedUntil(LocalDateTime.now().minusMinutes(1));
     return accountRepository.save(reloadedAccount);
   }
@@ -263,23 +260,22 @@ public class AccountService {
     if (wrestlerId != null) {
       wrestlerRepository
           .findById(wrestlerId)
-          .ifPresent(
-              w -> {
-                // Sweep a stale pointer: if the wrestler was reassigned from another account
-                // that still lists this wrestler as its active one, clear that pointer so the
-                // old account does not keep claiming the wrestler.
-                Account previousOwner = w.getAccount();
-                if (previousOwner != null
-                    && !previousOwner.equals(saved)
-                    && wrestlerId.equals(previousOwner.getActiveWrestlerId())) {
-                  previousOwner.setActiveWrestlerId(null);
-                  accountRepository.save(previousOwner);
-                }
-                if (!saved.equals(w.getAccount())) {
-                  w.setAccount(saved);
-                  wrestlerRepository.save(w);
-                }
-              });
+          .ifPresent(w -> {
+            // Sweep a stale pointer: if the wrestler was reassigned from another account
+            // that still lists this wrestler as its active one, clear that pointer so the
+            // old account does not keep claiming the wrestler.
+            Account previousOwner = w.getAccount();
+            if (previousOwner != null
+                && !previousOwner.equals(saved)
+                && wrestlerId.equals(previousOwner.getActiveWrestlerId())) {
+              previousOwner.setActiveWrestlerId(null);
+              accountRepository.save(previousOwner);
+            }
+            if (!saved.equals(w.getAccount())) {
+              w.setAccount(saved);
+              wrestlerRepository.save(w);
+            }
+          });
     }
 
     // Refresh SecurityContext so the in-memory CustomUserDetails reflects the new active wrestler

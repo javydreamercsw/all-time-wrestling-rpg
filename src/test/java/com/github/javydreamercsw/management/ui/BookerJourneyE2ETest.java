@@ -89,19 +89,17 @@ public class BookerJourneyE2ETest extends AbstractE2ETest {
     campaignRepository.deleteAllInBatch();
     titleReignRepository
         .findAll()
-        .forEach(
-            reign -> {
-              reign.setWonAtSegment(null);
-              titleReignRepository.save(reign);
-            });
+        .forEach(reign -> {
+          reign.setWonAtSegment(null);
+          titleReignRepository.save(reign);
+        });
     titleReignRepository.deleteAll();
     titleRepository
         .findAll()
-        .forEach(
-            title -> {
-              title.setChampion(null);
-              titleRepository.save(title);
-            });
+        .forEach(title -> {
+          title.setChampion(null);
+          titleRepository.save(title);
+        });
     segmentRepository.deleteAll();
     showRepository.deleteAll();
     wrestlerRepository.deleteAll();
@@ -115,6 +113,8 @@ public class BookerJourneyE2ETest extends AbstractE2ETest {
     showTypeRepository.deleteAll();
     rivalryRepository.deleteAll();
     multiWrestlerFeudRepository.deleteAll();
+    // Seed assignments may reference titles (Abu Dhabi Rumble -> ATW World): detach first.
+    clearContenderTitleReferences();
     titleRepository.deleteAll();
     segmentTypeRepository.deleteAll();
 
@@ -317,11 +317,10 @@ public class BookerJourneyE2ETest extends AbstractE2ETest {
       WebElement showPlanningContextArea =
           wait.until(
               ExpectedConditions.visibilityOfElementLocated(By.id("show-planning-context-area")));
-      wait.until(
-          driver -> {
-            Assertions.assertNotNull(showPlanningContextArea);
-            return !showPlanningContextArea.getText().isEmpty();
-          });
+      wait.until(driver -> {
+        Assertions.assertNotNull(showPlanningContextArea);
+        return !showPlanningContextArea.getText().isEmpty();
+      });
       Assertions.assertNotNull(showPlanningContextArea);
       Assertions.assertFalse(showPlanningContextArea.getText().contains("Error"));
 

@@ -225,23 +225,22 @@ public class SegmentService {
   public Segment updateSegment(@NonNull final Long id, @NonNull final SegmentDTO dto) {
     return segmentRepository
         .findById(id)
-        .map(
-            existingSegment -> {
-              existingSegment.setNarration(dto.getNarration());
-              existingSegment.setSegmentDate(dto.getSegmentDate());
-              existingSegment.setIsTitleSegment(!dto.getTitleIds().isEmpty());
+        .map(existingSegment -> {
+          existingSegment.setNarration(dto.getNarration());
+          existingSegment.setSegmentDate(dto.getSegmentDate());
+          existingSegment.setIsTitleSegment(!dto.getTitleIds().isEmpty());
 
-              // Update titles
-              Set<Title> newTitles = new HashSet<>();
-              if (dto.getTitleIds() != null) {
-                for (Long titleId : dto.getTitleIds()) {
-                  titleRepository.findById(titleId).ifPresent(newTitles::add);
-                }
-              }
-              existingSegment.setTitles(newTitles);
+          // Update titles
+          Set<Title> newTitles = new HashSet<>();
+          if (dto.getTitleIds() != null) {
+            for (Long titleId : dto.getTitleIds()) {
+              titleRepository.findById(titleId).ifPresent(newTitles::add);
+            }
+          }
+          existingSegment.setTitles(newTitles);
 
-              return segmentRepository.save(existingSegment);
-            })
+          return segmentRepository.save(existingSegment);
+        })
         .orElseThrow(() -> new IllegalArgumentException("Segment not found with ID: " + id));
   }
 
@@ -274,59 +273,52 @@ public class SegmentService {
 
     return securityUtils
         .getAuthenticatedUser()
-        .map(
-            user -> {
-              return segmentRepository
-                  .findById(segmentId)
-                  .map(
-                      segment -> {
-                        // Campaign match check: evaluated independently of account ownership
-                        // because campaign wrestlers are shared roster entities and may not have
-                        // wrestler.account set (they're identified via campaign.wrestler, not
-                        // wrestler.account). Any authenticated participant in an active campaign
-                        // whose currentMatch is this segment is allowed to report the result.
-                        boolean isCampaignMatch =
-                            segment.getParticipants().stream()
-                                .map(p -> p.getWrestler())
-                                .anyMatch(
-                                    w ->
-                                        campaignRepository
-                                            .findActiveByWrestler(w)
-                                            .map(
-                                                c ->
-                                                    c.getState().getCurrentMatch() != null
-                                                        && segmentId.equals(
-                                                            c.getState().getCurrentMatch().getId()))
-                                            .orElse(false));
+        .map(user -> {
+          return segmentRepository
+              .findById(segmentId)
+              .map(segment -> {
+                // Campaign match check: evaluated independently of account ownership
+                // because campaign wrestlers are shared roster entities and may not have
+                // wrestler.account set (they're identified via campaign.wrestler, not
+                // wrestler.account). Any authenticated participant in an active campaign
+                // whose currentMatch is this segment is allowed to report the result.
+                boolean isCampaignMatch =
+                    segment.getParticipants().stream()
+                        .map(p -> p.getWrestler())
+                        .anyMatch(w ->
+                            campaignRepository
+                                .findActiveByWrestler(w)
+                                .map(c ->
+                                    c.getState().getCurrentMatch() != null
+                                        && segmentId.equals(c.getState().getCurrentMatch().getId()))
+                                .orElse(false));
 
-                        if (isCampaignMatch) {
-                          return true;
-                        }
+                if (isCampaignMatch) {
+                  return true;
+                }
 
-                        // Universe / promo match check: requires the user to own a participant
-                        // wrestler (wrestler.account links to the user's account).
-                        boolean isOwner =
-                            segment.getParticipants().stream()
-                                .map(p -> p.getWrestler())
-                                .anyMatch(
-                                    w ->
-                                        w.getAccount() != null
-                                            && w.getAccount().getId().equals(user.getId()));
+                // Universe / promo match check: requires the user to own a participant
+                // wrestler (wrestler.account links to the user's account).
+                boolean isOwner =
+                    segment.getParticipants().stream()
+                        .map(p -> p.getWrestler())
+                        .anyMatch(w ->
+                            w.getAccount() != null && w.getAccount().getId().equals(user.getId()));
 
-                        if (!isOwner) {
-                          log.debug(
-                              "User {} is not an owner of any participant in segment {}",
-                              user.getUsername(),
-                              segmentId);
-                          return false;
-                        }
+                if (!isOwner) {
+                  log.debug(
+                      "User {} is not an owner of any participant in segment {}",
+                      user.getUsername(),
+                      segmentId);
+                  return false;
+                }
 
-                        return segment.getShow().getUniverse() != null
-                            || (segment.getSegmentType() != null
-                                && WellKnownSegmentType.PROMO.matches(segment.getSegmentType()));
-                      })
-                  .orElse(false);
-            })
+                return segment.getShow().getUniverse() != null
+                    || (segment.getSegmentType() != null
+                        && WellKnownSegmentType.PROMO.matches(segment.getSegmentType()));
+              })
+              .orElse(false);
+        })
         .orElse(false);
   }
 
@@ -548,12 +540,11 @@ public class SegmentService {
     // re-booked on a later show.
     tournamentMatchRepository
         .findBySegmentId(id)
-        .ifPresent(
-            match -> {
-              match.setSegment(null);
-              tournamentMatchRepository.save(match);
-              log.info("Unbooked tournament match {} from deleted segment {}", match.getId(), id);
-            });
+        .ifPresent(match -> {
+          match.setSegment(null);
+          tournamentMatchRepository.save(match);
+          log.info("Unbooked tournament match {} from deleted segment {}", match.getId(), id);
+        });
     segmentRepository.deleteById(id);
     log.info("Deleted match with ID: {}", id);
   }
@@ -572,11 +563,10 @@ public class SegmentService {
   public void deleteSegmentInNewTransaction(@NonNull final Long id) {
     tournamentMatchRepository
         .findBySegmentId(id)
-        .ifPresent(
-            match -> {
-              match.setSegment(null);
-              tournamentMatchRepository.save(match);
-            });
+        .ifPresent(match -> {
+          match.setSegment(null);
+          tournamentMatchRepository.save(match);
+        });
     segmentRepository.deleteById(id);
     log.info("Compensation delete of orphaned segment {}", id);
   }
@@ -650,45 +640,41 @@ public class SegmentService {
       final Segment segment, final Show show, final Wrestler wrestler, final League league) {
     leagueRosterRepository
         .findByLeagueAndWrestler(league, wrestler)
-        .ifPresent(
-            roster -> {
-              // If wrestler is owned by a player (not commissioner), track fulfillment
-              if (!roster.getOwner().equals(league.getCommissioner())) {
-                MatchFulfillment fulfillment =
-                    matchFulfillmentRepository
-                        .findBySegment(segment)
-                        .orElse(new MatchFulfillment());
+        .ifPresent(roster -> {
+          // If wrestler is owned by a player (not commissioner), track fulfillment
+          if (!roster.getOwner().equals(league.getCommissioner())) {
+            MatchFulfillment fulfillment =
+                matchFulfillmentRepository.findBySegment(segment).orElse(new MatchFulfillment());
 
-                if (fulfillment.getId() == null) {
-                  fulfillment.setSegment(segment);
-                  fulfillment.setLeague(league);
-                  fulfillment.setStatus(MatchFulfillment.FulfillmentStatus.PENDING_RESULTS);
-                  fulfillment = matchFulfillmentRepository.save(fulfillment);
+            if (fulfillment.getId() == null) {
+              fulfillment.setSegment(segment);
+              fulfillment.setLeague(league);
+              fulfillment.setStatus(MatchFulfillment.FulfillmentStatus.PENDING_RESULTS);
+              fulfillment = matchFulfillmentRepository.save(fulfillment);
 
-                  // Send Notification to the owner
-                  InboxItem inboxItem =
-                      inboxService.createInboxItem(
-                          matchRequestEventType,
-                          "Pending match on show: "
-                              + show.getName()
-                              + " for wrestler: "
-                              + wrestler.getName(),
-                          List.of(
-                              new InboxService.TargetInfo(
-                                  roster.getOwner().getId().toString(),
-                                  InboxItemTarget.TargetType.ACCOUNT),
-                              new InboxService.TargetInfo(
-                                  fulfillment.getId().toString(),
-                                  InboxItemTarget.TargetType.MATCH_FULFILLMENT),
-                              new InboxService.TargetInfo(
-                                  wrestler.getId().toString(),
-                                  InboxItemTarget.TargetType.WRESTLER)));
-                  inboxItem.setActionType("MATCH_REPORT");
-                  inboxItem.setActionPayload("{\"fulfillmentId\":\"" + fulfillment.getId() + "\"}");
-                  inboxService.save(inboxItem);
-                }
-              }
-            });
+              // Send Notification to the owner
+              InboxItem inboxItem =
+                  inboxService.createInboxItem(
+                      matchRequestEventType,
+                      "Pending match on show: "
+                          + show.getName()
+                          + " for wrestler: "
+                          + wrestler.getName(),
+                      List.of(
+                          new InboxService.TargetInfo(
+                              roster.getOwner().getId().toString(),
+                              InboxItemTarget.TargetType.ACCOUNT),
+                          new InboxService.TargetInfo(
+                              fulfillment.getId().toString(),
+                              InboxItemTarget.TargetType.MATCH_FULFILLMENT),
+                          new InboxService.TargetInfo(
+                              wrestler.getId().toString(), InboxItemTarget.TargetType.WRESTLER)));
+              inboxItem.setActionType("MATCH_REPORT");
+              inboxItem.setActionPayload("{\"fulfillmentId\":\"" + fulfillment.getId() + "\"}");
+              inboxService.save(inboxItem);
+            }
+          }
+        });
   }
 
   @PreAuthorize(

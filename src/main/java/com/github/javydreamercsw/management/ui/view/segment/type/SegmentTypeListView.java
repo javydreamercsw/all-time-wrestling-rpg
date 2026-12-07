@@ -97,21 +97,20 @@ public class SegmentTypeListView extends Main {
     segmentTypeGrid.setSizeFull();
 
     segmentTypeGrid
-        .addComponentColumn(
-            st -> {
-              HorizontalLayout nameLayout = new HorizontalLayout();
-              nameLayout.setAlignItems(FlexComponent.Alignment.CENTER);
-              nameLayout.setSpacing(false);
-              nameLayout.setPadding(false);
-              if (!st.isActive()) {
-                Icon inactiveIcon = VaadinIcon.EYE_SLASH.create();
-                inactiveIcon.setColor("var(--lumo-disabled-text-color)");
-                inactiveIcon.getStyle().set("margin-right", "6px");
-                nameLayout.add(inactiveIcon);
-              }
-              nameLayout.add(new Span(st.getName()));
-              return nameLayout;
-            })
+        .addComponentColumn(st -> {
+          HorizontalLayout nameLayout = new HorizontalLayout();
+          nameLayout.setAlignItems(FlexComponent.Alignment.CENTER);
+          nameLayout.setSpacing(false);
+          nameLayout.setPadding(false);
+          if (!st.isActive()) {
+            Icon inactiveIcon = VaadinIcon.EYE_SLASH.create();
+            inactiveIcon.setColor("var(--lumo-disabled-text-color)");
+            inactiveIcon.getStyle().set("margin-right", "6px");
+            nameLayout.add(inactiveIcon);
+          }
+          nameLayout.add(new Span(st.getName()));
+          return nameLayout;
+        })
         .setHeader("Name")
         .setComparator(Comparator.comparing(SegmentType::getName))
         .setSortable(true);
@@ -144,11 +143,10 @@ public class SegmentTypeListView extends Main {
     toggleButton.setTooltipText(segmentType.isActive() ? "Deactivate" : "Activate");
     toggleButton.setAriaLabel(segmentType.isActive() ? "Deactivate" : "Activate");
     toggleButton.setVisible(securityUtils.canEdit());
-    toggleButton.addClickListener(
-        e -> {
-          segmentTypeService.setActive(segmentType.getId(), !segmentType.isActive());
-          refreshGrid();
-        });
+    toggleButton.addClickListener(e -> {
+      segmentTypeService.setActive(segmentType.getId(), !segmentType.isActive());
+      refreshGrid();
+    });
 
     Button deleteButton = new Button(new Icon(VaadinIcon.TRASH));
     deleteButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE, ButtonVariant.LUMO_ERROR);

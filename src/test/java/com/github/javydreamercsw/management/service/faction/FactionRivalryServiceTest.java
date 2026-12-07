@@ -110,20 +110,19 @@ class FactionRivalryServiceTest {
 
     verify(eventPublisher)
         .publishEvent(
-            argThat(
-                event ->
-                    event instanceof FactionHeatChangeEvent
-                        && ((FactionHeatChangeEvent) event)
-                            .getFactionRivalryId()
-                            .equals(rivalry.getId())
-                        && ((FactionHeatChangeEvent) event).getOldHeat() == expectedOldHeat
-                        && ((FactionHeatChangeEvent) event).getNewHeat() == expectedNewHeat
-                        && "Faction brawl".equals(((FactionHeatChangeEvent) event).getReason())
-                        && ((FactionHeatChangeEvent) event)
-                            .getWrestlers()
-                            .containsAll(expectedWrestlers)
-                        && expectedWrestlers.containsAll(
-                            ((FactionHeatChangeEvent) event).getWrestlers())));
+            argThat(event ->
+                event instanceof FactionHeatChangeEvent
+                    && ((FactionHeatChangeEvent) event)
+                        .getFactionRivalryId()
+                        .equals(rivalry.getId())
+                    && ((FactionHeatChangeEvent) event).getOldHeat() == expectedOldHeat
+                    && ((FactionHeatChangeEvent) event).getNewHeat() == expectedNewHeat
+                    && "Faction brawl".equals(((FactionHeatChangeEvent) event).getReason())
+                    && ((FactionHeatChangeEvent) event)
+                        .getWrestlers()
+                        .containsAll(expectedWrestlers)
+                    && expectedWrestlers.containsAll(
+                        ((FactionHeatChangeEvent) event).getWrestlers())));
   }
 
   private WrestlerState createWrestlerState(@NonNull final String name, @NonNull final Long id) {

@@ -75,16 +75,15 @@ class TournamentSyncTest {
         .when(
             tournamentService.createOrUpdateTournament(
                 anyString(), anyString(), anyString(), any(), anyList()))
-        .thenAnswer(
-            inv -> {
-              Tournament t = new Tournament();
-              t.setCode(inv.getArgument(0));
-              t.setName(inv.getArgument(1));
-              t.setFormatId(inv.getArgument(2));
-              t.setDefaultEntrantCount(inv.getArgument(3));
-              t.setAllowedRules(new ArrayList<>());
-              return t;
-            });
+        .thenAnswer(inv -> {
+          Tournament t = new Tournament();
+          t.setCode(inv.getArgument(0));
+          t.setName(inv.getArgument(1));
+          t.setFormatId(inv.getArgument(2));
+          t.setDefaultEntrantCount(inv.getArgument(3));
+          t.setAllowedRules(new ArrayList<>());
+          return t;
+        });
     lenient().when(tournamentRepository.findByCode(anyString())).thenReturn(Optional.empty());
     sync = sync("false");
   }

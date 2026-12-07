@@ -16,6 +16,7 @@
 */
 package com.github.javydreamercsw.management.ui.view.show;
 
+import static com.github.mvysny.kaributesting.v10.LocatorJ._find;
 import static com.github.mvysny.kaributesting.v10.LocatorJ._get;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -23,7 +24,10 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.github.javydreamercsw.base.ai.SegmentNarrationConfig;
@@ -82,6 +86,7 @@ import com.github.javydreamercsw.management.service.show.planning.ShowPlanningSe
 import com.github.javydreamercsw.management.service.show.template.ShowTemplateService;
 import com.github.javydreamercsw.management.service.show.type.ShowTypeService;
 import com.github.javydreamercsw.management.service.team.TeamService;
+import com.github.javydreamercsw.management.service.title.ContenderSelectionService;
 import com.github.javydreamercsw.management.service.title.TitleOpportunityService;
 import com.github.javydreamercsw.management.service.title.TitleService;
 import com.github.javydreamercsw.management.service.tournament.TournamentService;
@@ -103,6 +108,7 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.listbox.ListBox;
@@ -111,6 +117,7 @@ import com.vaadin.flow.data.provider.Query;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
 import com.vaadin.flow.router.BeforeEvent;
 import com.vaadin.flow.router.Location;
+import com.vaadin.flow.theme.lumo.LumoUtility;
 import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -163,6 +170,7 @@ class ShowDetailViewTest extends AbstractViewTest {
   @Mock private TournamentMatchRepository tournamentMatchRepository;
   @Mock private TournamentService tournamentService;
   @Mock private TournamentTemplateBookingService tournamentTemplateBookingService;
+  @Mock private ContenderSelectionService contenderSelectionService;
 
   @BeforeEach
   public void setUp() {
@@ -221,6 +229,103 @@ class ShowDetailViewTest extends AbstractViewTest {
 
       assertEquals(AdjudicationStatus.PENDING, segment.getAdjudicationStatus());
     }
+  }
+
+  @Test
+  void testContenderMatchSaveShowsRankingWarning() {
+    try (MockedStatic<Notification> mocked = Mockito.mockStatic(Notification.class)) {
+      mocked
+          .when(() -> Notification.show(anyString(), anyInt(), any(Notification.Position.class)))
+          .thenReturn(mock(Notification.class));
+
+      ShowType showType = new ShowType();
+      showType.setName("Test Show Type");
+      showType.setDescription("Test Description");
+
+      Show show = new Show();
+      show.setName("Test Show");
+      show.setDescription("Test Description");
+      show.setType(showType);
+
+      SegmentType segmentType = new SegmentType();
+      segmentType.setName("Test Segment Type");
+
+      Segment segment = new Segment();
+      segment.setId(10L);
+      segment.setShow(show);
+      segment.setAdjudicationStatus(AdjudicationStatus.ADJUDICATED);
+      segment.setSegmentType(segmentType);
+      segment.setContenderMatch(true);
+      when(segmentService.updateSegment(any(Segment.class))).thenReturn(segment);
+
+      Wrestler wrestler1 = new Wrestler();
+      wrestler1.setId(1L);
+      wrestler1.setName("Wrestler 1");
+
+      Wrestler wrestler2 = new Wrestler();
+      wrestler2.setId(2L);
+      wrestler2.setName("Wrestler 2");
+
+      Title world = new Title();
+      world.setId(7L);
+      world.setName("ATW World");
+      segment.getTitles().add(world);
+
+      when(contenderSelectionService.contendersMissingRankingCriteria(
+              eq(world), any(Collection.class)))
+          .thenReturn(List.of(wrestler1));
+
+      ShowDetailView showDetailView = buildView(mock(SecurityUtils.class));
+      Map<Integer, List<Wrestler>> teamMap = new LinkedHashMap<>();
+      teamMap.put(1, List.of(wrestler1));
+      teamMap.put(2, List.of(wrestler2));
+      ReflectionTestUtils.invokeMethod(
+          showDetailView,
+          "validateAndSaveSegment",
+          show,
+          segmentType,
+          teamMap,
+          Collections.emptySet(),
+          Collections.emptySet(),
+          segment);
+
+      verify(notificationService).showWarning(contains("Ranking warning"));
+      verify(contenderSelectionService)
+          .contendersMissingRankingCriteria(eq(world), any(Collection.class));
+    }
+  }
+
+  @Test
+  void testEditDialogContenderMatchWarnsOnRankingCriteria() {
+    // The edit-segment dialog's save callback delegates to warnIfContenderMatchMissingRanking —
+    // the raw-SegmentService save path must show the same ranking advisory as the add path.
+    ShowDetailView showDetailView = buildView(mock(SecurityUtils.class));
+
+    Segment contenderMatch = new Segment();
+    contenderMatch.setContenderMatch(true);
+    Title world = new Title();
+    world.setId(7L);
+    world.setName("ATW World");
+    contenderMatch.getTitles().add(world);
+    Wrestler unranked = new Wrestler();
+    unranked.setId(3L);
+    unranked.setName("Unranked Jobber");
+    when(contenderSelectionService.contendersMissingRankingCriteria(eq(world), any()))
+        .thenReturn(List.of(unranked));
+
+    ReflectionTestUtils.invokeMethod(
+        showDetailView, "warnIfContenderMatchMissingRanking", contenderMatch, List.of(unranked));
+    verify(notificationService).showWarning(contains("Ranking warning"));
+
+    // A non-contender segment never consults the gate.
+    Mockito.clearInvocations(contenderSelectionService, notificationService);
+    Segment plainSegment = new Segment();
+    plainSegment.setContenderMatch(false);
+    ReflectionTestUtils.invokeMethod(
+        showDetailView, "warnIfContenderMatchMissingRanking", plainSegment, List.of(unranked));
+    verify(contenderSelectionService, Mockito.never())
+        .contendersMissingRankingCriteria(any(), any());
+    verify(notificationService, Mockito.never()).showWarning(anyString());
   }
 
   @Test
@@ -685,7 +790,8 @@ class ShowDetailViewTest extends AbstractViewTest {
             narrationParserService,
             npcService,
             mock(DramaEventService.class),
-            feudScriptService);
+            feudScriptService,
+            contenderSelectionService);
     ShowContextFacade showContextFacade =
         new ShowContextFacade(
             showTypeService,
@@ -1402,5 +1508,116 @@ class ShowDetailViewTest extends AbstractViewTest {
 
     Dialog dialog = _get(Dialog.class, spec -> spec.withId("ai-onboarding-dialog"));
     Assertions.assertThat(dialog.isOpened()).isTrue();
+  }
+
+  @Test
+  void viewerFeed_playerSegmentGetsTintAndBadge() {
+    when(securityUtils.isViewer()).thenReturn(true);
+
+    ShowType showType = new ShowType();
+    showType.setName("Test");
+    Show show = new Show();
+    show.setId(1L);
+    show.setName("Test Show");
+    show.setType(showType);
+
+    Segment playerSegment = new Segment();
+    playerSegment.setId(10L);
+    playerSegment.setSegmentType(new SegmentType());
+    playerSegment.setSegmentDate(Instant.parse("2026-09-01T00:00:00Z"));
+    Wrestler player = new Wrestler();
+    player.setId(1L);
+    player.setName("Player One");
+    player.setIsPlayer(true);
+    playerSegment.addParticipant(player);
+
+    Segment npcSegment = new Segment();
+    npcSegment.setId(11L);
+    npcSegment.setSegmentType(new SegmentType());
+    npcSegment.setSegmentDate(Instant.parse("2026-09-02T00:00:00Z"));
+    Wrestler npc = new Wrestler();
+    npc.setId(2L);
+    npc.setName("NPC One");
+    npc.setIsPlayer(false);
+    npcSegment.addParticipant(npc);
+
+    when(showService.getShowById(any())).thenReturn(Optional.of(show));
+    when(segmentRepository.findByShow(any(Show.class)))
+        .thenReturn(List.of(playerSegment, npcSegment));
+    when(segmentRepository.findByShowOrderBySegmentOrderAsc(any(Show.class)))
+        .thenReturn(List.of(playerSegment, npcSegment));
+
+    ShowDetailView view = buildView(securityUtils);
+    BeforeEvent event = Mockito.mock(BeforeEvent.class);
+    Mockito.when(event.getLocation()).thenReturn(new Location(""));
+    view.setParameter(event, 1L);
+
+    // Player card: primary tint + border (WrestlerSummaryCard convention) and the 🎮 badge
+    Div playerCard = _get(view, Div.class, spec -> spec.withId("player-segment-card-10"));
+    assertThat(playerCard.getClassNames())
+        .contains(LumoUtility.Background.PRIMARY_10, LumoUtility.BorderColor.PRIMARY);
+    _get(view, Span.class, spec -> spec.withId("player-segment-badge-10"));
+
+    // NPC card keeps the neutral look — no player id/tint class, no badge
+    assertThat(_find(view, Div.class, spec -> spec.withId("player-segment-card-11"))).isEmpty();
+    assertThat(_find(view, Span.class, spec -> spec.withId("player-segment-badge-11"))).isEmpty();
+  }
+
+  @Test
+  void segmentGrid_playerSegmentGetsRowPartAndMarker() {
+    when(securityUtils.isViewer()).thenReturn(false);
+
+    ShowType showType = new ShowType();
+    showType.setName("Test");
+    Show show = new Show();
+    show.setId(1L);
+    show.setName("Test Show");
+    show.setType(showType);
+
+    Segment playerSegment = new Segment();
+    playerSegment.setId(10L);
+    playerSegment.setSegmentType(new SegmentType());
+    playerSegment.setSegmentDate(Instant.parse("2026-09-01T00:00:00Z"));
+    Wrestler player = new Wrestler();
+    player.setId(1L);
+    player.setName("Player One");
+    player.setIsPlayer(true);
+    playerSegment.addParticipant(player);
+
+    Segment npcSegment = new Segment();
+    npcSegment.setId(11L);
+    npcSegment.setSegmentType(new SegmentType());
+    npcSegment.setSegmentDate(Instant.parse("2026-09-02T00:00:00Z"));
+
+    when(showService.getShowById(any())).thenReturn(Optional.of(show));
+    when(segmentRepository.findByShow(any(Show.class)))
+        .thenReturn(List.of(playerSegment, npcSegment));
+    when(segmentRepository.findByShowOrderBySegmentOrderAsc(any(Show.class)))
+        .thenReturn(List.of(playerSegment, npcSegment));
+
+    ShowDetailView view = buildView(securityUtils);
+    BeforeEvent event = Mockito.mock(BeforeEvent.class);
+    Mockito.when(event.getLocation()).thenReturn(new Location(""));
+    view.setParameter(event, 1L);
+
+    Grid<Segment> grid = _get(view, Grid.class, spec -> spec.withId("segments-grid"));
+
+    // Row part drives the ::part(player-segment) CSS tint
+    assertThat(grid.getPartNameGenerator().apply(playerSegment)).isEqualTo("player-segment");
+    assertThat(grid.getPartNameGenerator().apply(npcSegment)).isNull();
+
+    // First-column part drives the ::part(player-segment-edge) left bar
+    var sourceColumn = grid.getColumns().get(0);
+    assertThat(sourceColumn.getPartNameGenerator().apply(playerSegment))
+        .isEqualTo("player-segment-edge");
+    assertThat(sourceColumn.getPartNameGenerator().apply(npcSegment)).isNull();
+
+    // 🎮 marker rides in the Segment type cell
+    List<String> cells = renderSegmentCells(view, playerSegment);
+    assertThat(String.join(" | ", cells)).contains("🎮");
+
+    // No marker for the NPC-only segment
+    List<String> npcCells = renderSegmentCells(view, npcSegment);
+    assertThat(String.join(" | ", npcCells)).doesNotContain("🎮");
   }
 }

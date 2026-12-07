@@ -86,12 +86,11 @@ class AllOrNothingCampaignChapterTest {
 
   private StaticEncounterDTO findEncounter(final String encounterId) {
     return findChapter()
-        .map(
-            ch ->
-                ch.getStaticEncounters().stream()
-                    .filter(e -> encounterId.equals(e.getId()))
-                    .findFirst()
-                    .orElse(null))
+        .map(ch ->
+            ch.getStaticEncounters().stream()
+                .filter(e -> encounterId.equals(e.getId()))
+                .findFirst()
+                .orElse(null))
         .orElse(null);
   }
 

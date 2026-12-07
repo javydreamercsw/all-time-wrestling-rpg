@@ -229,13 +229,11 @@ public class LeagueLifecycleE2ETest extends AbstractE2ETest {
 
     // Wait for template to become enabled after show-type is selected
     new WebDriverWait(driver, Duration.ofSeconds(10))
-        .until(
-            d ->
-                (Boolean)
-                    ((JavascriptExecutor) d)
-                        .executeScript(
-                            "return !arguments[0].disabled;",
-                            d.findElement(By.id("show-template"))));
+        .until(d ->
+            (Boolean)
+                ((JavascriptExecutor) d)
+                    .executeScript(
+                        "return !arguments[0].disabled;", d.findElement(By.id("show-template"))));
 
     selectFromVaadinComboBox("season", String.valueOf(Year.now().getValue()));
     selectFromVaadinComboBox("show-template", "Continuum");

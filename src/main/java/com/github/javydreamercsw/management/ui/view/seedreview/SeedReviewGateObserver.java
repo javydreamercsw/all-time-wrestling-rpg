@@ -95,12 +95,11 @@ public class SeedReviewGateObserver {
       return false;
     }
     return EXEMPT_ROUTES.stream()
-        .anyMatch(
-            exempt ->
-                path.equals(exempt)
-                    || (path.startsWith(exempt)
-                        && path.length() > exempt.length()
-                        && path.charAt(exempt.length()) == SEGMENT_SEPARATOR.charAt(0)));
+        .anyMatch(exempt ->
+            path.equals(exempt)
+                || (path.startsWith(exempt)
+                    && path.length() > exempt.length()
+                    && path.charAt(exempt.length()) == SEGMENT_SEPARATOR.charAt(0)));
   }
 
   /**
@@ -112,10 +111,9 @@ public class SeedReviewGateObserver {
     return event ->
         event
             .getSource()
-            .addUIInitListener(
-                uiEvent ->
-                    uiEvent
-                        .getUI()
-                        .addBeforeEnterListener(enterEvent -> checkNavigation(enterEvent, gate)));
+            .addUIInitListener(uiEvent ->
+                uiEvent
+                    .getUI()
+                    .addBeforeEnterListener(enterEvent -> checkNavigation(enterEvent, gate)));
   }
 }

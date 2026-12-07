@@ -133,18 +133,15 @@ public class WrestlerRankingsView extends Main {
     ComboBox<Gender> genderDialogComboBox = new ComboBox<>("Gender");
     genderDialogComboBox.setItems(Gender.values());
     genderDialogComboBox.setValue(Gender.MALE);
-    genderDialogComboBox.addValueChangeListener(
-        event -> {
-          List<TierBoundary> tierBoundaries =
-              tierBoundaryService.findAllByGender(event.getValue()).stream()
-                  .sorted(Comparator.comparing(TierBoundary::getMinFans).reversed())
-                  .collect(Collectors.toList());
-          log.debug(
-              "Found {} tier boundaries to display for {}",
-              tierBoundaries.size(),
-              event.getValue());
-          tierGrid.setItems(tierBoundaries);
-        });
+    genderDialogComboBox.addValueChangeListener(event -> {
+      List<TierBoundary> tierBoundaries =
+          tierBoundaryService.findAllByGender(event.getValue()).stream()
+              .sorted(Comparator.comparing(TierBoundary::getMinFans).reversed())
+              .collect(Collectors.toList());
+      log.debug(
+          "Found {} tier boundaries to display for {}", tierBoundaries.size(), event.getValue());
+      tierGrid.setItems(tierBoundaries);
+    });
 
     List<TierBoundary> tierBoundaries =
         tierBoundaryService.findAllByGender(Gender.MALE).stream()
@@ -180,16 +177,15 @@ public class WrestlerRankingsView extends Main {
               // Add a star icon for champions
               if (this.championIds.contains(wrestler.getId())) {
                 Icon trophyIcon = VaadinIcon.TROPHY.create();
-                trophyIcon.addClickListener(
-                    event -> {
-                      // Show title details in a notification or dialog
-                      Notification.show(
-                          "Champion: "
-                              + wrestler.getName()
-                              + " holds "
-                              + titleService.findTitlesByChampion(wrestler, universeId).size()
-                              + " titles.");
-                    });
+                trophyIcon.addClickListener(event -> {
+                  // Show title details in a notification or dialog
+                  Notification.show(
+                      "Champion: "
+                          + wrestler.getName()
+                          + " holds "
+                          + titleService.findTitlesByChampion(wrestler, universeId).size()
+                          + " titles.");
+                });
                 layout.add(trophyIcon);
               }
               return layout;
@@ -206,11 +202,10 @@ public class WrestlerRankingsView extends Main {
         .setHeader("Fans")
         .setSortable(true)
         .setComparator(
-            Comparator.comparingLong(
-                wrestler -> {
-                  WrestlerState state = statesByWrestlerId.get(wrestler.getId());
-                  return state != null ? state.getFans() : 0L;
-                }));
+            Comparator.comparingLong(wrestler -> {
+              WrestlerState state = statesByWrestlerId.get(wrestler.getId());
+              return state != null ? state.getFans() : 0L;
+            }));
 
     grid.addColumn(
             wrestler -> {
@@ -227,12 +222,11 @@ public class WrestlerRankingsView extends Main {
 
     this.championIds =
         titleService.findAll().stream()
-            .filter(
-                title ->
-                    title.getUniverse() != null
-                        && title.getUniverse().getId().equals(universeId)
-                        && title.getChampion() != null
-                        && !title.getChampion().isEmpty())
+            .filter(title ->
+                title.getUniverse() != null
+                    && title.getUniverse().getId().equals(universeId)
+                    && title.getChampion() != null
+                    && !title.getChampion().isEmpty())
             .flatMap(title -> title.getChampion().stream())
             .map(Wrestler::getId)
             .collect(Collectors.toSet());

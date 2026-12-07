@@ -107,10 +107,8 @@ public class ShowPlanningDtoMapper {
       // Find the first segment rule that matches a PromoType and use its display name
       segment.getSegmentRules().stream()
           .map(SegmentRule::getName)
-          .filter(
-              name ->
-                  Arrays.stream(PromoType.values())
-                      .anyMatch(pt -> pt.getDisplayName().equals(name)))
+          .filter(name ->
+              Arrays.stream(PromoType.values()).anyMatch(pt -> pt.getDisplayName().equals(name)))
           .findFirst()
           .ifPresentOrElse(
               dto::setName,
@@ -232,11 +230,10 @@ public class ShowPlanningDtoMapper {
     dto.setGender(wrestler.getGender() != null ? wrestler.getGender().name() : "MALE");
     wrestler
         .getDefaultState()
-        .ifPresent(
-            state -> {
-              dto.setTier(state.getTier());
-              dto.setFans(state.getFans());
-            });
+        .ifPresent(state -> {
+          dto.setTier(state.getTier());
+          dto.setFans(state.getFans());
+        });
     if (wrestler.getAlignment() != null && wrestler.getAlignment().getAlignmentType() != null) {
       dto.setAlignment(wrestler.getAlignment().getAlignmentType().name());
     }

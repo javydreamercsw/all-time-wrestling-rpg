@@ -105,13 +105,12 @@ public class FactionRivalryListView extends Main {
 
     statusFilter = new ComboBox<>("Status");
     statusFilter.setItems(FactionRivalryStatusFilter.values());
-    statusFilter.setItemLabelGenerator(
-        filter ->
-            switch (filter) {
-              case ACTIVE -> "Active";
-              case ALL -> "All";
-              case ENDED -> "Ended";
-            });
+    statusFilter.setItemLabelGenerator(filter ->
+        switch (filter) {
+          case ACTIVE -> "Active";
+          case ALL -> "All";
+          case ENDED -> "Ended";
+        });
     statusFilter.setValue(FactionRivalryStatusFilter.ACTIVE);
     statusFilter.setWidth("140px");
     statusFilter.addValueChangeListener(e -> factionRivalryGrid.getDataProvider().refreshAll());
@@ -134,12 +133,11 @@ public class FactionRivalryListView extends Main {
     createButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
     createButton.setVisible(securityUtils.canCreate());
 
-    factionRivalryGrid.setItems(
-        query ->
-            factionRivalryService
-                .getAllFactionRivalriesWithFactions(
-                    toSpringPageRequest(query), statusFilter.getValue().toIsActive())
-                .stream());
+    factionRivalryGrid.setItems(query ->
+        factionRivalryService
+            .getAllFactionRivalriesWithFactions(
+                toSpringPageRequest(query), statusFilter.getValue().toIsActive())
+            .stream());
     factionRivalryGrid
         .addColumn(rivalry -> rivalry.getFaction1().getName())
         .setHeader("Faction 1")
@@ -150,47 +148,42 @@ public class FactionRivalryListView extends Main {
         .setSortable(true);
     factionRivalryGrid.addColumn(FactionRivalry::getHeat).setHeader("Heat").setSortable(true);
     factionRivalryGrid
-        .addComponentColumn(
-            rivalry -> {
-              Button addHeatButton = new Button("Add Heat");
-              addHeatButton.addClickListener(
-                  e -> {
-                    Dialog dialog = new Dialog();
-                    NumberField heatField = new NumberField("Heat to Add");
-                    Button saveButton =
-                        new Button(
-                            "Save",
-                            event -> {
-                              factionRivalryService.addHeat(
-                                  rivalry.getId(), heatField.getValue().intValue(), "UI Edit");
-                              dialog.close();
-                              factionRivalryGrid.getDataProvider().refreshAll();
-                            });
-                    saveButton.setVisible(securityUtils.canEdit());
-                    dialog.add(new VerticalLayout(heatField, saveButton));
-                    dialog.open();
-                  });
-              addHeatButton.setVisible(securityUtils.canEdit());
-              return addHeatButton;
-            })
+        .addComponentColumn(rivalry -> {
+          Button addHeatButton = new Button("Add Heat");
+          addHeatButton.addClickListener(e -> {
+            Dialog dialog = new Dialog();
+            NumberField heatField = new NumberField("Heat to Add");
+            Button saveButton =
+                new Button(
+                    "Save",
+                    event -> {
+                      factionRivalryService.addHeat(
+                          rivalry.getId(), heatField.getValue().intValue(), "UI Edit");
+                      dialog.close();
+                      factionRivalryGrid.getDataProvider().refreshAll();
+                    });
+            saveButton.setVisible(securityUtils.canEdit());
+            dialog.add(new VerticalLayout(heatField, saveButton));
+            dialog.open();
+          });
+          addHeatButton.setVisible(securityUtils.canEdit());
+          return addHeatButton;
+        })
         .setHeader("Actions");
 
     factionRivalryGrid
-        .addComponentColumn(
-            rivalry -> {
-              Button deleteButton = new Button("Delete");
-              deleteButton.addThemeVariants(ButtonVariant.LUMO_ERROR);
-              deleteButton.addClickListener(
-                  e -> {
-                    factionRivalryRepository.deleteById(rivalry.getId());
-                    factionRivalryGrid.getDataProvider().refreshAll();
-                    Notification.show(
-                            "Faction Rivalry deleted", 2000, Notification.Position.BOTTOM_END)
-                        .addThemeVariants(NotificationVariant.LUMO_ERROR);
-                  });
-              deleteButton.setVisible(securityUtils.canDelete());
-              return deleteButton;
-            })
+        .addComponentColumn(rivalry -> {
+          Button deleteButton = new Button("Delete");
+          deleteButton.addThemeVariants(ButtonVariant.LUMO_ERROR);
+          deleteButton.addClickListener(e -> {
+            factionRivalryRepository.deleteById(rivalry.getId());
+            factionRivalryGrid.getDataProvider().refreshAll();
+            Notification.show("Faction Rivalry deleted", 2000, Notification.Position.BOTTOM_END)
+                .addThemeVariants(NotificationVariant.LUMO_ERROR);
+          });
+          deleteButton.setVisible(securityUtils.canDelete());
+          return deleteButton;
+        })
         .setHeader("Delete");
 
     factionRivalryGrid.setSizeFull();

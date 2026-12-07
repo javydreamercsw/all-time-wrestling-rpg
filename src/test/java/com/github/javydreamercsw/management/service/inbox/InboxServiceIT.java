@@ -80,11 +80,10 @@ class InboxServiceIT extends ManagementIntegrationTest {
           inboxService
               .getAccountRepository()
               .findByUsername("admin")
-              .orElseGet(
-                  () -> {
-                    Account a = new Account("admin", "password", "admin@test.com");
-                    return inboxService.getAccountRepository().save(a);
-                  });
+              .orElseGet(() -> {
+                Account a = new Account("admin", "password", "admin@test.com");
+                return inboxService.getAccountRepository().save(a);
+              });
     }
 
     // Create an inbox item targeted at account

@@ -90,14 +90,13 @@ class RingsideActionSyncTest {
     when(ringsideActionDataService.findAllActionsUnfiltered()).thenReturn(List.of(existing));
     when(ringsideActionDataService.createOrUpdateAction(
             anyString(), anyString(), any(), anyInt(), anyInt(), any(), any()))
-        .thenAnswer(
-            inv -> {
-              RingsideAction a = action(inv.getArgument(0), inv.getArgument(1));
-              a.setDescription(inv.getArgument(2));
-              a.setImpact(inv.getArgument(3));
-              a.setRisk(inv.getArgument(4));
-              return a;
-            });
+        .thenAnswer(inv -> {
+          RingsideAction a = action(inv.getArgument(0), inv.getArgument(1));
+          a.setDescription(inv.getArgument(2));
+          a.setImpact(inv.getArgument(3));
+          a.setRisk(inv.getArgument(4));
+          return a;
+        });
 
     sync.sync();
 
@@ -137,14 +136,13 @@ class RingsideActionSyncTest {
     when(ringsideActionDataService.findAllActionsUnfiltered()).thenReturn(List.of(clean, edited));
     when(ringsideActionDataService.createOrUpdateAction(
             anyString(), anyString(), any(), anyInt(), anyInt(), any(), any()))
-        .thenAnswer(
-            inv -> {
-              RingsideAction a = action(inv.getArgument(0), inv.getArgument(1));
-              a.setDescription(inv.getArgument(2));
-              a.setImpact(inv.getArgument(3));
-              a.setRisk(inv.getArgument(4));
-              return a;
-            });
+        .thenAnswer(inv -> {
+          RingsideAction a = action(inv.getArgument(0), inv.getArgument(1));
+          a.setDescription(inv.getArgument(2));
+          a.setImpact(inv.getArgument(3));
+          a.setRisk(inv.getArgument(4));
+          return a;
+        });
 
     verifySync.sync();
 
@@ -176,14 +174,13 @@ class RingsideActionSyncTest {
     when(ringsideActionDataService.findAllActionsUnfiltered()).thenReturn(List.of(legacy));
     when(ringsideActionDataService.createOrUpdateAction(
             anyString(), anyString(), any(), anyInt(), anyInt(), any(), any()))
-        .thenAnswer(
-            inv -> {
-              RingsideAction a = action(inv.getArgument(0), inv.getArgument(1));
-              a.setDescription(inv.getArgument(2));
-              a.setImpact(inv.getArgument(3));
-              a.setRisk(inv.getArgument(4));
-              return a;
-            });
+        .thenAnswer(inv -> {
+          RingsideAction a = action(inv.getArgument(0), inv.getArgument(1));
+          a.setDescription(inv.getArgument(2));
+          a.setImpact(inv.getArgument(3));
+          a.setRisk(inv.getArgument(4));
+          return a;
+        });
 
     verifySync.sync();
 

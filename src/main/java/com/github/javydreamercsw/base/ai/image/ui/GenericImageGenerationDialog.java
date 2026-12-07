@@ -140,37 +140,29 @@ public class GenericImageGenerationDialog extends Dialog {
 
     service
         .generateImageAsync(request)
-        .thenAccept(
-            imageData ->
-                ui.access(
-                    () -> {
-                      currentImageData = imageData;
-                      isBase64 = !"url".equals(format);
-                      previewImage.setSrc(
-                          isBase64
-                              ? "data:image/png;base64," + currentImageData
-                              : currentImageData);
-                      previewImage.setVisible(true);
-                      generateButton.setEnabled(true);
-                      saveButton.setEnabled(true);
-                      ui.push();
-                    }))
-        .exceptionally(
-            ex -> {
-              log.error("Failed to generate image", ex);
-              ui.access(
-                  () -> {
-                    Notification.show(
-                            "Generation failed: "
-                                + (ex.getCause() != null
-                                    ? ex.getCause().getMessage()
-                                    : ex.getMessage()))
-                        .addThemeVariants(NotificationVariant.LUMO_ERROR);
-                    generateButton.setEnabled(true);
-                    ui.push();
-                  });
-              return null;
-            });
+        .thenAccept(imageData ->
+            ui.access(() -> {
+              currentImageData = imageData;
+              isBase64 = !"url".equals(format);
+              previewImage.setSrc(
+                  isBase64 ? "data:image/png;base64," + currentImageData : currentImageData);
+              previewImage.setVisible(true);
+              generateButton.setEnabled(true);
+              saveButton.setEnabled(true);
+              ui.push();
+            }))
+        .exceptionally(ex -> {
+          log.error("Failed to generate image", ex);
+          ui.access(() -> {
+            Notification.show(
+                    "Generation failed: "
+                        + (ex.getCause() != null ? ex.getCause().getMessage() : ex.getMessage()))
+                .addThemeVariants(NotificationVariant.LUMO_ERROR);
+            generateButton.setEnabled(true);
+            ui.push();
+          });
+          return null;
+        });
   }
 
   private void saveImage() {

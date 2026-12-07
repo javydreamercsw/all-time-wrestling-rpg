@@ -73,14 +73,13 @@ class BookerDocsE2ETest extends AbstractE2ETest {
     ShowType weekly =
         showTypeRepository
             .findByName("Weekly")
-            .orElseGet(
-                () -> {
-                  ShowType st = new ShowType();
-                  st.setName("Weekly");
-                  st.setExpectedMatches(5);
-                  st.setExpectedPromos(2);
-                  return showTypeRepository.save(st);
-                });
+            .orElseGet(() -> {
+              ShowType st = new ShowType();
+              st.setName("Weekly");
+              st.setExpectedMatches(5);
+              st.setExpectedPromos(2);
+              return showTypeRepository.save(st);
+            });
 
     Show show = new Show();
     show.setName("Show to Plan");
@@ -143,42 +142,40 @@ class BookerDocsE2ETest extends AbstractE2ETest {
     Wrestler w1 =
         wrestlerRepository
             .findByName("Roster Wrestler 1")
-            .orElseGet(
-                () -> {
-                  Account a = new Account();
-                  a.setUsername("w1_" + System.currentTimeMillis());
-                  a.setEmail("w1_" + System.currentTimeMillis() + "@example.com");
-                  a.setPassword("password");
-                  a = accountRepository.save(a);
-                  return wrestlerRepository.save(
-                      Wrestler.builder()
-                          .name("Roster Wrestler 1")
-                          .startingHealth(100)
-                          .startingStamina(100)
-                          .account(a)
-                          .active(true)
-                          .build());
-                });
+            .orElseGet(() -> {
+              Account a = new Account();
+              a.setUsername("w1_" + System.currentTimeMillis());
+              a.setEmail("w1_" + System.currentTimeMillis() + "@example.com");
+              a.setPassword("password");
+              a = accountRepository.save(a);
+              return wrestlerRepository.save(
+                  Wrestler.builder()
+                      .name("Roster Wrestler 1")
+                      .startingHealth(100)
+                      .startingStamina(100)
+                      .account(a)
+                      .active(true)
+                      .build());
+            });
 
     Wrestler w2 =
         wrestlerRepository
             .findByName("Roster Wrestler 2")
-            .orElseGet(
-                () -> {
-                  Account a = new Account();
-                  a.setUsername("w2_" + System.currentTimeMillis());
-                  a.setEmail("w2_" + System.currentTimeMillis() + "@example.com");
-                  a.setPassword("password");
-                  a = accountRepository.save(a);
-                  return wrestlerRepository.save(
-                      Wrestler.builder()
-                          .name("Roster Wrestler 2")
-                          .startingHealth(100)
-                          .startingStamina(100)
-                          .account(a)
-                          .active(true)
-                          .build());
-                });
+            .orElseGet(() -> {
+              Account a = new Account();
+              a.setUsername("w2_" + System.currentTimeMillis());
+              a.setEmail("w2_" + System.currentTimeMillis() + "@example.com");
+              a.setPassword("password");
+              a = accountRepository.save(a);
+              return wrestlerRepository.save(
+                  Wrestler.builder()
+                      .name("Roster Wrestler 2")
+                      .startingHealth(100)
+                      .startingStamina(100)
+                      .account(a)
+                      .active(true)
+                      .build());
+            });
 
     // 2. Setup a dummy show and segment
     Show show = new Show();
@@ -230,42 +227,40 @@ class BookerDocsE2ETest extends AbstractE2ETest {
     Wrestler w1 =
         wrestlerRepository
             .findByName("Roster Wrestler 1")
-            .orElseGet(
-                () -> {
-                  Account a = new Account();
-                  a.setUsername("w1_" + System.currentTimeMillis());
-                  a.setEmail("w1_" + System.currentTimeMillis() + "@example.com");
-                  a.setPassword("password");
-                  a = accountRepository.save(a);
-                  return wrestlerRepository.save(
-                      Wrestler.builder()
-                          .name("Roster Wrestler 1")
-                          .startingHealth(100)
-                          .startingStamina(100)
-                          .account(a)
-                          .active(true)
-                          .build());
-                });
+            .orElseGet(() -> {
+              Account a = new Account();
+              a.setUsername("w1_" + System.currentTimeMillis());
+              a.setEmail("w1_" + System.currentTimeMillis() + "@example.com");
+              a.setPassword("password");
+              a = accountRepository.save(a);
+              return wrestlerRepository.save(
+                  Wrestler.builder()
+                      .name("Roster Wrestler 1")
+                      .startingHealth(100)
+                      .startingStamina(100)
+                      .account(a)
+                      .active(true)
+                      .build());
+            });
 
     Wrestler w2 =
         wrestlerRepository
             .findByName("Roster Wrestler 2")
-            .orElseGet(
-                () -> {
-                  Account a = new Account();
-                  a.setUsername("w2_" + System.currentTimeMillis());
-                  a.setEmail("w2_" + System.currentTimeMillis() + "@example.com");
-                  a.setPassword("password");
-                  a = accountRepository.save(a);
-                  return wrestlerRepository.save(
-                      Wrestler.builder()
-                          .name("Roster Wrestler 2")
-                          .startingHealth(100)
-                          .startingStamina(100)
-                          .account(a)
-                          .active(true)
-                          .build());
-                });
+            .orElseGet(() -> {
+              Account a = new Account();
+              a.setUsername("w2_" + System.currentTimeMillis());
+              a.setEmail("w2_" + System.currentTimeMillis() + "@example.com");
+              a.setPassword("password");
+              a = accountRepository.save(a);
+              return wrestlerRepository.save(
+                  Wrestler.builder()
+                      .name("Roster Wrestler 2")
+                      .startingHealth(100)
+                      .startingStamina(100)
+                      .account(a)
+                      .active(true)
+                      .build());
+            });
 
     // 2. Setup a dummy show and segment
     Show show = new Show();

@@ -101,17 +101,15 @@ public class NpcImageGenerationE2ETest extends AbstractE2ETest {
 
     // 6. Wait for Preview (Image should appear)
     // The image has a src attribute that changes.
-    wait.until(
-        d ->
-            d.findElements(By.tagName("img")).stream()
-                .anyMatch(
-                    img -> {
-                      String src = img.getAttribute("src");
-                      return src != null
-                          && (src.contains("base64")
-                              || src.contains("placeholder")
-                              || src.contains("generated"));
-                    }));
+    wait.until(d ->
+        d.findElements(By.tagName("img")).stream()
+            .anyMatch(img -> {
+              String src = img.getAttribute("src");
+              return src != null
+                  && (src.contains("base64")
+                      || src.contains("placeholder")
+                      || src.contains("generated"));
+            }));
 
     // 7. Click Save
     WebElement saveButton = waitForVaadinElement(driver, By.id("save-image"));
@@ -120,13 +118,12 @@ public class NpcImageGenerationE2ETest extends AbstractE2ETest {
     clickElement(saveButton);
 
     // 8. Verify NPC Updated
-    wait.until(
-        d -> {
-          // Reload from DB to check
-          assert npc.getId() != null;
-          Npc updated = npcRepository.findById(npc.getId()).orElseThrow();
-          return updated.getImageUrl() != null && !updated.getImageUrl().isEmpty();
-        });
+    wait.until(d -> {
+      // Reload from DB to check
+      assert npc.getId() != null;
+      Npc updated = npcRepository.findById(npc.getId()).orElseThrow();
+      return updated.getImageUrl() != null && !updated.getImageUrl().isEmpty();
+    });
 
     Npc updated = npcRepository.findById(npc.getId()).orElseThrow();
     Assertions.assertNotNull(updated.getImageUrl());
@@ -146,14 +143,13 @@ public class NpcImageGenerationE2ETest extends AbstractE2ETest {
 
   protected void waitForGridToPopulate(@NonNull final String gridId) {
     WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(30));
-    wait.until(
-        d -> {
-          try {
-            // Check if any row has text "Image Gen NPC"
-            return Objects.requireNonNull(d.getPageSource()).contains("Image Gen NPC");
-          } catch (Exception e) {
-            return false;
-          }
-        });
+    wait.until(d -> {
+      try {
+        // Check if any row has text "Image Gen NPC"
+        return Objects.requireNonNull(d.getPageSource()).contains("Image Gen NPC");
+      } catch (Exception e) {
+        return false;
+      }
+    });
   }
 }

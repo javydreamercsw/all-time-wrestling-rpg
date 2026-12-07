@@ -120,23 +120,22 @@ public final class GeneralSecurityUtils {
     }
     final VaadinSession sessionToPropagate = capturedSession;
 
-    return CompletableFuture.supplyAsync(
-        () -> {
-          if (sessionToPropagate != null) {
-            // Bind the caller's VaadinSession to this worker thread so that
-            // VaadinAwareSecurityContextHolderStrategy.getContext() uses its proven
-            // HTTP-session path. runAs() will update the HTTP session attribute to the admin
-            // context before calling the supplier and restore the original value afterwards.
-            VaadinSession.setCurrent(sessionToPropagate);
-          }
-          try {
-            return runAsAdmin(supplier);
-          } finally {
-            if (sessionToPropagate != null) {
-              VaadinSession.setCurrent(null);
-            }
-          }
-        });
+    return CompletableFuture.supplyAsync(() -> {
+      if (sessionToPropagate != null) {
+        // Bind the caller's VaadinSession to this worker thread so that
+        // VaadinAwareSecurityContextHolderStrategy.getContext() uses its proven
+        // HTTP-session path. runAs() will update the HTTP session attribute to the admin
+        // context before calling the supplier and restore the original value afterwards.
+        VaadinSession.setCurrent(sessionToPropagate);
+      }
+      try {
+        return runAsAdmin(supplier);
+      } finally {
+        if (sessionToPropagate != null) {
+          VaadinSession.setCurrent(null);
+        }
+      }
+    });
   }
 
   /**
@@ -147,11 +146,10 @@ public final class GeneralSecurityUtils {
    * @return A {@link CompletableFuture} completing when the task finishes.
    */
   public static CompletableFuture<Void> runAsAdminAsync(@NonNull final Runnable task) {
-    return runAsAdminAsync(
-        () -> {
-          task.run();
-          return null;
-        });
+    return runAsAdminAsync(() -> {
+      task.run();
+      return null;
+    });
   }
 
   /**

@@ -38,20 +38,19 @@ public class InboxCleanupScheduler {
 
   @Scheduled(cron = "0 0 3 * * *")
   public void runCleanup() {
-    GeneralSecurityUtils.runAsAdmin(
-        () -> {
-          int retentionDays = gameSettingService.getInboxRetentionDays();
-          if (retentionDays < 0) {
-            log.debug("Inbox cleanup disabled (inbox.retention.days = {})", retentionDays);
-            return;
-          }
-          try {
-            log.info("Starting inbox cleanup (retention = {} days)", retentionDays);
-            int deleted = inboxService.purgeOldItems(retentionDays);
-            log.info("Inbox cleanup complete: {} items deleted", deleted);
-          } catch (Exception e) {
-            log.error("Error during inbox cleanup", e);
-          }
-        });
+    GeneralSecurityUtils.runAsAdmin(() -> {
+      int retentionDays = gameSettingService.getInboxRetentionDays();
+      if (retentionDays < 0) {
+        log.debug("Inbox cleanup disabled (inbox.retention.days = {})", retentionDays);
+        return;
+      }
+      try {
+        log.info("Starting inbox cleanup (retention = {} days)", retentionDays);
+        int deleted = inboxService.purgeOldItems(retentionDays);
+        log.info("Inbox cleanup complete: {} items deleted", deleted);
+      } catch (Exception e) {
+        log.error("Error during inbox cleanup", e);
+      }
+    });
   }
 }

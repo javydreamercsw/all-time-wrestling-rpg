@@ -395,6 +395,16 @@ public class Wrestler extends AbstractEntity<Long> {
         .anyMatch(rivalry -> rivalry.involvesWrestler(otherWrestler));
   }
 
+  /**
+   * Whether this wrestler is controlled by a player. Account ownership is the authoritative signal
+   * — it is what the roster UI, match view, and achievement system key on, and every flow that sets
+   * the legacy {@code isPlayer} flag also assigns the account. The flag remains only as an
+   * OR-fallback for pre-existing rows; new code must not read it directly.
+   */
+  public boolean isPlayerControlled() {
+    return account != null || Boolean.TRUE.equals(isPlayer);
+  }
+
   // ==================== JPA LIFECYCLE METHODS ====================
 
   @PrePersist

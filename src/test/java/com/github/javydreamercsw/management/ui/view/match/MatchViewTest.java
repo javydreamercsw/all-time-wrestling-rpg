@@ -262,11 +262,10 @@ class MatchViewTest extends AbstractViewTest {
     when(wrestlerService.findByIdWithDetails(2L)).thenReturn(Optional.of(wrestler2));
     lenient()
         .when(wrestlerService.getOrCreateState(anyLong(), eq(1L)))
-        .thenAnswer(
-            invocation -> {
-              Long wrestlerId = invocation.getArgument(0);
-              return (wrestlerId == 1L ? wrestler1 : wrestler2).getState(1L).orElseThrow();
-            });
+        .thenAnswer(invocation -> {
+          Long wrestlerId = invocation.getArgument(0);
+          return (wrestlerId == 1L ? wrestler1 : wrestler2).getState(1L).orElseThrow();
+        });
 
     BeforeEnterEvent event = mock(BeforeEnterEvent.class);
     when(event.getRouteParameters()).thenReturn(new RouteParameters("matchId", "1"));
@@ -455,11 +454,10 @@ class MatchViewTest extends AbstractViewTest {
     when(segmentService.findByIdWithDetails(1L)).thenReturn(Optional.of(segment));
     lenient()
         .when(wrestlerService.getOrCreateState(anyLong(), eq(1L)))
-        .thenAnswer(
-            invocation -> {
-              Long wrestlerId = invocation.getArgument(0);
-              return tagWrestlers.get((int) (wrestlerId - 1)).getState(1L).orElseThrow();
-            });
+        .thenAnswer(invocation -> {
+          Long wrestlerId = invocation.getArgument(0);
+          return tagWrestlers.get((int) (wrestlerId - 1)).getState(1L).orElseThrow();
+        });
 
     BeforeEnterEvent event = mock(BeforeEnterEvent.class);
     when(event.getRouteParameters()).thenReturn(new RouteParameters("matchId", "1"));
@@ -577,10 +575,9 @@ class MatchViewTest extends AbstractViewTest {
     assertTrue(
         UI.getCurrent()
             .getChildren()
-            .noneMatch(
-                c ->
-                    c instanceof Button
-                        && "ai-generate-narration-button".equals(c.getId().orElse(""))));
+            .noneMatch(c ->
+                c instanceof Button
+                    && "ai-generate-narration-button".equals(c.getId().orElse(""))));
 
     // Simulate clicking save winners
     _click(saveWinnersButton);
@@ -856,11 +853,10 @@ class MatchViewTest extends AbstractViewTest {
     when(wrestlerService.findByIdWithDetails(11L)).thenReturn(Optional.of(opponent));
     lenient()
         .when(wrestlerService.getOrCreateState(anyLong(), eq(1L)))
-        .thenAnswer(
-            inv -> {
-              Long wId = inv.getArgument(0);
-              return (wId.equals(10L) ? playerWrestler : opponent).getState(1L).orElseThrow();
-            });
+        .thenAnswer(inv -> {
+          Long wId = inv.getArgument(0);
+          return (wId.equals(10L) ? playerWrestler : opponent).getState(1L).orElseThrow();
+        });
     when(matchFulfillmentRepository.findBySegment(segment)).thenReturn(Optional.empty());
     when(campaignRepository.findActiveByWrestler(playerWrestler)).thenReturn(Optional.of(campaign));
     when(campaignRepository.findActiveByWrestler(opponent)).thenReturn(Optional.empty());
@@ -1443,7 +1439,7 @@ class MatchViewTest extends AbstractViewTest {
 
     when(securityUtils.isBooker()).thenReturn(true);
     lenient().when(securityUtils.isAdmin()).thenReturn(false);
-    lenient().when(titleOpportunityService.findHeld()).thenThrow(AssertionError.class);
+    lenient().when(titleOpportunityService.findHeldWithHolder()).thenThrow(AssertionError.class);
 
     BeforeEnterEvent event = mock(BeforeEnterEvent.class);
     when(event.getRouteParameters()).thenReturn(new RouteParameters("matchId", "31"));
@@ -1456,7 +1452,7 @@ class MatchViewTest extends AbstractViewTest {
     boolean booked =
         ReflectionTestUtils.invokeMethod(matchView, "maybeOfferBriefcaseRunIn", (Object[]) null);
     assertThat(booked).isFalse();
-    verify(titleOpportunityService, never()).findHeld();
+    verify(titleOpportunityService, never()).findHeldWithHolder();
   }
 
   @Test
@@ -1491,7 +1487,7 @@ class MatchViewTest extends AbstractViewTest {
     boolean booked =
         ReflectionTestUtils.invokeMethod(matchView, "maybeOfferBriefcaseRunIn", (Object[]) null);
     assertThat(booked).isFalse();
-    verify(titleOpportunityService, never()).findHeld();
+    verify(titleOpportunityService, never()).findHeldWithHolder();
   }
 
   @Test
@@ -1526,7 +1522,7 @@ class MatchViewTest extends AbstractViewTest {
     boolean booked =
         ReflectionTestUtils.invokeMethod(matchView, "maybeOfferBriefcaseRunIn", (Object[]) null);
     assertThat(booked).isFalse();
-    verify(titleOpportunityService, never()).findHeld();
+    verify(titleOpportunityService, never()).findHeldWithHolder();
   }
 
   @Test
@@ -1551,7 +1547,7 @@ class MatchViewTest extends AbstractViewTest {
 
     when(securityUtils.isBooker()).thenReturn(true);
     lenient().when(securityUtils.isAdmin()).thenReturn(false);
-    when(titleOpportunityService.findHeld()).thenReturn(List.of());
+    when(titleOpportunityService.findHeldWithHolder()).thenReturn(List.of());
 
     BeforeEnterEvent event = mock(BeforeEnterEvent.class);
     when(event.getRouteParameters()).thenReturn(new RouteParameters("matchId", "34"));
@@ -1562,7 +1558,7 @@ class MatchViewTest extends AbstractViewTest {
     boolean booked =
         ReflectionTestUtils.invokeMethod(matchView, "maybeOfferBriefcaseRunIn", (Object[]) null);
     assertThat(booked).isFalse();
-    verify(titleOpportunityService).findHeld();
+    verify(titleOpportunityService).findHeldWithHolder();
   }
 
   @Test
@@ -1593,7 +1589,7 @@ class MatchViewTest extends AbstractViewTest {
 
     when(securityUtils.isBooker()).thenReturn(true);
     lenient().when(securityUtils.isAdmin()).thenReturn(false);
-    when(titleOpportunityService.findHeld()).thenReturn(List.of(opportunity));
+    when(titleOpportunityService.findHeldWithHolder()).thenReturn(List.of(opportunity));
 
     BeforeEnterEvent event = mock(BeforeEnterEvent.class);
     when(event.getRouteParameters()).thenReturn(new RouteParameters("matchId", "35"));
@@ -1605,13 +1601,100 @@ class MatchViewTest extends AbstractViewTest {
         ReflectionTestUtils.invokeMethod(matchView, "maybeOfferBriefcaseRunIn", (Object[]) null);
     // The dialog is offered (async) — the interrupted match still adjudicates normally.
     assertThat(booked).isFalse();
-    verify(titleOpportunityService).findHeld();
+    verify(titleOpportunityService).findHeldWithHolder();
     // The run-in dialog is present on the UI.
     List<ConfirmDialog> dialogs = _find(ConfirmDialog.class);
     assertFalse(
         dialogs.isEmpty(),
         "The briefcase run-in confirm dialog must be offered when a title-match participant"
             + " hits half their starting HP and a HELD case exists");
+  }
+
+  @Test
+  void runInTrigger_offersDialog_whenNpcMatchHasHeldCase() {
+    injectTitleOpportunityService();
+    Segment segment = buildMinimalMatchSegment(36L, "One on One");
+    Title worldTitle = new Title();
+    worldTitle.setId(11L);
+    worldTitle.setName("ATW World");
+    segment.setIsTitleSegment(true);
+    segment.setTitles(new HashSet<>(List.of(worldTitle)));
+
+    // NPC-only match: no participant has recorded final health, so the half-HP trigger has no
+    // signal to read. The offer must still go out when a HELD case exists.
+    Wrestler holder = new Wrestler();
+    holder.setId(10L);
+    holder.setName("Case Holder");
+    holder.setActive(true);
+    holder.setStartingHealth(20);
+    SegmentParticipant p = new SegmentParticipant();
+    p.setSegment(segment);
+    p.setWrestler(holder);
+    segment.getParticipants().add(p);
+
+    TitleOpportunity opportunity = new TitleOpportunity();
+    opportunity.setId(7L);
+    opportunity.setName("Time Vault briefcase");
+    opportunity.setWrestler(holder);
+
+    when(securityUtils.isBooker()).thenReturn(true);
+    lenient().when(securityUtils.isAdmin()).thenReturn(false);
+    when(titleOpportunityService.findHeldWithHolder()).thenReturn(List.of(opportunity));
+
+    BeforeEnterEvent event = mock(BeforeEnterEvent.class);
+    when(event.getRouteParameters()).thenReturn(new RouteParameters("matchId", "36"));
+    when(segmentService.findByIdWithDetails(36L)).thenReturn(Optional.of(segment));
+    UI.getCurrent().add(matchView);
+    matchView.beforeEnter(event);
+
+    boolean booked =
+        ReflectionTestUtils.invokeMethod(matchView, "maybeOfferBriefcaseRunIn", (Object[]) null);
+    assertThat(booked).isFalse();
+    verify(titleOpportunityService).findHeldWithHolder();
+    List<ConfirmDialog> dialogs = _find(ConfirmDialog.class);
+    assertFalse(
+        dialogs.isEmpty(),
+        "The briefcase run-in dialog must be offered for an NPC-only title match when no"
+            + " health was recorded and a HELD case exists");
+  }
+
+  @Test
+  void runInTrigger_noDialog_whenNpcMatchHasNoHeldCase() {
+    injectTitleOpportunityService();
+    Segment segment = buildMinimalMatchSegment(37L, "One on One");
+    Title worldTitle = new Title();
+    worldTitle.setId(11L);
+    worldTitle.setName("ATW World");
+    segment.setIsTitleSegment(true);
+    segment.setTitles(new HashSet<>(List.of(worldTitle)));
+
+    Wrestler npc = new Wrestler();
+    npc.setId(10L);
+    npc.setName("NPC");
+    npc.setStartingHealth(20);
+    SegmentParticipant p = new SegmentParticipant();
+    p.setSegment(segment);
+    p.setWrestler(npc);
+    segment.getParticipants().add(p);
+
+    when(securityUtils.isBooker()).thenReturn(true);
+    lenient().when(securityUtils.isAdmin()).thenReturn(false);
+    when(titleOpportunityService.findHeldWithHolder()).thenReturn(List.of());
+
+    BeforeEnterEvent event = mock(BeforeEnterEvent.class);
+    when(event.getRouteParameters()).thenReturn(new RouteParameters("matchId", "37"));
+    when(segmentService.findByIdWithDetails(37L)).thenReturn(Optional.of(segment));
+    UI.getCurrent().add(matchView);
+    matchView.beforeEnter(event);
+
+    boolean booked =
+        ReflectionTestUtils.invokeMethod(matchView, "maybeOfferBriefcaseRunIn", (Object[]) null);
+    assertThat(booked).isFalse();
+    verify(titleOpportunityService).findHeldWithHolder();
+    List<ConfirmDialog> dialogs = _find(ConfirmDialog.class);
+    assertTrue(
+        dialogs.isEmpty(),
+        "No run-in dialog may appear when no HELD case exists, regardless of health data");
   }
 
   @Test

@@ -126,147 +126,133 @@ class DataInitializerTest {
 
   @Test
   void validateCardsJson() {
-    assertDoesNotThrow(
-        () -> {
-          PathMatchingResourcePatternResolver resolver = new PathMatchingResourcePatternResolver();
-          Resource[] resources = resolver.getResources("classpath*:cards/*.json");
-          for (Resource resource : resources) {
-            // Validate with the production mapper config (tolerates seed-file comments)
-            new JacksonConfig()
-                .objectMapper()
-                .readValue(resource.getInputStream(), new TypeReference<List<CardDTO>>() {});
-          }
-        });
+    assertDoesNotThrow(() -> {
+      PathMatchingResourcePatternResolver resolver = new PathMatchingResourcePatternResolver();
+      Resource[] resources = resolver.getResources("classpath*:cards/*.json");
+      for (Resource resource : resources) {
+        // Validate with the production mapper config (tolerates seed-file comments)
+        new JacksonConfig()
+            .objectMapper()
+            .readValue(resource.getInputStream(), new TypeReference<List<CardDTO>>() {});
+      }
+    });
   }
 
   @Test
   void validateDecksJson() {
-    assertDoesNotThrow(
-        () -> {
-          objectMapper.readValue(
-              new ClassPathResource("decks.json").getInputStream(),
-              new TypeReference<List<DeckDTO>>() {});
-        });
+    assertDoesNotThrow(() -> {
+      objectMapper.readValue(
+          new ClassPathResource("decks.json").getInputStream(),
+          new TypeReference<List<DeckDTO>>() {});
+    });
   }
 
   @Test
   void validateChampionshipsJson() {
-    assertDoesNotThrow(
-        () -> {
-          objectMapper.readValue(
-              new ClassPathResource("championships.json").getInputStream(),
-              new TypeReference<List<TitleDTO>>() {});
-        });
+    assertDoesNotThrow(() -> {
+      objectMapper.readValue(
+          new ClassPathResource("championships.json").getInputStream(),
+          new TypeReference<List<TitleDTO>>() {});
+    });
   }
 
   @Test
   void validateSetsJson() {
-    assertDoesNotThrow(
-        () -> {
-          objectMapper.readValue(
-              new ClassPathResource("sets.json").getInputStream(),
-              new TypeReference<List<CardSet>>() {});
-        });
+    assertDoesNotThrow(() -> {
+      objectMapper.readValue(
+          new ClassPathResource("sets.json").getInputStream(),
+          new TypeReference<List<CardSet>>() {});
+    });
   }
 
   @Test
   void validateShowTemplatesJson() {
-    assertDoesNotThrow(
-        () -> {
-          objectMapper.readValue(
-              new ClassPathResource("show_templates.json").getInputStream(),
-              new TypeReference<List<ShowTemplateDTO>>() {});
-        });
+    assertDoesNotThrow(() -> {
+      objectMapper.readValue(
+          new ClassPathResource("show_templates.json").getInputStream(),
+          new TypeReference<List<ShowTemplateDTO>>() {});
+    });
   }
 
   @Test
   void validateShowTypesJson() {
-    assertDoesNotThrow(
-        () -> {
-          objectMapper.readValue(
-              new ClassPathResource("show_types.json").getInputStream(),
-              new TypeReference<List<ShowType>>() {});
-        });
+    assertDoesNotThrow(() -> {
+      objectMapper.readValue(
+          new ClassPathResource("show_types.json").getInputStream(),
+          new TypeReference<List<ShowType>>() {});
+    });
   }
 
   @Test
   void validateSegmentRulesJson() {
-    assertDoesNotThrow(
-        () -> {
-          objectMapper.readValue(
-              new ClassPathResource("segment_rules.json").getInputStream(),
-              new TypeReference<List<SegmentRuleDTO>>() {});
-        });
+    assertDoesNotThrow(() -> {
+      objectMapper.readValue(
+          new ClassPathResource("segment_rules.json").getInputStream(),
+          new TypeReference<List<SegmentRuleDTO>>() {});
+    });
   }
 
   @Test
   void validateSegmentTypesJson() {
-    assertDoesNotThrow(
-        () -> {
-          objectMapper.readValue(
-              new ClassPathResource("segment_types.json").getInputStream(),
-              new TypeReference<List<SegmentTypeDTO>>() {});
-        });
+    assertDoesNotThrow(() -> {
+      objectMapper.readValue(
+          new ClassPathResource("segment_types.json").getInputStream(),
+          new TypeReference<List<SegmentTypeDTO>>() {});
+    });
   }
 
   @Test
   void validateNpcsJson() {
-    assertDoesNotThrow(
-        () -> {
-          objectMapper.readValue(
-              new ClassPathResource("npcs.json").getInputStream(),
-              new TypeReference<List<NpcDTO>>() {});
-        });
+    assertDoesNotThrow(() -> {
+      objectMapper.readValue(
+          new ClassPathResource("npcs.json").getInputStream(),
+          new TypeReference<List<NpcDTO>>() {});
+    });
   }
 
   @Test
   void validateFactionsJson() {
-    assertDoesNotThrow(
-        () -> {
-          objectMapper.readValue(
-              new ClassPathResource("factions.json").getInputStream(),
-              new TypeReference<List<FactionImportDTO>>() {});
-        });
+    assertDoesNotThrow(() -> {
+      objectMapper.readValue(
+          new ClassPathResource("factions.json").getInputStream(),
+          new TypeReference<List<FactionImportDTO>>() {});
+    });
   }
 
   @Test
   void validateTeamsJson() {
-    assertDoesNotThrow(
-        () -> {
-          objectMapper.readValue(
-              new ClassPathResource("teams.json").getInputStream(),
-              new TypeReference<List<TeamImportDTO>>() {});
-        });
+    assertDoesNotThrow(() -> {
+      objectMapper.readValue(
+          new ClassPathResource("teams.json").getInputStream(),
+          new TypeReference<List<TeamImportDTO>>() {});
+    });
   }
 
   @Test
   void validateCampaignAbilityCardsJson() {
-    assertDoesNotThrow(
-        () -> {
-          objectMapper.readValue(
-              new ClassPathResource("campaign_ability_cards.json").getInputStream(),
-              new TypeReference<List<CampaignAbilityCardDTO>>() {});
-        });
+    assertDoesNotThrow(() -> {
+      objectMapper.readValue(
+          new ClassPathResource("campaign_ability_cards.json").getInputStream(),
+          new TypeReference<List<CampaignAbilityCardDTO>>() {});
+    });
   }
 
   @Test
   void validateStatusCardsJson() {
-    assertDoesNotThrow(
-        () -> {
-          objectMapper.readValue(
-              new ClassPathResource("status_cards.json").getInputStream(),
-              new TypeReference<List<StatusCardDTO>>() {});
-        });
+    assertDoesNotThrow(() -> {
+      objectMapper.readValue(
+          new ClassPathResource("status_cards.json").getInputStream(),
+          new TypeReference<List<StatusCardDTO>>() {});
+    });
   }
 
   @Test
   void validateRelationshipsJson() {
-    assertDoesNotThrow(
-        () -> {
-          objectMapper.readValue(
-              new ClassPathResource("relationships.json").getInputStream(),
-              new TypeReference<List<RelationshipImportDTO>>() {});
-        });
+    assertDoesNotThrow(() -> {
+      objectMapper.readValue(
+          new ClassPathResource("relationships.json").getInputStream(),
+          new TypeReference<List<RelationshipImportDTO>>() {});
+    });
   }
 
   @Test
@@ -320,14 +306,13 @@ class DataInitializerTest {
 
   @Test
   void validateWrestlersJson() {
-    assertDoesNotThrow(
-        () -> {
-          PathMatchingResourcePatternResolver resolver = new PathMatchingResourcePatternResolver();
-          Resource[] resources = resolver.getResources("classpath*:wrestlers*.json");
-          for (Resource resource : resources) {
-            objectMapper.readValue(
-                resource.getInputStream(), new TypeReference<List<WrestlerImportDTO>>() {});
-          }
-        });
+    assertDoesNotThrow(() -> {
+      PathMatchingResourcePatternResolver resolver = new PathMatchingResourcePatternResolver();
+      Resource[] resources = resolver.getResources("classpath*:wrestlers*.json");
+      for (Resource resource : resources) {
+        objectMapper.readValue(
+            resource.getInputStream(), new TypeReference<List<WrestlerImportDTO>>() {});
+      }
+    });
   }
 }

@@ -76,13 +76,12 @@ public class ChallengeCompletionService {
     AccountChallengeCompletion completion =
         repository
             .findByAccountAndChallengeId(managedAccount, challengeId)
-            .orElseGet(
-                () -> {
-                  AccountChallengeCompletion c = new AccountChallengeCompletion();
-                  c.setAccount(managedAccount);
-                  c.setChallengeId(challengeId);
-                  return c;
-                });
+            .orElseGet(() -> {
+              AccountChallengeCompletion c = new AccountChallengeCompletion();
+              c.setAccount(managedAccount);
+              c.setChallengeId(challengeId);
+              return c;
+            });
 
     boolean firstCompletion = completion.getCompletedAt() == null;
 
@@ -109,64 +108,62 @@ public class ChallengeCompletionService {
   private void checkAchievements(final Account account, final String challengeId) {
     challengeService
         .getChallenge(challengeId)
-        .ifPresent(
-            challenge -> {
-              Set<String> completedIds = completedChallengeIds(account);
-              long total =
-                  repository.findByAccount(account).stream()
-                      .filter(c -> ChallengeCompletionStatus.COMPLETED == c.getStatus())
-                      .count();
-              long hardCompletedCount =
-                  challengeService.getAllChallenges().stream()
-                      .filter(c -> Difficulty.HARD == c.getDifficulty())
-                      .filter(c -> completedIds.contains(c.getId()))
-                      .count();
+        .ifPresent(challenge -> {
+          Set<String> completedIds = completedChallengeIds(account);
+          long total =
+              repository.findByAccount(account).stream()
+                  .filter(c -> ChallengeCompletionStatus.COMPLETED == c.getStatus())
+                  .count();
+          long hardCompletedCount =
+              challengeService.getAllChallenges().stream()
+                  .filter(c -> Difficulty.HARD == c.getDifficulty())
+                  .filter(c -> completedIds.contains(c.getId()))
+                  .count();
 
-              // Per-challenge achievement
-              if (challenge.getAchievementKey() != null
-                  && !challenge.getAchievementKey().isBlank()) {
-                legacyService.unlockAchievement(account, challenge.getAchievementKey());
-              }
+          // Per-challenge achievement
+          if (challenge.getAchievementKey() != null && !challenge.getAchievementKey().isBlank()) {
+            legacyService.unlockAchievement(account, challenge.getAchievementKey());
+          }
 
-              // First HARD difficulty completion
-              if (Difficulty.HARD == challenge.getDifficulty() && hardCompletedCount == 1) {
-                legacyService.unlockAchievement(account, "CHALLENGE_FIRST_HARD");
-              }
+          // First HARD difficulty completion
+          if (Difficulty.HARD == challenge.getDifficulty() && hardCompletedCount == 1) {
+            legacyService.unlockAchievement(account, "CHALLENGE_FIRST_HARD");
+          }
 
-              // Season completion
-              String season = challenge.getSeason();
-              if (season != null && !season.isBlank()) {
-                boolean seasonDone =
-                    challengeService.getActiveChallenges().stream()
-                        .filter(c -> season.equals(c.getSeason()))
-                        .allMatch(c -> completedIds.contains(c.getId()));
-                if (seasonDone) {
-                  String seasonKey = seasonAchievementKey(season);
-                  legacyService.unlockAchievement(account, seasonKey);
-                }
-              }
+          // Season completion
+          String season = challenge.getSeason();
+          if (season != null && !season.isBlank()) {
+            boolean seasonDone =
+                challengeService.getActiveChallenges().stream()
+                    .filter(c -> season.equals(c.getSeason()))
+                    .allMatch(c -> completedIds.contains(c.getId()));
+            if (seasonDone) {
+              String seasonKey = seasonAchievementKey(season);
+              legacyService.unlockAchievement(account, seasonKey);
+            }
+          }
 
-              // Cumulative count milestones
-              if (total >= 10) {
-                legacyService.unlockAchievement(account, "CHALLENGE_10_COMPLETE");
-              }
-              if (total >= 5) {
-                legacyService.unlockAchievement(account, "CHALLENGE_5_COMPLETE");
-              }
+          // Cumulative count milestones
+          if (total >= 10) {
+            legacyService.unlockAchievement(account, "CHALLENGE_10_COMPLETE");
+          }
+          if (total >= 5) {
+            legacyService.unlockAchievement(account, "CHALLENGE_5_COMPLETE");
+          }
 
-              Map<String, Object> context = new HashMap<>();
-              context.put("account", account);
-              context.put("challenge", challenge);
-              context.put("challengeId", challengeId);
-              context.put("difficulty", challenge.getDifficulty());
-              context.put("season", season);
-              context.put("totalCompleted", total);
-              context.put("hardCompletedCount", hardCompletedCount);
-              context.put("completedChallengeIds", completedIds);
-              scriptedAchievementEvaluator
-                  .resolveNewlyUnlockedKeys(account, context)
-                  .forEach(key -> legacyService.unlockAchievement(account, key));
-            });
+          Map<String, Object> context = new HashMap<>();
+          context.put("account", account);
+          context.put("challenge", challenge);
+          context.put("challengeId", challengeId);
+          context.put("difficulty", challenge.getDifficulty());
+          context.put("season", season);
+          context.put("totalCompleted", total);
+          context.put("hardCompletedCount", hardCompletedCount);
+          context.put("completedChallengeIds", completedIds);
+          scriptedAchievementEvaluator
+              .resolveNewlyUnlockedKeys(account, context)
+              .forEach(key -> legacyService.unlockAchievement(account, key));
+        });
   }
 
   private Set<String> completedChallengeIds(final Account account) {

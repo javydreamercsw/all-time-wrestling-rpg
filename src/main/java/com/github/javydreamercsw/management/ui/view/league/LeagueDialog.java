@@ -238,72 +238,68 @@ public class LeagueDialog extends Dialog {
               if (binder.validate().isOk()) {
                 securityUtils
                     .getAuthenticatedUser()
-                    .ifPresent(
-                        user -> {
-                          League targetLeague;
-                          if (league == null) {
-                            targetLeague =
-                                leagueService.createLeague(
-                                    nameField.getValue(),
-                                    user.getAccount(),
-                                    maxPicksField.getValue().intValue(),
-                                    excludedWrestlers.getSelectedItems(),
-                                    commissionerPlays.getValue(),
-                                    budgetField.getValue(),
-                                    durationWeeksField.getValue(),
-                                    moraleField.getValue() != null ? moraleField.getValue() : 100);
-                          } else {
-                            targetLeague =
-                                leagueService.updateLeague(
-                                    league.getId(),
-                                    nameField.getValue(),
-                                    maxPicksField.getValue().intValue(),
-                                    excludedWrestlers.getSelectedItems(),
-                                    commissionerPlays.getValue(),
-                                    budgetField.getValue(),
-                                    durationWeeksField.getValue(),
-                                    moraleField.getValue() != null ? moraleField.getValue() : 100,
-                                    statusField.getValue());
-                          }
+                    .ifPresent(user -> {
+                      League targetLeague;
+                      if (league == null) {
+                        targetLeague =
+                            leagueService.createLeague(
+                                nameField.getValue(),
+                                user.getAccount(),
+                                maxPicksField.getValue().intValue(),
+                                excludedWrestlers.getSelectedItems(),
+                                commissionerPlays.getValue(),
+                                budgetField.getValue(),
+                                durationWeeksField.getValue(),
+                                moraleField.getValue() != null ? moraleField.getValue() : 100);
+                      } else {
+                        targetLeague =
+                            leagueService.updateLeague(
+                                league.getId(),
+                                nameField.getValue(),
+                                maxPicksField.getValue().intValue(),
+                                excludedWrestlers.getSelectedItems(),
+                                commissionerPlays.getValue(),
+                                budgetField.getValue(),
+                                durationWeeksField.getValue(),
+                                moraleField.getValue() != null ? moraleField.getValue() : 100,
+                                statusField.getValue());
+                      }
 
-                          // Sync players
-                          Set<Account> selectedPlayers = playerList.getSelectedItems();
-                          for (Account p : selectedPlayers) {
-                            if (!p.equals(targetLeague.getCommissioner())) {
-                              leagueService.addPlayer(targetLeague, p);
-                            }
-                          }
+                      // Sync players
+                      Set<Account> selectedPlayers = playerList.getSelectedItems();
+                      for (Account p : selectedPlayers) {
+                        if (!p.equals(targetLeague.getCommissioner())) {
+                          leagueService.addPlayer(targetLeague, p);
+                        }
+                      }
 
-                          // Sync viewers
-                          Set<Account> selectedViewers = viewerList.getSelectedItems();
-                          for (Account v : selectedViewers) {
-                            if (!v.equals(targetLeague.getCommissioner())
-                                && !selectedPlayers.contains(v)) {
-                              leagueService.addMember(
-                                  targetLeague, v, LeagueMembership.LeagueRole.VIEWER);
-                            }
-                          }
+                      // Sync viewers
+                      Set<Account> selectedViewers = viewerList.getSelectedItems();
+                      for (Account v : selectedViewers) {
+                        if (!v.equals(targetLeague.getCommissioner())
+                            && !selectedPlayers.contains(v)) {
+                          leagueService.addMember(
+                              targetLeague, v, LeagueMembership.LeagueRole.VIEWER);
+                        }
+                      }
 
-                          // Remove members not in either selected list
-                          if (league != null) {
-                            Set<Account> allSelected = new HashSet<>(selectedPlayers);
-                            allSelected.addAll(selectedViewers);
-                            leagueMembershipRepository.findByLeague(league).stream()
-                                .filter(
-                                    m ->
-                                        !m.getMember().equals(league.getCommissioner())
-                                            && !allSelected.contains(m.getMember()))
-                                .forEach(m -> leagueService.removeMember(league, m.getMember()));
-                          }
+                      // Remove members not in either selected list
+                      if (league != null) {
+                        Set<Account> allSelected = new HashSet<>(selectedPlayers);
+                        allSelected.addAll(selectedViewers);
+                        leagueMembershipRepository.findByLeague(league).stream()
+                            .filter(m ->
+                                !m.getMember().equals(league.getCommissioner())
+                                    && !allSelected.contains(m.getMember()))
+                            .forEach(m -> leagueService.removeMember(league, m.getMember()));
+                      }
 
-                          Notification.show(
-                                  "League saved successfully",
-                                  3000,
-                                  Notification.Position.BOTTOM_START)
-                              .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-                          onSave.run();
-                          close();
-                        });
+                      Notification.show(
+                              "League saved successfully", 3000, Notification.Position.BOTTOM_START)
+                          .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                      onSave.run();
+                      close();
+                    });
               }
             });
     saveButton.setId("league-save-btn");

@@ -190,36 +190,35 @@ public class LegacyService {
 
     achievementRepository
         .findByKey(key)
-        .ifPresent(
-            achievement -> {
-              if (!managedAccount.getAchievements().contains(achievement)) {
-                managedAccount.getAchievements().add(achievement);
-                managedAccount.setPrestige(managedAccount.getPrestige() + achievement.getXpValue());
+        .ifPresent(achievement -> {
+          if (!managedAccount.getAchievements().contains(achievement)) {
+            managedAccount.getAchievements().add(achievement);
+            managedAccount.setPrestige(managedAccount.getPrestige() + achievement.getXpValue());
 
-                // Recalculate score without re-triggering achievement checks
-                List<Wrestler> wrestlers = wrestlerRepository.findByAccount(managedAccount);
-                long totalFans =
-                    wrestlers.stream()
-                        .mapToLong(w -> w.getDefaultState().map(WrestlerState::getFans).orElse(0L))
-                        .sum();
-                long currentTitlesHeld =
-                    wrestlers.stream()
-                        .flatMap(w -> w.getReigns().stream())
-                        .filter(TitleReign::isCurrentReign)
-                        .count();
+            // Recalculate score without re-triggering achievement checks
+            List<Wrestler> wrestlers = wrestlerRepository.findByAccount(managedAccount);
+            long totalFans =
+                wrestlers.stream()
+                    .mapToLong(w -> w.getDefaultState().map(WrestlerState::getFans).orElse(0L))
+                    .sum();
+            long currentTitlesHeld =
+                wrestlers.stream()
+                    .flatMap(w -> w.getReigns().stream())
+                    .filter(TitleReign::isCurrentReign)
+                    .count();
 
-                managedAccount.setLegacyScore(
-                    calculateScore(managedAccount, totalFans, currentTitlesHeld));
-                accountRepository.save(managedAccount);
+            managedAccount.setLegacyScore(
+                calculateScore(managedAccount, totalFans, currentTitlesHeld));
+            accountRepository.save(managedAccount);
 
-                eventPublisher.publishEvent(
-                    new AchievementUnlockedEvent(this, managedAccount, achievement));
+            eventPublisher.publishEvent(
+                new AchievementUnlockedEvent(this, managedAccount, achievement));
 
-                log.debug(
-                    "Unlocked achievement '{}' for {}",
-                    achievement.getName(),
-                    managedAccount.getUsername());
-              }
-            });
+            log.debug(
+                "Unlocked achievement '{}' for {}",
+                achievement.getName(),
+                managedAccount.getUsername());
+          }
+        });
   }
 }

@@ -97,13 +97,12 @@ public class RivalryListView extends Main {
 
     statusFilter = new ComboBox<>("Status");
     statusFilter.setItems(RivalryStatusFilter.values());
-    statusFilter.setItemLabelGenerator(
-        filter ->
-            switch (filter) {
-              case ACTIVE -> "Active";
-              case ALL -> "All";
-              case ENDED -> "Ended";
-            });
+    statusFilter.setItemLabelGenerator(filter ->
+        switch (filter) {
+          case ACTIVE -> "Active";
+          case ALL -> "All";
+          case ENDED -> "Ended";
+        });
     statusFilter.setValue(RivalryStatusFilter.ACTIVE);
     statusFilter.setWidth("140px");
     statusFilter.addValueChangeListener(e -> rivalryGrid.getDataProvider().refreshAll());
@@ -150,13 +149,12 @@ public class RivalryListView extends Main {
     // Grouped view (ATW-8nc8): one row per wrestler pair — the active rivalry when the pair
     // has one, otherwise the latest ended cycle. The expander column (last) reveals the pair's
     // full feud-cycle history.
-    rivalryGrid.setItems(
-        query ->
-            rivalryService
-                .getRepresentativeRivalriesWithWrestlers(
-                    toSpringPageRequest(query), statusFilter.getValue().toIsActive())
-                .map(rivalryService.getRivalryMapper()::toRivalryDTO)
-                .stream());
+    rivalryGrid.setItems(query ->
+        rivalryService
+            .getRepresentativeRivalriesWithWrestlers(
+                toSpringPageRequest(query), statusFilter.getValue().toIsActive())
+            .map(rivalryService.getRivalryMapper()::toRivalryDTO)
+            .stream());
     // Expandable feud-cycle history per pair (ATW-8nc8); toggled by the chevron column below.
     rivalryGrid.setItemDetailsRenderer(new ComponentRenderer<>(this::buildPairHistoryDetails));
     rivalryGrid
@@ -190,71 +188,65 @@ public class RivalryListView extends Main {
         .setSortable(true)
         .setSortProperty("endedDate");
     rivalryGrid
-        .addComponentColumn(
-            rivalry -> {
-              Button addHeatButton = new Button("Add Heat");
-              addHeatButton.addClickListener(
-                  e -> {
-                    Dialog dialog = new Dialog();
-                    NumberField heatField = new NumberField("Heat to Add");
-                    Button saveButton =
-                        new Button(
-                            "Save",
-                            event -> {
-                              rivalryService.addHeat(
-                                  rivalry.getId(), heatField.getValue().intValue(), "UI Edit");
-                              dialog.close();
-                              rivalryGrid.getDataProvider().refreshAll();
-                            });
-                    saveButton.setVisible(securityUtils.canEdit());
-                    dialog.add(new VerticalLayout(heatField, saveButton));
-                    dialog.open();
-                  });
-              addHeatButton.setVisible(securityUtils.canEdit());
-              return addHeatButton;
-            })
+        .addComponentColumn(rivalry -> {
+          Button addHeatButton = new Button("Add Heat");
+          addHeatButton.addClickListener(e -> {
+            Dialog dialog = new Dialog();
+            NumberField heatField = new NumberField("Heat to Add");
+            Button saveButton =
+                new Button(
+                    "Save",
+                    event -> {
+                      rivalryService.addHeat(
+                          rivalry.getId(), heatField.getValue().intValue(), "UI Edit");
+                      dialog.close();
+                      rivalryGrid.getDataProvider().refreshAll();
+                    });
+            saveButton.setVisible(securityUtils.canEdit());
+            dialog.add(new VerticalLayout(heatField, saveButton));
+            dialog.open();
+          });
+          addHeatButton.setVisible(securityUtils.canEdit());
+          return addHeatButton;
+        })
         .setHeader("Actions");
 
     rivalryGrid
-        .addComponentColumn(
-            rivalry -> {
-              Button deleteButton = new Button("Delete");
-              deleteButton.addThemeVariants(ButtonVariant.LUMO_ERROR);
-              deleteButton.addClickListener(
-                  e -> {
-                    // Deletion is permanent — confirm before calling the service (ATW-gaxw): the
-                    // service clears segment references AND evicts the rivalries cache, which the
-                    // old direct-repository delete skipped (deleted rivalries kept appearing in
-                    // show-planning context for the cache TTL).
-                    ConfirmDialog confirm = new ConfirmDialog();
-                    confirm.setHeader("Delete rivalry?");
-                    confirm.setText(
-                        "Permanently delete the rivalry between "
-                            + rivalry.getWrestler1().getName()
-                            + " and "
-                            + rivalry.getWrestler2().getName()
-                            + "? Its heat history and segment links are removed.");
-                    confirm.setConfirmButton("Delete", ev -> deleteRivalry(rivalry.getId()));
-                    confirm.open();
-                  });
-              deleteButton.setVisible(securityUtils.canDelete());
-              return deleteButton;
-            })
+        .addComponentColumn(rivalry -> {
+          Button deleteButton = new Button("Delete");
+          deleteButton.addThemeVariants(ButtonVariant.LUMO_ERROR);
+          deleteButton.addClickListener(e -> {
+            // Deletion is permanent — confirm before calling the service (ATW-gaxw): the
+            // service clears segment references AND evicts the rivalries cache, which the
+            // old direct-repository delete skipped (deleted rivalries kept appearing in
+            // show-planning context for the cache TTL).
+            ConfirmDialog confirm = new ConfirmDialog();
+            confirm.setHeader("Delete rivalry?");
+            confirm.setText(
+                "Permanently delete the rivalry between "
+                    + rivalry.getWrestler1().getName()
+                    + " and "
+                    + rivalry.getWrestler2().getName()
+                    + "? Its heat history and segment links are removed.");
+            confirm.setConfirmButton("Delete", ev -> deleteRivalry(rivalry.getId()));
+            confirm.open();
+          });
+          deleteButton.setVisible(securityUtils.canDelete());
+          return deleteButton;
+        })
         .setHeader("Delete");
 
     // Expander column LAST (ATW-8nc8) so the E2E tests' fixed column indexes (Heat = index 2)
     // stay stable.
     rivalryGrid
-        .addComponentColumn(
-            rivalry -> {
-              Button expander = new Button("History");
-              expander.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
-              expander.addClickListener(
-                  e ->
-                      rivalryGrid.setDetailsVisible(
-                          rivalry, !Boolean.TRUE.equals(rivalryGrid.isDetailsVisible(rivalry))));
-              return expander;
-            })
+        .addComponentColumn(rivalry -> {
+          Button expander = new Button("History");
+          expander.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
+          expander.addClickListener(e ->
+              rivalryGrid.setDetailsVisible(
+                  rivalry, !Boolean.TRUE.equals(rivalryGrid.isDetailsVisible(rivalry))));
+          return expander;
+        })
         .setHeader("");
 
     rivalryGrid.addItemClickListener(

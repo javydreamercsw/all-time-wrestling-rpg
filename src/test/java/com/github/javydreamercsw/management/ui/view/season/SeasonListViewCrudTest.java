@@ -123,13 +123,12 @@ class SeasonListViewCrudTest extends AbstractViewTest {
   void createSeasonViaDialog() {
     // The view sets start/end/active on the returned season; a null would NPE.
     when(seasonService.createSeason(any(), any(), any()))
-        .thenAnswer(
-            inv -> {
-              Season created = new Season();
-              created.setId(2L);
-              created.setName(inv.getArgument(0));
-              return created;
-            });
+        .thenAnswer(inv -> {
+          Season created = new Season();
+          created.setId(2L);
+          created.setName(inv.getArgument(0));
+          return created;
+        });
     // No rows: dialog opens in create mode.
     view.openEditDialogForTest(null);
 

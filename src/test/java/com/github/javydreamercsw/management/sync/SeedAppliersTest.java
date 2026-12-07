@@ -252,25 +252,23 @@ class SeedAppliersTest extends AbstractJpaTest {
   private SegmentRule segmentRule(String name) {
     return segmentRuleRepository
         .findByName(name)
-        .orElseGet(
-            () -> {
-              SegmentRule rule = new SegmentRule();
-              rule.setName(name);
-              return segmentRuleRepository.save(rule);
-            });
+        .orElseGet(() -> {
+          SegmentRule rule = new SegmentRule();
+          rule.setName(name);
+          return segmentRuleRepository.save(rule);
+        });
   }
 
   private Title title(String name, WrestlerTier tier) {
     return titleRepository
         .findByName(name)
-        .orElseGet(
-            () -> {
-              Title t = new Title();
-              t.setName(name);
-              t.setTier(tier);
-              t.setChampionshipType(ChampionshipType.SINGLE);
-              return titleRepository.save(t);
-            });
+        .orElseGet(() -> {
+          Title t = new Title();
+          t.setName(name);
+          t.setTier(tier);
+          t.setChampionshipType(ChampionshipType.SINGLE);
+          return titleRepository.save(t);
+        });
   }
 
   private SeedUpdateDecision park(
@@ -750,23 +748,21 @@ class SeedAppliersTest extends AbstractJpaTest {
     SegmentType type =
         segmentTypeRepository
             .findByName("One on One")
-            .orElseGet(
-                () -> {
-                  SegmentType fresh = new SegmentType();
-                  fresh.setName("One on One");
-                  return segmentTypeRepository.save(fresh);
-                });
+            .orElseGet(() -> {
+              SegmentType fresh = new SegmentType();
+              fresh.setName("One on One");
+              return segmentTypeRepository.save(fresh);
+            });
     Segment segment = new Segment();
     ShowType showType =
         showTypeRepository
             .findByName("Weekly")
-            .orElseGet(
-                () -> {
-                  ShowType fresh = new ShowType();
-                  fresh.setName("Weekly");
-                  fresh.setDescription("Weekly show");
-                  return showTypeRepository.save(fresh);
-                });
+            .orElseGet(() -> {
+              ShowType fresh = new ShowType();
+              fresh.setName("Weekly");
+              fresh.setDescription("Weekly show");
+              return showTypeRepository.save(fresh);
+            });
     Show show = new Show();
     show.setName("Dependency Fixture Show");
     show.setDescription("fixture");
@@ -951,13 +947,12 @@ class SeedAppliersTest extends AbstractJpaTest {
     CardSet set =
         cardSetRepository
             .findByCode(setCode)
-            .orElseGet(
-                () -> {
-                  CardSet s = new CardSet();
-                  s.setCode(setCode);
-                  s.setName(setCode + " Set");
-                  return cardSetRepository.save(s);
-                });
+            .orElseGet(() -> {
+              CardSet s = new CardSet();
+              s.setCode(setCode);
+              s.setName(setCode + " Set");
+              return cardSetRepository.save(s);
+            });
     Card c = new Card();
     c.setSet(set);
     c.setNumber(number);
@@ -1114,13 +1109,12 @@ class SeedAppliersTest extends AbstractJpaTest {
     CardSet cs =
         cardSetRepository
             .findByCode(code)
-            .orElseGet(
-                () -> {
-                  CardSet s = new CardSet();
-                  s.setCode(code);
-                  s.setName(name);
-                  return cardSetRepository.save(s);
-                });
+            .orElseGet(() -> {
+              CardSet s = new CardSet();
+              s.setCode(code);
+              s.setName(name);
+              return cardSetRepository.save(s);
+            });
     return cs;
   }
 
@@ -1341,10 +1335,9 @@ class SeedAppliersTest extends AbstractJpaTest {
     Map<String, Integer> composition = new HashMap<>();
     reloaded
         .getCards()
-        .forEach(
-            dc ->
-                composition.put(
-                    dc.getSet().getCode() + "#" + dc.getCard().getNumber(), dc.getAmount()));
+        .forEach(dc ->
+            composition.put(
+                dc.getSet().getCode() + "#" + dc.getCard().getNumber(), dc.getAmount()));
     assertEquals(
         Map.of("TST1#58", 3, "TST1#59", 1),
         composition,
@@ -1405,14 +1398,13 @@ class SeedAppliersTest extends AbstractJpaTest {
   private Npc npc(String name) {
     return npcRepository
         .findByName(name)
-        .orElseGet(
-            () -> {
-              Npc n = new Npc();
-              n.setName(name);
-              n.setDescription("original description");
-              n.setNpcType("Manager");
-              return npcRepository.save(n);
-            });
+        .orElseGet(() -> {
+          Npc n = new Npc();
+          n.setName(name);
+          n.setDescription("original description");
+          n.setNpcType("Manager");
+          return npcRepository.save(n);
+        });
   }
 
   @Test
@@ -1590,16 +1582,15 @@ class SeedAppliersTest extends AbstractJpaTest {
   private Achievement achievement(String key, String name) {
     return achievementRepository
         .findByKey(key)
-        .orElseGet(
-            () -> {
-              Achievement a = new Achievement();
-              a.setKey(key);
-              a.setName(name);
-              a.setDescription("original description");
-              a.setXpValue(50);
-              a.setCategory(AchievementCategory.COLLECTION);
-              return achievementRepository.save(a);
-            });
+        .orElseGet(() -> {
+          Achievement a = new Achievement();
+          a.setKey(key);
+          a.setName(name);
+          a.setDescription("original description");
+          a.setXpValue(50);
+          a.setCategory(AchievementCategory.COLLECTION);
+          return achievementRepository.save(a);
+        });
   }
 
   @Test
@@ -1855,25 +1846,23 @@ class SeedAppliersTest extends AbstractJpaTest {
   private RingsideAction ringsideAction(String name, String typeName) {
     return ringsideActionRepository
         .findByName(name)
-        .orElseGet(
-            () -> {
-              RingsideActionType type =
-                  ringsideActionTypeRepository
-                      .findByName(typeName)
-                      .orElseGet(
-                          () -> {
-                            RingsideActionType t = new RingsideActionType();
-                            t.setName(typeName);
-                            return ringsideActionTypeRepository.save(t);
-                          });
-              RingsideAction a = new RingsideAction();
-              a.setName(name);
-              a.setType(type);
-              a.setDescription("original description");
-              a.setImpact(1);
-              a.setRisk(1);
-              return ringsideActionRepository.save(a);
-            });
+        .orElseGet(() -> {
+          RingsideActionType type =
+              ringsideActionTypeRepository
+                  .findByName(typeName)
+                  .orElseGet(() -> {
+                    RingsideActionType t = new RingsideActionType();
+                    t.setName(typeName);
+                    return ringsideActionTypeRepository.save(t);
+                  });
+          RingsideAction a = new RingsideAction();
+          a.setName(name);
+          a.setType(type);
+          a.setDescription("original description");
+          a.setImpact(1);
+          a.setRisk(1);
+          return ringsideActionRepository.save(a);
+        });
   }
 
   @Test
@@ -1924,13 +1913,12 @@ class SeedAppliersTest extends AbstractJpaTest {
   private SegmentType segmentTypeFixture(String name, String description) {
     return segmentTypeRepository
         .findByName(name)
-        .orElseGet(
-            () -> {
-              SegmentType st = new SegmentType();
-              st.setName(name);
-              st.setDescription(description);
-              return segmentTypeRepository.save(st);
-            });
+        .orElseGet(() -> {
+          SegmentType st = new SegmentType();
+          st.setName(name);
+          st.setDescription(description);
+          return segmentTypeRepository.save(st);
+        });
   }
 
   @Test
@@ -2161,14 +2149,13 @@ class SeedAppliersTest extends AbstractJpaTest {
   private ShowType showTypeFixture(String name) {
     return showTypeRepository
         .findByName(name)
-        .orElseGet(
-            () -> {
-              ShowType st = new ShowType();
-              st.setName(name);
-              st.setDescription("original");
-              st.setCategory(ShowCategory.OTHER);
-              return showTypeRepository.save(st);
-            });
+        .orElseGet(() -> {
+          ShowType st = new ShowType();
+          st.setName(name);
+          st.setDescription("original");
+          st.setCategory(ShowCategory.OTHER);
+          return showTypeRepository.save(st);
+        });
   }
 
   @Test
@@ -2527,15 +2514,14 @@ class SeedAppliersTest extends AbstractJpaTest {
   private StatusCard statusCardFixture(String key) {
     return statusCardRepository
         .findByKey(key)
-        .orElseGet(
-            () -> {
-              StatusCard card = new StatusCard();
-              card.setKey(key);
-              card.setLevel1Name("Level One");
-              card.setDescription("original");
-              card.setPositive(true);
-              return statusCardRepository.save(card);
-            });
+        .orElseGet(() -> {
+          StatusCard card = new StatusCard();
+          card.setKey(key);
+          card.setLevel1Name("Level One");
+          card.setDescription("original");
+          card.setPositive(true);
+          return statusCardRepository.save(card);
+        });
   }
 
   @Test
@@ -2595,14 +2581,13 @@ class SeedAppliersTest extends AbstractJpaTest {
   private Tournament tournamentFixture(String code) {
     return tournamentRepository
         .findByCodeWithRules(code)
-        .orElseGet(
-            () -> {
-              Tournament t = new Tournament();
-              t.setCode(code);
-              t.setName("Fixture " + code);
-              t.setFormatId("SINGLE_ELIMINATION");
-              return tournamentRepository.save(t);
-            });
+        .orElseGet(() -> {
+          Tournament t = new Tournament();
+          t.setCode(code);
+          t.setName("Fixture " + code);
+          t.setFormatId("SINGLE_ELIMINATION");
+          return tournamentRepository.save(t);
+        });
   }
 
   @Test
@@ -2687,14 +2672,13 @@ class SeedAppliersTest extends AbstractJpaTest {
   private CampaignAbilityCard abilityCard(String name, int level) {
     return campaignAbilityCardRepository
         .findByNameAndAlignmentTypeAndLevel(name, AlignmentType.HEEL, level)
-        .orElseGet(
-            () -> {
-              CampaignAbilityCard c = new CampaignAbilityCard();
-              c.setName(name);
-              c.setAlignmentType(AlignmentType.HEEL);
-              c.setLevel(level);
-              return campaignAbilityCardRepository.save(c);
-            });
+        .orElseGet(() -> {
+          CampaignAbilityCard c = new CampaignAbilityCard();
+          c.setName(name);
+          c.setAlignmentType(AlignmentType.HEEL);
+          c.setLevel(level);
+          return campaignAbilityCardRepository.save(c);
+        });
   }
 
   @Test
@@ -3237,76 +3221,70 @@ class SeedAppliersTest extends AbstractJpaTest {
   private Faction factionFixture(String name) {
     return factionRepository
         .findByName(name)
-        .orElseGet(
-            () -> {
-              Faction f = Faction.builder().name(name).build();
-              return factionRepository.save(f);
-            });
+        .orElseGet(() -> {
+          Faction f = Faction.builder().name(name).build();
+          return factionRepository.save(f);
+        });
   }
 
   private Location locationFixture(String name) {
     return locationRepositoryTest
         .findByName(name)
-        .orElseGet(
-            () -> {
-              Location l = Location.builder().name(name).build();
-              return locationRepositoryTest.save(l);
-            });
+        .orElseGet(() -> {
+          Location l = Location.builder().name(name).build();
+          return locationRepositoryTest.save(l);
+        });
   }
 
   private Arena arenaFixture(String name) {
     return arenaRepositoryTest
         .findByName(name)
-        .orElseGet(
-            () -> {
-              Arena a =
-                  Arena.builder()
-                      .name(name)
-                      .location(locationFixture(name + " Site"))
-                      .capacity(100)
-                      .alignmentBias(Arena.AlignmentBias.NEUTRAL)
-                      .build();
-              return arenaRepositoryTest.save(a);
-            });
+        .orElseGet(() -> {
+          Arena a =
+              Arena.builder()
+                  .name(name)
+                  .location(locationFixture(name + " Site"))
+                  .capacity(100)
+                  .alignmentBias(Arena.AlignmentBias.NEUTRAL)
+                  .build();
+          return arenaRepositoryTest.save(a);
+        });
   }
 
   private Team teamFixture(String name) {
     return teamRepoTest
         .findByName(name)
-        .orElseGet(
-            () -> {
-              Wrestler w1 =
-                  wrestlerRepository.save(Wrestler.builder().name(name + " Member One").build());
-              Wrestler w2 =
-                  wrestlerRepository.save(Wrestler.builder().name(name + " Member Two").build());
-              Team t = Team.builder().name(name).build();
-              t.setMembers(List.of(w1, w2));
-              return teamRepoTest.save(t);
-            });
+        .orElseGet(() -> {
+          Wrestler w1 =
+              wrestlerRepository.save(Wrestler.builder().name(name + " Member One").build());
+          Wrestler w2 =
+              wrestlerRepository.save(Wrestler.builder().name(name + " Member Two").build());
+          Team t = Team.builder().name(name).build();
+          t.setMembers(List.of(w1, w2));
+          return teamRepoTest.save(t);
+        });
   }
 
   private Commentator commentatorFixture(String npcName) {
     return commentatorRepositoryTest.findAll().stream()
         .filter(c -> c.getNpc() != null && npcName.equals(c.getNpc().getName()))
         .findFirst()
-        .orElseGet(
-            () -> {
-              Npc npc =
-                  npcRepositoryTest
-                      .findByName(npcName)
-                      .orElseGet(
-                          () -> {
-                            Npc n = new Npc();
-                            n.setName(npcName);
-                            n.setDescription("commentator description");
-                            n.setNpcType("Commentator");
-                            return npcRepositoryTest.save(n);
-                          });
-              Commentator c = new Commentator();
-              c.setNpc(npc);
-              c.setStyle("Play-by-play");
-              return commentatorRepositoryTest.save(c);
-            });
+        .orElseGet(() -> {
+          Npc npc =
+              npcRepositoryTest
+                  .findByName(npcName)
+                  .orElseGet(() -> {
+                    Npc n = new Npc();
+                    n.setName(npcName);
+                    n.setDescription("commentator description");
+                    n.setNpcType("Commentator");
+                    return npcRepositoryTest.save(n);
+                  });
+          Commentator c = new Commentator();
+          c.setNpc(npc);
+          c.setStyle("Play-by-play");
+          return commentatorRepositoryTest.save(c);
+        });
   }
 
   @Test
@@ -4129,29 +4107,27 @@ class SeedAppliersTest extends AbstractJpaTest {
     return commentaryTeamRepositoryTest.findAll().stream()
         .filter(t -> name.equals(t.getName()))
         .findFirst()
-        .orElseGet(
-            () -> {
-              CommentaryTeam t = new CommentaryTeam();
-              t.setName(name);
-              for (String npcName : memberNpcNames) {
-                Npc npc =
-                    npcRepositoryTest
-                        .findByName(npcName)
-                        .orElseGet(
-                            () -> {
-                              Npc n = new Npc();
-                              n.setName(npcName);
-                              n.setDescription("commentator description");
-                              n.setNpcType("Commentator");
-                              return npcRepositoryTest.save(n);
-                            });
-                Commentator c = new Commentator();
-                c.setNpc(npc);
-                c.setStyle("Play-by-play");
-                t.getCommentators().add(commentatorRepositoryTest.save(c));
-              }
-              return commentaryTeamRepositoryTest.save(t);
-            });
+        .orElseGet(() -> {
+          CommentaryTeam t = new CommentaryTeam();
+          t.setName(name);
+          for (String npcName : memberNpcNames) {
+            Npc npc =
+                npcRepositoryTest
+                    .findByName(npcName)
+                    .orElseGet(() -> {
+                      Npc n = new Npc();
+                      n.setName(npcName);
+                      n.setDescription("commentator description");
+                      n.setNpcType("Commentator");
+                      return npcRepositoryTest.save(n);
+                    });
+            Commentator c = new Commentator();
+            c.setNpc(npc);
+            c.setStyle("Play-by-play");
+            t.getCommentators().add(commentatorRepositoryTest.save(c));
+          }
+          return commentaryTeamRepositoryTest.save(t);
+        });
   }
 
   @Test
@@ -4305,14 +4281,9 @@ class SeedAppliersTest extends AbstractJpaTest {
     return campaignUpgradeRepositoryTest.findAll().stream()
         .filter(u -> name.equals(u.getName()))
         .findFirst()
-        .orElseGet(
-            () ->
-                campaignUpgradeRepositoryTest.save(
-                    CampaignUpgrade.builder()
-                        .name(name)
-                        .description(description)
-                        .type(type)
-                        .build()));
+        .orElseGet(() ->
+            campaignUpgradeRepositoryTest.save(
+                CampaignUpgrade.builder().name(name).description(description).type(type).build()));
   }
 
   @Test
@@ -4458,27 +4429,25 @@ class SeedAppliersTest extends AbstractJpaTest {
   private OutcomeMatrix matrixFixture(String name) {
     return outcomeMatrixRepositoryTest
         .findByNameIgnoreCase(name)
-        .orElseGet(
-            () -> {
-              OutcomeMatrix m = new OutcomeMatrix();
-              m.setName(name);
-              m.setDescription("original");
-              m.setCategory(OutcomeMatrixCategory.MATCH_FLOW);
-              return outcomeMatrixRepositoryTest.save(m);
-            });
+        .orElseGet(() -> {
+          OutcomeMatrix m = new OutcomeMatrix();
+          m.setName(name);
+          m.setDescription("original");
+          m.setCategory(OutcomeMatrixCategory.MATCH_FLOW);
+          return outcomeMatrixRepositoryTest.save(m);
+        });
   }
 
   private OutcomeMatrixEntry matrixEntryFixture(OutcomeMatrix matrix, int roll, String text) {
     return outcomeMatrixEntryRepositoryTest
         .findByMatrixAndDiceRoll(matrix, roll)
-        .orElseGet(
-            () -> {
-              OutcomeMatrixEntry e = new OutcomeMatrixEntry();
-              e.setMatrix(matrix);
-              e.setDiceRoll(roll);
-              e.setTemplateText(text);
-              return outcomeMatrixEntryRepositoryTest.save(e);
-            });
+        .orElseGet(() -> {
+          OutcomeMatrixEntry e = new OutcomeMatrixEntry();
+          e.setMatrix(matrix);
+          e.setDiceRoll(roll);
+          e.setTemplateText(text);
+          return outcomeMatrixEntryRepositoryTest.save(e);
+        });
   }
 
   @Test
@@ -4946,25 +4915,23 @@ class SeedAppliersTest extends AbstractJpaTest {
   private WrestlerRelationship relationshipFixture(
       Wrestler w1, Wrestler w2, RelationshipType type, int level, String notes) {
     return wrestlerRelationshipRepositoryTest.findAllWithWrestlers().stream()
-        .filter(
-            r ->
-                r.getType() == type
-                    && ((r.getWrestler1().equals(w1) && r.getWrestler2().equals(w2))
-                        || (r.getWrestler1().equals(w2) && r.getWrestler2().equals(w1))))
+        .filter(r ->
+            r.getType() == type
+                && ((r.getWrestler1().equals(w1) && r.getWrestler2().equals(w2))
+                    || (r.getWrestler1().equals(w2) && r.getWrestler2().equals(w1))))
         .findFirst()
-        .orElseGet(
-            () -> {
-              WrestlerRelationship r =
-                  WrestlerRelationship.builder()
-                      .wrestler1(w1)
-                      .wrestler2(w2)
-                      .type(type)
-                      .level(level)
-                      .isStoryline(false)
-                      .build();
-              r.setNotes(notes);
-              return wrestlerRelationshipRepositoryTest.save(r);
-            });
+        .orElseGet(() -> {
+          WrestlerRelationship r =
+              WrestlerRelationship.builder()
+                  .wrestler1(w1)
+                  .wrestler2(w2)
+                  .type(type)
+                  .level(level)
+                  .isStoryline(false)
+                  .build();
+          r.setNotes(notes);
+          return wrestlerRelationshipRepositoryTest.save(r);
+        });
   }
 
   @Test

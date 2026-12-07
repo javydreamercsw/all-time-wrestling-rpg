@@ -99,12 +99,11 @@ class RivalryServiceTest {
     when(rivalryRepository.findActiveRivalryBetween(wrestler1, wrestler2))
         .thenReturn(Optional.empty());
     when(rivalryRepository.saveAndFlush(any(Rivalry.class)))
-        .thenAnswer(
-            invocation -> {
-              Rivalry rivalry = invocation.getArgument(0);
-              rivalry.setId(1L);
-              return rivalry;
-            });
+        .thenAnswer(invocation -> {
+          Rivalry rivalry = invocation.getArgument(0);
+          rivalry.setId(1L);
+          return rivalry;
+        });
 
     // When
     Optional<Rivalry> result = rivalryService.createRivalry(1L, 2L, "Test storyline");
@@ -219,12 +218,11 @@ class RivalryServiceTest {
     when(wrestlerRepository.findById(2L)).thenReturn(Optional.of(wrestlerA));
     when(rivalryRepository.findActiveRivalryBetween(any(), any())).thenReturn(Optional.empty());
     when(rivalryRepository.saveAndFlush(any(Rivalry.class)))
-        .thenAnswer(
-            invocation -> {
-              Rivalry rivalry = invocation.getArgument(0);
-              rivalry.setId(9L);
-              return rivalry;
-            });
+        .thenAnswer(invocation -> {
+          Rivalry rivalry = invocation.getArgument(0);
+          rivalry.setId(9L);
+          return rivalry;
+        });
 
     // When
     Optional<Rivalry> result = rivalryService.createRivalry(5L, 2L, "Reversed request");
@@ -246,12 +244,11 @@ class RivalryServiceTest {
     when(wrestlerRepository.findById(5L)).thenReturn(Optional.of(wrestlerB));
     when(rivalryRepository.findActiveRivalryBetween(any(), any())).thenReturn(Optional.empty());
     when(rivalryRepository.saveAndFlush(any(Rivalry.class)))
-        .thenAnswer(
-            invocation -> {
-              Rivalry rivalry = invocation.getArgument(0);
-              rivalry.setId(9L);
-              return rivalry;
-            });
+        .thenAnswer(invocation -> {
+          Rivalry rivalry = invocation.getArgument(0);
+          rivalry.setId(9L);
+          return rivalry;
+        });
 
     // When
     Optional<Rivalry> result = rivalryService.createRivalry(2L, 5L, "Ordered request");
@@ -629,18 +626,17 @@ class RivalryServiceTest {
     // Then
     verify(eventPublisher)
         .publishEvent(
-            argThat(
-                event ->
-                    event instanceof HeatChangeEvent
-                        && ((HeatChangeEvent) event).getSource() == rivalryService
-                        && ((HeatChangeEvent) event).getRivalryId() == rivalry.getId()
-                        && ((HeatChangeEvent) event).getOldHeat() == 5
-                        && "Backstage confrontation".equals(((HeatChangeEvent) event).getReason())
-                        && ((HeatChangeEvent) event)
-                            .getWrestlers()
-                            .containsAll(List.of(wrestler1, wrestler2))
-                        && List.of(wrestler1, wrestler2)
-                            .containsAll(((HeatChangeEvent) event).getWrestlers())));
+            argThat(event ->
+                event instanceof HeatChangeEvent
+                    && ((HeatChangeEvent) event).getSource() == rivalryService
+                    && ((HeatChangeEvent) event).getRivalryId() == rivalry.getId()
+                    && ((HeatChangeEvent) event).getOldHeat() == 5
+                    && "Backstage confrontation".equals(((HeatChangeEvent) event).getReason())
+                    && ((HeatChangeEvent) event)
+                        .getWrestlers()
+                        .containsAll(List.of(wrestler1, wrestler2))
+                    && List.of(wrestler1, wrestler2)
+                        .containsAll(((HeatChangeEvent) event).getWrestlers())));
   }
 
   private Wrestler createWrestler(@NonNull final String name, @NonNull final Long id) {

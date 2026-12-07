@@ -104,46 +104,42 @@ public class GameSettingsView extends VerticalLayout {
     defaultThemeSelection.setId("default-theme-selection");
     defaultThemeSelection.setItems(themeService.getAvailableThemes());
     defaultThemeSelection.setValue(themeService.getGlobalDefaultTheme().orElse("light"));
-    defaultThemeSelection.addValueChangeListener(
-        event -> {
-          themeService.updateGlobalDefaultTheme(event.getValue());
-          Notification.show("Default theme updated to: " + event.getValue())
-              .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-        });
+    defaultThemeSelection.addValueChangeListener(event -> {
+      themeService.updateGlobalDefaultTheme(event.getValue());
+      Notification.show("Default theme updated to: " + event.getValue())
+          .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+    });
 
     // ── General gameplay ─────────────────────────────────────────────────────
     gameDatePicker = new DatePicker("Current Game Date");
     gameDatePicker.setHelperText(
         universeInheritanceLabel(GameSettingService.CURRENT_GAME_DATE_KEY, universeId));
     gameDatePicker.setValue(gameSettingService.getCurrentGameDate());
-    gameDatePicker.addValueChangeListener(
-        event -> {
-          gameSettingService.saveCurrentGameDate(event.getValue());
-          Notification.show("Game date updated to: " + event.getValue())
-              .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-        });
+    gameDatePicker.addValueChangeListener(event -> {
+      gameSettingService.saveCurrentGameDate(event.getValue());
+      Notification.show("Game date updated to: " + event.getValue())
+          .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+    });
 
     Checkbox wearAndTearEnabled = new Checkbox("Enable Persistent Wear & Tear");
     wearAndTearEnabled.setHelperText(
         universeInheritanceLabel(GameSettingService.WEAR_AND_TEAR_ENABLED_KEY, universeId));
     wearAndTearEnabled.setValue(gameSettingService.isWearAndTearEnabled());
-    wearAndTearEnabled.addValueChangeListener(
-        event -> {
-          gameSettingService.setWearAndTearEnabled(event.getValue());
-          Notification.show("Persistent Wear & Tear " + (event.getValue() ? "enabled" : "disabled"))
-              .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-        });
+    wearAndTearEnabled.addValueChangeListener(event -> {
+      gameSettingService.setWearAndTearEnabled(event.getValue());
+      Notification.show("Persistent Wear & Tear " + (event.getValue() ? "enabled" : "disabled"))
+          .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+    });
 
     Checkbox statusCardsEnabled = new Checkbox("Enable Status Cards Mechanic");
     statusCardsEnabled.setHelperText(
         universeInheritanceLabel(GameSettingService.STATUS_CARDS_ENABLED_KEY, universeId));
     statusCardsEnabled.setValue(gameSettingService.isStatusCardsEnabled());
-    statusCardsEnabled.addValueChangeListener(
-        event -> {
-          gameSettingService.setStatusCardsEnabled(event.getValue());
-          Notification.show("Status Cards Mechanic " + (event.getValue() ? "enabled" : "disabled"))
-              .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-        });
+    statusCardsEnabled.addValueChangeListener(event -> {
+      gameSettingService.setStatusCardsEnabled(event.getValue());
+      Notification.show("Status Cards Mechanic " + (event.getValue() ? "enabled" : "disabled"))
+          .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+    });
 
     // ── Match booking ────────────────────────────────────────────────────────
     Checkbox intergenderMatches = new Checkbox("Allow intergender matches");
@@ -153,24 +149,22 @@ public class GameSettingsView extends VerticalLayout {
             + " — when disabled, AI show planning avoids mixed-gender matches and opponent"
             + " selection filters by gender (promos are unaffected).");
     intergenderMatches.setValue(gameSettingService.isIntergenderMatchesEnabled());
-    intergenderMatches.addValueChangeListener(
-        event -> {
-          gameSettingService.setIntergenderMatchesEnabled(event.getValue());
-          Notification.show("Intergender matches " + (event.getValue() ? "enabled" : "disabled"))
-              .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-        });
+    intergenderMatches.addValueChangeListener(event -> {
+      gameSettingService.setIntergenderMatchesEnabled(event.getValue());
+      Notification.show("Intergender matches " + (event.getValue() ? "enabled" : "disabled"))
+          .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+    });
 
     // ── News & media ─────────────────────────────────────────────────────────
     Checkbox aiNewsEnabled = new Checkbox("Enable AI-Powered News Feed");
     aiNewsEnabled.setHelperText(
         universeInheritanceLabel(GameSettingService.AI_NEWS_ENABLED_KEY, universeId));
     aiNewsEnabled.setValue(gameSettingService.isAiNewsEnabled());
-    aiNewsEnabled.addValueChangeListener(
-        event -> {
-          gameSettingService.setAiNewsEnabled(event.getValue());
-          Notification.show("AI News Feed " + (event.getValue() ? "enabled" : "disabled"))
-              .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-        });
+    aiNewsEnabled.addValueChangeListener(event -> {
+      gameSettingService.setAiNewsEnabled(event.getValue());
+      Notification.show("AI News Feed " + (event.getValue() ? "enabled" : "disabled"))
+          .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+    });
 
     IntegerField rumorChance = new IntegerField("Daily Rumor Chance (%)");
     rumorChance.setHelperText(
@@ -179,24 +173,22 @@ public class GameSettingsView extends VerticalLayout {
     rumorChance.setMax(100);
     rumorChance.setValue(gameSettingService.getNewsRumorChance());
     rumorChance.setStepButtonsVisible(true);
-    rumorChance.addValueChangeListener(
-        event -> {
-          gameSettingService.setNewsRumorChance(event.getValue());
-          Notification.show("Rumor chance updated to: " + event.getValue() + "%")
-              .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-        });
+    rumorChance.addValueChangeListener(event -> {
+      gameSettingService.setNewsRumorChance(event.getValue());
+      Notification.show("Rumor chance updated to: " + event.getValue() + "%")
+          .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+    });
 
     ComboBox<String> newsStrategy = new ComboBox<>("News Generation Strategy");
     newsStrategy.setHelperText(
         universeInheritanceLabel(GameSettingService.NEWS_STRATEGY_KEY, universeId));
     newsStrategy.setItems(List.of("SEGMENT", "SHOW"));
     newsStrategy.setValue(gameSettingService.getNewsStrategy());
-    newsStrategy.addValueChangeListener(
-        event -> {
-          gameSettingService.setNewsStrategy(event.getValue());
-          Notification.show("News strategy updated to: " + event.getValue())
-              .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-        });
+    newsStrategy.addValueChangeListener(event -> {
+      gameSettingService.setNewsStrategy(event.getValue());
+      Notification.show("News strategy updated to: " + event.getValue())
+          .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+    });
 
     // ── Rivalry Configuration ────────────────────────────────────────────────
     IntegerField pleThreshold = new IntegerField("PLE Resolution Threshold (2d20 must exceed)");
@@ -207,12 +199,11 @@ public class GameSettingsView extends VerticalLayout {
     pleThreshold.setMax(40);
     pleThreshold.setStepButtonsVisible(true);
     pleThreshold.setValue(gameSettingService.getRivalryResolutionThresholdPle());
-    pleThreshold.addValueChangeListener(
-        event -> {
-          gameSettingService.setRivalryResolutionThresholdPle(event.getValue());
-          Notification.show("PLE resolution threshold updated to: " + event.getValue())
-              .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-        });
+    pleThreshold.addValueChangeListener(event -> {
+      gameSettingService.setRivalryResolutionThresholdPle(event.getValue());
+      Notification.show("PLE resolution threshold updated to: " + event.getValue())
+          .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+    });
 
     IntegerField regularThreshold =
         new IntegerField("Regular Show Resolution Threshold (2d20 must exceed)");
@@ -223,12 +214,11 @@ public class GameSettingsView extends VerticalLayout {
     regularThreshold.setMax(40);
     regularThreshold.setStepButtonsVisible(true);
     regularThreshold.setValue(gameSettingService.getRivalryResolutionThresholdRegular());
-    regularThreshold.addValueChangeListener(
-        event -> {
-          gameSettingService.setRivalryResolutionThresholdRegular(event.getValue());
-          Notification.show("Regular show resolution threshold updated to: " + event.getValue())
-              .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-        });
+    regularThreshold.addValueChangeListener(event -> {
+      gameSettingService.setRivalryResolutionThresholdRegular(event.getValue());
+      Notification.show("Regular show resolution threshold updated to: " + event.getValue())
+          .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+    });
 
     Checkbox resolutionOnRegular =
         new Checkbox("Allow rivalry resolution on regular (non-PLE) shows");
@@ -236,13 +226,11 @@ public class GameSettingsView extends VerticalLayout {
         universeInheritanceLabel(
             GameSettingService.RIVALRY_RESOLUTION_ON_REGULAR_SHOWS_KEY, universeId));
     resolutionOnRegular.setValue(gameSettingService.isRivalryResolutionOnRegularShowsEnabled());
-    resolutionOnRegular.addValueChangeListener(
-        event -> {
-          gameSettingService.setRivalryResolutionOnRegularShowsEnabled(event.getValue());
-          Notification.show(
-                  "Regular show resolution " + (event.getValue() ? "enabled" : "disabled"))
-              .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-        });
+    resolutionOnRegular.addValueChangeListener(event -> {
+      gameSettingService.setRivalryResolutionOnRegularShowsEnabled(event.getValue());
+      Notification.show("Regular show resolution " + (event.getValue() ? "enabled" : "disabled"))
+          .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+    });
 
     IntegerField maxDuration = new IntegerField("Max Rivalry Duration (days, 0 = unlimited)");
     maxDuration.setHelperText(
@@ -250,26 +238,24 @@ public class GameSettingsView extends VerticalLayout {
     maxDuration.setMin(0);
     maxDuration.setStepButtonsVisible(true);
     maxDuration.setValue(gameSettingService.getRivalryMaxDurationDays());
-    maxDuration.addValueChangeListener(
-        event -> {
-          gameSettingService.setRivalryMaxDurationDays(event.getValue());
-          Notification.show(
-                  event.getValue() == 0
-                      ? "Max rivalry duration disabled"
-                      : "Max rivalry duration set to " + event.getValue() + " days")
-              .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-        });
+    maxDuration.addValueChangeListener(event -> {
+      gameSettingService.setRivalryMaxDurationDays(event.getValue());
+      Notification.show(
+              event.getValue() == 0
+                  ? "Max rivalry duration disabled"
+                  : "Max rivalry duration set to " + event.getValue() + " days")
+          .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+    });
 
     Checkbox heatDecayEnabled = new Checkbox("Enable automatic heat decay");
     heatDecayEnabled.setHelperText(
         universeInheritanceLabel(GameSettingService.RIVALRY_HEAT_DECAY_ENABLED_KEY, universeId));
     heatDecayEnabled.setValue(gameSettingService.isRivalryHeatDecayEnabled());
-    heatDecayEnabled.addValueChangeListener(
-        event -> {
-          gameSettingService.setRivalryHeatDecayEnabled(event.getValue());
-          Notification.show("Heat decay " + (event.getValue() ? "enabled" : "disabled"))
-              .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-        });
+    heatDecayEnabled.addValueChangeListener(event -> {
+      gameSettingService.setRivalryHeatDecayEnabled(event.getValue());
+      Notification.show("Heat decay " + (event.getValue() ? "enabled" : "disabled"))
+          .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+    });
 
     IntegerField decayAmount = new IntegerField("Heat decay per interval");
     decayAmount.setHelperText(
@@ -279,12 +265,11 @@ public class GameSettingsView extends VerticalLayout {
     decayAmount.setMax(10);
     decayAmount.setStepButtonsVisible(true);
     decayAmount.setValue(gameSettingService.getRivalryHeatDecayPerInterval());
-    decayAmount.addValueChangeListener(
-        event -> {
-          gameSettingService.setRivalryHeatDecayPerInterval(event.getValue());
-          Notification.show("Heat decay amount updated to: " + event.getValue())
-              .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-        });
+    decayAmount.addValueChangeListener(event -> {
+      gameSettingService.setRivalryHeatDecayPerInterval(event.getValue());
+      Notification.show("Heat decay amount updated to: " + event.getValue())
+          .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+    });
 
     IntegerField decayInterval = new IntegerField("Heat decay interval (days)");
     decayInterval.setHelperText(
@@ -294,12 +279,11 @@ public class GameSettingsView extends VerticalLayout {
     decayInterval.setMax(30);
     decayInterval.setStepButtonsVisible(true);
     decayInterval.setValue(gameSettingService.getRivalryHeatDecayIntervalDays());
-    decayInterval.addValueChangeListener(
-        event -> {
-          gameSettingService.setRivalryHeatDecayIntervalDays(event.getValue());
-          Notification.show("Heat decay interval updated to: " + event.getValue() + " days")
-              .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-        });
+    decayInterval.addValueChangeListener(event -> {
+      gameSettingService.setRivalryHeatDecayIntervalDays(event.getValue());
+      Notification.show("Heat decay interval updated to: " + event.getValue() + " days")
+          .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+    });
 
     // ── Contender Automation ─────────────────────────────────────────────────
     Checkbox contenderAutoSelect = new Checkbox("Auto-select #1 contender after title matches");
@@ -307,13 +291,11 @@ public class GameSettingsView extends VerticalLayout {
     contenderAutoSelect.setHelperText(
         universeInheritanceLabel(GameSettingService.CONTENDER_AUTO_SELECT_ENABLED_KEY, universeId));
     contenderAutoSelect.setValue(gameSettingService.isContenderAutoSelectEnabled());
-    contenderAutoSelect.addValueChangeListener(
-        event -> {
-          gameSettingService.setContenderAutoSelectEnabled(event.getValue());
-          Notification.show(
-                  "Contender auto-selection " + (event.getValue() ? "enabled" : "disabled"))
-              .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-        });
+    contenderAutoSelect.addValueChangeListener(event -> {
+      gameSettingService.setContenderAutoSelectEnabled(event.getValue());
+      Notification.show("Contender auto-selection " + (event.getValue() ? "enabled" : "disabled"))
+          .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+    });
 
     IntegerField tieThreshold = new IntegerField("Tie threshold (% fan gap)");
     tieThreshold.setId("contender-tie-threshold-percent");
@@ -324,12 +306,11 @@ public class GameSettingsView extends VerticalLayout {
     tieThreshold.setMax(100);
     tieThreshold.setStepButtonsVisible(true);
     tieThreshold.setValue(gameSettingService.getContenderTieThresholdPercent());
-    tieThreshold.addValueChangeListener(
-        event -> {
-          gameSettingService.setContenderTieThresholdPercent(event.getValue());
-          Notification.show("Contender tie threshold updated to: " + event.getValue() + "%")
-              .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-        });
+    tieThreshold.addValueChangeListener(event -> {
+      gameSettingService.setContenderTieThresholdPercent(event.getValue());
+      Notification.show("Contender tie threshold updated to: " + event.getValue() + "%")
+          .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+    });
 
     ComboBox<WellKnownSegmentType> tieMatchType = new ComboBox<>("Tie-breaker match type");
     tieMatchType.setId("contender-tie-match-type");
@@ -344,14 +325,13 @@ public class GameSettingsView extends VerticalLayout {
     tieMatchType.setValue(
         WellKnownSegmentType.fromCode(gameSettingService.getContenderTieMatchType())
             .orElse(WellKnownSegmentType.FREE_FOR_ALL));
-    tieMatchType.addValueChangeListener(
-        event -> {
-          if (event.getValue() != null) {
-            gameSettingService.setContenderTieMatchType(event.getValue().getCode());
-            Notification.show("Contender tie-breaker match type updated")
-                .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-          }
-        });
+    tieMatchType.addValueChangeListener(event -> {
+      if (event.getValue() != null) {
+        gameSettingService.setContenderTieMatchType(event.getValue().getCode());
+        Notification.show("Contender tie-breaker match type updated")
+            .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+      }
+    });
 
     IntegerField tieMinWrestlers = new IntegerField("Min wrestlers for multi-man tie-breaker");
     tieMinWrestlers.setId("contender-tie-min-wrestlers");
@@ -361,12 +341,11 @@ public class GameSettingsView extends VerticalLayout {
     tieMinWrestlers.setMax(30);
     tieMinWrestlers.setStepButtonsVisible(true);
     tieMinWrestlers.setValue(gameSettingService.getContenderTieMinWrestlers());
-    tieMinWrestlers.addValueChangeListener(
-        event -> {
-          gameSettingService.setContenderTieMinWrestlers(event.getValue());
-          Notification.show("Contender tie-breaker minimum updated to: " + event.getValue())
-              .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-        });
+    tieMinWrestlers.addValueChangeListener(event -> {
+      gameSettingService.setContenderTieMinWrestlers(event.getValue());
+      Notification.show("Contender tie-breaker minimum updated to: " + event.getValue())
+          .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+    });
 
     IntegerField contenderHeatBonus = new IntegerField("Contender match heat bonus");
     contenderHeatBonus.setId("contender-match-heat-bonus");
@@ -376,12 +355,11 @@ public class GameSettingsView extends VerticalLayout {
     contenderHeatBonus.setMax(100);
     contenderHeatBonus.setStepButtonsVisible(true);
     contenderHeatBonus.setValue(gameSettingService.getContenderMatchHeatBonus());
-    contenderHeatBonus.addValueChangeListener(
-        event -> {
-          gameSettingService.setContenderMatchHeatBonus(event.getValue());
-          Notification.show("Contender match heat bonus updated to: " + event.getValue())
-              .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-        });
+    contenderHeatBonus.addValueChangeListener(event -> {
+      gameSettingService.setContenderMatchHeatBonus(event.getValue());
+      Notification.show("Contender match heat bonus updated to: " + event.getValue())
+          .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+    });
 
     NumberField contenderFanMultiplier = new NumberField("Contender match fan multiplier");
     contenderFanMultiplier.setId("contender-match-fan-multiplier");
@@ -393,46 +371,42 @@ public class GameSettingsView extends VerticalLayout {
     contenderFanMultiplier.setStep(0.1);
     contenderFanMultiplier.setStepButtonsVisible(true);
     contenderFanMultiplier.setValue(gameSettingService.getContenderMatchFanMultiplier());
-    contenderFanMultiplier.addValueChangeListener(
-        event -> {
-          gameSettingService.setContenderMatchFanMultiplier(event.getValue());
-          Notification.show("Contender match fan multiplier updated to: " + event.getValue())
-              .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-        });
+    contenderFanMultiplier.addValueChangeListener(event -> {
+      gameSettingService.setContenderMatchFanMultiplier(event.getValue());
+      Notification.show("Contender match fan multiplier updated to: " + event.getValue())
+          .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+    });
 
     // ── Tutorial Configuration ────────────────────────────────────────────────
     Checkbox campaignTutorial = new Checkbox("Enable Campaign Tutorial");
     campaignTutorial.setHelperText(
         universeInheritanceLabel(GameSettingService.TUTORIAL_ENABLED_CAMPAIGN_KEY, universeId));
     campaignTutorial.setValue(gameSettingService.isTutorialEnabled(Universe.UniverseType.CAMPAIGN));
-    campaignTutorial.addValueChangeListener(
-        event -> {
-          gameSettingService.setTutorialEnabled(Universe.UniverseType.CAMPAIGN, event.getValue());
-          Notification.show("Campaign tutorial " + (event.getValue() ? "enabled" : "disabled"))
-              .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-        });
+    campaignTutorial.addValueChangeListener(event -> {
+      gameSettingService.setTutorialEnabled(Universe.UniverseType.CAMPAIGN, event.getValue());
+      Notification.show("Campaign tutorial " + (event.getValue() ? "enabled" : "disabled"))
+          .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+    });
 
     Checkbox leagueTutorial = new Checkbox("Enable League Tutorial");
     leagueTutorial.setHelperText(
         universeInheritanceLabel(GameSettingService.TUTORIAL_ENABLED_LEAGUE_KEY, universeId));
     leagueTutorial.setValue(gameSettingService.isTutorialEnabled(Universe.UniverseType.LEAGUE));
-    leagueTutorial.addValueChangeListener(
-        event -> {
-          gameSettingService.setTutorialEnabled(Universe.UniverseType.LEAGUE, event.getValue());
-          Notification.show("League tutorial " + (event.getValue() ? "enabled" : "disabled"))
-              .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-        });
+    leagueTutorial.addValueChangeListener(event -> {
+      gameSettingService.setTutorialEnabled(Universe.UniverseType.LEAGUE, event.getValue());
+      Notification.show("League tutorial " + (event.getValue() ? "enabled" : "disabled"))
+          .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+    });
 
     Checkbox globalTutorial = new Checkbox("Enable Universe (Global) Tutorial");
     globalTutorial.setHelperText(
         universeInheritanceLabel(GameSettingService.TUTORIAL_ENABLED_GLOBAL_KEY, universeId));
     globalTutorial.setValue(gameSettingService.isTutorialEnabled(Universe.UniverseType.GLOBAL));
-    globalTutorial.addValueChangeListener(
-        event -> {
-          gameSettingService.setTutorialEnabled(Universe.UniverseType.GLOBAL, event.getValue());
-          Notification.show("Universe tutorial " + (event.getValue() ? "enabled" : "disabled"))
-              .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-        });
+    globalTutorial.addValueChangeListener(event -> {
+      gameSettingService.setTutorialEnabled(Universe.UniverseType.GLOBAL, event.getValue());
+      Notification.show("Universe tutorial " + (event.getValue() ? "enabled" : "disabled"))
+          .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+    });
 
     // ── Collapsible sections ─────────────────────────────────────────────────
     add(

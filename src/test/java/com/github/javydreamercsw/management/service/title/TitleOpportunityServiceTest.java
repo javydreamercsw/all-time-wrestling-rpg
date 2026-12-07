@@ -157,6 +157,20 @@ class TitleOpportunityServiceTest {
   // ── Grant ────────────────────────────────────────────────────────────────
 
   @Test
+  @DisplayName("findHeldWithHolder delegates to the holder-fetching repository query")
+  void findHeldWithHolder_delegatesToRepository() {
+    TitleOpportunity held = new TitleOpportunity();
+    held.setStatus(TitleOpportunityStatus.HELD);
+    when(opportunityRepository.findByStatusWithHolder(TitleOpportunityStatus.HELD))
+        .thenReturn(List.of(held));
+
+    List<TitleOpportunity> result = service.findHeldWithHolder();
+
+    assertEquals(List.of(held), result);
+    verify(opportunityRepository).findByStatusWithHolder(TitleOpportunityStatus.HELD);
+  }
+
+  @Test
   @DisplayName("Grant creates a HELD briefcase with expiry earnedAt + 365 days")
   void grantCreatesHeldOpportunity() {
     when(opportunityRepository.existsByEarnedFromTournamentId(1L)).thenReturn(false);
@@ -932,13 +946,12 @@ class TitleOpportunityServiceTest {
     when(segmentTypeRepository.findByCode(WellKnownSegmentType.FREE_FOR_ALL.getCode()))
         .thenReturn(Optional.of(ffaType));
     when(segmentResolutionService.resolveMultiTeamSegment(any(), any(), any(), any()))
-        .thenAnswer(
-            invocation -> {
-              Segment s = new Segment();
-              s.setShow(invocation.getArgument(2));
-              s.setSegmentType(invocation.getArgument(1));
-              return s;
-            });
+        .thenAnswer(invocation -> {
+          Segment s = new Segment();
+          s.setShow(invocation.getArgument(2));
+          s.setSegmentType(invocation.getArgument(1));
+          return s;
+        });
 
     service.bookRunIn(10L, 2L, 5L, interruptedTitleMatch(champion, challenger));
 
@@ -981,11 +994,10 @@ class TitleOpportunityServiceTest {
     when(segmentTypeRepository.findByCode(WellKnownSegmentType.FREE_FOR_ALL.getCode()))
         .thenReturn(Optional.of(ffaType));
     when(segmentResolutionService.resolveMultiTeamSegment(any(), any(), any(), any()))
-        .thenAnswer(
-            invocation -> {
-              Segment s = new Segment();
-              return s;
-            });
+        .thenAnswer(invocation -> {
+          Segment s = new Segment();
+          return s;
+        });
 
     Segment interrupted = interruptedTitleMatch(champion, challenger);
     // Champion recorded 10/20 (half — trigger fired), challenger 15/20.

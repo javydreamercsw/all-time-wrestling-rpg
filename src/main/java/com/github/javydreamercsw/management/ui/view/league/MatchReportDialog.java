@@ -86,13 +86,12 @@ public class MatchReportDialog extends Dialog {
               }
               securityUtils
                   .getAuthenticatedUser()
-                  .ifPresent(
-                      user -> {
-                        fulfillmentService.submitResult(
-                            fulfillment, winnerSelect.getValue(), user.getAccount());
-                        onSave.run();
-                        close();
-                      });
+                  .ifPresent(user -> {
+                    fulfillmentService.submitResult(
+                        fulfillment, winnerSelect.getValue(), user.getAccount());
+                    onSave.run();
+                    close();
+                  });
             });
     submitButton.setId("submit-match-result-btn");
     submitButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);

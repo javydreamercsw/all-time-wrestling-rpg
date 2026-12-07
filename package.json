@@ -3,17 +3,9 @@
   "license": "UNLICENSED",
   "type": "module",
   "dependencies": {
-    "@fullcalendar/core": "6.1.20",
-    "@fullcalendar/daygrid": "6.1.20",
-    "@fullcalendar/google-calendar": "6.1.20",
-    "@fullcalendar/icalendar": "6.1.20",
-    "@fullcalendar/interaction": "6.1.20",
-    "@fullcalendar/list": "6.1.20",
-    "@fullcalendar/moment": "6.1.20",
-    "@fullcalendar/moment-timezone": "6.1.20",
-    "@fullcalendar/multimonth": "6.1.20",
-    "@fullcalendar/rrule": "6.1.20",
-    "@fullcalendar/timegrid": "6.1.20",
+    "@fullcalendar/google-calendar": "7.1.5",
+    "@fullcalendar/icalendar": "7.1.5",
+    "@fullcalendar/rrule": "7.1.5",
     "@vaadin/a11y-base": "25.3.5",
     "@vaadin/accordion": "25.3.5",
     "@vaadin/app-layout": "25.3.5",
@@ -72,8 +64,8 @@
     "@vaadin/switch": "25.3.5",
     "@vaadin/tabs": "25.3.5",
     "@vaadin/tabsheet": "25.3.5",
-    "@vaadin/text-area": "25.3.5",
     "@vaadin/text-field": "25.3.5",
+    "@vaadin/text-area": "25.3.5",
     "@vaadin/time-picker": "25.3.5",
     "@vaadin/tooltip": "25.3.5",
     "@vaadin/upload": "25.3.5",
@@ -86,12 +78,12 @@
     "@webcomponents/shadycss": "1.11.2",
     "apexcharts": "3.54.1",
     "date-fns": "4.4.0",
-    "dompurify": "^3.4.17",
+    "dompurify": "^3.5.1",
+    "fullcalendar": "7.1.5",
     "ical.js": "2.0.1",
     "lit": "3.3.3",
-    "moment": "^2.31.0",
-    "moment-timezone": "0.6.0",
-    "onecolor": "4.1.0"
+    "onecolor": "4.1.0",
+    "temporal-polyfill": "1.0.8"
   },
   "devDependencies": {
     "@babel/core": "7.29.7",
@@ -116,17 +108,9 @@
     "vite-plugin-checker": "0.14.5"
   },
   "overrides": {
-    "@fullcalendar/core": "$@fullcalendar/core",
-    "@fullcalendar/daygrid": "$@fullcalendar/daygrid",
     "@fullcalendar/google-calendar": "$@fullcalendar/google-calendar",
     "@fullcalendar/icalendar": "$@fullcalendar/icalendar",
-    "@fullcalendar/interaction": "$@fullcalendar/interaction",
-    "@fullcalendar/list": "$@fullcalendar/list",
-    "@fullcalendar/moment": "$@fullcalendar/moment",
-    "@fullcalendar/moment-timezone": "$@fullcalendar/moment-timezone",
-    "@fullcalendar/multimonth": "$@fullcalendar/multimonth",
     "@fullcalendar/rrule": "$@fullcalendar/rrule",
-    "@fullcalendar/timegrid": "$@fullcalendar/timegrid",
     "@vaadin/a11y-base": "$@vaadin/a11y-base",
     "@vaadin/accordion": "$@vaadin/accordion",
     "@vaadin/app-layout": "$@vaadin/app-layout",
@@ -203,28 +187,20 @@
     "brace-expansion": "2.1.4",
     "date-fns": "$date-fns",
     "dompurify": "$dompurify",
+    "fullcalendar": "$fullcalendar",
     "ical.js": "$ical.js",
     "lit": "$lit",
-    "moment": "$moment",
-    "moment-timezone": "$moment-timezone",
     "onecolor": "$onecolor",
     "postcss": "8.5.25",
     "serialize-javascript": "7.0.5",
-    "shell-quote": "1.10.0"
+    "shell-quote": "1.10.0",
+    "temporal-polyfill": "$temporal-polyfill"
   },
   "vaadin": {
     "dependencies": {
-      "@fullcalendar/core": "6.1.20",
-      "@fullcalendar/daygrid": "6.1.20",
-      "@fullcalendar/google-calendar": "6.1.20",
-      "@fullcalendar/icalendar": "6.1.20",
-      "@fullcalendar/interaction": "6.1.20",
-      "@fullcalendar/list": "6.1.20",
-      "@fullcalendar/moment": "6.1.20",
-      "@fullcalendar/moment-timezone": "6.1.20",
-      "@fullcalendar/multimonth": "6.1.20",
-      "@fullcalendar/rrule": "6.1.20",
-      "@fullcalendar/timegrid": "6.1.20",
+      "@fullcalendar/google-calendar": "7.1.5",
+      "@fullcalendar/icalendar": "7.1.5",
+      "@fullcalendar/rrule": "7.1.5",
       "@vaadin/a11y-base": "25.3.5",
       "@vaadin/accordion": "25.3.5",
       "@vaadin/app-layout": "25.3.5",
@@ -283,8 +259,8 @@
       "@vaadin/switch": "25.3.5",
       "@vaadin/tabs": "25.3.5",
       "@vaadin/tabsheet": "25.3.5",
-      "@vaadin/text-area": "25.3.5",
       "@vaadin/text-field": "25.3.5",
+      "@vaadin/text-area": "25.3.5",
       "@vaadin/time-picker": "25.3.5",
       "@vaadin/tooltip": "25.3.5",
       "@vaadin/upload": "25.3.5",
@@ -297,11 +273,11 @@
       "@webcomponents/shadycss": "1.11.2",
       "apexcharts": "3.54.1",
       "date-fns": "4.4.0",
+      "fullcalendar": "7.1.5",
       "ical.js": "2.0.1",
       "lit": "3.3.3",
-      "moment": "2.30.1",
-      "moment-timezone": "0.6.0",
-      "onecolor": "4.1.0"
+      "onecolor": "4.1.0",
+      "temporal-polyfill": "1.0.8"
     },
     "devDependencies": {
       "@babel/core": "7.29.7",
@@ -325,6 +301,6 @@
       "vite": "8.3.4",
       "vite-plugin-checker": "0.14.5"
     },
-    "hash": "33a64408b1f9384b4d19b5c6ef6409bab2ba8bc04c7a8d2f251410ce71c66088"
+    "hash": "39a1063e149d25012a5499742c0da97736d8db37e7e6a5a88d97d0e62ba8254e"
   }
 }
