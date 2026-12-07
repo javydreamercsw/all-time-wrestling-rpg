@@ -27,6 +27,8 @@ import com.github.javydreamercsw.base.domain.account.AccountRepository;
 import com.github.javydreamercsw.base.domain.account.Role;
 import com.github.javydreamercsw.base.domain.account.RoleName;
 import com.github.javydreamercsw.base.domain.account.RoleRepository;
+import java.time.Instant;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -34,7 +36,15 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentMatchers;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest;
+import org.springframework.security.oauth2.client.registration.ClientRegistration;
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
+import org.springframework.security.oauth2.core.oidc.OidcIdToken;
+import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.security.oauth2.core.user.DefaultOAuth2User;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 
@@ -159,48 +169,38 @@ class OidcProvisioningUserServiceTest {
     Account existing = new Account("bound", "$2a$hash", "bound@example.com");
     existing.setId(7L);
     Role viewerRole = new Role(RoleName.VIEWER, "VIEWER");
-    existing.setRoles(new java.util.HashSet<>(java.util.Set.of(viewerRole)));
+    existing.setRoles(new HashSet<>(Set.of(viewerRole)));
     existing.setOauthProvider("google");
     existing.setOauthProviderId("sub-both");
     when(accountRepository.findByOauthProviderAndOauthProviderId("google", "sub-both"))
         .thenReturn(Optional.of(existing));
 
-    org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest request =
-        mock(org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest.class);
-    org.springframework.security.oauth2.client.registration.ClientRegistration registration =
-        mock(org.springframework.security.oauth2.client.registration.ClientRegistration.class);
+    OidcUserRequest request = mock(OidcUserRequest.class);
+    ClientRegistration registration = mock(ClientRegistration.class);
     when(request.getClientRegistration()).thenReturn(registration);
     when(registration.getRegistrationId()).thenReturn("google");
 
-    org.springframework.security.oauth2.core.oidc.OidcIdToken idToken =
-        new org.springframework.security.oauth2.core.oidc.OidcIdToken(
+    OidcIdToken idToken =
+        new OidcIdToken(
             "token-value",
-            java.time.Instant.now(),
-            java.time.Instant.now().plusSeconds(60),
+            Instant.now(),
+            Instant.now().plusSeconds(60),
             Map.of("sub", "sub-both", "email", "bound@example.com"));
-    org.springframework.security.oauth2.core.oidc.user.OidcUser idpUser =
-        new org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser(
-            java.util.Set.of(
-                new org.springframework.security.core.authority.SimpleGrantedAuthority(
-                    "OIDC_USER")),
-            idToken);
+    OidcUser idpUser =
+        new DefaultOidcUser(Set.of(new SimpleGrantedAuthority("OIDC_USER")), idToken);
     // Point the service at a stubbed super.loadUser via a subclass — the OidcUserService
     // fetches userinfo over HTTP; that path is Spring's, already covered by its own tests.
     OidcProvisioningUserService stubbedService =
         new OidcProvisioningUserService(accountRepository, roleRepository, passwordEncoder) {
           @Override
-          public org.springframework.security.oauth2.core.oidc.user.OidcUser loadUser(
-              org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest req)
-              throws org.springframework.security.oauth2.core.OAuth2AuthenticationException {
+          public OidcUser loadUser(OidcUserRequest req) throws OAuth2AuthenticationException {
             String regId = req.getClientRegistration().getRegistrationId();
-            com.github.javydreamercsw.base.domain.account.Account acct =
-                loadOrProvision(regId, idpUser);
+            Account acct = loadOrProvision(regId, idpUser);
             return new OidcAccountUserDetails(acct, idpUser);
           }
         };
 
-    org.springframework.security.oauth2.core.oidc.user.OidcUser principal =
-        stubbedService.loadUser(request);
+    OidcUser principal = stubbedService.loadUser(request);
 
     assertThat(principal).isInstanceOf(OidcAccountUserDetails.class);
     OidcAccountUserDetails details = (OidcAccountUserDetails) principal;
@@ -210,7 +210,7 @@ class OidcProvisioningUserServiceTest {
     assertThat(principal.getIdToken().getTokenValue()).isEqualTo("token-value");
     // Authorities merge: the account's ROLE_VIEWER plus the IdP-granted OIDC_USER.
     assertThat(principal.getAuthorities())
-        .extracting(org.springframework.security.core.GrantedAuthority::getAuthority)
+        .extracting(GrantedAuthority::getAuthority)
         .contains("ROLE_VIEWER", "OIDC_USER");
   }
 }
