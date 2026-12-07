@@ -19,6 +19,7 @@ package com.github.javydreamercsw.base.security;
 import com.github.javydreamercsw.base.domain.account.RoleName;
 import com.vaadin.flow.spring.security.VaadinAwareSecurityContextHolderStrategy;
 import com.vaadin.flow.spring.security.VaadinSecurityConfigurer;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -51,6 +52,8 @@ public class SecurityConfig {
   @Value("${security.remember-me.token-validity-seconds:604800}")
   private int rememberMeTokenValiditySeconds;
 
+  @Autowired private IdpLoginConfig idpLoginConfig;
+
   // Registered here (in a @Configuration class, not @AutoConfiguration) so that Spring Security
   // 7's PrePostMethodSecurityConfiguration can @Autowired it early — before Vaadin's
   // SpringSecurityAutoConfiguration runs — preventing a ThreadLocal mismatch on ForkJoinPool
@@ -76,7 +79,16 @@ public class SecurityConfig {
   public SecurityFilterChain vaadinSecurityFilterChain(
       final HttpSecurity http, final UserDetailsService userDetailsService) {
     // 1. Apply Vaadin security configurer first
-    http.with(VaadinSecurityConfigurer.vaadin(), customizer -> customizer.loginView("/login"));
+    http.with(
+        VaadinSecurityConfigurer.vaadin(),
+        customizer -> {
+          customizer.loginView("/login");
+          // External IdP login is wired ONLY when a provider registration exists
+          // (config-absence flag) — never a blank IdP route on unconfigured installs.
+          if (idpLoginConfig.isEnabled()) {
+            customizer.oauth2LoginPage("/oauth2-login", "/oauth2/authorization/%s");
+          }
+        });
 
     // 2. Public access to static resources and specific API endpoints
     http.authorizeHttpRequests(SecurityConfig::applyAuthorizationRules);
