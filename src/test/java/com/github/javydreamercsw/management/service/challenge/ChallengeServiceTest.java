@@ -327,11 +327,10 @@ class ChallengeServiceTest {
               .forEach(keys::add);
     }
     IntStream.rangeClosed(1, 22)
-        .forEach(
-            i ->
-                assertTrue(
-                    keys.contains("CHALLENGE_CUSTOM_S2_%02d".formatted(i)),
-                    "missing CHALLENGE_CUSTOM_S2_%02d".formatted(i)));
+        .forEach(i ->
+            assertTrue(
+                keys.contains("CHALLENGE_CUSTOM_S2_%02d".formatted(i)),
+                "missing CHALLENGE_CUSTOM_S2_%02d".formatted(i)));
     assertTrue(keys.contains("CHALLENGE_SEASON_2_COMPLETE"));
   }
 
@@ -465,12 +464,10 @@ class ChallengeServiceTest {
             Difficulty.HARD);
     List<Difficulty> actual =
         IntStream.rangeClosed(13, 17)
-            .mapToObj(
-                slot ->
-                    service
-                        .getChallenge(
-                            "custom_s2_%02d_gilgamesh_tablet_%d".formatted(slot, slot - 12))
-                        .orElseThrow())
+            .mapToObj(slot ->
+                service
+                    .getChallenge("custom_s2_%02d_gilgamesh_tablet_%d".formatted(slot, slot - 12))
+                    .orElseThrow())
             .map(ChallengeDTO::getDifficulty)
             .toList();
     assertEquals(expected, actual);
@@ -503,11 +500,10 @@ class ChallengeServiceTest {
             Difficulty.LEGENDARY);
     List<Difficulty> actual =
         IntStream.rangeClosed(18, 22)
-            .mapToObj(
-                slot ->
-                    service
-                        .getChallenge("custom_s2_%02d_oda_act_%d".formatted(slot, slot - 17))
-                        .orElseThrow())
+            .mapToObj(slot ->
+                service
+                    .getChallenge("custom_s2_%02d_oda_act_%d".formatted(slot, slot - 17))
+                    .orElseThrow())
             .map(ChallengeDTO::getDifficulty)
             .toList();
     assertEquals(expected, actual);
@@ -590,16 +586,15 @@ class ChallengeServiceTest {
   void seasonTwoAchievementKeysCoverEverySlot() {
     service.getAllChallenges().stream()
         .filter(c -> c.getId().startsWith("custom_s2_"))
-        .forEach(
-            c -> {
-              Matcher slot = Pattern.compile("^custom_s2_(\\d{2})_").matcher(c.getId());
-              assertTrue(slot.find(), "Season 2 ID lacks slot prefix: " + c.getId());
-              int slotNumber = Integer.parseInt(slot.group(1));
-              assertEquals(
-                  "CHALLENGE_CUSTOM_S2_%02d".formatted(slotNumber),
-                  c.getAchievementKey(),
-                  "Achievement key mismatch for " + c.getId());
-            });
+        .forEach(c -> {
+          Matcher slot = Pattern.compile("^custom_s2_(\\d{2})_").matcher(c.getId());
+          assertTrue(slot.find(), "Season 2 ID lacks slot prefix: " + c.getId());
+          int slotNumber = Integer.parseInt(slot.group(1));
+          assertEquals(
+              "CHALLENGE_CUSTOM_S2_%02d".formatted(slotNumber),
+              c.getAchievementKey(),
+              "Achievement key mismatch for " + c.getId());
+        });
   }
 
   /**
@@ -619,17 +614,16 @@ class ChallengeServiceTest {
     }
     service
         .getAllChallenges()
-        .forEach(
-            challenge -> {
-              if (challenge.getMatchType() == null) {
-                return; // null is legal: standard matches with no special rule
-              }
-              assertTrue(
-                  shippedRuleNames.contains(challenge.getMatchType()),
-                  challenge.getId()
-                      + " matchType '"
-                      + challenge.getMatchType()
-                      + "' does not match any shipped SegmentRule name");
-            });
+        .forEach(challenge -> {
+          if (challenge.getMatchType() == null) {
+            return; // null is legal: standard matches with no special rule
+          }
+          assertTrue(
+              shippedRuleNames.contains(challenge.getMatchType()),
+              challenge.getId()
+                  + " matchType '"
+                  + challenge.getMatchType()
+                  + "' does not match any shipped SegmentRule name");
+        });
   }
 }
