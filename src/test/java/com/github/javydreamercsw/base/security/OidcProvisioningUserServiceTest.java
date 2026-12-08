@@ -28,6 +28,9 @@ import com.github.javydreamercsw.base.domain.account.Role;
 import com.github.javydreamercsw.base.domain.account.RoleName;
 import com.github.javydreamercsw.base.domain.account.RoleRepository;
 import com.github.javydreamercsw.base.service.account.AccountLinkingService;
+import com.sun.net.httpserver.HttpServer;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.Map;
@@ -38,13 +41,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentMatchers;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
-import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
+import org.springframework.security.oauth2.core.AuthorizationGrantType;
+import org.springframework.security.oauth2.core.OAuth2AccessToken;
 import org.springframework.security.oauth2.core.oidc.OidcIdToken;
-import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.security.oauth2.core.user.DefaultOAuth2User;
 import org.springframework.security.oauth2.core.user.OAuth2User;
@@ -182,43 +184,64 @@ class OidcProvisioningUserServiceTest {
     when(accountRepository.findByOauthProviderAndOauthProviderId("google", "sub-both"))
         .thenReturn(Optional.of(existing));
 
-    OidcUserRequest request = mock(OidcUserRequest.class);
-    ClientRegistration registration = mock(ClientRegistration.class);
-    when(request.getClientRegistration()).thenReturn(registration);
-    when(registration.getRegistrationId()).thenReturn("google");
-
     OidcIdToken idToken =
         new OidcIdToken(
             "token-value",
             Instant.now(),
             Instant.now().plusSeconds(60),
             Map.of("sub", "sub-both", "email", "bound@example.com"));
-    OidcUser idpUser =
-        new DefaultOidcUser(Set.of(new SimpleGrantedAuthority("OIDC_USER")), idToken);
-    // Point the service at a stubbed super.loadUser via a subclass — the OidcUserService
-    // fetches userinfo over HTTP; that path is Spring's, already covered by its own tests.
-    OidcProvisioningUserService stubbedService =
-        new OidcProvisioningUserService(
-            accountRepository, roleRepository, passwordEncoder, linkingSession, linkingService) {
-          @Override
-          public OidcUser loadUser(OidcUserRequest req) throws OAuth2AuthenticationException {
-            String regId = req.getClientRegistration().getRegistrationId();
-            Account acct = loadOrProvision(regId, idpUser);
-            return new OidcAccountUserDetails(acct, idpUser);
-          }
-        };
+    HttpServer userInfoServer = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+    userInfoServer.createContext(
+        "/userinfo",
+        exchange -> {
+          byte[] body =
+              "{\"sub\":\"sub-both\",\"email\":\"bound@example.com\"}"
+                  .getBytes(StandardCharsets.UTF_8);
+          exchange.getResponseHeaders().set("Content-Type", "application/json");
+          exchange.sendResponseHeaders(200, body.length);
+          exchange.getResponseBody().write(body);
+          exchange.close();
+        });
+    userInfoServer.start();
+    try {
+      ClientRegistration registration =
+          ClientRegistration.withRegistrationId("google")
+              .clientId("client-id")
+              .clientSecret("client-secret")
+              .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
+              .redirectUri("http://localhost/login/oauth2/code/google")
+              .scope("openid", "profile", "email")
+              .authorizationUri("http://localhost/oauth/authorize")
+              .tokenUri("http://localhost/oauth/token")
+              .userInfoUri(
+                  "http://127.0.0.1:" + userInfoServer.getAddress().getPort() + "/userinfo")
+              .userNameAttributeName("sub")
+              .clientName("Google")
+              .build();
+      OAuth2AccessToken accessToken =
+          new OAuth2AccessToken(
+              OAuth2AccessToken.TokenType.BEARER,
+              "access-token",
+              Instant.now(),
+              Instant.now().plusSeconds(60));
+      OidcUserRequest request = new OidcUserRequest(registration, accessToken, idToken);
 
-    OidcUser principal = stubbedService.loadUser(request);
+      // Only Spring's HTTP transport is bounded to loopback; production loadUser performs the
+      // actual provisioning and dual-interface re-wrap under test.
+      OidcUser principal = service.loadUser(request);
 
-    assertThat(principal).isInstanceOf(OidcAccountUserDetails.class);
-    OidcAccountUserDetails details = (OidcAccountUserDetails) principal;
-    assertThat(details.getId()).isEqualTo(7L);
-    assertThat(details.getUsername()).isEqualTo("bound");
-    assertThat(principal.getClaims()).containsEntry("sub", "sub-both");
-    assertThat(principal.getIdToken().getTokenValue()).isEqualTo("token-value");
-    // Authorities merge: the account's ROLE_VIEWER plus the IdP-granted OIDC_USER.
-    assertThat(principal.getAuthorities())
-        .extracting(GrantedAuthority::getAuthority)
-        .contains("ROLE_VIEWER", "OIDC_USER");
+      assertThat(principal).isInstanceOf(OidcAccountUserDetails.class);
+      OidcAccountUserDetails details = (OidcAccountUserDetails) principal;
+      assertThat(details.getId()).isEqualTo(7L);
+      assertThat(details.getUsername()).isEqualTo("bound");
+      assertThat(principal.getClaims()).containsEntry("sub", "sub-both");
+      assertThat(principal.getIdToken().getTokenValue()).isEqualTo("token-value");
+      // Authorities merge: the account's ROLE_VIEWER plus the IdP-granted OIDC_USER.
+      assertThat(principal.getAuthorities())
+          .extracting(GrantedAuthority::getAuthority)
+          .contains("ROLE_VIEWER", "OIDC_USER");
+    } finally {
+      userInfoServer.stop(0);
+    }
   }
 }
