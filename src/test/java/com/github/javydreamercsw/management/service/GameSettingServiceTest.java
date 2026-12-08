@@ -493,6 +493,53 @@ class GameSettingServiceTest {
     return ArgumentMatchers.argThat(s -> match.test(s));
   }
 
+  // ── Blank values across read and write paths ────────────────────────────────
+
+  @Test
+  void getNewsStrategyBlankScopedRowFallsBackToGlobal() {
+    Long universeId = 12L;
+    Mockito.when(universeContextService.getCurrentUniverseId()).thenReturn(universeId);
+    GameSetting blankScoped = setting(GameSettingService.NEWS_STRATEGY_KEY, "");
+    blankScoped.setUniverseId(universeId);
+    GameSetting globalSetting = setting(GameSettingService.NEWS_STRATEGY_KEY, "SHOW");
+    Mockito.when(
+            repository.findBySettingKeyAndUniverseId(
+                GameSettingService.NEWS_STRATEGY_KEY, universeId))
+        .thenReturn(Optional.of(blankScoped));
+    Mockito.when(repository.findGlobal(GameSettingService.NEWS_STRATEGY_KEY))
+        .thenReturn(Optional.of(globalSetting));
+
+    assertThat(service.getNewsStrategy()).isEqualTo("SHOW");
+  }
+
+  @Test
+  void saveBlankCredentialDeletesScopedOverride() {
+    Long universeId = 13L;
+    Mockito.when(universeContextService.getCurrentUniverseId()).thenReturn(universeId);
+    GameSetting scoped = setting("AI_GEMINI_API_KEY", "old-scoped-key");
+    scoped.setUniverseId(universeId);
+    Mockito.when(repository.findBySettingKeyAndUniverseId("AI_GEMINI_API_KEY", universeId))
+        .thenReturn(Optional.of(scoped));
+
+    service.save("AI_GEMINI_API_KEY", "   ");
+
+    verify(repository).delete(scoped);
+    verify(repository, never()).save(any());
+  }
+
+  @Test
+  void saveBlankCredentialWithoutScopedOverrideCreatesNoBlankRow() {
+    Long universeId = 14L;
+    Mockito.when(universeContextService.getCurrentUniverseId()).thenReturn(universeId);
+    Mockito.when(repository.findBySettingKeyAndUniverseId("AI_CLAUDE_API_KEY", universeId))
+        .thenReturn(Optional.empty());
+
+    service.save("AI_CLAUDE_API_KEY", "");
+
+    verify(repository, never()).save(any());
+    verify(repository, never()).delete(any(GameSetting.class));
+  }
+
   // ── Credential fallback (beads ATW-p2y2) ────────────────────────────────────
 
   @Test
