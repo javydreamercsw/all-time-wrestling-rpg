@@ -128,12 +128,13 @@ public class AiSettingsView extends VerticalLayout {
     openAIApiKey =
         new PasswordField(
             "API KEY",
-            aiSettingsService.getOpenAIApiKey(),
+            "",
             event -> {
               if (event.isFromClient()) {
                 saveSetting("AI_OPENAI_API_KEY", event.getValue());
               }
             });
+    configureCredentialField(openAIApiKey, "AI_OPENAI_API_KEY");
     openAIDefaultModel =
         new TextField("Default Model", aiSettingsService.getOpenAIDefaultModel(), "");
     openAIDefaultModel.addValueChangeListener(event -> {
@@ -194,12 +195,13 @@ public class AiSettingsView extends VerticalLayout {
     claudeApiKey =
         new PasswordField(
             "API KEY",
-            aiSettingsService.getClaudeApiKey(),
+            "",
             event -> {
               if (event.isFromClient()) {
                 saveSetting("AI_CLAUDE_API_KEY", event.getValue());
               }
             });
+    configureCredentialField(claudeApiKey, "AI_CLAUDE_API_KEY");
     claudeModelName = new TextField("Model Name", aiSettingsService.getClaudeModelName(), "");
     claudeModelName.addValueChangeListener(event -> {
       if (event.isFromClient()) {
@@ -224,12 +226,13 @@ public class AiSettingsView extends VerticalLayout {
     geminiApiKey =
         new PasswordField(
             "API KEY",
-            aiSettingsService.getGeminiApiKey(),
+            "",
             event -> {
               if (event.isFromClient()) {
                 saveSetting("AI_GEMINI_API_KEY", event.getValue());
               }
             });
+    configureCredentialField(geminiApiKey, "AI_GEMINI_API_KEY");
     geminiModelName = new TextField("Model Name", aiSettingsService.getGeminiModelName(), "");
     geminiModelName.addValueChangeListener(event -> {
       if (event.isFromClient()) {
@@ -251,13 +254,14 @@ public class AiSettingsView extends VerticalLayout {
     PasswordField pollinationsApiKey =
         new PasswordField(
             "API Key",
-            aiSettingsService.getPollinationsApiKey(),
+            "",
             event -> {
               if (event.isFromClient()) {
                 saveSetting("AI_POLLINATIONS_API_KEY", event.getValue());
               }
             });
 
+    configureCredentialField(pollinationsApiKey, "AI_POLLINATIONS_API_KEY");
     pollinationsSettingsLayout.add(pollinationsEnabled, pollinationsApiKey);
 
     FormLayout ollamaSettingsLayout = new FormLayout();
@@ -408,6 +412,20 @@ public class AiSettingsView extends VerticalLayout {
     details.addThemeVariants(DetailsVariant.FILLED);
     details.setWidthFull();
     return details;
+  }
+
+  private void configureCredentialField(final PasswordField field, final String key) {
+    field.setHelperText(
+        "Stored keys stay hidden. Enter a universe key to replace it; blank inherits the global"
+            + " key. Remove override clears the universe key — use Enabled to turn AI off.");
+    Button removeOverride =
+        new Button(
+            "Remove override",
+            event -> {
+              field.clear();
+              saveSetting(key, "");
+            });
+    field.setSuffixComponent(removeOverride);
   }
 
   private void saveSetting(final String key, final String value) {

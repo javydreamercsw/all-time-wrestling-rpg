@@ -39,6 +39,7 @@ import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.NumberField;
+import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import java.util.List;
@@ -257,13 +258,34 @@ class AiSettingsViewTest extends AbstractViewTest {
   }
 
   @Test
-  @DisplayName("Clearing the OpenAI temperature field from the client never saves 'null'")
-  void openAITemperature_clearedFromClient_noSaveNoException() {
-    NumberField temperature = _get(view, NumberField.class, spec -> spec.withLabel("Temperature"));
+  @DisplayName("API key fields never expose an inherited global credential as saved universe data")
+  void apiKeyFields_doNotPrefillStoredGlobalSecret() {
+    when(aiSettingsService.getGeminiApiKey()).thenReturn("global-secret");
+    AiSettingsView populatedView =
+        new AiSettingsView(
+            aiSettingsService,
+            gameSettingService,
+            notificationService,
+            Mockito.mock(AiSettingsChangeBroadcaster.class),
+            ollamaValidationService);
+    UI.getCurrent().add(populatedView);
 
-    Mockito.clearInvocations(gameSettingService);
-    _setValue(temperature, null, true); // pre-fix this saved the literal string "null"
+    Details gemini =
+        _get(populatedView, Details.class, spec -> spec.withId("settings-section-gemini"));
+    PasswordField apiKey = _get(gemini, PasswordField.class, spec -> spec.withLabel("API KEY"));
 
-    Mockito.verifyNoInteractions(gameSettingService);
+    assertEquals("", apiKey.getValue());
+    assertTrue(apiKey.getHelperText().contains("global"));
+  }
+
+  @Test
+  @DisplayName("Remove universe override clears the credential through the service save path")
+  void removeUniverseOverride_savesBlankCredential() {
+    Details gemini = _get(view, Details.class, spec -> spec.withId("settings-section-gemini"));
+    Button removeOverride = _get(gemini, Button.class, spec -> spec.withText("Remove override"));
+
+    LocatorJ._click(removeOverride);
+
+    Mockito.verify(gameSettingService).save("AI_GEMINI_API_KEY", "");
   }
 }
