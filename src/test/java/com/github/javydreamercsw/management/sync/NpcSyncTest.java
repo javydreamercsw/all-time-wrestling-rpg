@@ -18,6 +18,7 @@ package com.github.javydreamercsw.management.sync;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -32,7 +33,9 @@ import static org.mockito.Mockito.when;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.javydreamercsw.base.domain.wrestler.Gender;
+import com.github.javydreamercsw.management.domain.campaign.AlignmentType;
 import com.github.javydreamercsw.management.domain.npc.Npc;
+import com.github.javydreamercsw.management.dto.NpcDTO;
 import com.github.javydreamercsw.management.service.npc.NpcService;
 import com.github.javydreamercsw.management.sync.review.SeedProvenanceManifest;
 import com.github.javydreamercsw.management.sync.review.SeedUpdateReviewService;
@@ -53,6 +56,7 @@ import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.springframework.core.io.ClassPathResource;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -271,6 +275,131 @@ class NpcSyncTest {
         npcFingerprint(legacy),
         legacy.getSeedFingerprint(),
         "legacy NPC matching the seed must be adopted (fingerprint stamped)");
+  }
+
+  @Test
+  void verifyMode_adoptsSeedForUntouchedLegacyFiveFieldFingerprint() throws IOException {
+    NpcSync verifySync = sync("verify");
+    when(npcService.count()).thenReturn(1L);
+    Npc legacyTrixie = seedTrixieAsLegacyMale();
+    legacyTrixie.setSeedFingerprint(legacyNpcFingerprint(legacyTrixie));
+    when(npcService.findAllUnfiltered()).thenReturn(List.of(legacyTrixie));
+
+    verifySync.sync();
+
+    assertEquals(Gender.FEMALE, legacyTrixie.getGender());
+    assertEquals(npcFingerprint(legacyTrixie), legacyTrixie.getSeedFingerprint());
+  }
+
+  @Test
+  void verifyMode_preservesHandEditedLegacyFiveFieldFingerprint() throws IOException {
+    NpcSync verifySync = sync("verify");
+    when(npcService.count()).thenReturn(1L);
+    Npc editedTrixie = seedTrixieAsLegacyMale();
+    editedTrixie.setAlignment(null); // Null legacy fields must not break the old-hash comparison.
+    editedTrixie.setSeedFingerprint(legacyNpcFingerprint(editedTrixie));
+    String legacyStamp = editedTrixie.getSeedFingerprint();
+    editedTrixie.setDescription("User-edited description after stamping");
+    when(npcService.findAllUnfiltered()).thenReturn(List.of(editedTrixie));
+
+    verifySync.sync();
+
+    assertEquals("User-edited description after stamping", editedTrixie.getDescription());
+    assertEquals(legacyStamp, editedTrixie.getSeedFingerprint());
+  }
+
+  @Test
+  void verifyMode_appliesGenderForCurrentSixFieldFingerprint() throws IOException {
+    NpcSync verifySync = sync("verify");
+    when(npcService.count()).thenReturn(1L);
+    Npc stampedTrixie = seedTrixieAsLegacyMale();
+    npcCanonicalHashed(stampedTrixie);
+    when(npcService.findAllUnfiltered()).thenReturn(List.of(stampedTrixie));
+
+    verifySync.sync();
+
+    assertEquals(Gender.FEMALE, stampedTrixie.getGender());
+    assertEquals(npcFingerprint(stampedTrixie), stampedTrixie.getSeedFingerprint());
+  }
+
+  @Test
+  void verifyMode_restampsUnchangedFiveFieldFingerprintWithoutSeedUpdates() {
+    NpcSync verifySync = sync("verify");
+    when(npcService.count()).thenReturn(1L);
+    Npc legacyCharles = new Npc();
+    legacyCharles.setName("Charles");
+    legacyCharles.setDescription("The mysterious owner of ATW.");
+    legacyCharles.setNpcType("Owner");
+    legacyCharles.setExpansionCode("BASE_GAME");
+    legacyCharles.setSeedFingerprint(legacyNpcFingerprint(legacyCharles));
+    when(npcService.findAllUnfiltered()).thenReturn(List.of(legacyCharles));
+
+    verifySync.sync();
+
+    assertEquals("The mysterious owner of ATW.", legacyCharles.getDescription());
+    assertEquals(npcFingerprint(legacyCharles), legacyCharles.getSeedFingerprint());
+  }
+
+  @Test
+  void verifyMode_skipsCurrentFingerprintWhenAllSeedFieldsMatch() throws IOException {
+    NpcSync verifySync = sync("verify");
+    when(npcService.count()).thenReturn(1L);
+    Npc currentTrixie = seedTrixieAsLegacyMale();
+    currentTrixie.setGender(Gender.FEMALE);
+    npcCanonicalHashed(currentTrixie);
+    when(npcService.findAllUnfiltered()).thenReturn(List.of(currentTrixie));
+
+    verifySync.sync();
+
+    verify(npcService, never()).saveAll(argThat(list -> list.contains(currentTrixie)));
+  }
+
+  @Test
+  void verifyMode_preservesCorrectGenderWhileApplyingOtherSeedChanges() throws IOException {
+    NpcSync verifySync = sync("verify");
+    when(npcService.count()).thenReturn(1L);
+    Npc staleTrixie = seedTrixieAsLegacyMale();
+    staleTrixie.setGender(Gender.FEMALE);
+    staleTrixie.setDescription("Stale description from an older seed");
+    npcCanonicalHashed(staleTrixie);
+    when(npcService.findAllUnfiltered()).thenReturn(List.of(staleTrixie));
+
+    verifySync.sync();
+
+    assertNotEquals("Stale description from an older seed", staleTrixie.getDescription());
+    assertEquals(Gender.FEMALE, staleTrixie.getGender());
+    assertEquals(npcFingerprint(staleTrixie), staleTrixie.getSeedFingerprint());
+  }
+
+  private Npc seedTrixieAsLegacyMale() throws IOException {
+    try (InputStream input = new ClassPathResource("npcs.json").getInputStream()) {
+      NpcDTO seed =
+          new ObjectMapper()
+              .readValue(input, new TypeReference<List<NpcDTO>>() {}).stream()
+                  .filter(dto -> "Beatrix “Trixie” Halvorsen".equals(dto.getName()))
+                  .findFirst()
+                  .orElseThrow();
+      Npc npc = new Npc();
+      npc.setName(seed.getName());
+      npc.setDescription(seed.getDescription());
+      npc.setNpcType(seed.getType());
+      npc.setExpansionCode(seed.getExpansionCode());
+      npc.setAlignment(AlignmentType.NEUTRAL);
+      npc.setGender(Gender.MALE);
+      npc.getAttributes().put(NpcService.ATTRIBUTE_AWARENESS, seed.getAwareness());
+      return npc;
+    }
+  }
+
+  /** The pre-gender canonical field order used by existing RELEASE/install rows. */
+  private String legacyNpcFingerprint(Npc npc) {
+    Object awareness = npc.getAttributes().get(NpcService.ATTRIBUTE_AWARENESS);
+    return VERIFY_SUPPORT.fingerprint(
+        npc.getDescription(),
+        npc.getNpcType(),
+        npc.getExpansionCode(),
+        npc.getAlignment() == null ? null : npc.getAlignment().name(),
+        awareness == null ? null : awareness.toString());
   }
 
   // ── Version-change detection (seed-update review, PR 4 Step 4 three-tier pin) ──
