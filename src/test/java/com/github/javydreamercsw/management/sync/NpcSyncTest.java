@@ -18,6 +18,7 @@ package com.github.javydreamercsw.management.sync;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -295,6 +296,7 @@ class NpcSyncTest {
     NpcSync verifySync = sync("verify");
     when(npcService.count()).thenReturn(1L);
     Npc editedTrixie = seedTrixieAsLegacyMale();
+    editedTrixie.setAlignment(null); // Null legacy fields must not break the old-hash comparison.
     editedTrixie.setSeedFingerprint(legacyNpcFingerprint(editedTrixie));
     String legacyStamp = editedTrixie.getSeedFingerprint();
     editedTrixie.setDescription("User-edited description after stamping");
@@ -318,6 +320,55 @@ class NpcSyncTest {
 
     assertEquals(Gender.FEMALE, stampedTrixie.getGender());
     assertEquals(npcFingerprint(stampedTrixie), stampedTrixie.getSeedFingerprint());
+  }
+
+  @Test
+  void verifyMode_restampsUnchangedFiveFieldFingerprintWithoutSeedUpdates() {
+    NpcSync verifySync = sync("verify");
+    when(npcService.count()).thenReturn(1L);
+    Npc legacyCharles = new Npc();
+    legacyCharles.setName("Charles");
+    legacyCharles.setDescription("The mysterious owner of ATW.");
+    legacyCharles.setNpcType("Owner");
+    legacyCharles.setExpansionCode("BASE_GAME");
+    legacyCharles.setSeedFingerprint(legacyNpcFingerprint(legacyCharles));
+    when(npcService.findAllUnfiltered()).thenReturn(List.of(legacyCharles));
+
+    verifySync.sync();
+
+    assertEquals("The mysterious owner of ATW.", legacyCharles.getDescription());
+    assertEquals(npcFingerprint(legacyCharles), legacyCharles.getSeedFingerprint());
+  }
+
+  @Test
+  void verifyMode_skipsCurrentFingerprintWhenAllSeedFieldsMatch() throws IOException {
+    NpcSync verifySync = sync("verify");
+    when(npcService.count()).thenReturn(1L);
+    Npc currentTrixie = seedTrixieAsLegacyMale();
+    currentTrixie.setGender(Gender.FEMALE);
+    npcCanonicalHashed(currentTrixie);
+    when(npcService.findAllUnfiltered()).thenReturn(List.of(currentTrixie));
+
+    verifySync.sync();
+
+    verify(npcService, never()).saveAll(argThat(list -> list.contains(currentTrixie)));
+  }
+
+  @Test
+  void verifyMode_preservesCorrectGenderWhileApplyingOtherSeedChanges() throws IOException {
+    NpcSync verifySync = sync("verify");
+    when(npcService.count()).thenReturn(1L);
+    Npc staleTrixie = seedTrixieAsLegacyMale();
+    staleTrixie.setGender(Gender.FEMALE);
+    staleTrixie.setDescription("Stale description from an older seed");
+    npcCanonicalHashed(staleTrixie);
+    when(npcService.findAllUnfiltered()).thenReturn(List.of(staleTrixie));
+
+    verifySync.sync();
+
+    assertNotEquals("Stale description from an older seed", staleTrixie.getDescription());
+    assertEquals(Gender.FEMALE, staleTrixie.getGender());
+    assertEquals(npcFingerprint(staleTrixie), staleTrixie.getSeedFingerprint());
   }
 
   private Npc seedTrixieAsLegacyMale() throws IOException {
