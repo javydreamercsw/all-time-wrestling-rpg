@@ -258,6 +258,9 @@ public class WrestlerDialog extends Dialog {
     Checkbox isPlayerField = new Checkbox("Is Player");
     isPlayerField.setId("wrestler-dialog-is-player-field");
     isPlayerField.setReadOnly(!securityUtils.isAdmin() && !securityUtils.isBooker());
+    // Player status is derived from account ownership — the checkbox mirrors that and only
+    // drives the account picker's visibility; it no longer writes the legacy flag directly.
+    isPlayerField.setValue(this.wrestler.isPlayerControlled());
 
     Checkbox activeField = new Checkbox("Active");
     activeField.setId("wrestler-dialog-active-field");
@@ -276,14 +279,13 @@ public class WrestlerDialog extends Dialog {
       accountComboBox.setValue(wrestler.getAccount());
     }
 
-    isPlayerField.addValueChangeListener(
-        event -> {
-          accountComboBox.setVisible(
-              event.getValue() && (securityUtils.isAdmin() || securityUtils.isBooker()));
-          if (!event.getValue()) {
-            accountComboBox.clear(); // Clear selection if not a player
-          }
-        });
+    isPlayerField.addValueChangeListener(event -> {
+      accountComboBox.setVisible(
+          event.getValue() && (securityUtils.isAdmin() || securityUtils.isBooker()));
+      if (!event.getValue()) {
+        accountComboBox.clear(); // Clear selection if not a player
+      }
+    });
 
     formLayout.add(
         nameField,
@@ -325,7 +327,8 @@ public class WrestlerDialog extends Dialog {
     binder.forField(resilienceField).bind(Wrestler::getResilience, Wrestler::setResilience);
     binder.forField(charismaField).bind(Wrestler::getCharisma, Wrestler::setCharisma);
     binder.forField(brawlField).bind(Wrestler::getBrawl, Wrestler::setBrawl);
-    binder.forField(isPlayerField).bind(Wrestler::getIsPlayer, Wrestler::setIsPlayer);
+    // isPlayerField intentionally unbound: player status derives from account ownership, and
+    // the save handler below persists that through setAccountForWrestler.
     binder.forField(activeField).bind(Wrestler::getActive, Wrestler::setActive);
 
     binder.readBean(this.wrestler);
@@ -345,28 +348,27 @@ public class WrestlerDialog extends Dialog {
                   // Save manager to the wrestler's default WrestlerState (per-universe field)
                   this.wrestler
                       .getDefaultState()
-                      .ifPresent(
-                          state -> {
-                            state.setManager(managerField.getValue());
-                            wrestlerStateRepository.save(state);
-                          });
+                      .ifPresent(state -> {
+                        state.setManager(managerField.getValue());
+                        wrestlerStateRepository.save(state);
+                      });
 
                   // Save universe-level alignment (Booker/Admin only)
                   if (canEditAlignment && alignmentTypeField.getValue() != null) {
                     universeContextService
                         .getCurrentUniverse()
-                        .ifPresent(
-                            u ->
-                                alignmentService.setUniverseAlignment(
-                                    savedWrestler,
-                                    u,
-                                    alignmentTypeField.getValue(),
-                                    alignmentLevelField.getValue() != null
-                                        ? alignmentLevelField.getValue()
-                                        : 0));
+                        .ifPresent(u ->
+                            alignmentService.setUniverseAlignment(
+                                savedWrestler,
+                                u,
+                                alignmentTypeField.getValue(),
+                                alignmentLevelField.getValue() != null
+                                    ? alignmentLevelField.getValue()
+                                    : 0));
                   }
 
-                  // Handle account assignment if isPlayer is true and an account is selected
+                  // Player status derives from account ownership: checked → assign the selected
+                  // account; unchecked → clear any ownership (and with it the legacy flag).
                   if (isPlayerField.getValue()) {
                     Account selectedAccount = accountComboBox.getValue();
                     if (selectedAccount == null) {
@@ -379,10 +381,8 @@ public class WrestlerDialog extends Dialog {
                     // Use the ID from the savedWrestler
                     this.wrestlerService.setAccountForWrestler(
                         this.wrestler.getId(), selectedAccount.getId());
-                  } else // If isPlayer is false, and there was a previously assigned account,
-                  // unassign
-                  // it
-                  if (this.wrestler.getAccount() != null) {
+                  } else if (this.wrestler.getAccount() != null
+                      || Boolean.TRUE.equals(this.wrestler.getIsPlayer())) {
                     this.wrestlerService.setAccountForWrestler(this.wrestler.getId(), null);
                   }
 

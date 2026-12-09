@@ -57,11 +57,10 @@ public class BriefcaseCashInDialog extends Dialog {
     List<Title> cashable =
         titleService.findAll().stream()
             .filter(t -> Boolean.TRUE.equals(t.getIsActive()) && !t.getCurrentChampions().isEmpty())
-            .filter(
-                t ->
-                    opportunity.getGender() == null
-                        || t.getGender() == null
-                        || t.getGender() == opportunity.getGender())
+            .filter(t ->
+                opportunity.getGender() == null
+                    || t.getGender() == null
+                    || t.getGender() == opportunity.getGender())
             .toList();
     ComboBox<Title> titleCombo = new ComboBox<>("Championship");
     titleCombo.setItems(cashable);

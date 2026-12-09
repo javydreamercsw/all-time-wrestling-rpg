@@ -120,12 +120,11 @@ class CampaignProgressionServiceTest {
     CampaignChapterDTO ch2 = new CampaignChapterDTO();
     ch2.setId("ch2");
     when(chapterService.findAvailableChapters(any(), isNull()))
-        .thenAnswer(
-            inv -> {
-              CampaignState s = inv.getArgument(0);
-              callTimeSnapshot.add(new HashSet<>(s.getCompletedChapterIds()));
-              return List.of(ch2);
-            });
+        .thenAnswer(inv -> {
+          CampaignState s = inv.getArgument(0);
+          callTimeSnapshot.add(new HashSet<>(s.getCompletedChapterIds()));
+          return List.of(ch2);
+        });
 
     List<CampaignChapterDTO> result = service.getAvailableNextChapters(campaign);
 

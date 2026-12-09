@@ -106,11 +106,10 @@ public class ChampionshipSeedApplier implements SeedDomainApplier {
   public void applyNew(SeedUpdateDecision decision) {
     titleService
         .findByName(decision.getEntityDisplayName())
-        .ifPresent(
-            title -> {
-              applyFieldValue(title, decision);
-              stamp(title, decision);
-            });
+        .ifPresent(title -> {
+          applyFieldValue(title, decision);
+          stamp(title, decision);
+        });
   }
 
   @Override
@@ -118,11 +117,10 @@ public class ChampionshipSeedApplier implements SeedDomainApplier {
     // Keep the value, mark it no longer seed-owned: clear the row's stamp.
     titleService
         .findByName(decision.getEntityDisplayName())
-        .ifPresent(
-            title -> {
-              title.setSeedFingerprint(null);
-              titleService.save(title);
-            });
+        .ifPresent(title -> {
+          title.setSeedFingerprint(null);
+          titleService.save(title);
+        });
   }
 
   @Override
@@ -157,10 +155,9 @@ public class ChampionshipSeedApplier implements SeedDomainApplier {
     return titleService.findAllUnfiltered().stream()
         .filter(t -> entityKey.equals(ChampionshipSync.entityKeyFor(t.getName())))
         .findFirst()
-        .map(
-            title ->
-                !titleReignRepository.findByTitle(title).isEmpty()
-                    || !segmentRepository.findByTitle(title).isEmpty())
+        .map(title ->
+            !titleReignRepository.findByTitle(title).isEmpty()
+                || !segmentRepository.findByTitle(title).isEmpty())
         .orElse(false);
   }
 

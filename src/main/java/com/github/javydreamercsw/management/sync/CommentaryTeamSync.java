@@ -89,11 +89,10 @@ public class CommentaryTeamSync implements DataSyncContributor {
           commentaryService
               .findTeamByName(dto.getTeamName())
               .filter(t -> SeedSyncSupport.isBlankFingerprint(t.getSeedFingerprint()))
-              .ifPresent(
-                  t -> {
-                    t.setSeedFingerprint(teamFingerprint(t));
-                    commentaryTeamRepository.save(t);
-                  });
+              .ifPresent(t -> {
+                t.setSeedFingerprint(teamFingerprint(t));
+                commentaryTeamRepository.save(t);
+              });
           log.debug("Loaded commentary team: {}", dto.getTeamName());
         }
         log.debug("Commentary team loading completed - {} teams loaded", dtos.size());

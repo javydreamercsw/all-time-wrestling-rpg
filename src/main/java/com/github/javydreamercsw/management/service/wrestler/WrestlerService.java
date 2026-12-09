@@ -30,6 +30,7 @@ import com.github.javydreamercsw.management.domain.campaign.AlignmentType;
 import com.github.javydreamercsw.management.domain.campaign.WrestlerAlignment;
 import com.github.javydreamercsw.management.domain.campaign.WrestlerAlignmentRepository;
 import com.github.javydreamercsw.management.domain.injury.Injury;
+import com.github.javydreamercsw.management.domain.injury.InjurySeverity;
 import com.github.javydreamercsw.management.domain.show.segment.rule.BumpSource;
 import com.github.javydreamercsw.management.domain.team.TeamRepository;
 import com.github.javydreamercsw.management.domain.universe.Universe;
@@ -154,11 +155,10 @@ public class WrestlerService {
   public void setActive(final Long id, final boolean active) {
     wrestlerRepository
         .findById(id)
-        .ifPresent(
-            wrestler -> {
-              wrestler.setActive(active);
-              wrestlerRepository.save(wrestler);
-            });
+        .ifPresent(wrestler -> {
+          wrestler.setActive(active);
+          wrestlerRepository.save(wrestler);
+        });
   }
 
   @Transactional
@@ -175,27 +175,25 @@ public class WrestlerService {
     // reference it (no cascade on those FKs), and a disband keeps the lineage readable.
     wrestlerRepository
         .findById(id)
-        .ifPresent(
-            wrestler ->
-                teamRepository
-                    .findByWrestler(wrestler)
-                    .forEach(
-                        team -> {
-                          long remaining =
-                              team.getMembers().stream()
-                                  .filter(member -> !member.getWrestler().getId().equals(id))
-                                  .count();
-                          if (team.getTeamSize() != null
-                              && remaining < team.getTeamSize().getMemberCount()) {
-                            team.disband();
-                            teamRepository.save(team);
-                            log.info(
-                                "Disbanded team '{}' — member '{}' deleted left it below its"
-                                    + " declared size",
-                                team.getName(),
-                                wrestler.getName());
-                          }
-                        }));
+        .ifPresent(wrestler ->
+            teamRepository
+                .findByWrestler(wrestler)
+                .forEach(team -> {
+                  long remaining =
+                      team.getMembers().stream()
+                          .filter(member -> !member.getWrestler().getId().equals(id))
+                          .count();
+                  if (team.getTeamSize() != null
+                      && remaining < team.getTeamSize().getMemberCount()) {
+                    team.disband();
+                    teamRepository.save(team);
+                    log.info(
+                        "Disbanded team '{}' — member '{}' deleted left it below its"
+                            + " declared size",
+                        team.getName(),
+                        wrestler.getName());
+                  }
+                }));
     wrestlerRepository.deleteById(id);
   }
 
@@ -210,18 +208,16 @@ public class WrestlerService {
   @Transactional(readOnly = true)
   public Optional<Wrestler> findByIdWithDetails(final Long id) {
     Optional<Wrestler> wrestler = wrestlerRepository.findByIdWithStatuses(id);
-    wrestler.ifPresent(
-        w -> {
-          w.getStatuses().size();
-          w.getWrestlerStates()
-              .forEach(
-                  state -> {
-                    if (state.getManager() != null) {
-                      state.getManager().getId();
-                    }
-                  });
-          w.getAlignments().size();
-        });
+    wrestler.ifPresent(w -> {
+      w.getStatuses().size();
+      w.getWrestlerStates()
+          .forEach(state -> {
+            if (state.getManager() != null) {
+              state.getManager().getId();
+            }
+          });
+      w.getAlignments().size();
+    });
     return wrestler;
   }
 
@@ -426,40 +422,38 @@ public class WrestlerService {
     }
 
     return findAllActiveWrestlers().stream()
-        .filter(
-            w -> {
-              if (includedWrestlers != null && includedWrestlers.contains(w)) {
-                return true;
-              }
+        .filter(w -> {
+          if (includedWrestlers != null && includedWrestlers.contains(w)) {
+            return true;
+          }
 
-              if (excludedIds.contains(w.getId())) {
-                return false;
-              }
+          if (excludedIds.contains(w.getId())) {
+            return false;
+          }
 
-              boolean matchesAlignment = alignmentType == null;
-              if (alignmentType != null) {
-                // Fetch alignment for specific universe
-                Optional<WrestlerAlignment> alignment =
-                    wrestlerAlignmentRepository.findByWrestlerAndUniverseId(w, finalUniverseId);
-                if (alignment.isPresent()) {
-                  matchesAlignment = alignment.get().getAlignmentType() == alignmentType;
-                } else {
-                  // Fallback to wrestler's default alignment if no universe-specific one found
-                  matchesAlignment =
-                      w.getAlignment() != null
-                          && w.getAlignment().getAlignmentType() == alignmentType;
-                }
-              }
+          boolean matchesAlignment = alignmentType == null;
+          if (alignmentType != null) {
+            // Fetch alignment for specific universe
+            Optional<WrestlerAlignment> alignment =
+                wrestlerAlignmentRepository.findByWrestlerAndUniverseId(w, finalUniverseId);
+            if (alignment.isPresent()) {
+              matchesAlignment = alignment.get().getAlignmentType() == alignmentType;
+            } else {
+              // Fallback to wrestler's default alignment if no universe-specific one found
+              matchesAlignment =
+                  w.getAlignment() != null && w.getAlignment().getAlignmentType() == alignmentType;
+            }
+          }
 
-              boolean matchesGender = gender == null || w.getGender() == gender;
-              boolean matchesExpansion =
-                  expansionCode != null
-                      ? expansionCode.equals(w.getExpansionCode())
-                      : (enabledExpansionCodes == null
-                          || enabledExpansionCodes.isEmpty()
-                          || enabledExpansionCodes.contains(w.getExpansionCode()));
-              return matchesAlignment && matchesGender && matchesExpansion;
-            })
+          boolean matchesGender = gender == null || w.getGender() == gender;
+          boolean matchesExpansion =
+              expansionCode != null
+                  ? expansionCode.equals(w.getExpansionCode())
+                  : (enabledExpansionCodes == null
+                      || enabledExpansionCodes.isEmpty()
+                      || enabledExpansionCodes.contains(w.getExpansionCode()));
+          return matchesAlignment && matchesGender && matchesExpansion;
+        })
         .sorted(Comparator.comparing(Wrestler::getName))
         .toList();
   }
@@ -509,38 +503,39 @@ public class WrestlerService {
   public void setAccountForWrestler(@NonNull final Long wrestlerId, final Long accountId) {
     wrestlerRepository
         .findById(wrestlerId)
-        .ifPresent(
-            w -> {
-              Account previousOwner = w.getAccount();
-              if (accountId != null) {
-                accountRepository
-                    .findById(accountId)
-                    .ifPresent(
-                        account -> {
-                          // Sweep a stale pointer: if the wrestler was reassigned from another
-                          // account that still lists this wrestler as its active one, clear
-                          // that pointer so the old account does not keep claiming it.
-                          if (previousOwner != null
-                              && !previousOwner.equals(account)
-                              && wrestlerId.equals(previousOwner.getActiveWrestlerId())) {
-                            previousOwner.setActiveWrestlerId(null);
-                            accountRepository.save(previousOwner);
-                          }
-                          w.setAccount(account);
-                          log.info("Setting account {} for wrestler {}", accountId, wrestlerId);
-                        });
-              } else {
-                // Unassigning leaves the same stale-pointer problem behind: clear the old
-                // account's active pointer too.
-                if (previousOwner != null
-                    && wrestlerId.equals(previousOwner.getActiveWrestlerId())) {
-                  previousOwner.setActiveWrestlerId(null);
-                  accountRepository.save(previousOwner);
-                }
-                w.setAccount(null);
-              }
-              wrestlerRepository.save(w);
-            });
+        .ifPresent(w -> {
+          Account previousOwner = w.getAccount();
+          if (accountId != null) {
+            accountRepository
+                .findById(accountId)
+                .ifPresent(account -> {
+                  // Sweep a stale pointer: if the wrestler was reassigned from another
+                  // account that still lists this wrestler as its active one, clear
+                  // that pointer so the old account does not keep claiming it.
+                  if (previousOwner != null
+                      && !previousOwner.equals(account)
+                      && wrestlerId.equals(previousOwner.getActiveWrestlerId())) {
+                    previousOwner.setActiveWrestlerId(null);
+                    accountRepository.save(previousOwner);
+                  }
+                  w.setAccount(account);
+                  // Keep the legacy flag aligned with ownership — the column stays truthful
+                  // for as long as it exists, and readers of the raw flag see one story.
+                  w.setIsPlayer(true);
+                  log.info("Setting account {} for wrestler {}", accountId, wrestlerId);
+                });
+          } else {
+            // Unassigning leaves the same stale-pointer problem behind: clear the old
+            // account's active pointer too.
+            if (previousOwner != null && wrestlerId.equals(previousOwner.getActiveWrestlerId())) {
+              previousOwner.setActiveWrestlerId(null);
+              accountRepository.save(previousOwner);
+            }
+            w.setAccount(null);
+            w.setIsPlayer(false);
+          }
+          wrestlerRepository.save(w);
+        });
   }
 
   /**
@@ -784,8 +779,9 @@ public class WrestlerService {
   public record NpcRecoveryResult(int successes, boolean injuryHealed, int bumpsHealed) {}
 
   /**
-   * Whether the wrestler is bookable for a show in the given universe: no active injury and
-   * physical condition at or above {@code conditionThreshold} (ATW-1nyv).
+   * Whether the wrestler is bookable for a show in the given universe: no active moderate, severe,
+   * or critical injury and physical condition at or above {@code conditionThreshold}. Minor
+   * injuries are bookable; local planning gives healthy alternatives preference.
    *
    * <p>Canonical availability predicate — the AI planning scrub, the approval-time warning pass,
    * the briefcase cash-in advisor, and the tournament booking funnel all consult this one method so
@@ -804,7 +800,8 @@ public class WrestlerService {
     if (wrestlerId == null || universeId == null) {
       return false;
     }
-    if (!injuryService.getActiveInjuriesForWrestler(wrestlerId, universeId).isEmpty()) {
+    if (injuryService.getActiveInjuriesForWrestler(wrestlerId, universeId).stream()
+        .anyMatch(injury -> injury.getSeverity() != InjurySeverity.MINOR)) {
       return false;
     }
     // Read-only: a missing state (no condition data yet) cannot be judged below-threshold —

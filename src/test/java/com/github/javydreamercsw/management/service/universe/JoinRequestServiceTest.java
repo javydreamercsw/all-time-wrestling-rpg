@@ -80,14 +80,13 @@ class JoinRequestServiceTest {
     invite.setType(InviteType.COMMUNITY);
 
     when(requestRepository.save(any(UniverseJoinRequest.class)))
-        .thenAnswer(
-            inv -> {
-              UniverseJoinRequest r = inv.getArgument(0);
-              if (r.getId() == null) {
-                r.setId(99L);
-              }
-              return r;
-            });
+        .thenAnswer(inv -> {
+          UniverseJoinRequest r = inv.getArgument(0);
+          if (r.getId() == null) {
+            r.setId(99L);
+          }
+          return r;
+        });
   }
 
   // ── submitRequest ─────────────────────────────────────────────────────────

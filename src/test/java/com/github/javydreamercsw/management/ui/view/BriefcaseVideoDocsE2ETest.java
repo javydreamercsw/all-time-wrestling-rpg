@@ -77,20 +77,19 @@ class BriefcaseVideoDocsE2ETest extends AbstractDocsE2ETest {
     // Same single-transaction manual completion as BriefcaseDocsE2ETest: advance → record →
     // advance again flips COMPLETE and grants the briefcase to the winner.
     final Long tournamentId = tournament.getId();
-    transactionTemplate.executeWithoutResult(
-        tx -> {
-          Tournament inTx =
-              tournamentService
-                  .findByIdWithDetails(tournamentId)
-                  .orElseThrow(() -> new IllegalStateException("Tournament vanished"));
-          inTx.getRounds().get(0).getMatches().stream()
-              .sorted(Comparator.comparingLong(m -> m.getId() == null ? 0 : m.getId()))
-              .forEach(match -> tournamentService.recordMatchResult(match, match.getEntrant1()));
-          var finalMatches = tournamentService.advanceToNextRound(inTx);
-          finalMatches.forEach(
-              match -> tournamentService.recordMatchResult(match, match.getEntrant1()));
-          tournamentService.advanceToNextRound(inTx);
-        });
+    transactionTemplate.executeWithoutResult(tx -> {
+      Tournament inTx =
+          tournamentService
+              .findByIdWithDetails(tournamentId)
+              .orElseThrow(() -> new IllegalStateException("Tournament vanished"));
+      inTx.getRounds().get(0).getMatches().stream()
+          .sorted(Comparator.comparingLong(m -> m.getId() == null ? 0 : m.getId()))
+          .forEach(match -> tournamentService.recordMatchResult(match, match.getEntrant1()));
+      var finalMatches = tournamentService.advanceToNextRound(inTx);
+      finalMatches.forEach(
+          match -> tournamentService.recordMatchResult(match, match.getEntrant1()));
+      tournamentService.advanceToNextRound(inTx);
+    });
     Wrestler winner =
         tournamentService
             .findByIdWithDetails(tournament.getId())

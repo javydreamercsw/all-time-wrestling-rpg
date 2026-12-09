@@ -183,11 +183,10 @@ class SmartPromoServiceTest {
     // Verify prompt contains rivalry info
     verify(aiService)
         .generateText(
-            ArgumentMatchers.argThat(
-                prompt ->
-                    prompt.contains("ACTIVE RIVALRY:")
-                        && prompt.contains("Heat Level: 25")
-                        && prompt.contains("You stole my title!")));
+            ArgumentMatchers.argThat(prompt ->
+                prompt.contains("ACTIVE RIVALRY:")
+                    && prompt.contains("Heat Level: 25")
+                    && prompt.contains("You stole my title!")));
   }
 
   @Test

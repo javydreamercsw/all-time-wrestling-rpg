@@ -231,10 +231,8 @@ public class CampaignDashboardView extends VerticalLayout {
     RadioButtonGroup<CampaignChapterDTO> group = new RadioButtonGroup<>();
     group.addThemeVariants(RadioGroupVariant.LUMO_VERTICAL);
     group.setItems(available);
-    group.setItemLabelGenerator(
-        c ->
-            c.getTitle()
-                + (c.getShortDescription() != null ? " — " + c.getShortDescription() : ""));
+    group.setItemLabelGenerator(c ->
+        c.getTitle() + (c.getShortDescription() != null ? " — " + c.getShortDescription() : ""));
     group.setValue(available.get(0));
     Button confirmBtn =
         new Button(
@@ -418,23 +416,22 @@ public class CampaignDashboardView extends VerticalLayout {
     } else {
       state
           .getUpgrades()
-          .forEach(
-              upgrade -> {
-                Div skillRow = new Div();
-                skillRow
-                    .getStyle()
-                    .set("display", "flex")
-                    .set("align-items", "baseline")
-                    .set("flex-wrap", "wrap")
-                    .set("gap", "0.25em");
-                Span label = new Span("✅ " + upgrade.getName() + ": ");
-                label.addClassNames(LumoUtility.FontSize.SMALL, LumoUtility.FontWeight.BOLD);
-                Div descDiv = (Div) GuideTextRenderer.render(upgrade.getDescription());
-                descDiv.addClassNames(LumoUtility.FontSize.SMALL, LumoUtility.FontWeight.BOLD);
-                descDiv.getStyle().set("margin", "0");
-                skillRow.add(label, descDiv);
-                skillsLayout.add(skillRow);
-              });
+          .forEach(upgrade -> {
+            Div skillRow = new Div();
+            skillRow
+                .getStyle()
+                .set("display", "flex")
+                .set("align-items", "baseline")
+                .set("flex-wrap", "wrap")
+                .set("gap", "0.25em");
+            Span label = new Span("✅ " + upgrade.getName() + ": ");
+            label.addClassNames(LumoUtility.FontSize.SMALL, LumoUtility.FontWeight.BOLD);
+            Div descDiv = (Div) GuideTextRenderer.render(upgrade.getDescription());
+            descDiv.addClassNames(LumoUtility.FontSize.SMALL, LumoUtility.FontWeight.BOLD);
+            descDiv.getStyle().set("margin", "0");
+            skillRow.add(label, descDiv);
+            skillsLayout.add(skillRow);
+          });
     }
     rightColumn.add(skillsLayout);
 
@@ -525,15 +522,13 @@ public class CampaignDashboardView extends VerticalLayout {
               confirm.setCancelable(true);
               confirm.setConfirmText("Abandon");
               confirm.setConfirmButtonTheme("error primary");
-              confirm.addConfirmListener(
-                  event -> {
-                    campaignService.abandonCampaign(currentCampaign);
-                    securityUtils
-                        .getAuthenticatedUser()
-                        .ifPresent(
-                            user -> tutorialService.resetCampaignTutorial(user.getAccount()));
-                    UI.getCurrent().navigate("tutorial");
-                  });
+              confirm.addConfirmListener(event -> {
+                campaignService.abandonCampaign(currentCampaign);
+                securityUtils
+                    .getAuthenticatedUser()
+                    .ifPresent(user -> tutorialService.resetCampaignTutorial(user.getAccount()));
+                UI.getCurrent().navigate("tutorial");
+              });
               confirm.open();
             });
     abandonButton.setId("abandon-campaign-button");
@@ -944,12 +939,11 @@ public class CampaignDashboardView extends VerticalLayout {
     loadCampaign();
     initUI();
     getUI()
-        .ifPresent(
-            ui ->
-                ui.getPage()
-                    .executeJs(
-                        "if (window.__atwScrollY != null) window.scrollTo(0, window.__atwScrollY);"
-                            + " window.__atwScrollY = null;"));
+        .ifPresent(ui ->
+            ui.getPage()
+                .executeJs(
+                    "if (window.__atwScrollY != null) window.scrollTo(0, window.__atwScrollY);"
+                        + " window.__atwScrollY = null;"));
   }
 
   private void addGlobalCardLibrary() {
@@ -1029,20 +1023,19 @@ public class CampaignDashboardView extends VerticalLayout {
 
       Anchor downloadAnchor =
           new Anchor(
-              DownloadHandler.fromInputStream(
-                  event -> {
-                    try {
-                      String json = storylineExportService.exportStorylineAsChapter(storyline);
-                      byte[] jsonBytes = json.getBytes(StandardCharsets.UTF_8);
-                      return new DownloadResponse(
-                          new ByteArrayInputStream(jsonBytes),
-                          fileName,
-                          "application/json",
-                          jsonBytes.length);
-                    } catch (Exception e) {
-                      return DownloadResponse.error(500);
-                    }
-                  }),
+              DownloadHandler.fromInputStream(event -> {
+                try {
+                  String json = storylineExportService.exportStorylineAsChapter(storyline);
+                  byte[] jsonBytes = json.getBytes(StandardCharsets.UTF_8);
+                  return new DownloadResponse(
+                      new ByteArrayInputStream(jsonBytes),
+                      fileName,
+                      "application/json",
+                      jsonBytes.length);
+                } catch (Exception e) {
+                  return DownloadResponse.error(500);
+                }
+              }),
               "");
 
       downloadAnchor.setId("download-json-anchor-" + storyline.getId());
@@ -1083,17 +1076,16 @@ public class CampaignDashboardView extends VerticalLayout {
     encounterSelect.setWidth("400px");
     encounterSelect.setEnabled(false);
 
-    chapterSelect.addValueChangeListener(
-        ev -> {
-          if (ev.getValue() != null && ev.getValue().getStaticEncounters() != null) {
-            encounterSelect.setItems(ev.getValue().getStaticEncounters());
-            encounterSelect.setEnabled(true);
-          } else {
-            encounterSelect.setItems(new ArrayList<>());
-            encounterSelect.clear();
-            encounterSelect.setEnabled(false);
-          }
-        });
+    chapterSelect.addValueChangeListener(ev -> {
+      if (ev.getValue() != null && ev.getValue().getStaticEncounters() != null) {
+        encounterSelect.setItems(ev.getValue().getStaticEncounters());
+        encounterSelect.setEnabled(true);
+      } else {
+        encounterSelect.setItems(new ArrayList<>());
+        encounterSelect.clear();
+        encounterSelect.setEnabled(false);
+      }
+    });
 
     Button jumpButton =
         new Button(
@@ -1202,22 +1194,21 @@ public class CampaignDashboardView extends VerticalLayout {
               Wrestler w = currentCampaign.getWrestler();
               titleRepository
                   .findByName("ATW World")
-                  .ifPresent(
-                      title -> {
-                        boolean isChamp =
-                            title.getCurrentChampions().stream()
-                                .anyMatch(c -> c.getId().equals(w.getId()));
-                        if (isChamp) {
-                          // Strip
-                          titleService.vacateTitle(title.getId());
-                          Notification.show("Stripped World Title");
-                        } else {
-                          // Award
-                          titleService.awardTitleTo(title, List.of(w));
-                          Notification.show("Awarded World Title");
-                        }
-                        refreshUI();
-                      });
+                  .ifPresent(title -> {
+                    boolean isChamp =
+                        title.getCurrentChampions().stream()
+                            .anyMatch(c -> c.getId().equals(w.getId()));
+                    if (isChamp) {
+                      // Strip
+                      titleService.vacateTitle(title.getId());
+                      Notification.show("Stripped World Title");
+                    } else {
+                      // Award
+                      titleService.awardTitleTo(title, List.of(w));
+                      Notification.show("Awarded World Title");
+                    }
+                    refreshUI();
+                  });
             });
 
     flagsLayout.add(alignSelect, alignLevel, setAlignButton, toggleTitleButton);

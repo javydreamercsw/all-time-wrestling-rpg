@@ -35,13 +35,12 @@ public class AccountUnlockService {
   public Account unlockAndReloadAccount(final String username) {
     return accountRepository
         .findByUsername(username)
-        .map(
-            acc -> {
-              acc.resetFailedAttempts();
-              Account saved = accountRepository.save(acc);
-              log.warn("[AUDIT] Account unlocked (lock expired): username={}", username);
-              return saved;
-            })
+        .map(acc -> {
+          acc.resetFailedAttempts();
+          Account saved = accountRepository.save(acc);
+          log.warn("[AUDIT] Account unlocked (lock expired): username={}", username);
+          return saved;
+        })
         .orElseThrow(() -> new RuntimeException("Account not found for unlock: " + username));
   }
 }

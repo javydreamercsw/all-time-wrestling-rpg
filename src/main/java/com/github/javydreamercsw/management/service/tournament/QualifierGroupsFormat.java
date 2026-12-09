@@ -128,11 +128,10 @@ public class QualifierGroupsFormat implements TournamentFormat {
   @Override
   public boolean isComplete(Tournament tournament) {
     return tournament.getRounds().stream()
-        .anyMatch(
-            r ->
-                r.getStatus() == TournamentRoundStatus.COMPLETE
-                    && r.getMatches().size() == 1
-                    && r.getMatches().get(0).getWinner() != null);
+        .anyMatch(r ->
+            r.getStatus() == TournamentRoundStatus.COMPLETE
+                && r.getMatches().size() == 1
+                && r.getMatches().get(0).getWinner() != null);
   }
 
   @Override

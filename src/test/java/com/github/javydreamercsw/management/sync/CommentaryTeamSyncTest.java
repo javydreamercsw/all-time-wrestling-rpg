@@ -90,14 +90,13 @@ class CommentaryTeamSyncTest {
   private static CommentaryTeam team(String name, List<String> memberNames) {
     CommentaryTeam t = new CommentaryTeam();
     t.setName(name);
-    memberNames.forEach(
-        n -> {
-          Npc npc = new Npc();
-          npc.setName(n);
-          Commentator c = new Commentator();
-          c.setNpc(npc);
-          t.getCommentators().add(c);
-        });
+    memberNames.forEach(n -> {
+      Npc npc = new Npc();
+      npc.setName(n);
+      Commentator c = new Commentator();
+      c.setNpc(npc);
+      t.getCommentators().add(c);
+    });
     return t;
   }
 

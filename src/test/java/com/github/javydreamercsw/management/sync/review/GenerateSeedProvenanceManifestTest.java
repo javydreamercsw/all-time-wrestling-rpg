@@ -80,14 +80,12 @@ class GenerateSeedProvenanceManifestTest {
           "domain '%s' must be non-empty".formatted(domain));
       entries
           .properties()
-          .forEach(
-              entry -> {
-                String value = entry.getValue().asText();
-                assertTrue(
-                    value.length() == 64 && HexFormat.of().parseHex(value).length == 32,
-                    "fingerprint '%s.%s' must be 64 hex characters"
-                        .formatted(domain, entry.getKey()));
-              });
+          .forEach(entry -> {
+            String value = entry.getValue().asText();
+            assertTrue(
+                value.length() == 64 && HexFormat.of().parseHex(value).length == 32,
+                "fingerprint '%s.%s' must be 64 hex characters".formatted(domain, entry.getKey()));
+          });
     }
   }
 

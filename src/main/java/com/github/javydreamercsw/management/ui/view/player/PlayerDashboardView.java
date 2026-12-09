@@ -165,46 +165,45 @@ public class PlayerDashboardView extends VerticalLayout {
   }
 
   private void init() {
-    transactionTemplate.execute(
-        status -> {
-          Optional<CustomUserDetails> maybeUserDetails = securityUtils.getAuthenticatedUser();
-          if (maybeUserDetails.isPresent()) {
-            Account account = maybeUserDetails.get().getAccount();
-            // Reload account to get latest activeWrestlerId and initialize collections
-            account = accountService.get(account.getId()).get();
-            Hibernate.initialize(account.getAchievements());
+    transactionTemplate.execute(status -> {
+      Optional<CustomUserDetails> maybeUserDetails = securityUtils.getAuthenticatedUser();
+      if (maybeUserDetails.isPresent()) {
+        Account account = maybeUserDetails.get().getAccount();
+        // Reload account to get latest activeWrestlerId and initialize collections
+        account = accountService.get(account.getId()).get();
+        Hibernate.initialize(account.getAchievements());
 
-            List<Wrestler> owned = wrestlerService.findAllByAccount(account);
-            Wrestler active = null;
-            if (account.getActiveWrestlerId() != null) {
-              active = wrestlerService.findById(account.getActiveWrestlerId()).orElse(null);
-            }
+        List<Wrestler> owned = wrestlerService.findAllByAccount(account);
+        Wrestler active = null;
+        if (account.getActiveWrestlerId() != null) {
+          active = wrestlerService.findById(account.getActiveWrestlerId()).orElse(null);
+        }
 
-            if (active == null && !owned.isEmpty()) {
-              active = owned.get(0);
-              accountService.setActiveWrestlerId(account.getId(), active.getId());
-            }
+        if (active == null && !owned.isEmpty()) {
+          active = owned.get(0);
+          accountService.setActiveWrestlerId(account.getId(), active.getId());
+        }
 
-            final Wrestler activeWrestler = active;
-            removeAll();
-            add(
-                new ViewToolbar(
-                    "Player Dashboard", createWrestlerSwitcher(account, owned, activeWrestler)));
+        final Wrestler activeWrestler = active;
+        removeAll();
+        add(
+            new ViewToolbar(
+                "Player Dashboard", createWrestlerSwitcher(account, owned, activeWrestler)));
 
-            if (active != null) {
-              playerWrestler = wrestlerService.findByIdWithDetails(active.getId()).orElse(active);
-              playerState =
-                  wrestlerService.getOrCreateState(
-                      playerWrestler.getId(), universeContextService.getCurrentUniverseId());
-              buildDashboard();
-            } else {
-              add(new H2("No wrestler assigned to your account."));
-            }
-          } else {
-            add(new H2("You must be logged in to see this page."));
-          }
-          return null;
-        });
+        if (active != null) {
+          playerWrestler = wrestlerService.findByIdWithDetails(active.getId()).orElse(active);
+          playerState =
+              wrestlerService.getOrCreateState(
+                  playerWrestler.getId(), universeContextService.getCurrentUniverseId());
+          buildDashboard();
+        } else {
+          add(new H2("No wrestler assigned to your account."));
+        }
+      } else {
+        add(new H2("You must be logged in to see this page."));
+      }
+      return null;
+    });
   }
 
   private Component createWrestlerSwitcher(
@@ -216,15 +215,14 @@ public class PlayerDashboardView extends VerticalLayout {
     if (active != null) {
       switcher.setValue(active);
     }
-    switcher.addValueChangeListener(
-        event -> {
-          if (event.getValue() != null
-              && (playerWrestler == null || !event.getValue().equals(playerWrestler))) {
-            accountService.setActiveWrestlerId(account.getId(), event.getValue().getId());
-            // Refresh the view
-            init();
-          }
-        });
+    switcher.addValueChangeListener(event -> {
+      if (event.getValue() != null
+          && (playerWrestler == null || !event.getValue().equals(playerWrestler))) {
+        accountService.setActiveWrestlerId(account.getId(), event.getValue().getId());
+        // Refresh the view
+        init();
+      }
+    });
     return switcher;
   }
 
@@ -243,14 +241,13 @@ public class PlayerDashboardView extends VerticalLayout {
     // Default to active season if available
     seasonRepository
         .findActiveSeason()
-        .ifPresent(
-            activeSeason -> {
-              if (wrestlerSeasons.contains(activeSeason)) {
-                seasonSummary.setSelectedSeason(activeSeason);
-                seasonSummary.updateStats(
-                    seasonStatsService.calculateStats(playerWrestler, activeSeason));
-              }
-            });
+        .ifPresent(activeSeason -> {
+          if (wrestlerSeasons.contains(activeSeason)) {
+            seasonSummary.setSelectedSeason(activeSeason);
+            seasonSummary.updateStats(
+                seasonStatsService.calculateStats(playerWrestler, activeSeason));
+          }
+        });
 
     HorizontalLayout topLayout = new HorizontalLayout(profileCard, seasonSummary);
     topLayout.setWidthFull();
@@ -295,69 +292,61 @@ public class PlayerDashboardView extends VerticalLayout {
     campaignService
         .getCampaignForWrestler(playerWrestler)
         .map(Campaign::getState)
-        .ifPresent(
-            state -> {
-              if (state.getCurrentPhase() == CampaignPhase.MATCH
-                  && state.getCurrentMatch() != null
-                  && state.getCurrentMatch().getAdjudicationStatus()
-                      != AdjudicationStatus.ADJUDICATED) {
-                Button continueMatch =
-                    new Button(
-                        "Continue Match",
-                        e ->
-                            UI.getCurrent()
-                                .navigate(
-                                    MatchView.class,
-                                    new RouteParameters(
-                                        "matchId",
-                                        String.valueOf(state.getCurrentMatch().getId()))));
-                continueMatch.addThemeVariants(
-                    ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SUCCESS);
-                continueMatch.setId("continue-match-cta");
-                band.add(continueMatch);
-              } else if (state.getCurrentPhase() != CampaignPhase.POST_MATCH) {
-                Button toCampaign =
-                    new Button("Continue Campaign", e -> UI.getCurrent().navigate("campaign"));
-                toCampaign.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-                toCampaign.setId("continue-campaign-cta");
-                band.add(toCampaign);
-              }
-            });
+        .ifPresent(state -> {
+          if (state.getCurrentPhase() == CampaignPhase.MATCH
+              && state.getCurrentMatch() != null
+              && state.getCurrentMatch().getAdjudicationStatus()
+                  != AdjudicationStatus.ADJUDICATED) {
+            Button continueMatch =
+                new Button(
+                    "Continue Match",
+                    e ->
+                        UI.getCurrent()
+                            .navigate(
+                                MatchView.class,
+                                new RouteParameters(
+                                    "matchId", String.valueOf(state.getCurrentMatch().getId()))));
+            continueMatch.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SUCCESS);
+            continueMatch.setId("continue-match-cta");
+            band.add(continueMatch);
+          } else if (state.getCurrentPhase() != CampaignPhase.POST_MATCH) {
+            Button toCampaign =
+                new Button("Continue Campaign", e -> UI.getCurrent().navigate("campaign"));
+            toCampaign.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+            toCampaign.setId("continue-campaign-cta");
+            band.add(toCampaign);
+          }
+        });
 
     // Held briefcase: surface the cash-in next to the campaign CTAs (ATW-3fhh). The server
     // authorizes the holder's player via @permissionService on cashIn.
     titleOpportunityService
         .findHeldByWrestler(playerWrestler.getId())
-        .ifPresent(
-            opportunity -> {
-              Span badge = new Span("💼 " + opportunity.getName() + " — HELD");
-              badge
-                  .getElement()
-                  .setAttribute(
-                      "style",
-                      "background:var(--lumo-primary-color-10pct);border-radius:var(--lumo-border-radius-m);padding:4px"
-                          + " 10px;font-weight:600");
-              Button cashIn =
-                  new Button(
-                      "Cash In",
-                      e ->
-                          new BriefcaseCashInDialog(
-                                  opportunity,
-                                  titleOpportunityService,
-                                  titleService,
-                                  null,
-                                  this::init)
-                              .open());
-              cashIn.addThemeVariants(ButtonVariant.LUMO_CONTRAST);
-              cashIn.setId("cash-in-cta");
-              cashIn.setTooltipText(
-                  "Book a title match on the spot against the reigning champion of any active"
-                      + " championship. The briefcase is spent whether the match is won or lost.");
-              HorizontalLayout briefcaseAction = new HorizontalLayout(badge, cashIn);
-              briefcaseAction.setAlignItems(FlexComponent.Alignment.CENTER);
-              briefcaseAction.setSpacing(true);
-              band.add(briefcaseAction);
-            });
+        .ifPresent(opportunity -> {
+          Span badge = new Span("💼 " + opportunity.getName() + " — HELD");
+          badge
+              .getElement()
+              .setAttribute(
+                  "style",
+                  "background:var(--lumo-primary-color-10pct);border-radius:var(--lumo-border-radius-m);padding:4px"
+                      + " 10px;font-weight:600");
+          Button cashIn =
+              new Button(
+                  "Cash In",
+                  e ->
+                      new BriefcaseCashInDialog(
+                              opportunity, titleOpportunityService, titleService, null, this::init)
+                          .open());
+          cashIn.addThemeVariants(ButtonVariant.LUMO_CONTRAST);
+          cashIn.setId("cash-in-cta");
+          cashIn.setTooltipText(
+              "Book a title match on the spot against the reigning champion of any active"
+                  + " championship. The briefcase is spent whether the match is won or lost.");
+          HorizontalLayout briefcaseAction = new HorizontalLayout(badge, cashIn);
+          briefcaseAction.setAlignItems(FlexComponent.Alignment.CENTER);
+          briefcaseAction.setSpacing(true);
+          band.add(briefcaseAction);
+        });
 
     return band;
   }
@@ -399,12 +388,11 @@ public class PlayerDashboardView extends VerticalLayout {
             new Icon(VaadinIcon.ARROW_RIGHT),
             e ->
                 getUI()
-                    .ifPresent(
-                        ui ->
-                            ui.navigate(
-                                WrestlerProfileView.class,
-                                new RouteParameters(
-                                    "wrestlerId", String.valueOf(playerWrestler.getId())))));
+                    .ifPresent(ui ->
+                        ui.navigate(
+                            WrestlerProfileView.class,
+                            new RouteParameters(
+                                "wrestlerId", String.valueOf(playerWrestler.getId())))));
     profileButton.setIconAfterText(true);
     profileButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
     profileButton.setId("view-full-profile-link");
@@ -443,16 +431,15 @@ public class PlayerDashboardView extends VerticalLayout {
     badgesLayout.setPadding(false);
     badgesLayout.setSpacing(true);
     (account != null ? account.getAchievements() : Collections.<Achievement>emptySet())
-        .forEach(
-            achievement -> {
-              Icon badgeIcon = VaadinIcon.MEDAL.create();
-              badgeIcon.getStyle().set("width", "16px");
-              badgeIcon.getStyle().set("height", "16px");
-              badgeIcon.setColor("var(--lumo-success-color)");
-              Tooltip.forComponent(badgeIcon)
-                  .setText(achievement.getName() + ": " + achievement.getDescription());
-              badgesLayout.add(badgeIcon);
-            });
+        .forEach(achievement -> {
+          Icon badgeIcon = VaadinIcon.MEDAL.create();
+          badgeIcon.getStyle().set("width", "16px");
+          badgeIcon.getStyle().set("height", "16px");
+          badgeIcon.setColor("var(--lumo-success-color)");
+          Tooltip.forComponent(badgeIcon)
+              .setText(achievement.getName() + ": " + achievement.getDescription());
+          badgesLayout.add(badgeIcon);
+        });
 
     VerticalLayout infoLayout =
         new VerticalLayout(
@@ -547,18 +534,17 @@ public class PlayerDashboardView extends VerticalLayout {
             () -> achievementsGrid.setItems(achievementRepository.findAll()));
 
     Tabs tabs = new Tabs(matchesTab, rivalriesTab, achievementsTab, inboxTab);
-    tabs.addSelectedChangeListener(
-        event -> {
-          tabsToPages.values().forEach(page -> page.setVisible(false));
-          Tab selected = tabs.getSelectedTab();
-          if (loadedTabs.add(selected)) {
-            Runnable loader = tabLoaders.get(selected);
-            if (loader != null) {
-              loader.run();
-            }
-          }
-          tabsToPages.get(selected).setVisible(true);
-        });
+    tabs.addSelectedChangeListener(event -> {
+      tabsToPages.values().forEach(page -> page.setVisible(false));
+      Tab selected = tabs.getSelectedTab();
+      if (loadedTabs.add(selected)) {
+        Runnable loader = tabLoaders.get(selected);
+        if (loader != null) {
+          loader.run();
+        }
+      }
+      tabsToPages.get(selected).setVisible(true);
+    });
     tabs.setOrientation(Tabs.Orientation.HORIZONTAL);
     tabs.setWidthFull();
 
@@ -577,27 +563,23 @@ public class PlayerDashboardView extends VerticalLayout {
 
     grid.addColumn(segment -> segment.getShow().getName()).setHeader("Show");
     grid.addColumn(segment -> segment.getShow().getShowDate()).setHeader("Date");
-    grid.addColumn(
-            segment ->
-                segment.getWrestlers().stream()
-                    .filter(w -> !w.equals(playerWrestler))
-                    .map(Wrestler::getName)
-                    .collect(Collectors.joining(", ")))
+    grid.addColumn(segment ->
+            segment.getWrestlers().stream()
+                .filter(w -> !w.equals(playerWrestler))
+                .map(Wrestler::getName)
+                .collect(Collectors.joining(", ")))
         .setHeader("Opponent(s)");
     grid.addColumn(segment -> segment.getSegmentType().getName()).setHeader("Match Type");
     grid.addComponentColumn(
             segment -> {
               Button button = new Button("Go to Match");
               button.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY);
-              button.addClickListener(
-                  event ->
-                      getUI()
-                          .ifPresent(
-                              ui ->
-                                  ui.navigate(
-                                      MatchView.class,
-                                      new RouteParameters(
-                                          "matchId", String.valueOf(segment.getId())))));
+              button.addClickListener(event ->
+                  getUI()
+                      .ifPresent(ui ->
+                          ui.navigate(
+                              MatchView.class,
+                              new RouteParameters("matchId", String.valueOf(segment.getId())))));
               button.setId("go-to-match-" + segment.getId());
               return button;
             })
@@ -735,23 +717,22 @@ public class PlayerDashboardView extends VerticalLayout {
     }
     playerWrestler
         .getStatuses()
-        .forEach(
-            status -> {
-              String effect =
-                  status.getLevel() == 1
-                      ? status.getStatusCard().getLevel1Effect()
-                      : status.getStatusCard().getLevel2Effect();
-              if (effect != null && effect.contains("momentum:")) {
-                momTooltip
-                    .append("\n")
-                    .append(
-                        status.getLevel() == 1
-                            ? status.getStatusCard().getLevel1Name()
-                            : status.getStatusCard().getLevel2Name())
-                    .append(": ")
-                    .append(effect.replaceAll(".*momentum:\\s*", "").split(",")[0].trim());
-              }
-            });
+        .forEach(status -> {
+          String effect =
+              status.getLevel() == 1
+                  ? status.getStatusCard().getLevel1Effect()
+                  : status.getStatusCard().getLevel2Effect();
+          if (effect != null && effect.contains("momentum:")) {
+            momTooltip
+                .append("\n")
+                .append(
+                    status.getLevel() == 1
+                        ? status.getStatusCard().getLevel1Name()
+                        : status.getStatusCard().getLevel2Name())
+                .append(": ")
+                .append(effect.replaceAll(".*momentum:\\s*", "").split(",")[0].trim());
+          }
+        });
     Span mom = new Span("🔥 Momentum: " + effectiveMomentum);
     Tooltip.forComponent(mom).setText(momTooltip.toString());
 
@@ -770,23 +751,22 @@ public class PlayerDashboardView extends VerticalLayout {
     }
     playerWrestler
         .getStatuses()
-        .forEach(
-            status -> {
-              String effect =
-                  status.getLevel() == 1
-                      ? status.getStatusCard().getLevel1Effect()
-                      : status.getStatusCard().getLevel2Effect();
-              if (effect != null && effect.contains("handSize:")) {
-                handTooltip
-                    .append("\n")
-                    .append(
-                        status.getLevel() == 1
-                            ? status.getStatusCard().getLevel1Name()
-                            : status.getStatusCard().getLevel2Name())
-                    .append(": ")
-                    .append(effect.replaceAll(".*handSize:\\s*", "").split(",")[0].trim());
-              }
-            });
+        .forEach(status -> {
+          String effect =
+              status.getLevel() == 1
+                  ? status.getStatusCard().getLevel1Effect()
+                  : status.getStatusCard().getLevel2Effect();
+          if (effect != null && effect.contains("handSize:")) {
+            handTooltip
+                .append("\n")
+                .append(
+                    status.getLevel() == 1
+                        ? status.getStatusCard().getLevel1Name()
+                        : status.getStatusCard().getLevel2Name())
+                .append(": ")
+                .append(effect.replaceAll(".*handSize:\\s*", "").split(",")[0].trim());
+          }
+        });
     Span hand = new Span("🃏 Hand: " + effectiveHandSize);
     Tooltip.forComponent(hand).setText(handTooltip.toString());
 
@@ -803,15 +783,14 @@ public class PlayerDashboardView extends VerticalLayout {
       CampaignState state = playerWrestler.getAlignment().getCampaign().getState();
       state
           .getUpgrades()
-          .forEach(
-              upgrade -> {
-                Span u = new Span("✨ " + upgrade.getName());
-                u.addClassNames(
-                    LumoUtility.FontSize.XSMALL,
-                    LumoUtility.TextColor.SUCCESS,
-                    LumoUtility.FontWeight.BOLD);
-                section.add(u);
-              });
+          .forEach(upgrade -> {
+            Span u = new Span("✨ " + upgrade.getName());
+            u.addClassNames(
+                LumoUtility.FontSize.XSMALL,
+                LumoUtility.TextColor.SUCCESS,
+                LumoUtility.FontWeight.BOLD);
+            section.add(u);
+          });
 
       // Ability cards
       if (!state.getActiveCards().isEmpty()) {
@@ -819,17 +798,16 @@ public class PlayerDashboardView extends VerticalLayout {
         cardsRow.addClassNames(LumoUtility.FlexWrap.WRAP, LumoUtility.Gap.XSMALL);
         state
             .getActiveCards()
-            .forEach(
-                card -> {
-                  Span c = new Span(card.getName());
-                  c.addClassNames(
-                      LumoUtility.FontSize.XSMALL,
-                      LumoUtility.Background.CONTRAST_10,
-                      LumoUtility.Padding.Horizontal.XSMALL,
-                      LumoUtility.BorderRadius.SMALL);
-                  Tooltip.forComponent(c).setText(card.getDescription());
-                  cardsRow.add(c);
-                });
+            .forEach(card -> {
+              Span c = new Span(card.getName());
+              c.addClassNames(
+                  LumoUtility.FontSize.XSMALL,
+                  LumoUtility.Background.CONTRAST_10,
+                  LumoUtility.Padding.Horizontal.XSMALL,
+                  LumoUtility.BorderRadius.SMALL);
+              Tooltip.forComponent(c).setText(card.getDescription());
+              cardsRow.add(c);
+            });
         section.add(cardsRow);
       }
     }
@@ -840,27 +818,26 @@ public class PlayerDashboardView extends VerticalLayout {
       statusRow.addClassNames(LumoUtility.FlexWrap.WRAP, LumoUtility.Gap.XSMALL);
       playerWrestler
           .getStatuses()
-          .forEach(
-              status -> {
-                String label =
-                    status.getLevel() == 1
-                        ? status.getStatusCard().getLevel1Name()
-                        : status.getStatusCard().getLevel2Name();
-                Span s = new Span(label);
-                s.addClassNames(
-                    LumoUtility.FontSize.XSMALL,
-                    LumoUtility.FontWeight.BOLD,
-                    LumoUtility.Padding.Horizontal.XSMALL,
-                    LumoUtility.BorderRadius.SMALL,
-                    status.getStatusCard().isPositive()
-                        ? LumoUtility.Background.SUCCESS_10
-                        : LumoUtility.Background.ERROR_10,
-                    status.getStatusCard().isPositive()
-                        ? LumoUtility.TextColor.SUCCESS
-                        : LumoUtility.TextColor.ERROR);
-                Tooltip.forComponent(s).setText(status.getStatusCard().getDescription());
-                statusRow.add(s);
-              });
+          .forEach(status -> {
+            String label =
+                status.getLevel() == 1
+                    ? status.getStatusCard().getLevel1Name()
+                    : status.getStatusCard().getLevel2Name();
+            Span s = new Span(label);
+            s.addClassNames(
+                LumoUtility.FontSize.XSMALL,
+                LumoUtility.FontWeight.BOLD,
+                LumoUtility.Padding.Horizontal.XSMALL,
+                LumoUtility.BorderRadius.SMALL,
+                status.getStatusCard().isPositive()
+                    ? LumoUtility.Background.SUCCESS_10
+                    : LumoUtility.Background.ERROR_10,
+                status.getStatusCard().isPositive()
+                    ? LumoUtility.TextColor.SUCCESS
+                    : LumoUtility.TextColor.ERROR);
+            Tooltip.forComponent(s).setText(status.getStatusCard().getDescription());
+            statusRow.add(s);
+          });
       section.add(statusRow);
     }
 

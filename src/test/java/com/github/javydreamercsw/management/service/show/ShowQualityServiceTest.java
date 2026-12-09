@@ -25,6 +25,10 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.github.javydreamercsw.base.domain.wrestler.WrestlerTier;
+import com.github.javydreamercsw.management.domain.card.Card;
+import com.github.javydreamercsw.management.domain.deck.Deck;
+import com.github.javydreamercsw.management.domain.deck.DeckCard;
+import com.github.javydreamercsw.management.domain.deck.DeckRepository;
 import com.github.javydreamercsw.management.domain.rivalry.Rivalry;
 import com.github.javydreamercsw.management.domain.show.Show;
 import com.github.javydreamercsw.management.domain.show.segment.Segment;
@@ -40,6 +44,7 @@ import com.github.javydreamercsw.management.service.rivalry.RivalryService;
 import com.github.javydreamercsw.management.service.wrestler.WrestlerService;
 import java.util.*;
 import org.assertj.core.api.Assertions;
+import org.hibernate.LazyInitializationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -54,6 +59,7 @@ class ShowQualityServiceTest {
 
   @Mock private SegmentRepository segmentRepository;
   @Mock private WrestlerStateRepository wrestlerStateRepository;
+  @Mock private DeckRepository deckRepository;
   @Mock private WrestlerService wrestlerService;
   @Mock private RivalryService rivalryService;
   @Mock private PromoBookingService promoBookingService;
@@ -69,6 +75,7 @@ class ShowQualityServiceTest {
         new ShowQualityService(
             segmentRepository,
             wrestlerStateRepository,
+            deckRepository,
             wrestlerService,
             rivalryService,
             promoBookingService);
@@ -517,6 +524,54 @@ class ShowQualityServiceTest {
     // 10 heat + 70*0.40=28 performance = 38, stable across passes (no compounding).
     assertThat(firstPass).isEqualTo(38);
     assertThat(secondPass).isEqualTo(firstPass);
+  }
+
+  @Test
+  void detachedWrestlerDecksAreResolvedThroughRepository() {
+    // Boot-time syncs (e.g. SegmentRatingRebalanceSync) score segments whose wrestlers were loaded
+    // in an earlier, closed session — the lazy decks collection throws when touched. Signature
+    // lookup must go through DeckRepository instead of the entity graph.
+    DetachedWrestler player = new DetachedWrestler(100L);
+    player.setIsPlayer(true);
+    player.setStartingStamina(100);
+    player.setStartingHealth(100);
+
+    Card signatureCard = new Card();
+    signatureCard.setName("Signature Slam");
+    signatureCard.setSignature(true);
+    Deck deck = new Deck();
+    deck.setWrestler(player);
+    DeckCard deckCard = new DeckCard();
+    deckCard.setDeck(deck);
+    deckCard.setCard(signatureCard);
+    deck.setCards(new HashSet<>(Set.of(deckCard)));
+    when(deckRepository.findByWrestlerWithCards(player)).thenReturn(List.of(deck));
+
+    Segment segment = makeSegment("One on One", false);
+    SegmentParticipant playerParticipant = makeParticipant(player);
+    segment.setParticipants(new HashSet<>(Set.of(playerParticipant)));
+    when(promoBookingService.isPromoSegment(segment)).thenReturn(false);
+    when(wrestlerStateRepository.findByWrestlerIdAndUniverseId(anyLong(), anyLong()))
+        .thenReturn(Optional.empty());
+    playerParticipant.setCardsPlayed(new HashMap<>(Map.of("Signature Slam", 1)));
+
+    // Grueling (2+2) + signature played (2) = 6 — proves the signature was found via repository.
+    service.computeAndPersist(show, List.of(segment));
+
+    assertThat(segment.getSegmentRating()).isEqualTo(6);
+  }
+
+  /** Wrestler whose lazy decks collection is uninitialized — the detached-entity state. */
+  private static final class DetachedWrestler extends Wrestler {
+    private DetachedWrestler(final long id) {
+      setId(id);
+      setName("Detached " + id);
+    }
+
+    @Override
+    public Set<Deck> getDecks() {
+      throw new LazyInitializationException("Cannot lazily initialize Wrestler.decks (no session)");
+    }
   }
 
   // ---------- helpers ----------

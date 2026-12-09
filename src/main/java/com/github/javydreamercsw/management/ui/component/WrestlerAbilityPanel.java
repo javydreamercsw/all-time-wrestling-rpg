@@ -173,14 +173,13 @@ public class WrestlerAbilityPanel extends VerticalLayout {
     markUsed.setId("ability-mark-used-" + ability.getId());
     markUsed.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY);
     Span counterRef = usesLeft;
-    markUsed.addClickListener(
-        e -> {
-          usageListener.abilityUsed(ability);
-          if (counterRef != null && remaining[0] > -1) {
-            remaining[0] = Math.max(0, remaining[0] - 1);
-            counterRef.setText(remaining[0] + " left");
-          }
-        });
+    markUsed.addClickListener(e -> {
+      usageListener.abilityUsed(ability);
+      if (counterRef != null && remaining[0] > -1) {
+        remaining[0] = Math.max(0, remaining[0] - 1);
+        counterRef.setText(remaining[0] + " left");
+      }
+    });
     footer.add(markUsed);
     card.add(footer);
     return card;

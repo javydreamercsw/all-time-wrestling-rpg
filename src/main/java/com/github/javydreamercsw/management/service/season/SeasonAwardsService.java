@@ -109,19 +109,17 @@ public class SeasonAwardsService {
 
     return winsByWrestler.entrySet().stream()
         .max(Comparator.comparingLong(Map.Entry::getValue))
-        .flatMap(
-            entry ->
-                wrestlerRepository
-                    .findById(entry.getKey())
-                    .map(
-                        w ->
-                            SeasonAward.builder()
-                                .season(season)
-                                .wrestler(w)
-                                .awardType(SeasonAwardType.WRESTLER_OF_THE_YEAR)
-                                .awardValue(entry.getValue() + " wins")
-                                .awardedAt(Instant.now(clock))
-                                .build()));
+        .flatMap(entry ->
+            wrestlerRepository
+                .findById(entry.getKey())
+                .map(w ->
+                    SeasonAward.builder()
+                        .season(season)
+                        .wrestler(w)
+                        .awardType(SeasonAwardType.WRESTLER_OF_THE_YEAR)
+                        .awardValue(entry.getValue() + " wins")
+                        .awardedAt(Instant.now(clock))
+                        .build()));
   }
 
   private Optional<SeasonAward> selectMostImproved(final Season season) {
@@ -186,15 +184,14 @@ public class SeasonAwardsService {
 
     return reignsByWrestler.entrySet().stream()
         .max(Comparator.comparingLong(Map.Entry::getValue))
-        .map(
-            entry ->
-                SeasonAward.builder()
-                    .season(season)
-                    .wrestler(wrestlerMap.get(entry.getKey()))
-                    .awardType(SeasonAwardType.MOST_DECORATED)
-                    .awardValue(entry.getValue() + " title reign(s)")
-                    .awardedAt(Instant.now(clock))
-                    .build());
+        .map(entry ->
+            SeasonAward.builder()
+                .season(season)
+                .wrestler(wrestlerMap.get(entry.getKey()))
+                .awardType(SeasonAwardType.MOST_DECORATED)
+                .awardValue(entry.getValue() + " title reign(s)")
+                .awardedAt(Instant.now(clock))
+                .build());
   }
 
   private void applyFanBonuses(final List<SeasonAward> awards, final Season season) {

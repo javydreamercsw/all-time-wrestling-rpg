@@ -76,11 +76,10 @@ public class JoinRequestService {
       // Reject if blocked
       requestRepository
           .findByUniverseAndAccountAndStatus(universe, account, RequestStatus.BLOCKED)
-          .ifPresent(
-              b -> {
-                throw new IllegalStateException(
-                    "Your account has been blocked from joining this universe.");
-              });
+          .ifPresent(b -> {
+            throw new IllegalStateException(
+                "Your account has been blocked from joining this universe.");
+          });
 
       // For community invites: if a pending request already exists, return it silently rather
       // than blocking the user. Community invites are multi-use and one pending request should
@@ -103,11 +102,10 @@ public class JoinRequestService {
         // For targeted invites: deduplicate strictly
         requestRepository
             .findByUniverseAndAccountAndStatusIn(universe, account, List.of(RequestStatus.PENDING))
-            .ifPresent(
-                p -> {
-                  throw new IllegalStateException(
-                      "A join request for this universe is already pending.");
-                });
+            .ifPresent(p -> {
+              throw new IllegalStateException(
+                  "A join request for this universe is already pending.");
+            });
       }
     }
 

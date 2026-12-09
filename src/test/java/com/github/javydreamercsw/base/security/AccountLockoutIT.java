@@ -57,15 +57,14 @@ public class AccountLockoutIT {
 
   @BeforeEach
   void setUp() {
-    GeneralSecurityUtils.runAsAdmin(
-        () -> {
-          testAccount =
-              accountService.createAccount(
-                  "locktest-" + UUID.randomUUID(),
-                  "LockPass123!",
-                  "lock-" + UUID.randomUUID() + "@test.com",
-                  RoleName.PLAYER);
-        });
+    GeneralSecurityUtils.runAsAdmin(() -> {
+      testAccount =
+          accountService.createAccount(
+              "locktest-" + UUID.randomUUID(),
+              "LockPass123!",
+              "lock-" + UUID.randomUUID() + "@test.com",
+              RoleName.PLAYER);
+    });
     // Reload to ensure testAccount is a managed entity for the test method's transaction
     testAccount = accountRepository.findByUsername(testAccount.getUsername()).orElseThrow();
   }

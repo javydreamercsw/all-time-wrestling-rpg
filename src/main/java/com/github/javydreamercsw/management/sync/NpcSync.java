@@ -194,12 +194,24 @@ public class NpcSync implements DataSyncContributor {
         awareness == null ? null : awareness.toString());
   }
 
+  /** Recomputes the pre-gender fingerprint so untouched legacy rows can be safely adopted. */
+  private String legacyNpcFingerprint(Npc npc) {
+    Object attr = npc.getAttributes().get(NpcService.ATTRIBUTE_AWARENESS);
+    Integer awareness = attr instanceof Number number ? number.intValue() : null;
+    return syncSupport.fingerprint(
+        npc.getDescription(),
+        npc.getNpcType(),
+        npc.getExpansionCode(),
+        npc.getAlignment() == null ? null : npc.getAlignment().name(),
+        awareness == null ? null : awareness.toString());
+  }
+
   /**
    * Verify mode: reconcile seed-owned fields of existing NPCs. The stored fingerprint is the hash
    * of the row's seed-owned fields as the last seed write left them; re-hashing the row's current
-   * fields detects hand edits. A row that still hashes to its stamp is clean and adopts seed
-   * changes; a row whose fields drifted is user-edited — warned and preserved. NPCs with no seed
-   * entry are never considered.
+   * fields detects hand edits. A row whose stamp matches either the current field order or the
+   * legacy order without gender is clean and adopts seed changes; a row whose fields drifted is
+   * user-edited — warned and preserved. NPCs with no seed entry are never considered.
    */
   private void reconcileVerifiedNpcs() {
     long start = System.currentTimeMillis();
@@ -234,11 +246,14 @@ public class NpcSync implements DataSyncContributor {
                 npc.getName());
             preserved++;
           }
-        } else if (current.equals(npc.getSeedFingerprint())) {
-          if (npcMatchesSeed(npc, dto)) {
-            continue; // already in sync
+        } else if (current.equals(npc.getSeedFingerprint())
+            || legacyNpcFingerprint(npc).equals(npc.getSeedFingerprint())) {
+          if (current.equals(npc.getSeedFingerprint()) && npcMatchesSeed(npc, dto)) {
+            continue; // already in sync with the current fingerprint format
           }
-          applySeedFields(npc, dto);
+          if (!npcMatchesSeed(npc, dto)) {
+            applySeedFields(npc, dto);
+          }
           npc.setSeedFingerprint(npcFingerprint(npc, dto.getAwareness()));
           toSave.add(npc);
           reconciled++;
@@ -281,6 +296,7 @@ public class NpcSync implements DataSyncContributor {
         && Objects.equals(npc.getNpcType(), dto.getType())
         && Objects.equals(npc.getExpansionCode(), dto.getExpansionCode())
         && Objects.equals(npc.getAlignment(), effectiveSeedAlignment)
+        && Objects.equals(npc.getGender(), dto.getGender() == null ? Gender.MALE : dto.getGender())
         && Objects.equals(
             npcAwareness, seedAwareness == null ? null : Math.max(0, Math.min(100, seedAwareness)));
   }
@@ -300,6 +316,9 @@ public class NpcSync implements DataSyncContributor {
     }
     if (dto.getAwareness() != null) {
       npcService.setAwareness(npc, dto.getAwareness());
+    }
+    if (dto.getGender() != null && !Objects.equals(npc.getGender(), dto.getGender())) {
+      npc.setGender(dto.getGender());
     }
   }
 

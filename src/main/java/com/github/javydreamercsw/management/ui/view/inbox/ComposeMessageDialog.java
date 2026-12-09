@@ -77,19 +77,18 @@ public class ComposeMessageDialog extends Dialog {
 
     Button sendBtn = new Button("Send");
     sendBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-    sendBtn.addClickListener(
-        e -> {
-          if (!isValid()) {
-            Notification.show("Please fill in all required fields.")
-                .addThemeVariants(NotificationVariant.LUMO_ERROR);
-            return;
-          }
-          directMessageService.send(
-              recipientPicker.getValue().getId(), subjectField.getValue(), bodyField.getValue());
-          Notification.show("Message sent to " + recipientPicker.getValue().getUsername() + ".")
-              .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-          close();
-        });
+    sendBtn.addClickListener(e -> {
+      if (!isValid()) {
+        Notification.show("Please fill in all required fields.")
+            .addThemeVariants(NotificationVariant.LUMO_ERROR);
+        return;
+      }
+      directMessageService.send(
+          recipientPicker.getValue().getId(), subjectField.getValue(), bodyField.getValue());
+      Notification.show("Message sent to " + recipientPicker.getValue().getUsername() + ".")
+          .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+      close();
+    });
 
     Button cancelBtn = new Button("Cancel", e -> close());
     cancelBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY);

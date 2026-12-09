@@ -272,11 +272,10 @@ public class SegmentRuleService {
   public void setActive(@NonNull final Long id, final boolean active) {
     segmentRuleRepository
         .findById(id)
-        .ifPresent(
-            r -> {
-              r.setActive(active);
-              segmentRuleRepository.save(r);
-            });
+        .ifPresent(r -> {
+          r.setActive(active);
+          segmentRuleRepository.save(r);
+        });
   }
 
   /** Persists a segment rule row, e.g. after the seed sync stamps its fingerprint. */
@@ -305,10 +304,9 @@ public class SegmentRuleService {
         deduplicateByPriority(
             all.stream()
                 .filter(SegmentRule::isActive)
-                .filter(
-                    r ->
-                        r.getExpansionCode() == null
-                            || enabledExpansionCodes.contains(r.getExpansionCode())));
+                .filter(r ->
+                    r.getExpansionCode() == null
+                        || enabledExpansionCodes.contains(r.getExpansionCode())));
     log.debug(
         "[DEBUG-ATW8djt] SegmentRuleService.findAll(Set) returning {} segment rules",
         result.size());

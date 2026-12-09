@@ -106,13 +106,12 @@ public class TutorialStepOverlay extends Dialog {
     skipBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_SMALL);
     skipBtn.setTooltipText("Skip tutorial");
     skipBtn.setAriaLabel("Skip tutorial");
-    skipBtn.addClickListener(
-        e -> {
-          if (account != null && universeType != null) {
-            tutorialService.markSkipped(account.getId(), universeType, totalSteps);
-          }
-          close();
-        });
+    skipBtn.addClickListener(e -> {
+      if (account != null && universeType != null) {
+        tutorialService.markSkipped(account.getId(), universeType, totalSteps);
+      }
+      close();
+    });
 
     HorizontalLayout controls = new HorizontalLayout(minimizeBtn, skipBtn);
     controls.setSpacing(false);

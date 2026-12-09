@@ -177,11 +177,10 @@ public class MatchResultProcessorService {
     SegmentType type =
         segmentTypeRepository
             .findByName(finalTypeName)
-            .orElseGet(
-                () ->
-                    segmentTypeRepository
-                        .findByCode(WellKnownSegmentType.ONE_ON_ONE.getCode())
-                        .orElseGet(() -> segmentTypeRepository.findAll().get(0)));
+            .orElseGet(() ->
+                segmentTypeRepository
+                    .findByCode(WellKnownSegmentType.ONE_ON_ONE.getCode())
+                    .orElseGet(() -> segmentTypeRepository.findAll().get(0)));
 
     Segment newSegment = new Segment();
     newSegment.setShow(show);
@@ -407,9 +406,8 @@ public class MatchResultProcessorService {
             Map<String, Object> ctx = Map.of(KEY_DEADLY_COMBAT_WINS, wins + 1);
             scriptedAchievementEvaluator
                 .resolveNewlyUnlockedKeys(campaign.getWrestler().getAccount(), ctx)
-                .forEach(
-                    key ->
-                        legacyService.unlockAchievement(campaign.getWrestler().getAccount(), key));
+                .forEach(key ->
+                    legacyService.unlockAchievement(campaign.getWrestler().getAccount(), key));
           }
         }
         awardTitleToWinner(wrestler.getId(), finalShow);
@@ -513,15 +511,13 @@ public class MatchResultProcessorService {
     Season season =
         seasonRepository
             .findByName("Campaign Mode")
-            .orElseGet(
-                () -> {
-                  Season s = new Season();
-                  s.setName("Campaign Mode");
-                  s.setStartDate(LocalDate.now().atStartOfDay().toInstant(ZoneOffset.UTC));
-                  s.setEndDate(
-                      LocalDate.now().plusYears(1).atStartOfDay().toInstant(ZoneOffset.UTC));
-                  return seasonRepository.save(s);
-                });
+            .orElseGet(() -> {
+              Season s = new Season();
+              s.setName("Campaign Mode");
+              s.setStartDate(LocalDate.now().atStartOfDay().toInstant(ZoneOffset.UTC));
+              s.setEndDate(LocalDate.now().plusYears(1).atStartOfDay().toInstant(ZoneOffset.UTC));
+              return seasonRepository.save(s);
+            });
 
     String showName;
     Long templateId = null;
@@ -540,56 +536,52 @@ public class MatchResultProcessorService {
     return showRepository.findByName(finalShowName).stream()
         .filter(s -> s.getShowDate().equals(finalDate))
         .findFirst()
-        .orElseGet(
-            () -> {
-              ShowType weekly =
-                  showTypeRepository
-                      .findFirstByCategory(ShowCategory.WEEKLY)
-                      .orElseGet(
-                          () -> {
-                            var all = showTypeRepository.findAll();
-                            if (!all.isEmpty()) {
-                              return all.get(0);
-                            }
-                            ShowType st = new ShowType();
-                            st.setName("Weekly");
-                            st.setCategory(ShowCategory.WEEKLY);
-                            st.setDescription("Default Weekly Show");
-                            return showTypeRepository.save(st);
-                          });
+        .orElseGet(() -> {
+          ShowType weekly =
+              showTypeRepository
+                  .findFirstByCategory(ShowCategory.WEEKLY)
+                  .orElseGet(() -> {
+                    var all = showTypeRepository.findAll();
+                    if (!all.isEmpty()) {
+                      return all.get(0);
+                    }
+                    ShowType st = new ShowType();
+                    st.setName("Weekly");
+                    st.setCategory(ShowCategory.WEEKLY);
+                    st.setDescription("Default Weekly Show");
+                    return showTypeRepository.save(st);
+                  });
 
-              Show show = new Show();
-              show.setName(finalShowName);
-              show.setDescription("Story matches for " + player.getName());
-              show.setShowDate(finalDate);
-              show.setCreationDate(Instant.now());
-              show.setType(weekly);
-              show.setSeason(finalSeason);
-              if (finalTemplateId != null) {
-                showTemplateRepository.findById(finalTemplateId).ifPresent(show::setTemplate);
-              }
-              return showRepository.saveAndFlush(show);
-            });
+          Show show = new Show();
+          show.setName(finalShowName);
+          show.setDescription("Story matches for " + player.getName());
+          show.setShowDate(finalDate);
+          show.setCreationDate(Instant.now());
+          show.setType(weekly);
+          show.setSeason(finalSeason);
+          if (finalTemplateId != null) {
+            showTemplateRepository.findById(finalTemplateId).ifPresent(show::setTemplate);
+          }
+          return showRepository.saveAndFlush(show);
+        });
   }
 
   public SegmentType getPromoSegmentType() {
     return segmentTypeRepository
         .findByCode(WellKnownSegmentType.PROMO.getCode())
-        .orElseGet(
-            () ->
-                segmentTypeRepository
-                    .findByCode("one_on_one")
-                    .orElseGet(
-                        () -> {
-                          var all = segmentTypeRepository.findAll();
-                          if (!all.isEmpty()) {
-                            return all.get(0);
-                          }
-                          SegmentType st = new SegmentType();
-                          st.setName("Promo");
-                          st.setDescription("Standard Promo");
-                          return segmentTypeRepository.save(st);
-                        }));
+        .orElseGet(() ->
+            segmentTypeRepository
+                .findByCode("one_on_one")
+                .orElseGet(() -> {
+                  var all = segmentTypeRepository.findAll();
+                  if (!all.isEmpty()) {
+                    return all.get(0);
+                  }
+                  SegmentType st = new SegmentType();
+                  st.setName("Promo");
+                  st.setDescription("Standard Promo");
+                  return segmentTypeRepository.save(st);
+                }));
   }
 
   public void saveSegment(@NonNull final Segment segment) {
@@ -671,11 +663,10 @@ public class MatchResultProcessorService {
 
     titleReignRepository
         .findByTitleAndEndDateIsNull(title)
-        .forEach(
-            reign -> {
-              reign.setEndDate(awardDate);
-              titleReignRepository.save(reign);
-            });
+        .forEach(reign -> {
+          reign.setEndDate(awardDate);
+          titleReignRepository.save(reign);
+        });
 
     TitleReign newReign = new TitleReign();
     newReign.setTitle(title);

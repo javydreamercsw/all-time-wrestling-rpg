@@ -153,25 +153,24 @@ public class RivalryService {
     return rivalryRepository
         .findById(rivalryId)
         .filter(Rivalry::getIsActive)
-        .map(
-            rivalry -> {
-              int oldHeat = rivalry.getHeat();
-              rivalry.addHeat(
-                  heatGain,
+        .map(rivalry -> {
+          int oldHeat = rivalry.getHeat();
+          rivalry.addHeat(
+              heatGain,
+              reason,
+              gameSettingService.getRivalryHeatCeiling(),
+              gameClock.gameNowStaggered());
+          Rivalry savedRivalry = rivalryRepository.saveAndFlush(rivalry);
+          // Publish event
+          eventPublisher.publishEvent(
+              new HeatChangeEvent(
+                  this,
+                  savedRivalry,
+                  oldHeat,
                   reason,
-                  gameSettingService.getRivalryHeatCeiling(),
-                  gameClock.gameNowStaggered());
-              Rivalry savedRivalry = rivalryRepository.saveAndFlush(rivalry);
-              // Publish event
-              eventPublisher.publishEvent(
-                  new HeatChangeEvent(
-                      this,
-                      savedRivalry,
-                      oldHeat,
-                      reason,
-                      List.of(rivalry.getWrestler1(), rivalry.getWrestler2())));
-              return savedRivalry;
-            });
+                  List.of(rivalry.getWrestler1(), rivalry.getWrestler2())));
+          return savedRivalry;
+        });
   }
 
   /** Add heat between two specific wrestlers in the Default Universe. */
@@ -355,11 +354,10 @@ public class RivalryService {
     return rivalryRepository
         .findById(rivalryId)
         .filter(Rivalry::getIsActive)
-        .map(
-            rivalry -> {
-              rivalry.endRivalry(reason, gameClock.gameNowStaggered());
-              return rivalryRepository.saveAndFlush(rivalry);
-            });
+        .map(rivalry -> {
+          rivalry.endRivalry(reason, gameClock.gameNowStaggered());
+          return rivalryRepository.saveAndFlush(rivalry);
+        });
   }
 
   /** Get rivalry by ID. */
@@ -453,11 +451,10 @@ public class RivalryService {
       @NonNull final Long wrestler1Id, @NonNull final Long wrestler2Id) {
     return wrestlerRepository
         .findById(wrestler1Id)
-        .flatMap(
-            w1 ->
-                wrestlerRepository
-                    .findById(wrestler2Id)
-                    .map(w2 -> rivalryRepository.findAllBetweenWrestlers(w1, w2)))
+        .flatMap(w1 ->
+            wrestlerRepository
+                .findById(wrestler2Id)
+                .map(w2 -> rivalryRepository.findAllBetweenWrestlers(w1, w2)))
         .orElse(List.of());
   }
 
@@ -545,11 +542,10 @@ public class RivalryService {
       @NonNull final Long rivalryId, @NonNull final String storylineNotes) {
     return rivalryRepository
         .findById(rivalryId)
-        .map(
-            rivalry -> {
-              rivalry.setStorylineNotes(storylineNotes);
-              return rivalryRepository.saveAndFlush(rivalry);
-            });
+        .map(rivalry -> {
+          rivalry.setStorylineNotes(storylineNotes);
+          return rivalryRepository.saveAndFlush(rivalry);
+        });
   }
 
   /** Get rivalry statistics. */
@@ -558,20 +554,19 @@ public class RivalryService {
   public RivalryStats getRivalryStats(@NonNull final Long rivalryId) {
     return rivalryRepository
         .findById(rivalryId)
-        .map(
-            rivalry ->
-                new RivalryStats(
-                    rivalry.getId(),
-                    rivalry.getWrestler1().getName(),
-                    rivalry.getWrestler2().getName(),
-                    rivalry.getHeat(),
-                    rivalry.getIntensity(),
-                    rivalry.mustWrestleNextShow(),
-                    rivalry.canAttemptResolution(),
-                    rivalry.requiresStipulationMatch(),
-                    rivalry.getDurationDays(),
-                    rivalry.getIsActive(),
-                    rivalry.getHeatEvents().size()))
+        .map(rivalry ->
+            new RivalryStats(
+                rivalry.getId(),
+                rivalry.getWrestler1().getName(),
+                rivalry.getWrestler2().getName(),
+                rivalry.getHeat(),
+                rivalry.getIntensity(),
+                rivalry.mustWrestleNextShow(),
+                rivalry.canAttemptResolution(),
+                rivalry.requiresStipulationMatch(),
+                rivalry.getDurationDays(),
+                rivalry.getIsActive(),
+                rivalry.getHeatEvents().size()))
         .orElse(null);
   }
 

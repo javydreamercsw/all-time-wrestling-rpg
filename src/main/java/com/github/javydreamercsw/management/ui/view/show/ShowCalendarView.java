@@ -46,14 +46,14 @@ import jakarta.annotation.security.PermitAll;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.IntStream;
 import lombok.Getter;
 import lombok.NonNull;
-import org.vaadin.stefan.fullcalendar.DisplayMode;
 import org.vaadin.stefan.fullcalendar.Entry;
 import org.vaadin.stefan.fullcalendar.FullCalendar;
-import org.vaadin.stefan.fullcalendar.FullCalendarBuilder;
+import org.vaadin.stefan.fullcalendar.option.DisplayMode;
 
 /**
  * Calendar view for displaying scheduled shows in the ATW RPG system. Provides a monthly calendar
@@ -123,7 +123,7 @@ public class ShowCalendarView extends Main implements BeforeEnterObserver {
     createNavigationControls();
 
     // Create FullCalendar
-    calendar = FullCalendarBuilder.create().withAutoBrowserLocale().build();
+    calendar = new FullCalendar();
     calendar.setSizeFull();
     // Fluid height: fill the viewport alongside the toolbar and panel instead of a
     // fixed 600px that either wasted space or cramped short screens.
@@ -135,23 +135,22 @@ public class ShowCalendarView extends Main implements BeforeEnterObserver {
     calendar.gotoDate(targetDate);
 
     // Add click listener for calendar entries
-    calendar.addEntryClickedListener(
-        event -> {
-          Entry entry = event.getEntry();
-          if (entry.getCustomProperty("showId") != null) {
-            long showId = Long.parseLong(entry.getCustomProperty("showId").toString());
+    calendar.addEntryClickedListener(event -> {
+      Entry entry = event.getEntry();
+      if (entry.getExtendedProp("showId") != null) {
+        long showId = Long.parseLong(entry.getExtendedProp("showId").toString());
 
-            // Navigate to the show's date first
-            if (entry.getStart() != null) {
-              LocalDate showDate = entry.getStart().toLocalDate();
-              currentYearMonth = YearMonth.from(showDate);
-              updateCalendarAndControls();
-            }
+        // Navigate to the show's date first
+        if (entry.getStart() != null) {
+          LocalDate showDate = entry.getStart().toLocalDate();
+          currentYearMonth = YearMonth.from(showDate);
+          updateCalendarAndControls();
+        }
 
-            // Then navigate to show detail
-            getUI().ifPresent(ui -> ui.navigate("show-detail/" + showId + "?ref=calendar"));
-          }
-        });
+        // Then navigate to show detail
+        getUI().ifPresent(ui -> ui.navigate("show-detail/" + showId + "?ref=calendar"));
+      }
+    });
 
     // Upcoming shows panel
     upcomingShowsPanel = new VerticalLayout();
@@ -201,11 +200,10 @@ public class ShowCalendarView extends Main implements BeforeEnterObserver {
     monthSelect.setValue(
         currentYearMonth.getMonth().name().substring(0, 1).toUpperCase()
             + currentYearMonth.getMonth().name().substring(1).toLowerCase());
-    monthSelect.addValueChangeListener(
-        e -> {
-          int monthNumber = getMonthNumber(e.getValue());
-          navigateToYearMonth(currentYearMonth.getYear(), monthNumber);
-        });
+    monthSelect.addValueChangeListener(e -> {
+      int monthNumber = getMonthNumber(e.getValue());
+      navigateToYearMonth(currentYearMonth.getYear(), monthNumber);
+    });
 
     // Current date label
     currentDateLabel = new H5(currentYearMonth.format(monthYearFormatter));
@@ -301,8 +299,8 @@ public class ShowCalendarView extends Main implements BeforeEnterObserver {
             .filter(show -> show.getShowDate() != null)
             .toList();
 
-    // Clear existing entries
-    calendar.getEntryProvider().asInMemory().removeAllEntries();
+    // Build the complete entry set (highlight + shows), then replace the provider's items
+    List<Entry> entries = new ArrayList<>();
 
     // Highlight the current game day with a background entry
     LocalDate currentGameDate = gameSettingService.getCurrentGameDate();
@@ -312,7 +310,7 @@ public class ShowCalendarView extends Main implements BeforeEnterObserver {
     todayHighlight.setAllDay(true);
     todayHighlight.setColor("var(--lumo-warning-color)"); // Theme-aware amber highlight
     todayHighlight.setDisplayMode(DisplayMode.BACKGROUND);
-    calendar.getEntryProvider().asInMemory().addEntries(todayHighlight);
+    entries.add(todayHighlight);
 
     // Add shows as calendar entries
     for (Show show : allShows) {
@@ -332,10 +330,12 @@ public class ShowCalendarView extends Main implements BeforeEnterObserver {
       }
 
       // Store show ID for navigation
-      entry.setCustomProperty("showId", show.getId().toString());
+      entry.setExtendedProp("showId", show.getId().toString());
 
-      calendar.getEntryProvider().asInMemory().addEntries(entry);
+      entries.add(entry);
     }
+
+    calendar.getEntryProvider().asInMemory().setItems(entries);
 
     // Refresh the calendar to show the entries
     calendar.getEntryProvider().refreshAll();
@@ -399,17 +399,16 @@ public class ShowCalendarView extends Main implements BeforeEnterObserver {
         LumoUtility.Border.ALL,
         LumoUtility.BorderRadius.SMALL);
     showItem.getStyle().set("cursor", "pointer");
-    showItem.addClickListener(
-        e -> {
-          // Navigate to the show's date first if it has a date
-          if (show.getShowDate() != null) {
-            currentYearMonth = YearMonth.from(show.getShowDate());
-            updateCalendarAndControls();
-          }
+    showItem.addClickListener(e -> {
+      // Navigate to the show's date first if it has a date
+      if (show.getShowDate() != null) {
+        currentYearMonth = YearMonth.from(show.getShowDate());
+        updateCalendarAndControls();
+      }
 
-          // Then navigate to show detail
-          getUI().ifPresent(ui -> ui.navigate("show-detail/" + show.getId() + "?ref=calendar"));
-        });
+      // Then navigate to show detail
+      getUI().ifPresent(ui -> ui.navigate("show-detail/" + show.getId() + "?ref=calendar"));
+    });
 
     if (!show.isPremiumLiveEvent() && !show.isWeeklyShow()) {
       showItem.getStyle().set("border-color", "var(--lumo-header-text-color)");

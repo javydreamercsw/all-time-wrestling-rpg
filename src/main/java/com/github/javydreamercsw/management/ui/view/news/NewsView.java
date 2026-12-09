@@ -119,22 +119,20 @@ public class NewsView extends Main {
         .setFlexGrow(0);
 
     newsGrid
-        .addComponentColumn(
-            item -> {
-              HorizontalLayout layout = new HorizontalLayout();
-              layout.setAlignItems(FlexComponent.Alignment.CENTER);
+        .addComponentColumn(item -> {
+          HorizontalLayout layout = new HorizontalLayout();
+          layout.setAlignItems(FlexComponent.Alignment.CENTER);
 
-              Span category =
-                  new Span(
-                      item.getCategory().getEmoji() + " " + item.getCategory().getDisplayName());
-              category.getElement().getThemeList().add("badge");
-              if (item.getIsRumor()) {
-                category.getElement().getThemeList().add("contrast");
-              }
+          Span category =
+              new Span(item.getCategory().getEmoji() + " " + item.getCategory().getDisplayName());
+          category.getElement().getThemeList().add("badge");
+          if (item.getIsRumor()) {
+            category.getElement().getThemeList().add("contrast");
+          }
 
-              layout.add(category);
-              return layout;
-            })
+          layout.add(category);
+          return layout;
+        })
         .setHeader("Category")
         .setWidth("150px")
         .setFlexGrow(0);
@@ -146,28 +144,26 @@ public class NewsView extends Main {
         .setFlexGrow(1);
 
     newsGrid
-        .addComponentColumn(
-            item -> {
-              HorizontalLayout importance = new HorizontalLayout();
-              for (int i = 0; i < item.getImportance(); i++) {
-                Icon star = VaadinIcon.STAR.create();
-                star.setSize("12px");
-                star.setColor("gold");
-                importance.add(star);
-              }
-              return importance;
-            })
+        .addComponentColumn(item -> {
+          HorizontalLayout importance = new HorizontalLayout();
+          for (int i = 0; i < item.getImportance(); i++) {
+            Icon star = VaadinIcon.STAR.create();
+            star.setSize("12px");
+            star.setColor("gold");
+            importance.add(star);
+          }
+          return importance;
+        })
         .setHeader("Importance")
         .setWidth("120px")
         .setFlexGrow(0);
 
     newsGrid.setItemDetailsRenderer(
-        new ComponentRenderer<>(
-            item -> {
-              Span content = new Span(item.getContent());
-              content.addClassNames(LumoUtility.Padding.MEDIUM, LumoUtility.Display.BLOCK);
-              return content;
-            }));
+        new ComponentRenderer<>(item -> {
+          Span content = new Span(item.getContent());
+          content.addClassNames(LumoUtility.Padding.MEDIUM, LumoUtility.Display.BLOCK);
+          return content;
+        }));
 
     newsGrid.setSizeFull();
   }

@@ -189,12 +189,11 @@ public class PlaceholderResolverService {
     String chosen = resolveOpponent(campaign, null, pool, genderFilter, excluded);
     wrestlerRepository
         .findByName(chosen)
-        .ifPresent(
-            rival -> {
-              campaign.getState().setRival(rival);
-              campaignStateRepository.save(campaign.getState());
-              log.info("Assigned rival {} to campaign {}", rival.getName(), campaign.getId());
-            });
+        .ifPresent(rival -> {
+          campaign.getState().setRival(rival);
+          campaignStateRepository.save(campaign.getState());
+          log.info("Assigned rival {} to campaign {}", rival.getName(), campaign.getId());
+        });
   }
 
   private Optional<String> getRivalName(Campaign campaign) {

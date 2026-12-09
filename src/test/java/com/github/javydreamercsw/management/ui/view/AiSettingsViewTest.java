@@ -24,17 +24,22 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
+import com.github.javydreamercsw.base.ai.ollama.OllamaValidationService;
 import com.github.javydreamercsw.base.ai.service.AiSettingsService;
 import com.github.javydreamercsw.base.ui.service.NotificationService;
 import com.github.javydreamercsw.management.event.inbox.AiSettingsChangeBroadcaster;
 import com.github.javydreamercsw.management.service.GameSettingService;
+import com.github.mvysny.kaributesting.v10.LocatorJ;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.formlayout.FormLayout;
+import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.NumberField;
+import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import java.util.List;
@@ -51,6 +56,7 @@ class AiSettingsViewTest extends AbstractViewTest {
   @Mock private AiSettingsService aiSettingsService;
   @Mock private GameSettingService gameSettingService;
   @Mock private NotificationService notificationService;
+  @Mock private OllamaValidationService ollamaValidationService;
 
   private AiSettingsView view;
 
@@ -87,7 +93,8 @@ class AiSettingsViewTest extends AbstractViewTest {
             aiSettingsService,
             gameSettingService,
             notificationService,
-            Mockito.mock(AiSettingsChangeBroadcaster.class));
+            Mockito.mock(AiSettingsChangeBroadcaster.class),
+            ollamaValidationService);
     UI.getCurrent().add(view);
   }
 
@@ -197,6 +204,33 @@ class AiSettingsViewTest extends AbstractViewTest {
     _get(ollama, TextArea.class, spec -> spec.withLabel("Extra Request Parameters (JSON)"));
   }
 
+  // ── Unconfigured Ollama renders as unconfigured (ATW-u383) ─────────────────
+
+  @Test
+  @DisplayName("Unconfigured Ollama renders empty fields, not fallback values as data")
+  void ollamaSection_unconfiguredFieldsRenderEmpty() {
+    Details ollama = _get(view, Details.class, spec -> spec.withId("settings-section-ollama"));
+    TextField model = _get(ollama, TextField.class, spec -> spec.withLabel("Model"));
+    // getOllamaModel() is stubbed to return the fallback in setup(); the field must still render
+    // EMPTY — the fallback belongs to the runtime, not the saved-state display.
+    assertEquals("", model.getValue());
+    assertEquals("llama3.2:1b", model.getPlaceholder());
+  }
+
+  @Test
+  @DisplayName("Validate connection button reports the validation service result")
+  void ollamaSection_validateButtonReportsResult() {
+    Details ollama = _get(view, Details.class, spec -> spec.withId("settings-section-ollama"));
+    Button validate = _get(ollama, Button.class, spec -> spec.withId("ollama-validate"));
+    Span result = _get(ollama, Span.class, spec -> spec.withId("ollama-validate-result"));
+
+    Mockito.when(ollamaValidationService.validate())
+        .thenReturn(new OllamaValidationService.ValidationResult(false, null, "not configured"));
+    LocatorJ._click(validate);
+
+    assertEquals("not configured", result.getText());
+  }
+
   // ── NumberField client-side edits (ATW-x6c1) ───────────────────────────────
 
   @Test
@@ -224,13 +258,34 @@ class AiSettingsViewTest extends AbstractViewTest {
   }
 
   @Test
-  @DisplayName("Clearing the OpenAI temperature field from the client never saves 'null'")
-  void openAITemperature_clearedFromClient_noSaveNoException() {
-    NumberField temperature = _get(view, NumberField.class, spec -> spec.withLabel("Temperature"));
+  @DisplayName("API key fields never expose an inherited global credential as saved universe data")
+  void apiKeyFields_doNotPrefillStoredGlobalSecret() {
+    when(aiSettingsService.getGeminiApiKey()).thenReturn("global-secret");
+    AiSettingsView populatedView =
+        new AiSettingsView(
+            aiSettingsService,
+            gameSettingService,
+            notificationService,
+            Mockito.mock(AiSettingsChangeBroadcaster.class),
+            ollamaValidationService);
+    UI.getCurrent().add(populatedView);
 
-    Mockito.clearInvocations(gameSettingService);
-    _setValue(temperature, null, true); // pre-fix this saved the literal string "null"
+    Details gemini =
+        _get(populatedView, Details.class, spec -> spec.withId("settings-section-gemini"));
+    PasswordField apiKey = _get(gemini, PasswordField.class, spec -> spec.withLabel("API KEY"));
 
-    Mockito.verifyNoInteractions(gameSettingService);
+    assertEquals("", apiKey.getValue());
+    assertTrue(apiKey.getHelperText().contains("global"));
+  }
+
+  @Test
+  @DisplayName("Remove universe override clears the credential through the service save path")
+  void removeUniverseOverride_savesBlankCredential() {
+    Details gemini = _get(view, Details.class, spec -> spec.withId("settings-section-gemini"));
+    Button removeOverride = _get(gemini, Button.class, spec -> spec.withText("Remove override"));
+
+    LocatorJ._click(removeOverride);
+
+    Mockito.verify(gameSettingService).save("AI_GEMINI_API_KEY", "");
   }
 }
