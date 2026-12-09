@@ -290,6 +290,36 @@ class LocalShowPlannerTest {
   }
 
   @Test
+  void plan_minorInjury_prefersHealthyIdleCandidates() {
+    ShowPlanningContextDTO context = context();
+    context.setCurrentRivalries(new ArrayList<>());
+    context.setFullRoster(
+        new ArrayList<>(
+            List.of(
+                roster("Minor Injury", "MALE"),
+                roster("Healthy One", "MALE"),
+                roster("Healthy Two", "MALE"))));
+    context.setMinorInjuredWrestlerNames(new ArrayList<>(List.of("Minor Injury")));
+
+    List<ProposedSegment> segments = planner.plan(context, 1, 0, Set.of());
+
+    assertEquals(List.of("Healthy One", "Healthy Two"), participantsOf(segments.get(0)));
+  }
+
+  @Test
+  void plan_allIdleCandidatesMinorInjured_stillFillsMatch() {
+    ShowPlanningContextDTO context = context();
+    context.setCurrentRivalries(new ArrayList<>());
+    context.setFullRoster(
+        new ArrayList<>(List.of(roster("Minor One", "MALE"), roster("Minor Two", "MALE"))));
+    context.setMinorInjuredWrestlerNames(new ArrayList<>(List.of("Minor One", "Minor Two")));
+
+    List<ProposedSegment> segments = planner.plan(context, 1, 0, Set.of());
+
+    assertEquals(1, matchCount(segments));
+  }
+
+  @Test
   void plan_freeSlotsZero_emptyCard() {
     assertTrue(planner.plan(context(), 0, 0, Set.of()).isEmpty());
   }
@@ -505,6 +535,29 @@ class LocalShowPlannerTest {
   }
 
   @Test
+  void plan_championshipDefense_prefersHealthyRankedContenderButKeepsMinorChampion() {
+    ShowPlanningContextDTO context = context();
+    context.setCurrentRivalries(new ArrayList<>());
+    context.setMinorInjuredWrestlerNames(new ArrayList<>(List.of("Gail Kim", "Taya Valkyrie")));
+    ShowPlanningChampionshipDTO title = new ShowPlanningChampionshipDTO();
+    title.setChampionshipName("WOW Women");
+    title.setTitleId(7L);
+    title.setChampionName("Gail Kim");
+    title.setRankedContenderNames(List.of("Taya Valkyrie", "The Beast"));
+    title.setDaysSinceLastDefense(14L);
+    title.setDefenseFrequencyType(DefenseFrequencyType.BI_WEEKLY);
+    context.setChampionships(new ArrayList<>(List.of(title)));
+
+    ProposedSegment defense =
+        planner.plan(context, 1, 0, Set.of()).stream()
+            .filter(s -> Long.valueOf(7L).equals(s.getTitleId()))
+            .findFirst()
+            .orElseThrow();
+
+    assertEquals(List.of("Gail Kim", "The Beast"), participantsOf(defense));
+  }
+
+  @Test
   void plan_championshipDefense_cadenceIsASchedule_notDueTitlesSkipTheCard() {
     // Cadence doctrine (owner, 2026-11-11): the defense frequency is a SCHEDULE — a title only
     // defends when due (daysSinceLastDefense ≥ cadence). Defending every active title every
@@ -559,6 +612,62 @@ class LocalShowPlannerTest {
     assertTrue(
         pleSegments.stream().anyMatch(s -> Long.valueOf(1L).equals(s.getTitleId())),
         "The SAME overdue PLE-cadence title defends on the PLE");
+  }
+
+  @Test
+  void plan_duePleDefense_ignoresEarlierWeekBookings() {
+    ShowPlanningContextDTO context = context();
+    context.setPremiumLiveEvent(true);
+    context.setShowDate(
+        LocalDate.of(2026, 6, 27).atStartOfDay(ZoneOffset.UTC).toInstant()); // Saturday PLE
+    ShowPlanningSegmentDTO priorThursday =
+        recentSegment("One on One", List.of("André the Giant", "Kurt Angle"), 0);
+    priorThursday.setSegmentDate(context.getShowDate().minus(2, ChronoUnit.DAYS));
+    context.getRecentSegments().add(priorThursday);
+    ShowPlanningChampionshipDTO world = new ShowPlanningChampionshipDTO();
+    world.setChampionshipName("ATW World");
+    world.setTitleId(1L);
+    world.setChampionName("André the Giant");
+    world.setContenderName("Kurt Angle");
+    world.setDaysSinceLastDefense(28L);
+    world.setDefenseFrequencyType(DefenseFrequencyType.PLE);
+    context.setChampionships(new ArrayList<>(List.of(world)));
+    WeeklyParticipationTracker participationTracker = new WeeklyParticipationTracker();
+    assertTrue(
+        participationTracker
+            .bookedThisWeek(
+                participationTracker.tally(context.getRecentSegments(), context.getShowDate()),
+                List.of("André the Giant"))
+            .contains("andré the giant"),
+        "Fixture must put the champion in the same calendar week");
+
+    List<ProposedSegment> segments = planner.plan(context, 5, 0, Set.of());
+
+    ProposedSegment defense =
+        segments.stream()
+            .filter(s -> Long.valueOf(1L).equals(s.getTitleId()))
+            .findFirst()
+            .orElseThrow(() ->
+                new AssertionError("A due PLE title must defend despite the prior weekly booking"));
+    assertTrue(participantsOf(defense).containsAll(List.of("André the Giant", "Kurt Angle")));
+  }
+
+  @Test
+  void plan_duePleDefense_doesNotRebookDeterministicallyClaimedChampion() {
+    ShowPlanningContextDTO context = context();
+    context.setPremiumLiveEvent(true);
+    ShowPlanningChampionshipDTO world = new ShowPlanningChampionshipDTO();
+    world.setChampionshipName("ATW World");
+    world.setTitleId(1L);
+    world.setChampionName("André the Giant");
+    world.setContenderName("Kurt Angle");
+    world.setDaysSinceLastDefense(28L);
+    world.setDefenseFrequencyType(DefenseFrequencyType.PLE);
+    context.setChampionships(new ArrayList<>(List.of(world)));
+
+    List<ProposedSegment> segments = planner.plan(context, 5, 0, Set.of("André the Giant"));
+
+    assertTrue(segments.stream().noneMatch(s -> Long.valueOf(1L).equals(s.getTitleId())));
   }
 
   @Test

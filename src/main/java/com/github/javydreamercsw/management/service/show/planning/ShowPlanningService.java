@@ -19,6 +19,7 @@ package com.github.javydreamercsw.management.service.show.planning;
 import com.github.javydreamercsw.base.domain.wrestler.Gender;
 import com.github.javydreamercsw.management.domain.drama.DramaEventType;
 import com.github.javydreamercsw.management.domain.faction.Faction;
+import com.github.javydreamercsw.management.domain.injury.InjurySeverity;
 import com.github.javydreamercsw.management.domain.rivalry.Rivalry;
 import com.github.javydreamercsw.management.domain.show.Show;
 import com.github.javydreamercsw.management.domain.show.segment.Segment;
@@ -149,11 +150,16 @@ public class ShowPlanningService {
         wrestlerService.findAllFiltered(null, genderConstraint, universeId, null, null);
     List<Wrestler> allWrestlers = new ArrayList<>();
     List<String> unavailableNames = new ArrayList<>();
+    List<String> minorlyInjuredNames = new ArrayList<>();
     for (Wrestler candidate : candidates) {
       if (isUnavailable(candidate, universeId, conditionThreshold)) {
         unavailableNames.add(candidate.getName());
       } else {
         allWrestlers.add(candidate);
+        if (injuryService.getActiveInjuriesForWrestler(candidate.getId(), universeId).stream()
+            .anyMatch(injury -> injury.getSeverity() == InjurySeverity.MINOR)) {
+          minorlyInjuredNames.add(candidate.getName());
+        }
       }
     }
     Set<Long> availableIds = allWrestlers.stream().map(Wrestler::getId).collect(Collectors.toSet());
@@ -379,6 +385,7 @@ public class ShowPlanningService {
     // ATW-1nyv: surface who was withheld so the booker sees a missing wrestler instead of a
     // silent absence. Same wiring as excludedBeatWarnings — set directly on the DTO.
     dto.setUnavailableWrestlerNames(unavailableNames);
+    dto.setMinorInjuredWrestlerNames(minorlyInjuredNames);
 
     // ATW-1nyv: name-based channels built from entities/DTOs are scrubbed here, after mapping.
     // Recent segments, factions, and the next PLE's matches name wrestlers the roster filter
