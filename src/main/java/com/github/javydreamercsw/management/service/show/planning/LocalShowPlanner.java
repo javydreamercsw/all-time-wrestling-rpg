@@ -433,12 +433,10 @@ public class LocalShowPlanner {
           || title.getTitleId() == null) {
         continue; // vacant or unresolvable titles skip this pass
       }
-      // Cadence doctrine: the defense frequency is a SCHEDULE, not a suggestion — a title only
-      // defends when it is DUE (daysSinceLastDefense ≥ cadence). And a PLE-cadence title
-      // defends on PLEs only, mirroring the "decisive match reserved for the PLE" doctrine.
-      // Defending every active title every card burned through cadences and stripped the
-      // champion-vs-champion variety the schedules exist to create.
-      if (!title.isOverdue()) {
+      // Weekly cards defend only titles whose interval has elapsed. A PLE considers every eligible
+      // singles title regardless of its ordinary cadence, making the premium event the roster-wide
+      // championship showcase without adding extra defenses to weekly shows.
+      if (!context.isPremiumLiveEvent() && !title.isOverdue()) {
         log.debug(
             "Title '{}' not due ({} day(s) of {} cadence) — no defense this card",
             title.getChampionshipName(),

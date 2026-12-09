@@ -590,6 +590,46 @@ class LocalShowPlannerTest {
   }
 
   @Test
+  void plan_premiumLiveEvent_defendsEveryEligibleSinglesTitleRegardlessOfCadence() {
+    ShowPlanningContextDTO context = context();
+    context.setPremiumLiveEvent(true);
+    context.setCurrentRivalries(new ArrayList<>());
+    context.getFullRoster().add(roster("Bobby Lashley", "MALE"));
+    ShowPlanningChampionshipDTO intertemporal = new ShowPlanningChampionshipDTO();
+    intertemporal.setTitleId(5L);
+    intertemporal.setChampionshipName("ATW Intertemporal");
+    intertemporal.setChampionName("Bobby Lashley");
+    intertemporal.setRankedContenderNames(List.of("Kurt Angle"));
+    intertemporal.setDaysSinceLastDefense(6L);
+    intertemporal.setDefenseFrequencyType(DefenseFrequencyType.BI_WEEKLY);
+    ShowPlanningChampionshipDTO wow = new ShowPlanningChampionshipDTO();
+    wow.setTitleId(7L);
+    wow.setChampionshipName("WOW Women");
+    wow.setChampionName("Gail Kim");
+    wow.setRankedContenderNames(List.of("The Beast"));
+    wow.setDaysSinceLastDefense(13L);
+    wow.setDefenseFrequencyType(DefenseFrequencyType.BI_WEEKLY);
+    context.setChampionships(new ArrayList<>(List.of(intertemporal, wow)));
+
+    List<ProposedSegment> segments = planner.plan(context, 2, 0, Set.of());
+
+    assertEquals(
+        List.of("Bobby Lashley", "Kurt Angle"),
+        participantsOf(
+            segments.stream()
+                .filter(s -> Long.valueOf(5L).equals(s.getTitleId()))
+                .findFirst()
+                .orElseThrow()));
+    assertEquals(
+        List.of("Gail Kim", "The Beast"),
+        participantsOf(
+            segments.stream()
+                .filter(s -> Long.valueOf(7L).equals(s.getTitleId()))
+                .findFirst()
+                .orElseThrow()));
+  }
+
+  @Test
   void plan_championshipDefense_pleCadenceTitle_reservesDefenseForPles() {
     ShowPlanningContextDTO context = context();
     context.setPremiumLiveEvent(false);
