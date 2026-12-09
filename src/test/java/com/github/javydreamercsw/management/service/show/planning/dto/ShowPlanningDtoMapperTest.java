@@ -46,9 +46,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -243,9 +245,7 @@ class ShowPlanningDtoMapperTest {
         RankedWrestlerDTO.builder().name("Tormenta").onCooldown(true).build();
     RankedWrestlerDTO eligible =
         RankedWrestlerDTO.builder().name("Taya Valkyrie").onCooldown(false).build();
-    org.mockito.Mockito.doReturn(List.of(coolingDown, eligible))
-        .when(rankingService)
-        .getRankedContenders(6L);
+    Mockito.doReturn(List.of(coolingDown, eligible)).when(rankingService).getRankedContenders(6L);
 
     ShowPlanningChampionshipDTO dto = mapper.toDto(championship);
 
@@ -272,7 +272,7 @@ class ShowPlanningDtoMapperTest {
     championship.getContenders().add(contender);
 
     // Degrade the unavailable ranking dependency; planning continues with an empty ranked list.
-    org.springframework.test.util.ReflectionTestUtils.setField(mapper, "rankingService", null);
+    ReflectionTestUtils.setField(mapper, "rankingService", null);
     ShowPlanningChampionshipDTO dto = mapper.toDto(championship);
 
     assertEquals("ATW Intertemporal", dto.getChampionshipName());
