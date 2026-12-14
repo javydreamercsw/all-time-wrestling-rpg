@@ -1541,7 +1541,12 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
     if (maybeOfferBriefcaseRunIn()) {
       return;
     }
+    adjudicateSavedWinners();
+  }
 
+  /** Continues the original match after no run-in was requested or the booker declined one. */
+  private void adjudicateSavedWinners() {
+    List<Wrestler> winners = new ArrayList<>(segment.getWinners());
     // Persist bonus match data (finish type, winning card) for bonus VP evaluation
     if (finishTypeGroup != null || winningCardField != null) {
       String ft = finishTypeGroup != null ? finishTypeGroup.getValue() : null;
@@ -1657,13 +1662,11 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
   }
 
   /**
-   * The half-HP run-in trigger (ATW-qsm9): when a participant in a title match was recorded at or
-   * below half their starting HP and an eligible HELD briefcase exists for the title on the line,
-   * offer the mid-match cash-in. Accepting books the 3-team free-for-all via {@code
-   * TitleOpportunityService.bookRunIn} — the interrupted match stays as recorded (its winner stands
-   * for rivalry/league purposes) and the cash-in FFA adjudicates as its own segment.
+   * Offers an eligible briefcase holder a mid-match interruption when the health signal permits.
+   * Declining resumes ordinary adjudication; accepting replaces the interrupted outcome with a
+   * three-team free-for-all whose own adjudication decides the title.
    *
-   * @return true when a run-in was booked (the caller must skip normal adjudication)
+   * @return true when the dialog was opened and the caller must wait for an explicit choice
    */
   private boolean maybeOfferBriefcaseRunIn() {
     if (!securityUtils.isBooker() && !securityUtils.isAdmin()) {
@@ -1671,7 +1674,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
     }
     if (!Boolean.TRUE.equals(segment.getIsTitleSegment())
         || segment.getTitles() == null
-        || segment.getTitles().isEmpty()
+        || segment.getTitles().size() != 1
         || segment.getShow() == null) {
       return false;
     }
@@ -1734,28 +1737,49 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
     }
     dialog.setConfirmText("Cash in mid-match");
     dialog.setCancelText("No run-in");
-    // The dialog is async; resolve the choice via the confirm listener: on confirm, book the
-    // run-in segment. The interrupted match itself still adjudicates normally — additive.
+    dialog.setCancelable(true);
+    dialog.setCloseOnEsc(false);
+    dialog.addCancelListener(event -> adjudicateSavedWinners());
     dialog.addConfirmListener(event -> {
       try {
         Segment runIn =
             GeneralSecurityUtils.runAsAdmin(() ->
                 titleOpportunityService.bookRunIn(
                     opportunity.getId(), title.getId(), segment.getShow().getId(), segment));
+        // Booking atomically closes the interrupted match as no contest and creates its
+        // replacement, leaving the title to the free-for-all's adjudication.
         Notification.show(
                 "Run-in cash-in booked: "
                     + runIn.getSegmentType().getName()
-                    + " — adjudicate it after this match.")
+                    + " — adjudicate it to decide the title.")
             .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+        if (runIn.getId() != null) {
+          UI.getCurrent().navigate("match/" + runIn.getId());
+        }
       } catch (Exception e) {
         log.error("Run-in cash-in booking failed for segment {}", segment.getId(), e);
-        Notification.show("Run-in failed: " + e.getMessage())
-            .addThemeVariants(NotificationVariant.LUMO_ERROR);
+        Notification failure = new Notification();
+        failure.add(
+            new Span(
+                "Run-in failed: "
+                    + e.getMessage()
+                    + ". Retry the cash-in or adjudicate the original match without a run-in."));
+        Button adjudicateOriginal =
+            new Button(
+                "No run-in — adjudicate original",
+                click -> {
+                  failure.close();
+                  adjudicateSavedWinners();
+                });
+        adjudicateOriginal.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        failure.add(adjudicateOriginal);
+        failure.addThemeVariants(NotificationVariant.LUMO_ERROR);
+        failure.setDuration(0);
+        failure.open();
       }
     });
     dialog.open();
-    // The interrupted match adjudicates normally — the run-in is additive.
-    return false;
+    return true;
   }
 
   private void saveNarration() {
