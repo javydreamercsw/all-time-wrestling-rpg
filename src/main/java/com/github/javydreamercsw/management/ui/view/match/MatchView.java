@@ -1692,15 +1692,21 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
       return false;
     }
     Title title = segment.getTitles().iterator().next();
-    // An eligible HELD case for an offer: active holder. Full validation (expiry, gender,
-    // division, reigning champion in the match) runs inside bookRunIn — this gate is just for
-    // showing the prompt. The holder is read after the service transaction closes, so the
-    // holder-fetching variant is required: the plain list leaves the wrestler as an
-    // uninitialized lazy proxy (LazyInitializationException on getActive()).
+    // Use the same holder/title compatibility rules as booking. Reigning-champion and
+    // interrupted-match validation still run inside bookRunIn. The holder is read after the
+    // service transaction closes, so the holder-fetching variant is required: the plain list
+    // leaves the wrestler as an uninitialized lazy proxy.
+    var gameDate = viewContext.getGameClock().gameToday();
     Optional<TitleOpportunity> candidate =
         titleOpportunityService.findHeldWithHolder().stream()
-            .filter(opp ->
-                opp.getWrestler() != null && Boolean.TRUE.equals(opp.getWrestler().getActive()))
+            .filter(opp -> {
+              try {
+                opp.validateChallengeEligibility(title, gameDate);
+                return true;
+              } catch (IllegalStateException e) {
+                return false;
+              }
+            })
             .findFirst();
     if (candidate.isEmpty()) {
       return false;
