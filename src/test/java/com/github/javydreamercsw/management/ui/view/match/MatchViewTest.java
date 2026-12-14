@@ -37,6 +37,7 @@ import static org.mockito.Mockito.when;
 
 import com.github.javydreamercsw.base.ai.SegmentNarrationServiceFactory;
 import com.github.javydreamercsw.base.domain.account.Account;
+import com.github.javydreamercsw.base.domain.wrestler.Gender;
 import com.github.javydreamercsw.base.security.CustomUserDetails;
 import com.github.javydreamercsw.base.security.SecurityUtils;
 import com.github.javydreamercsw.base.ui.service.NotificationService;
@@ -102,6 +103,7 @@ import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.data.provider.Query;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.RouteParameters;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -144,6 +146,7 @@ class MatchViewTest extends AbstractViewTest {
   @Mock private NotificationService notificationService;
   @Mock private TitleScriptService titleScriptService;
   @Mock private InjuryService injuryService;
+  @Mock private GameClock gameClock;
 
   @Mock private UniverseContextService universeContextService;
   @Mock private CampaignEncounterService campaignEncounterService;
@@ -164,13 +167,14 @@ class MatchViewTest extends AbstractViewTest {
         universeContextService,
         mock(ExpansionService.class),
         mock(GameSettingService.class),
-        mock(GameClock.class),
+        gameClock,
         aiOnboardingService);
   }
 
   @BeforeEach
   public void setup() {
     lenient().when(universeContextService.getCurrentUniverseId()).thenReturn(1L);
+    lenient().when(gameClock.gameToday()).thenReturn(LocalDate.of(2026, 10, 8));
 
     matchView =
         new MatchView(
@@ -1608,6 +1612,53 @@ class MatchViewTest extends AbstractViewTest {
         dialogs.isEmpty(),
         "The briefcase run-in confirm dialog must be offered when a title-match participant"
             + " hits half their starting HP and a HELD case exists");
+  }
+
+  @Test
+  void runInTrigger_notOffered_whenMaleHolderTargetsWomensTitle() {
+    injectTitleOpportunityService();
+    Segment segment = buildMinimalMatchSegment(38L, "One on One");
+    Title womensTitle = new Title();
+    womensTitle.setId(11L);
+    womensTitle.setName("WOW Women");
+    womensTitle.setGender(Gender.FEMALE);
+    segment.setIsTitleSegment(true);
+    segment.setTitles(new HashSet<>(List.of(womensTitle)));
+
+    Wrestler shumba = new Wrestler();
+    shumba.setId(10L);
+    shumba.setName("Mukundi Shumba");
+    shumba.setActive(true);
+    shumba.setGender(Gender.MALE);
+    shumba.setStartingHealth(20);
+    SegmentParticipant p = new SegmentParticipant();
+    p.setSegment(segment);
+    p.setWrestler(shumba);
+    p.setFinalHealth(5);
+    segment.getParticipants().add(p);
+
+    TitleOpportunity opportunity = new TitleOpportunity();
+    opportunity.setId(7L);
+    opportunity.setName("Time Vault briefcase");
+    opportunity.setWrestler(shumba);
+
+    when(securityUtils.isBooker()).thenReturn(true);
+    lenient().when(securityUtils.isAdmin()).thenReturn(false);
+    when(titleOpportunityService.findHeldWithHolder()).thenReturn(List.of(opportunity));
+
+    BeforeEnterEvent event = mock(BeforeEnterEvent.class);
+    when(event.getRouteParameters()).thenReturn(new RouteParameters("matchId", "38"));
+    when(segmentService.findByIdWithDetails(38L)).thenReturn(Optional.of(segment));
+    UI.getCurrent().add(matchView);
+    matchView.beforeEnter(event);
+
+    boolean booked =
+        ReflectionTestUtils.invokeMethod(matchView, "maybeOfferBriefcaseRunIn", (Object[]) null);
+
+    assertThat(booked).isFalse();
+    assertTrue(
+        _find(ConfirmDialog.class).isEmpty(),
+        "A male briefcase holder must not be offered a run-in for a female-only title");
   }
 
   @Test

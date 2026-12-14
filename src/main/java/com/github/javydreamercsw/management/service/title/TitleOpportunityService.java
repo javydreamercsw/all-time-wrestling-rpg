@@ -910,43 +910,7 @@ public class TitleOpportunityService {
         titleRepository
             .findById(titleId)
             .orElseThrow(() -> new IllegalArgumentException("Title not found: " + titleId));
-    if (!Boolean.TRUE.equals(title.getIsActive())) {
-      throw new IllegalStateException(
-          "'" + title.getName() + "' is retired and cannot be challenged");
-    }
-    if (title.getUniverse() != null
-        && opportunity.getUniverse() != null
-        && !title.getUniverse().getId().equals(opportunity.getUniverse().getId())) {
-      throw new IllegalStateException(
-          "'" + title.getName() + "' belongs to a different universe than the briefcase");
-    }
-    if (title.getGender() != null
-        && holder.getGender() != null
-        && title.getGender() != holder.getGender()) {
-      throw new IllegalStateException(
-          holder.getName()
-              + " cannot cash in for '"
-              + title.getName()
-              + "' — it is a "
-              + title.getGender()
-              + " championship");
-    }
-    // A gendered briefcase is a division credential: it challenges its own division's titles
-    // (or an ungendered title), never the other division's (ATW-hq8d).
-    if (opportunity.getGender() != null
-        && title.getGender() != null
-        && opportunity.getGender() != title.getGender()) {
-      throw new IllegalStateException(
-          "'"
-              + opportunity.getName()
-              + "' is a "
-              + opportunity.getGender()
-              + " division briefcase and cannot be cashed in for '"
-              + title.getName()
-              + "' — it is a "
-              + title.getGender()
-              + " championship");
-    }
+    opportunity.validateChallengeEligibility(title, gameDate);
     List<Wrestler> champions =
         titleReignRepository.findByTitleIdAndEndDateIsNull(title.getId()).stream()
             .flatMap(reign -> reign.getChampions().stream())
