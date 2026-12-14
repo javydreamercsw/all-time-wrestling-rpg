@@ -60,6 +60,7 @@ import com.github.javydreamercsw.management.domain.show.segment.type.SegmentType
 import com.github.javydreamercsw.management.domain.title.Title;
 import com.github.javydreamercsw.management.domain.title.TitleOpportunity;
 import com.github.javydreamercsw.management.domain.universe.Universe;
+import com.github.javydreamercsw.management.domain.wrestler.StartingStats;
 import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerAbilityRepository;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerState;
@@ -174,6 +175,13 @@ class MatchViewTest extends AbstractViewTest {
 
   @BeforeEach
   public void setup() {
+    lenient()
+        .when(segmentAdjudicationService.getMatchStartingStats(any()))
+        .thenAnswer(inv -> {
+          Wrestler w = inv.getArgument(0);
+          return new StartingStats(
+              w.getStartingHealth() == null ? 0 : w.getStartingHealth(), 0, 0, 0);
+        });
     lenient().when(universeContextService.getCurrentUniverseId()).thenReturn(1L);
     lenient().when(gameClock.gameToday()).thenReturn(LocalDate.of(2026, 10, 8));
 

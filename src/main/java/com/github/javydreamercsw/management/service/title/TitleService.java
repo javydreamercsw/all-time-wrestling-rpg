@@ -29,6 +29,7 @@ import com.github.javydreamercsw.management.domain.title.TitleReignRepository;
 import com.github.javydreamercsw.management.domain.title.TitleRepository;
 import com.github.javydreamercsw.management.domain.universe.Universe;
 import com.github.javydreamercsw.management.domain.universe.UniverseRepository;
+import com.github.javydreamercsw.management.domain.wrestler.StartingStats;
 import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerRepository;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerState;
@@ -743,6 +744,21 @@ public class TitleService {
       return title.getImageUrl();
     }
     return imageService.resolveImage(title.getName(), ImageCategory.TITLE).url();
+  }
+
+  /**
+   * Applies the passive effects of every title the wrestler currently holds (e.g. a script of
+   * {@code gainHitPoints(2)}) to the given starting stats. Titles that only offer activated
+   * abilities leave the stats untouched.
+   */
+  @Transactional(readOnly = true)
+  public void applyPassiveTitleEffects(final Wrestler wrestler, final StartingStats stats) {
+    if (wrestler == null || wrestler.getId() == null) {
+      return;
+    }
+    for (Title held : titleRepository.findTitlesHeldByWrestler(wrestler)) {
+      TitleScriptService.modifierFor(held, wrestler.getName()).apply(stats);
+    }
   }
 
   public record ChallengeResult(boolean success, @NonNull String message) {}

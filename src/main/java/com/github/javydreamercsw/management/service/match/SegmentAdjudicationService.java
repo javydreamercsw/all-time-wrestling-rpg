@@ -45,6 +45,7 @@ import com.github.javydreamercsw.management.domain.tournament.TournamentMatchRep
 import com.github.javydreamercsw.management.domain.tournament.TournamentStatus;
 import com.github.javydreamercsw.management.domain.world.Arena;
 import com.github.javydreamercsw.management.domain.world.Location;
+import com.github.javydreamercsw.management.domain.wrestler.StartingStats;
 import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerRepository;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerState;
@@ -270,6 +271,18 @@ public class SegmentAdjudicationService {
     this.wrestlerStatusService = dep.wrestlerStatusService;
     this.universeContextService = dep.universeContextService;
     this.random = dep.random;
+  }
+
+  /**
+   * Match-time starting stats: the wrestler's universe-effective values plus the passive effects of
+   * any title they currently hold. Every match input (entry fields, half-health trigger,
+   * adjudication) must read this so they agree.
+   */
+  public StartingStats getMatchStartingStats(final Wrestler wrestler) {
+    StartingStats stats =
+        StartingStats.effective(wrestler, universeContextService.getCurrentUniverseId());
+    titleService.applyPassiveTitleEffects(wrestler, stats);
+    return stats;
   }
 
   /**
@@ -1785,7 +1798,7 @@ public class SegmentAdjudicationService {
       int effectiveLoss;
       if (wrestler.getAccount() != null && reportedHealth.containsKey(wrestler.getId())) {
         // Player reported their actual end-health — derive loss from starting health
-        int startingHealth = wrestler.getStartingHealth();
+        int startingHealth = getMatchStartingStats(wrestler).getHealth();
         int endHealth = reportedHealth.get(wrestler.getId());
         int rawLoss = startingHealth > 0 ? (startingHealth - endHealth) * 100 / startingHealth : 0;
         // Scale HP% loss to condition loss: 100% HP loss ≈ 10 pts, capped at 15 pts per match.

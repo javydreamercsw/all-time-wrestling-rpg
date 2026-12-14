@@ -63,6 +63,7 @@ import com.github.javydreamercsw.management.domain.tournament.TournamentMatchRep
 import com.github.javydreamercsw.management.domain.tournament.TournamentRound;
 import com.github.javydreamercsw.management.domain.tournament.TournamentStatus;
 import com.github.javydreamercsw.management.domain.universe.Universe;
+import com.github.javydreamercsw.management.domain.wrestler.StartingStats;
 import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerState;
 import com.github.javydreamercsw.management.event.ChampionshipChangeEvent;
@@ -1453,5 +1454,27 @@ class SegmentAdjudicationServiceTest {
     segmentAdjudicationService.adjudicateMatch(segment);
 
     verify(rivalryService, never()).addHeat(anyLong(), anyInt(), anyString());
+  }
+
+  @Test
+  void matchStartingStatsAddPassiveTitleEffectsToEffectiveHealth() {
+    Wrestler gailKim = mock(Wrestler.class);
+    when(universeContextService.getCurrentUniverseId()).thenReturn(1L);
+    when(gailKim.getEffectiveStartingHealth(1L)).thenReturn(13);
+    when(gailKim.getEffectiveStartingStamina()).thenReturn(10);
+    when(gailKim.getEffectiveStartingMomentum()).thenReturn(0);
+    when(gailKim.getEffectiveHandSize()).thenReturn(5);
+    doAnswer(
+            inv -> {
+              inv.<StartingStats>getArgument(1).gainHealth(2);
+              return null;
+            })
+        .when(titleService)
+        .applyPassiveTitleEffects(eq(gailKim), any(StartingStats.class));
+
+    StartingStats stats = segmentAdjudicationService.getMatchStartingStats(gailKim);
+
+    assertThat(stats.getHealth()).isEqualTo(15);
+    assertThat(stats.getStamina()).isEqualTo(10);
   }
 }
