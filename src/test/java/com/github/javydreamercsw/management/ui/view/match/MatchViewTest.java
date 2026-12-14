@@ -89,6 +89,7 @@ import com.github.javydreamercsw.management.service.wrestler.WrestlerService;
 import com.github.javydreamercsw.management.service.wrestler.WrestlerStatsService;
 import com.github.javydreamercsw.management.ui.ViewContext;
 import com.github.javydreamercsw.management.ui.view.AbstractViewTest;
+import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
@@ -1603,8 +1604,8 @@ class MatchViewTest extends AbstractViewTest {
 
     boolean booked =
         ReflectionTestUtils.invokeMethod(matchView, "maybeOfferBriefcaseRunIn", (Object[]) null);
-    // The dialog is offered (async) — the interrupted match still adjudicates normally.
-    assertThat(booked).isFalse();
+    // The dialog is offered (async) — the caller must wait for the explicit choice.
+    assertThat(booked).isTrue();
     verify(titleOpportunityService).findHeldWithHolder();
     // The run-in dialog is present on the UI.
     List<ConfirmDialog> dialogs = _find(ConfirmDialog.class);
@@ -1661,6 +1662,134 @@ class MatchViewTest extends AbstractViewTest {
         "A male briefcase holder must not be offered a run-in for a female-only title");
   }
 
+  private Segment openMatchWithEligibleRunIn(long segmentId) {
+    injectTitleOpportunityService();
+    Segment segment = buildMinimalMatchSegment(segmentId, "One on One");
+    segment.getShow().setId(5L);
+    Title worldTitle = new Title();
+    worldTitle.setId(11L);
+    worldTitle.setName("ATW World");
+    segment.setIsTitleSegment(true);
+    segment.setTitles(new HashSet<>(List.of(worldTitle)));
+
+    Wrestler holder = new Wrestler();
+    holder.setId(10L);
+    holder.setName("Case Holder");
+    holder.setActive(true);
+    holder.setStartingHealth(20);
+    SegmentParticipant p = new SegmentParticipant();
+    p.setSegment(segment);
+    p.setWrestler(holder);
+    p.setFinalHealth(5);
+    segment.getParticipants().add(p);
+
+    TitleOpportunity opportunity = new TitleOpportunity();
+    opportunity.setId(7L);
+    opportunity.setName("Time Vault briefcase");
+    opportunity.setWrestler(holder);
+
+    when(securityUtils.isBooker()).thenReturn(true);
+    lenient().when(securityUtils.isAdmin()).thenReturn(false);
+    lenient().when(titleOpportunityService.findHeldWithHolder()).thenReturn(List.of(opportunity));
+
+    BeforeEnterEvent event = mock(BeforeEnterEvent.class);
+    when(event.getRouteParameters())
+        .thenReturn(new RouteParameters("matchId", Long.toString(segmentId)));
+    when(segmentService.findByIdWithDetails(segmentId)).thenReturn(Optional.of(segment));
+    UI.getCurrent().add(matchView);
+    matchView.beforeEnter(event);
+    return segment;
+  }
+
+  @Test
+  void runInDialog_notOfferedForMultiTitleMatch() {
+    Segment segment = openMatchWithEligibleRunIn(44L);
+    Title secondTitle = new Title();
+    secondTitle.setId(12L);
+    secondTitle.setName("Second Championship");
+    segment.getTitles().add(secondTitle);
+
+    boolean offered =
+        ReflectionTestUtils.invokeMethod(matchView, "maybeOfferBriefcaseRunIn", (Object[]) null);
+
+    assertFalse(offered);
+    assertTrue(_find(ConfirmDialog.class).isEmpty());
+  }
+
+  @Test
+  void runInDialog_offersVisibleDeclineButton() {
+    openMatchWithEligibleRunIn(39L);
+
+    ReflectionTestUtils.invokeMethod(matchView, "maybeOfferBriefcaseRunIn", (Object[]) null);
+
+    List<ConfirmDialog> dialogs = _find(ConfirmDialog.class);
+    assertEquals(1, dialogs.size());
+    assertTrue(dialogs.getFirst().getElement().getProperty("cancelButtonVisible", false));
+  }
+
+  @Test
+  void runInDialog_defersAdjudicationUntilChoice() {
+    openMatchWithEligibleRunIn(40L);
+
+    ReflectionTestUtils.invokeMethod(matchView, "saveWinners", (Object[]) null);
+
+    assertEquals(1, _find(ConfirmDialog.class).size());
+    verify(segmentAdjudicationService, never()).adjudicateMatch(anyLong());
+  }
+
+  @Test
+  void runInDialog_declineAdjudicatesOriginalMatchOnce() {
+    openMatchWithEligibleRunIn(41L);
+    ReflectionTestUtils.invokeMethod(matchView, "saveWinners", (Object[]) null);
+    verify(segmentAdjudicationService, never()).adjudicateMatch(anyLong());
+
+    ConfirmDialog dialog = _find(ConfirmDialog.class).getFirst();
+    ComponentUtil.fireEvent(dialog, new ConfirmDialog.CancelEvent(dialog, true));
+
+    verify(segmentAdjudicationService).adjudicateMatch(41L);
+    verify(titleOpportunityService, never()).bookRunIn(anyLong(), anyLong(), anyLong(), any());
+  }
+
+  @Test
+  void runInDialog_confirmBooksReplacementWithoutOriginalOutcome() {
+    Segment original = openMatchWithEligibleRunIn(42L);
+    Segment runIn = new Segment();
+    runIn.setId(50L);
+    SegmentType freeForAll = new SegmentType();
+    freeForAll.setName("Free-for-All");
+    runIn.setSegmentType(freeForAll);
+    when(titleOpportunityService.bookRunIn(7L, 11L, 5L, original)).thenReturn(runIn);
+    ReflectionTestUtils.invokeMethod(matchView, "saveWinners", (Object[]) null);
+
+    ConfirmDialog dialog = _find(ConfirmDialog.class).getFirst();
+    ComponentUtil.fireEvent(dialog, new ConfirmDialog.ConfirmEvent(dialog, true));
+
+    verify(titleOpportunityService).bookRunIn(7L, 11L, 5L, original);
+    verify(segmentAdjudicationService, never()).adjudicateMatch(anyLong());
+    verify(segmentService, never()).updateSegment(original);
+  }
+
+  @Test
+  void runInDialog_failedBookingLeavesOriginalUnadjudicated() {
+    Segment original = openMatchWithEligibleRunIn(43L);
+    when(titleOpportunityService.bookRunIn(7L, 11L, 5L, original))
+        .thenThrow(new IllegalStateException("Booking rejected"));
+    ReflectionTestUtils.invokeMethod(matchView, "saveWinners", (Object[]) null);
+
+    ConfirmDialog dialog = _find(ConfirmDialog.class).getFirst();
+    ComponentUtil.fireEvent(dialog, new ConfirmDialog.ConfirmEvent(dialog, true));
+
+    verify(titleOpportunityService).bookRunIn(7L, 11L, 5L, original);
+    verify(segmentAdjudicationService, never()).adjudicateMatch(anyLong());
+    verify(segmentService, never()).updateSegment(original);
+
+    List<Button> fallbackButtons =
+        _find(Button.class, spec -> spec.withText("No run-in — adjudicate original"));
+    assertEquals(1, fallbackButtons.size());
+    _click(fallbackButtons.getFirst());
+    verify(segmentAdjudicationService).adjudicateMatch(43L);
+  }
+
   @Test
   void runInTrigger_offersDialog_whenNpcMatchHasHeldCase() {
     injectTitleOpportunityService();
@@ -1700,7 +1829,7 @@ class MatchViewTest extends AbstractViewTest {
 
     boolean booked =
         ReflectionTestUtils.invokeMethod(matchView, "maybeOfferBriefcaseRunIn", (Object[]) null);
-    assertThat(booked).isFalse();
+    assertThat(booked).isTrue();
     verify(titleOpportunityService).findHeldWithHolder();
     List<ConfirmDialog> dialogs = _find(ConfirmDialog.class);
     assertFalse(
