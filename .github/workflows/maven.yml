@@ -114,6 +114,7 @@ jobs:
             # coverage-and-analysis (gated on code_changed only) is skipped since there's
             # no meaningful coverage delta to report.
             deps_changed:
+              - '.mvn/**'
               - 'pom.xml'
               - 'package.json'
               - 'package-lock.json'
