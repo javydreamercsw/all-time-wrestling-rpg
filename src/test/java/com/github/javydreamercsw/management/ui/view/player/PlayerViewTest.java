@@ -477,6 +477,16 @@ class PlayerViewTest extends AbstractViewTest {
       Assertions.assertTrue(
           _find(built, Span.class, spec -> spec.withId("starting-roll-modifier")).isEmpty());
     }
+
+    @Test
+    @DisplayName("Dashboard loads without error when account reload returns empty Optional")
+    void dashboardLoadsWhenAccountReloadReturnsEmpty() {
+      when(accountService.get(any())).thenReturn(Optional.empty());
+
+      PlayerDashboardView built = buildView();
+
+      assertNotNull(_get(built, ViewToolbar.class), "Toolbar must be present even if reload fails");
+    }
   }
 
   /** Depth-first walk of the component tree, including INVIS components. */
