@@ -77,6 +77,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.springframework.transaction.support.TransactionCallback;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -114,16 +115,16 @@ class PlayerViewTest extends AbstractViewTest {
     when(newsService.getLatestNews()).thenReturn(Collections.emptyList());
     when(campaignService.getCampaignForWrestler(any(Wrestler.class))).thenReturn(Optional.empty());
 
-    org.mockito.Mockito.lenient()
+    Mockito.lenient()
         .when(wrestlerFacade.getStartingStatsService())
         .thenReturn(startingStatsService);
-    org.mockito.Mockito.lenient()
+    Mockito.lenient()
         .when(startingStatsService.resolve(any(Wrestler.class)))
         .thenAnswer(inv ->
             startingStatsOverride != null
                 ? startingStatsOverride
                 : StartingStats.effective(inv.getArgument(0), 1L));
-    org.mockito.Mockito.lenient()
+    Mockito.lenient()
         .when(startingStatsService.unmodified(any(Wrestler.class)))
         .thenAnswer(inv -> StartingStats.effective(inv.getArgument(0), 1L));
 
@@ -241,16 +242,16 @@ class PlayerViewTest extends AbstractViewTest {
       when(campaignService.getCampaignForWrestler(any(Wrestler.class)))
           .thenReturn(Optional.of(campaign));
 
-      org.mockito.Mockito.lenient()
+      Mockito.lenient()
           .when(wrestlerFacade.getStartingStatsService())
           .thenReturn(startingStatsService);
-      org.mockito.Mockito.lenient()
+      Mockito.lenient()
           .when(startingStatsService.resolve(any(Wrestler.class)))
           .thenAnswer(inv ->
               startingStatsOverride != null
                   ? startingStatsOverride
                   : StartingStats.effective(inv.getArgument(0), 1L));
-      org.mockito.Mockito.lenient()
+      Mockito.lenient()
           .when(startingStatsService.unmodified(any(Wrestler.class)))
           .thenAnswer(inv -> StartingStats.effective(inv.getArgument(0), 1L));
 
