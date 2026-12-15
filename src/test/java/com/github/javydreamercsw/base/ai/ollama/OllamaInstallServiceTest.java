@@ -27,6 +27,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
+import lombok.AccessLevel;
+import lombok.Getter;
 import org.junit.jupiter.api.Test;
 
 class OllamaInstallServiceTest {
@@ -34,7 +36,7 @@ class OllamaInstallServiceTest {
   /** Test-double that overrides all I/O seams so no real processes are spawned. */
   static class StubInstallService extends OllamaInstallService {
     private final ProcessResult stub;
-    private final String osName;
+    @Getter(AccessLevel.PACKAGE) private final String osName;
     private final String localAppData;
 
     StubInstallService(ProcessResult stub, String osName) {
@@ -50,11 +52,6 @@ class OllamaInstallServiceTest {
     @Override
     ProcessResult runProcess(List<String> cmd, int timeoutSeconds) {
       return stub;
-    }
-
-    @Override
-    String getOsName() {
-      return osName;
     }
 
     @Override
