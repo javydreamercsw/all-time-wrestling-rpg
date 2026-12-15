@@ -553,6 +553,7 @@ public class ShowService {
     List<String> missingWinnerWarnings = new ArrayList<>();
     List<String> toNarrate = new ArrayList<>();
     List<String> playerSegments = new ArrayList<>();
+    List<String> playerMissingWinnerWarnings = new ArrayList<>();
     int pendingSegmentCount = 0;
     Set<Long> playerWrestlerIds = findPlayerWrestlerIds(show);
     for (Segment segment : segmentRepository.findByShow(show)) {
@@ -564,6 +565,15 @@ public class ShowService {
         playerSegments.add(
             "Segment %d: %s — involves player-controlled wrestler(s)"
                 .formatted(segment.getSegmentOrder(), describeSegment(segment)));
+        boolean isPromo = WellKnownSegmentType.PROMO.matches(segment.getSegmentType());
+        if (!isPromo
+            && segment.getResult() == SegmentResult.WINNERS
+            && segment.getWinners().isEmpty()) {
+          playerMissingWinnerWarnings.add(
+              "Segment %d: %s — no winner selected"
+                  .formatted(segment.getSegmentOrder(), describeSegment(segment)));
+        }
+        continue;
       }
       if (!segment.isNarrationGenerated()) {
         toNarrate.add(
@@ -584,6 +594,7 @@ public class ShowService {
         toNarrate,
         segmentNarrationGenerationService.isNarrationProviderAvailable(),
         playerSegments,
+        playerMissingWinnerWarnings,
         pendingSegmentCount);
   }
 
@@ -634,14 +645,18 @@ public class ShowService {
    * narrationProviderAvailable} lets the dialog say up front when narration will be skipped (no AI
    * provider configured) instead of promising it in the to-narrate list. {@code playerSegments}
    * lists segments involving player-controlled wrestlers — excluded by default unless the user
-   * confirms inclusion. {@code pendingSegmentCount} counts ALL pending segments so the dialog can
-   * warn when exclusion leaves nothing to adjudicate.
+   * confirms inclusion. {@code playerMissingWinnerWarnings} lists only the player-controlled
+   * segments that also have no winner selected; shown in the dialog only when the user switches to
+   * Include. {@code missingWinnerWarnings} and {@code toNarrate} never contain player segments —
+   * those are excluded by default and tracked separately. {@code pendingSegmentCount} counts ALL
+   * pending segments so the dialog can warn when exclusion leaves nothing to adjudicate.
    */
   public record AdjudicationPreFlight(
       List<String> missingWinnerWarnings,
       List<String> toNarrate,
       boolean narrationProviderAvailable,
       List<String> playerSegments,
+      List<String> playerMissingWinnerWarnings,
       int pendingSegmentCount) {}
 
   /** Outcome of one adjudication (or narration-only retry) run, for the progress overlay. */

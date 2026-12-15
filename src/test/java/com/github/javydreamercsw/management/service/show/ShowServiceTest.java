@@ -789,6 +789,29 @@ class ShowServiceTest {
   }
 
   @Test
+  void preFlight_playerSegmentWithNoWinner_routedToPlayerMissingWinnerWarnings() {
+    // A pending segment involving a player-controlled wrestler with no winner selected must
+    // appear in playerSegments + playerMissingWinnerWarnings, NOT in missingWinnerWarnings
+    // or toNarrate — those lists contain only non-player segments (excluded by default).
+    Wrestler playerWrestler = new Wrestler();
+    playerWrestler.setId(99L);
+    playerWrestler.setName("Player Champ");
+    playerWrestler.setIsPlayer(true);
+
+    pendingSegment.addParticipant(playerWrestler);
+    when(showRepository.findById(1L)).thenReturn(Optional.of(show));
+    when(segmentRepository.findByShow(show)).thenReturn(Arrays.asList(pendingSegment));
+
+    ShowService.AdjudicationPreFlight preFlight = showService.getAdjudicationPreFlight(1L);
+
+    Assertions.assertEquals(1, preFlight.playerSegments().size());
+    Assertions.assertEquals(1, preFlight.playerMissingWinnerWarnings().size());
+    Assertions.assertTrue(preFlight.playerMissingWinnerWarnings().get(0).contains("Player Champ"));
+    Assertions.assertEquals(0, preFlight.missingWinnerWarnings().size());
+    Assertions.assertEquals(0, preFlight.toNarrate().size());
+  }
+
+  @Test
   void adjudicateShow_adjudicatesPendingSegmentsOnly() {
     when(showRepository.findById(1L)).thenReturn(Optional.of(show));
     when(segmentRepository.findByShow(show))
