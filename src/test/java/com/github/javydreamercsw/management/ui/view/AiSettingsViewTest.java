@@ -24,12 +24,14 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
+import com.github.javydreamercsw.base.ai.ollama.OllamaInstallService;
 import com.github.javydreamercsw.base.ai.ollama.OllamaValidationService;
 import com.github.javydreamercsw.base.ai.service.AiSettingsService;
 import com.github.javydreamercsw.base.ui.service.NotificationService;
 import com.github.javydreamercsw.management.event.inbox.AiSettingsChangeBroadcaster;
 import com.github.javydreamercsw.management.service.GameSettingService;
 import com.github.mvysny.kaributesting.v10.LocatorJ;
+import com.github.mvysny.kaributesting.v10.MockVaadin;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
@@ -44,6 +46,7 @@ import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -57,6 +60,7 @@ class AiSettingsViewTest extends AbstractViewTest {
   @Mock private GameSettingService gameSettingService;
   @Mock private NotificationService notificationService;
   @Mock private OllamaValidationService ollamaValidationService;
+  @Mock private OllamaInstallService ollamaInstallService;
 
   private AiSettingsView view;
 
@@ -87,6 +91,8 @@ class AiSettingsViewTest extends AbstractViewTest {
     when(aiSettingsService.getOllamaMaxTokens()).thenReturn(4096);
     when(aiSettingsService.isOllamaDisableThinking()).thenReturn(false);
     when(aiSettingsService.getOllamaExtraParams()).thenReturn("{}");
+    when(ollamaInstallService.isOllamaInstalled()).thenReturn(true);
+    when(ollamaInstallService.getPlatformInstallInstructions()).thenReturn("brew install ollama");
 
     view =
         new AiSettingsView(
@@ -94,7 +100,8 @@ class AiSettingsViewTest extends AbstractViewTest {
             gameSettingService,
             notificationService,
             Mockito.mock(AiSettingsChangeBroadcaster.class),
-            ollamaValidationService);
+            ollamaValidationService,
+            ollamaInstallService);
     UI.getCurrent().add(view);
   }
 
@@ -111,6 +118,8 @@ class AiSettingsViewTest extends AbstractViewTest {
   @DisplayName("AI settings are grouped into six collapsible sections")
   void settingsAreGroupedIntoCollapsibleSections() {
     List<Details> sections = _find(view, Details.class);
+    // Karibu _find only returns visible components. The installGuide Details is hidden when
+    // Ollama is installed (default stub), so the count stays at the 6 top-level provider sections.
     assertEquals(6, sections.size());
     assertEquals(
         List.of(
@@ -267,7 +276,8 @@ class AiSettingsViewTest extends AbstractViewTest {
             gameSettingService,
             notificationService,
             Mockito.mock(AiSettingsChangeBroadcaster.class),
-            ollamaValidationService);
+            ollamaValidationService,
+            ollamaInstallService);
     UI.getCurrent().add(populatedView);
 
     Details gemini =
@@ -287,5 +297,72 @@ class AiSettingsViewTest extends AbstractViewTest {
     LocatorJ._click(removeOverride);
 
     Mockito.verify(gameSettingService).save("AI_GEMINI_API_KEY", "");
+  }
+
+  // ── Ollama install status and pull model ────────────────────────────────────
+
+  @Test
+  @DisplayName("Ollama section shows installed status span when binary is present")
+  void ollamaSection_showsInstalledStatusWhenPresent() {
+    // ollamaInstallService.isOllamaInstalled() returns true via @BeforeEach stub
+    Details ollama = _get(view, Details.class, spec -> spec.withId("settings-section-ollama"));
+    // installedSpan is visible — _get finds it
+    Span status = _get(ollama, Span.class, spec -> spec.withId("ollama-installed-status"));
+    assertTrue(status.isVisible());
+    // installGuide is invisible — Karibu _find returns empty list for invisible components
+    assertTrue(_find(ollama, Details.class, spec -> spec.withId("ollama-install-guide")).isEmpty());
+  }
+
+  @Test
+  @DisplayName("Ollama section shows install guide when binary is absent")
+  void ollamaSection_showsInstallGuideWhenAbsent() {
+    when(ollamaInstallService.isOllamaInstalled()).thenReturn(false);
+    AiSettingsView view2 =
+        new AiSettingsView(
+            aiSettingsService,
+            gameSettingService,
+            notificationService,
+            Mockito.mock(AiSettingsChangeBroadcaster.class),
+            ollamaValidationService,
+            ollamaInstallService);
+    UI.getCurrent().add(view2);
+
+    // installGuide is visible — _get finds it
+    Details guide = _get(view2, Details.class, spec -> spec.withId("ollama-install-guide"));
+    assertTrue(guide.isVisible());
+    // installedSpan is invisible — Karibu _find returns empty list for invisible components
+    assertTrue(_find(view2, Span.class, spec -> spec.withId("ollama-installed-status")).isEmpty());
+  }
+
+  @Test
+  @DisplayName("Pull Configured Model button is present in the Ollama section")
+  void ollamaSection_pullModelButtonExists() {
+    Details ollama = _get(view, Details.class, spec -> spec.withId("settings-section-ollama"));
+    Button pullBtn = _get(ollama, Button.class, spec -> spec.withId("ollama-pull-model"));
+
+    assertEquals("Pull Configured Model", pullBtn.getText());
+    assertTrue(pullBtn.isEnabled());
+  }
+
+  @Test
+  @DisplayName("Clicking Pull Configured Model button disables it and shows result on completion")
+  void ollamaSection_pullModelButton_showsResultOnCompletion() {
+    when(ollamaValidationService.model()).thenReturn("llama3.2:1b");
+    when(ollamaInstallService.pullModel("llama3.2:1b"))
+        .thenReturn(
+            CompletableFuture.completedFuture(
+                new OllamaInstallService.PullResult(true, "pulling manifest\n...done")));
+
+    Details ollama = _get(view, Details.class, spec -> spec.withId("settings-section-ollama"));
+    Button pullBtn = _get(ollama, Button.class, spec -> spec.withId("ollama-pull-model"));
+    Span pullResult = _get(ollama, Span.class, spec -> spec.withId("ollama-pull-result"));
+
+    LocatorJ._click(pullBtn);
+    // Drain pending ui.access() callbacks queued by the CompletableFuture callback
+    MockVaadin.clientRoundtrip();
+
+    assertEquals("Model pulled successfully.", pullResult.getText());
+    assertTrue(pullBtn.isEnabled());
+    assertEquals("Pull Configured Model", pullBtn.getText());
   }
 }
