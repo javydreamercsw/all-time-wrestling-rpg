@@ -18,6 +18,7 @@ package com.github.javydreamercsw.management.ui.view.match;
 
 import static com.github.mvysny.kaributesting.v10.LocatorJ._assertOne;
 import static com.github.mvysny.kaributesting.v10.LocatorJ._get;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.lenient;
@@ -39,6 +40,7 @@ import com.github.javydreamercsw.management.domain.show.segment.Segment;
 import com.github.javydreamercsw.management.domain.show.segment.type.SegmentType;
 import com.github.javydreamercsw.management.domain.show.segment.type.WellKnownSegmentType;
 import com.github.javydreamercsw.management.domain.universe.Universe;
+import com.github.javydreamercsw.management.domain.wrestler.StartingStats;
 import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerAbilityRepository;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerState;
@@ -116,6 +118,13 @@ class MatchPromoUITest extends AbstractViewTest {
 
   @BeforeEach
   public void setup() {
+    lenient()
+        .when(segmentAdjudicationService.getMatchStartingStats(any()))
+        .thenAnswer(inv -> {
+          Wrestler w = inv.getArgument(0);
+          return new StartingStats(
+              w.getStartingHealth() == null ? 0 : w.getStartingHealth(), 0, 0, 0);
+        });
     lenient().when(universeContextService.getCurrentUniverseId()).thenReturn(1L);
 
     matchView =

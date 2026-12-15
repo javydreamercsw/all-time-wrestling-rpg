@@ -701,8 +701,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
       titles.stream()
           .filter(t ->
               t != null
-                  && t.getEffectScript() != null
-                  && !t.getEffectScript().isBlank()
+                  && TitleScriptService.hasActivatedEffects(t)
                   && t.getCurrentChampions().stream()
                       .anyMatch(c -> c.getId().equals(finalPlayer.getId())))
           .findFirst()
@@ -915,7 +914,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
             AdjudicationTable.wrestlerRow(
                 w.getName(),
                 w.getId(),
-                w.getStartingHealth(),
+                segmentAdjudicationService.getMatchStartingStats(w).getHealth(),
                 existingMomentum,
                 existingStamina,
                 existingHealth);
@@ -1689,8 +1688,12 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
             .anyMatch(p ->
                 p.getWrestler() != null
                     && p.getFinalHealth() != null
-                    && p.getWrestler().getStartingHealth() > 0
-                    && p.getFinalHealth() * 2 <= p.getWrestler().getStartingHealth());
+                    && segmentAdjudicationService.getMatchStartingStats(p.getWrestler()).getHealth()
+                        > 0
+                    && p.getFinalHealth() * 2
+                        <= segmentAdjudicationService
+                            .getMatchStartingStats(p.getWrestler())
+                            .getHealth());
     if (!halfHpReached && anyHealthRecorded) {
       return false;
     }

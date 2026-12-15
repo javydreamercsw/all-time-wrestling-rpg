@@ -29,6 +29,7 @@ import com.github.javydreamercsw.management.domain.show.segment.Segment;
 import com.github.javydreamercsw.management.domain.show.segment.rule.SegmentRule;
 import com.github.javydreamercsw.management.domain.show.segment.rule.SegmentRuleRepository;
 import com.github.javydreamercsw.management.domain.title.Title;
+import com.github.javydreamercsw.management.domain.wrestler.StartingStats;
 import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
 import java.util.Collections;
 import java.util.HashSet;
@@ -157,5 +158,53 @@ class TitleScriptServiceTest {
     assertFalse(
         ruleRepo.findByName("No DQ").isPresent(),
         "Repository should not be queried outside match-time path");
+  }
+
+  @Test
+  void modifierForAppliesPassiveScriptToStartingStatsWithoutStacking() {
+    title.setEffectScript("gainHitPoints(2); modifyRoll(1); gainInitiative()");
+    StartingStats stats = new StartingStats(13, 10, 0, 5);
+
+    TitleScriptService.modifierFor(title, "Gail Kim").apply(stats);
+
+    assertEquals(15, stats.getHealth());
+    assertEquals(1, stats.getRollModifier());
+    assertTrue(stats.isInitiative());
+    assertEquals(3, stats.getNotes().size());
+
+    // A fresh stats object gets the same result: the modifier holds no state.
+    StartingStats again = new StartingStats(13, 10, 0, 5);
+    TitleScriptService.modifierFor(title, "Gail Kim").apply(again);
+    assertEquals(15, again.getHealth());
+  }
+
+  @Test
+  void modifierForIgnoresMatchTimeCallsAndBrokenScripts() {
+    StartingStats stats = new StartingStats(13, 10, 0, 5);
+
+    title.setEffectScript("addMatchRule('No DQ'); setupWeaponCard()");
+    TitleScriptService.modifierFor(title, "X").apply(stats);
+    title.setEffectScript("notARealMethod(");
+    TitleScriptService.modifierFor(title, "X").apply(stats);
+    TitleScriptService.modifierFor(new Title(), "X").apply(stats);
+
+    assertEquals(13, stats.getHealth());
+    assertTrue(stats.getNotes().isEmpty());
+  }
+
+  @Test
+  void hasActivatedEffectsIsTrueOnlyForMatchTimeScripts() {
+    Title passive = new Title();
+    passive.setEffectScript("gainHitPoints(2)");
+    Title activated = new Title();
+    activated.setEffectScript("addMatchRule('No DQ'); setupWeaponCard()");
+    Title mixed = new Title();
+    mixed.setEffectScript("gainHitPoints(2); addMatchRule('No DQ')");
+
+    assertFalse(TitleScriptService.hasActivatedEffects(passive));
+    assertTrue(TitleScriptService.hasActivatedEffects(activated));
+    assertTrue(TitleScriptService.hasActivatedEffects(mixed));
+    assertFalse(TitleScriptService.hasActivatedEffects(new Title()));
+    assertFalse(TitleScriptService.hasActivatedEffects(null));
   }
 }
