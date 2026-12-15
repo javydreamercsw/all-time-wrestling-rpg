@@ -41,6 +41,7 @@ import com.github.javydreamercsw.management.domain.season.SeasonRepository;
 import com.github.javydreamercsw.management.domain.show.segment.Segment;
 import com.github.javydreamercsw.management.domain.title.TitleOpportunity;
 import com.github.javydreamercsw.management.domain.title.TitleOpportunityStatus;
+import com.github.javydreamercsw.management.domain.wrestler.StartingStats;
 import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerState;
 import com.github.javydreamercsw.management.service.AccountService;
@@ -54,6 +55,8 @@ import com.github.javydreamercsw.management.service.show.ShowService;
 import com.github.javydreamercsw.management.service.title.TitleOpportunityService;
 import com.github.javydreamercsw.management.service.title.TitleService;
 import com.github.javydreamercsw.management.service.universe.UniverseContextService;
+import com.github.javydreamercsw.management.service.wrestler.StartingStatsService;
+import com.github.javydreamercsw.management.service.wrestler.WrestlerFacade;
 import com.github.javydreamercsw.management.service.wrestler.WrestlerService;
 import com.github.javydreamercsw.management.service.wrestler.WrestlerStatsService;
 import com.github.javydreamercsw.management.ui.view.AbstractViewTest;
@@ -63,6 +66,7 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.Span;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -96,6 +100,9 @@ class PlayerViewTest extends AbstractViewTest {
   @Mock private CampaignService campaignService;
   @Mock private TitleOpportunityService titleOpportunityService;
   @Mock private TitleService titleService;
+  @Mock private StartingStatsService startingStatsService;
+  private StartingStats startingStatsOverride;
+  @Mock private WrestlerFacade wrestlerFacade;
 
   @SuppressWarnings("unchecked")
   private PlayerDashboardView buildView() {
@@ -106,6 +113,19 @@ class PlayerViewTest extends AbstractViewTest {
         });
     when(newsService.getLatestNews()).thenReturn(Collections.emptyList());
     when(campaignService.getCampaignForWrestler(any(Wrestler.class))).thenReturn(Optional.empty());
+
+    org.mockito.Mockito.lenient()
+        .when(wrestlerFacade.getStartingStatsService())
+        .thenReturn(startingStatsService);
+    org.mockito.Mockito.lenient()
+        .when(startingStatsService.resolve(any(Wrestler.class)))
+        .thenAnswer(inv ->
+            startingStatsOverride != null
+                ? startingStatsOverride
+                : StartingStats.effective(inv.getArgument(0), 1L));
+    org.mockito.Mockito.lenient()
+        .when(startingStatsService.unmodified(any(Wrestler.class)))
+        .thenAnswer(inv -> StartingStats.effective(inv.getArgument(0), 1L));
 
     PlayerDashboardView view =
         new PlayerDashboardView(
@@ -124,7 +144,8 @@ class PlayerViewTest extends AbstractViewTest {
             universeContextService,
             campaignService,
             titleOpportunityService,
-            titleService);
+            titleService,
+            wrestlerFacade);
     UI.getCurrent().add(view);
     return view;
   }
@@ -220,6 +241,19 @@ class PlayerViewTest extends AbstractViewTest {
       when(campaignService.getCampaignForWrestler(any(Wrestler.class)))
           .thenReturn(Optional.of(campaign));
 
+      org.mockito.Mockito.lenient()
+          .when(wrestlerFacade.getStartingStatsService())
+          .thenReturn(startingStatsService);
+      org.mockito.Mockito.lenient()
+          .when(startingStatsService.resolve(any(Wrestler.class)))
+          .thenAnswer(inv ->
+              startingStatsOverride != null
+                  ? startingStatsOverride
+                  : StartingStats.effective(inv.getArgument(0), 1L));
+      org.mockito.Mockito.lenient()
+          .when(startingStatsService.unmodified(any(Wrestler.class)))
+          .thenAnswer(inv -> StartingStats.effective(inv.getArgument(0), 1L));
+
       PlayerDashboardView built =
           new PlayerDashboardView(
               wrestlerService,
@@ -237,7 +271,8 @@ class PlayerViewTest extends AbstractViewTest {
               universeContextService,
               campaignService,
               titleOpportunityService,
-              titleService);
+              titleService,
+              wrestlerFacade);
       UI.getCurrent().add(built);
       return built;
     }
@@ -415,6 +450,31 @@ class PlayerViewTest extends AbstractViewTest {
       Assertions.assertTrue(
           _find(built, Button.class, spec -> spec.withId("cash-in-cta")).isEmpty(),
           "Cash In CTA must not render without a held briefcase");
+    }
+
+    @Test
+    @DisplayName("Title initiative and roll bonus render as starting-stat badges")
+    void titleInitiativeAndRollBonus_renderBadges() {
+      startingStatsOverride = new StartingStats(15, 10, 0, 5).grantInitiative().addRollModifier(2);
+
+      PlayerDashboardView built = buildView();
+
+      Assertions.assertNotNull(
+          _get(built, Span.class, spec -> spec.withId("starting-initiative")),
+          "Initiative badge should render when a title grants initiative");
+      Span roll = _get(built, Span.class, spec -> spec.withId("starting-roll-modifier"));
+      Assertions.assertEquals("🎲 Roll +2", roll.getText());
+    }
+
+    @Test
+    @DisplayName("Without title effects no initiative or roll badges render")
+    void noTitleEffects_noBadges() {
+      PlayerDashboardView built = buildView();
+
+      Assertions.assertTrue(
+          _find(built, Span.class, spec -> spec.withId("starting-initiative")).isEmpty());
+      Assertions.assertTrue(
+          _find(built, Span.class, spec -> spec.withId("starting-roll-modifier")).isEmpty());
     }
   }
 

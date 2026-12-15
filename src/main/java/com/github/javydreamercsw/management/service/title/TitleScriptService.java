@@ -16,77 +16,25 @@
 */
 package com.github.javydreamercsw.management.service.title;
 
-import com.github.javydreamercsw.base.ai.SegmentNarrationService.SegmentNarrationContext;
 import com.github.javydreamercsw.base.ai.SegmentNarrationService.WrestlerContext;
 import com.github.javydreamercsw.management.domain.show.segment.Segment;
 import com.github.javydreamercsw.management.domain.show.segment.rule.SegmentRuleRepository;
 import com.github.javydreamercsw.management.domain.title.Title;
 import com.github.javydreamercsw.management.domain.wrestler.StartingStats;
 import com.github.javydreamercsw.management.domain.wrestler.StartingStatsModifier;
-import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
 import groovy.lang.Binding;
 import groovy.lang.GroovyShell;
-import java.util.Collection;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-/** Service for executing scripts associated with Titles to modify narration context. */
+/** Service for executing scripts associated with Titles against wrestler starting stats. */
 @Service
 @Slf4j
 @RequiredArgsConstructor
 public class TitleScriptService {
 
   private final SegmentRuleRepository segmentRuleRepository;
-
-  /**
-   * Applies title-based effects to the segment narration context.
-   *
-   * @param context The segment narration context to modify.
-   * @param titles The titles to check for effects.
-   */
-  public void applyTitleEffects(
-      final SegmentNarrationContext context, final Collection<Title> titles) {
-    if (titles == null || titles.isEmpty()) {
-      return;
-    }
-
-    for (Title title : titles) {
-      if (!hasScript(title)) {
-        continue;
-      }
-
-      List<Wrestler> currentChampions = title.getCurrentChampions();
-      if (currentChampions == null || currentChampions.isEmpty()) {
-        continue;
-      }
-
-      for (Wrestler champion : currentChampions) {
-        // Find corresponding WrestlerContext in the segment context
-        WrestlerContext wrestlerContext =
-            context.getWrestlers().stream()
-                .filter(w -> w.getName().equalsIgnoreCase(champion.getName()))
-                .findFirst()
-                .orElse(null);
-
-        if (wrestlerContext != null) {
-          StartingStats stats =
-              new StartingStats(
-                  wrestlerContext.getHealth(),
-                  wrestlerContext.getStamina(),
-                  wrestlerContext.getMomentum(),
-                  wrestlerContext.getHandSize());
-          modifierFor(title, wrestlerContext.getName()).apply(stats);
-          wrestlerContext.setHealth(stats.getHealth());
-          wrestlerContext.setStamina(stats.getStamina());
-          wrestlerContext.setMomentum(stats.getMomentum());
-          wrestlerContext.setHandSize(stats.getHandSize());
-          appendInstructions(context, stats.getNotes());
-        }
-      }
-    }
-  }
 
   /**
    * A {@link StartingStatsModifier} that runs the title's passive script against the given stats.
@@ -165,14 +113,5 @@ public class TitleScriptService {
     Binding binding = new Binding();
     binding.setProperty("context", effectContext);
     new GroovyShell(binding).evaluate("context.with { " + script + " }");
-  }
-
-  private static void appendInstructions(
-      final SegmentNarrationContext context, final List<String> notes) {
-    if (notes.isEmpty()) {
-      return;
-    }
-    String instr = context.getInstructions() == null ? "" : context.getInstructions();
-    context.setInstructions((instr + "\n\n" + String.join("\n\n", notes)).trim());
   }
 }

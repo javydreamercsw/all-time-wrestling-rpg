@@ -37,6 +37,7 @@ import com.github.javydreamercsw.management.domain.rivalry.Rivalry;
 import com.github.javydreamercsw.management.domain.season.Season;
 import com.github.javydreamercsw.management.domain.season.SeasonRepository;
 import com.github.javydreamercsw.management.domain.show.segment.Segment;
+import com.github.javydreamercsw.management.domain.wrestler.StartingStats;
 import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerState;
 import com.github.javydreamercsw.management.service.AccountService;
@@ -49,6 +50,8 @@ import com.github.javydreamercsw.management.service.segment.SegmentService;
 import com.github.javydreamercsw.management.service.title.TitleOpportunityService;
 import com.github.javydreamercsw.management.service.title.TitleService;
 import com.github.javydreamercsw.management.service.universe.UniverseContextService;
+import com.github.javydreamercsw.management.service.wrestler.StartingStatsService;
+import com.github.javydreamercsw.management.service.wrestler.WrestlerFacade;
 import com.github.javydreamercsw.management.service.wrestler.WrestlerService;
 import com.github.javydreamercsw.management.service.wrestler.WrestlerStatsService;
 import com.github.javydreamercsw.management.ui.component.BriefcaseCashInDialog;
@@ -83,6 +86,7 @@ import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.RouteParameters;
 import com.vaadin.flow.theme.lumo.LumoUtility;
 import jakarta.annotation.security.RolesAllowed;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -117,6 +121,7 @@ public class PlayerDashboardView extends VerticalLayout {
   private final CampaignService campaignService;
   private final TitleOpportunityService titleOpportunityService;
   private final TitleService titleService;
+  private final StartingStatsService startingStatsService;
 
   private Wrestler playerWrestler;
   private WrestlerState playerState;
@@ -139,7 +144,8 @@ public class PlayerDashboardView extends VerticalLayout {
       final UniverseContextService universeContextService,
       final CampaignService campaignService,
       final TitleOpportunityService titleOpportunityService,
-      final TitleService titleService) {
+      final TitleService titleService,
+      final WrestlerFacade wrestlerFacade) {
     this.wrestlerService = wrestlerService;
     this.wrestlerStatsService = wrestlerStatsService;
     this.rivalryService = rivalryService;
@@ -156,12 +162,19 @@ public class PlayerDashboardView extends VerticalLayout {
     this.campaignService = campaignService;
     this.titleOpportunityService = titleOpportunityService;
     this.titleService = titleService;
+    this.startingStatsService = wrestlerFacade.getStartingStatsService();
 
     setHeightFull();
     setPadding(false);
     setSpacing(false);
 
     init();
+  }
+
+  private static void appendTitleBonus(final StringBuilder tooltip, final int delta) {
+    if (delta != 0) {
+      tooltip.append("\nTitle Effects: ").append(String.format("%+d", delta));
+    }
   }
 
   private void init() {
@@ -662,9 +675,12 @@ public class PlayerDashboardView extends VerticalLayout {
             && playerWrestler.getAlignment().getCampaign() != null
             && playerWrestler.getAlignment().getCampaign().getState() != null;
 
+    // Resolved stats include passive title effects; the unmodified copy lets tooltips show them.
+    StartingStats resolved = startingStatsService.resolve(playerWrestler);
+    StartingStats unmodified = startingStatsService.unmodified(playerWrestler);
+
     // Effective HP with breakdown tooltip
-    int effectiveHp =
-        playerWrestler.getEffectiveStartingHealth(universeContextService.getCurrentUniverseId());
+    int effectiveHp = resolved.getHealth();
     StringBuilder hpTooltip =
         new StringBuilder("Base Health: ").append(playerWrestler.getStartingHealth());
     if (hasCampaign) {
@@ -689,11 +705,12 @@ public class PlayerDashboardView extends VerticalLayout {
       hpTooltip.append("\nInjury Penalty: -").append(injuryPenalty);
     }
 
+    appendTitleBonus(hpTooltip, resolved.getHealth() - unmodified.getHealth());
     Span hp = new Span("❤️ HP: " + effectiveHp);
     Tooltip.forComponent(hp).setText(hpTooltip.toString());
 
     // Effective Stamina with breakdown tooltip
-    int effectiveStamina = playerWrestler.getEffectiveStartingStamina();
+    int effectiveStamina = resolved.getStamina();
     StringBuilder stamTooltip =
         new StringBuilder("Base Stamina: ").append(playerWrestler.getStartingStamina());
     if (hasCampaign) {
@@ -703,11 +720,12 @@ public class PlayerDashboardView extends VerticalLayout {
         stamTooltip.append("\nCampaign Bonus: +").append(stamBonus);
       }
     }
+    appendTitleBonus(stamTooltip, resolved.getStamina() - unmodified.getStamina());
     Span stam = new Span("⚡ Stamina: " + effectiveStamina);
     Tooltip.forComponent(stam).setText(stamTooltip.toString());
 
     // Effective Momentum with breakdown tooltip
-    int effectiveMomentum = playerWrestler.getEffectiveStartingMomentum();
+    int effectiveMomentum = resolved.getMomentum();
     StringBuilder momTooltip = new StringBuilder("Base Momentum: 0");
     if (hasCampaign) {
       int momBonus = playerWrestler.getAlignment().getCampaign().getState().getMomentumBonus();
@@ -733,11 +751,12 @@ public class PlayerDashboardView extends VerticalLayout {
                 .append(effect.replaceAll(".*momentum:\\s*", "").split(",")[0].trim());
           }
         });
+    appendTitleBonus(momTooltip, resolved.getMomentum() - unmodified.getMomentum());
     Span mom = new Span("🔥 Momentum: " + effectiveMomentum);
     Tooltip.forComponent(mom).setText(momTooltip.toString());
 
     // Effective Hand Size with breakdown tooltip
-    int effectiveHandSize = playerWrestler.getEffectiveHandSize();
+    int effectiveHandSize = resolved.getHandSize();
     StringBuilder handTooltip = new StringBuilder("Base Hand Size: 5");
     if (hasCampaign) {
       int handPenalty = playerWrestler.getAlignment().getCampaign().getState().getHandSizePenalty();
@@ -767,14 +786,30 @@ public class PlayerDashboardView extends VerticalLayout {
                 .append(effect.replaceAll(".*handSize:\\s*", "").split(",")[0].trim());
           }
         });
+    appendTitleBonus(handTooltip, resolved.getHandSize() - unmodified.getHandSize());
     Span hand = new Span("🃏 Hand: " + effectiveHandSize);
     Tooltip.forComponent(hand).setText(handTooltip.toString());
 
-    for (Span s : new Span[] {hp, stam, mom, hand}) {
+    List<Span> statSpans = new ArrayList<>(List.of(hp, stam, mom, hand));
+    if (resolved.isInitiative()) {
+      Span initiative = new Span("🚩 Initiative");
+      initiative.setId("starting-initiative");
+      Tooltip.forComponent(initiative)
+          .setText("You have the initiative at the start of the match.");
+      statSpans.add(initiative);
+    }
+    if (resolved.getRollModifier() != 0) {
+      Span roll = new Span("🎲 Roll " + String.format("%+d", resolved.getRollModifier()));
+      roll.setId("starting-roll-modifier");
+      Tooltip.forComponent(roll)
+          .setText("One-time critical roll bonus from your championship advantage.");
+      statSpans.add(roll);
+    }
+    for (Span s : statSpans) {
       s.addClassNames(LumoUtility.FontSize.XSMALL, LumoUtility.FontWeight.BOLD);
     }
 
-    HorizontalLayout statsRow = new HorizontalLayout(hp, stam, mom, hand);
+    HorizontalLayout statsRow = new HorizontalLayout(statSpans.toArray(new Span[0]));
     statsRow.setSpacing(true);
     section.add(statsRow);
 

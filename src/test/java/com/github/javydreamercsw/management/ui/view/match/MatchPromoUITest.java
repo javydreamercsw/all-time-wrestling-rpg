@@ -63,6 +63,8 @@ import com.github.javydreamercsw.management.service.team.TeamService;
 import com.github.javydreamercsw.management.service.title.TitleScriptService;
 import com.github.javydreamercsw.management.service.universe.UniverseContextService;
 import com.github.javydreamercsw.management.service.wrestler.AbilityReminderTextService;
+import com.github.javydreamercsw.management.service.wrestler.StartingStatsService;
+import com.github.javydreamercsw.management.service.wrestler.WrestlerFacade;
 import com.github.javydreamercsw.management.service.wrestler.WrestlerService;
 import com.github.javydreamercsw.management.service.wrestler.WrestlerStatsService;
 import com.github.javydreamercsw.management.ui.ViewContext;
@@ -111,6 +113,8 @@ class MatchPromoUITest extends AbstractViewTest {
   @Mock private NotificationService notificationService;
 
   @Mock private TitleScriptService titleScriptService;
+  @Mock private StartingStatsService startingStatsService;
+  @Mock private WrestlerFacade wrestlerFacade;
   @Mock private WrestlerAbilityRepository wrestlerAbilityRepository;
   @Mock private AbilityReminderTextService abilityReminderTextService;
 
@@ -118,8 +122,9 @@ class MatchPromoUITest extends AbstractViewTest {
 
   @BeforeEach
   public void setup() {
+    lenient().when(wrestlerFacade.getStartingStatsService()).thenReturn(startingStatsService);
     lenient()
-        .when(segmentAdjudicationService.getMatchStartingStats(any()))
+        .when(startingStatsService.resolve(any()))
         .thenAnswer(inv -> {
           Wrestler w = inv.getArgument(0);
           return new StartingStats(
@@ -149,6 +154,7 @@ class MatchPromoUITest extends AbstractViewTest {
             ringsideAiService,
             ringsideActionDataService,
             titleScriptService,
+            wrestlerFacade,
             notificationService,
             new ViewContext(
                 notificationService,

@@ -48,6 +48,7 @@ import com.github.javydreamercsw.management.domain.title.TitleOpportunity;
 import com.github.javydreamercsw.management.domain.universe.Universe;
 import com.github.javydreamercsw.management.domain.world.Arena;
 import com.github.javydreamercsw.management.domain.world.Location;
+import com.github.javydreamercsw.management.domain.wrestler.StartingStats;
 import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerAbility;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerAbilityRepository;
@@ -71,6 +72,8 @@ import com.github.javydreamercsw.management.service.tournament.TrophyReignServic
 import com.github.javydreamercsw.management.service.universe.UniverseContextService;
 import com.github.javydreamercsw.management.service.world.ArenaService;
 import com.github.javydreamercsw.management.service.wrestler.AbilityReminderTextService;
+import com.github.javydreamercsw.management.service.wrestler.StartingStatsService;
+import com.github.javydreamercsw.management.service.wrestler.WrestlerFacade;
 import com.github.javydreamercsw.management.service.wrestler.WrestlerService;
 import com.github.javydreamercsw.management.service.wrestler.WrestlerStatsService;
 import com.github.javydreamercsw.management.ui.ViewContext;
@@ -119,6 +122,7 @@ import com.vaadin.flow.theme.lumo.LumoUtility.TextColor;
 import jakarta.annotation.security.PermitAll;
 import java.time.Instant;
 import java.util.*;
+import java.util.ArrayList;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
@@ -152,6 +156,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
   private final NotificationService notificationService;
   private final ViewContext viewContext;
   private final TitleScriptService titleScriptService;
+  private final StartingStatsService startingStatsService;
   @Autowired private ArenaService arenaService;
   @Autowired private CampaignEncounterService campaignEncounterService;
   @Autowired private DeckService deckService;
@@ -197,6 +202,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
       final RingsideAiService ringsideAiService,
       final RingsideActionDataService ringsideActionDataService,
       final TitleScriptService titleScriptService,
+      final WrestlerFacade wrestlerFacade,
       final NotificationService notificationService,
       final ViewContext viewContext) {
     this.segmentService = segmentService;
@@ -219,6 +225,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
     this.ringsideAiService = ringsideAiService;
     this.ringsideActionDataService = ringsideActionDataService;
     this.titleScriptService = titleScriptService;
+    this.startingStatsService = wrestlerFacade.getStartingStatsService();
     this.notificationService = notificationService;
     this.viewContext = viewContext;
   }
@@ -559,7 +566,8 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
                   injuryService,
                   isThisWrestlerPlayer,
                   isThisWrestlerPlayer ? 0 : penalty,
-                  wrestlerStatsService);
+                  wrestlerStatsService,
+                  startingStatsService);
           // Table-side reminders: everyone sees what each wrestler's default abilities do.
           // The player's own abilities get the full interactive panel in the side column.
           List<WrestlerAbility> defaultAbilities =
@@ -914,7 +922,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
             AdjudicationTable.wrestlerRow(
                 w.getName(),
                 w.getId(),
-                segmentAdjudicationService.getMatchStartingStats(w).getHealth(),
+                startingStatsService.resolve(w).getHealth(),
                 existingMomentum,
                 existingStamina,
                 existingHealth);
@@ -1191,6 +1199,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
       typeContext.setRules(segment.getSegmentRules().stream().map(SegmentRule::getName).toList());
       context.setSegmentType(typeContext);
 
+      List<String> passiveEffectNotes = new ArrayList<>();
       context.setWrestlers(
           segment.getParticipants().stream()
               .map(p -> {
@@ -1202,11 +1211,13 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
                 wc.setName(w.getName());
                 wc.setDescription(w.getDescription());
                 wc.setHailingFrom(w.getHeritageTag());
-                wc.setHealth(
-                    w.getEffectiveStartingHealth(universeContextService.getCurrentUniverseId()));
-                wc.setStamina(w.getEffectiveStartingStamina());
-                wc.setMomentum(w.getEffectiveStartingMomentum());
-                wc.setHandSize(w.getEffectiveHandSize());
+                // Resolved stats already include passive title effects, in any match type.
+                StartingStats stats = startingStatsService.resolve(w);
+                wc.setHealth(stats.getHealth());
+                wc.setStamina(stats.getStamina());
+                wc.setMomentum(stats.getMomentum());
+                wc.setHandSize(stats.getHandSize());
+                passiveEffectNotes.addAll(stats.getNotes());
                 wc.setActiveStatuses(
                     w.getStatuses().stream()
                         .map(status ->
@@ -1380,9 +1391,10 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
 
       context.setInstructions(instructions);
 
-      // Apply Title Effects
-      if (segment.getIsTitleSegment() && !segment.getTitles().isEmpty()) {
-        titleScriptService.applyTitleEffects(context, segment.getTitles());
+      // Passive effects (titles etc.) were folded into each wrestler's stats above; surface why.
+      if (!passiveEffectNotes.isEmpty()) {
+        context.setInstructions(
+            (context.getInstructions() + "\n\n" + String.join("\n\n", passiveEffectNotes)).trim());
       }
 
       // Campaign Context
@@ -1685,15 +1697,13 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
         segment.getParticipants().stream().anyMatch(p -> p.getFinalHealth() != null);
     boolean halfHpReached =
         segment.getParticipants().stream()
-            .anyMatch(p ->
-                p.getWrestler() != null
-                    && p.getFinalHealth() != null
-                    && segmentAdjudicationService.getMatchStartingStats(p.getWrestler()).getHealth()
-                        > 0
-                    && p.getFinalHealth() * 2
-                        <= segmentAdjudicationService
-                            .getMatchStartingStats(p.getWrestler())
-                            .getHealth());
+            .anyMatch(p -> {
+              if (p.getWrestler() == null || p.getFinalHealth() == null) {
+                return false;
+              }
+              int startingHealth = startingStatsService.resolve(p.getWrestler()).getHealth();
+              return startingHealth > 0 && p.getFinalHealth() * 2 <= startingHealth;
+            });
     if (!halfHpReached && anyHealthRecorded) {
       return false;
     }

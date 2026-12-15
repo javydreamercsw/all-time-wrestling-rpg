@@ -40,4 +40,5 @@ public class WrestlerFacade {
   private final TitleOpportunityService titleOpportunityService;
   private final WrestlerStateHistoryService wrestlerStateHistoryService;
   private final AbilityReminderTextService abilityReminderTextService;
+  private final StartingStatsService startingStatsService;
 }
