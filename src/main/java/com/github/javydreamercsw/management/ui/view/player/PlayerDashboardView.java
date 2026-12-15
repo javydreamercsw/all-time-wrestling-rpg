@@ -183,7 +183,7 @@ public class PlayerDashboardView extends VerticalLayout {
       if (maybeUserDetails.isPresent()) {
         Account account = maybeUserDetails.get().getAccount();
         // Reload account to get latest activeWrestlerId and initialize collections
-        account = accountService.get(account.getId()).get();
+        account = accountService.get(account.getId()).orElse(account);
         Hibernate.initialize(account.getAchievements());
 
         List<Wrestler> owned = wrestlerService.findAllByAccount(account);
