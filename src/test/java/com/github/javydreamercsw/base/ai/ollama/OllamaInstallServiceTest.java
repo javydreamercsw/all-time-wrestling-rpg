@@ -36,7 +36,10 @@ class OllamaInstallServiceTest {
   /** Test-double that overrides all I/O seams so no real processes are spawned. */
   static class StubInstallService extends OllamaInstallService {
     private final ProcessResult stub;
-    @Getter(AccessLevel.PACKAGE) private final String osName;
+
+    @Getter(AccessLevel.PACKAGE)
+    private final String osName;
+
     private final String localAppData;
 
     StubInstallService(ProcessResult stub, String osName) {
