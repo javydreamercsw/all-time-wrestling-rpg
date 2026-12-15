@@ -1458,7 +1458,14 @@ class SegmentAdjudicationServiceTest {
 
   @Test
   void matchStartingStatsAddPassiveTitleEffectsToEffectiveHealth() {
+    // The view holds a detached wrestler whose lazy per-universe state throws when touched; the
+    // service must reload it with details instead of reading the detached instance.
+    Wrestler detached = mock(Wrestler.class);
+    when(detached.getId()).thenReturn(77L);
+    when(detached.getEffectiveStartingHealth(any()))
+        .thenThrow(new IllegalStateException("lazy state read from detached wrestler"));
     Wrestler gailKim = mock(Wrestler.class);
+    when(wrestlerService.findByIdWithDetails(77L)).thenReturn(Optional.of(gailKim));
     when(universeContextService.getCurrentUniverseId()).thenReturn(1L);
     when(gailKim.getEffectiveStartingHealth(1L)).thenReturn(13);
     when(gailKim.getEffectiveStartingStamina()).thenReturn(10);
@@ -1470,9 +1477,9 @@ class SegmentAdjudicationServiceTest {
               return null;
             })
         .when(titleService)
-        .applyPassiveTitleEffects(eq(gailKim), any(StartingStats.class));
+        .applyPassiveTitleEffects(eq(detached), any(StartingStats.class));
 
-    StartingStats stats = segmentAdjudicationService.getMatchStartingStats(gailKim);
+    StartingStats stats = segmentAdjudicationService.getMatchStartingStats(detached);
 
     assertThat(stats.getHealth()).isEqualTo(15);
     assertThat(stats.getStamina()).isEqualTo(10);

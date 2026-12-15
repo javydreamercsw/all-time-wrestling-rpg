@@ -279,8 +279,14 @@ public class SegmentAdjudicationService {
    * adjudication) must read this so they agree.
    */
   public StartingStats getMatchStartingStats(final Wrestler wrestler) {
+    // Callers (the match view) hold detached wrestlers whose per-universe state is lazy, so reload
+    // with the details the effective-stat getters read.
+    Wrestler detailed =
+        wrestler.getId() == null
+            ? wrestler
+            : wrestlerService.findByIdWithDetails(wrestler.getId()).orElse(wrestler);
     StartingStats stats =
-        StartingStats.effective(wrestler, universeContextService.getCurrentUniverseId());
+        StartingStats.effective(detailed, universeContextService.getCurrentUniverseId());
     titleService.applyPassiveTitleEffects(wrestler, stats);
     return stats;
   }
