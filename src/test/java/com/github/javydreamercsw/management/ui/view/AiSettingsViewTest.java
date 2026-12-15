@@ -365,4 +365,23 @@ class AiSettingsViewTest extends AbstractViewTest {
     assertTrue(pullBtn.isEnabled());
     assertEquals("Pull Configured Model", pullBtn.getText());
   }
+
+  @Test
+  void ollamaSection_pullModelButton_reEnablesWhenPullFutureFails() {
+    when(ollamaValidationService.model()).thenReturn("llama3.2:1b");
+    CompletableFuture<OllamaInstallService.PullResult> failedFuture = new CompletableFuture<>();
+    failedFuture.completeExceptionally(new RuntimeException("simulated detach"));
+    when(ollamaInstallService.pullModel("llama3.2:1b")).thenReturn(failedFuture);
+
+    Details ollama = _get(view, Details.class, spec -> spec.withId("settings-section-ollama"));
+    Button pullBtn = _get(ollama, Button.class, spec -> spec.withId("ollama-pull-model"));
+    Span pullResult = _get(ollama, Span.class, spec -> spec.withId("ollama-pull-result"));
+
+    LocatorJ._click(pullBtn);
+    MockVaadin.clientRoundtrip();
+
+    assertTrue(pullBtn.isEnabled());
+    assertEquals("Pull Configured Model", pullBtn.getText());
+    assertEquals("Pull interrupted.", pullResult.getText());
+  }
 }

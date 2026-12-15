@@ -412,7 +412,15 @@ public class AiSettingsView extends VerticalLayout {
                   pullResultSpan.setText(
                       out.length() > 300 ? out.substring(out.length() - 300) : out);
                 }
-              }));
+              }))
+          .exceptionally(ex -> {
+            ui.access(() -> {
+              pullBtn.setEnabled(true);
+              pullBtn.setText("Pull Configured Model");
+              pullResultSpan.setText("Pull interrupted.");
+            });
+            return null;
+          });
     });
 
     HorizontalLayout pullRow = new HorizontalLayout(pullBtn, pullResultSpan);
