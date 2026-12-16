@@ -52,6 +52,7 @@ import com.github.javydreamercsw.management.domain.wrestler.StartingStats;
 import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerAbility;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerAbilityRepository;
+import com.github.javydreamercsw.management.domain.wrestler.WrestlerDTO;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerState;
 import com.github.javydreamercsw.management.service.campaign.CampaignEncounterService;
 import com.github.javydreamercsw.management.service.campaign.CampaignService;
@@ -80,6 +81,7 @@ import com.github.javydreamercsw.management.ui.ViewContext;
 import com.github.javydreamercsw.management.ui.component.AdjudicationTable;
 import com.github.javydreamercsw.management.ui.component.CommentaryComponent;
 import com.github.javydreamercsw.management.ui.component.DashboardCard;
+import com.github.javydreamercsw.management.ui.component.GenerationFeedbackEditor;
 import com.github.javydreamercsw.management.ui.component.RingsideActionComponent;
 import com.github.javydreamercsw.management.ui.component.WrestlerAbilityPanel;
 import com.github.javydreamercsw.management.ui.component.WrestlerSummaryCard;
@@ -167,7 +169,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
 
   private Segment segment;
   private TextArea narrationArea;
-  private TextArea feedbackArea;
+  private GenerationFeedbackEditor feedbackArea;
   private MultiSelectComboBox<Wrestler> winnersComboBox;
   private RadioButtonGroup<SegmentResult> resultRadio;
   private Map<Long, IntegerField> momentumFields = new HashMap<>();
@@ -1035,7 +1037,13 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
               ? "Describe what happened in the promo..."
               : "Describe what happened in the match (key spots, outcome details, etc.)...";
     }
-    feedbackArea = new TextArea(feedbackLabel);
+    List<WrestlerDTO> participantDTOs =
+        segment.getWrestlers().stream()
+            .map(WrestlerDTO::new)
+            .collect(java.util.stream.Collectors.toList());
+    List<Npc> segmentNpcs =
+        segment.getReferee() != null ? List.of(segment.getReferee()) : List.of();
+    feedbackArea = new GenerationFeedbackEditor(feedbackLabel, participantDTOs, segmentNpcs);
     feedbackArea.setWidthFull();
     feedbackArea.setPlaceholder(feedbackPlaceholder);
     feedbackArea.setValue(segment.getNotes() == null ? "" : segment.getNotes());
