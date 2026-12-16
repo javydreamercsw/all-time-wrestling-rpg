@@ -43,6 +43,7 @@ import com.github.javydreamercsw.management.service.universe.UniverseContextServ
 import com.github.javydreamercsw.management.service.wrestler.WrestlerService;
 import com.github.javydreamercsw.management.service.wrestler.WrestlerStatsService;
 import com.github.javydreamercsw.management.ui.ViewContext;
+import com.github.javydreamercsw.management.ui.component.GenerationFeedbackEditor;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -58,7 +59,6 @@ import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.progressbar.ProgressBar;
-import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.theme.lumo.LumoUtility;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -100,7 +100,7 @@ public class NarrationDialog extends Dialog {
   private final Button generateButton;
   private final Button saveButton;
   private final Button regenerateButton;
-  private final TextArea feedbackArea;
+  private final GenerationFeedbackEditor feedbackArea;
   private final ComboBox<Npc> refereeField;
   private final ComboBox<Npc> commissionerField;
   private final MultiSelectComboBox<Npc> commentatorsField;
@@ -182,7 +182,18 @@ public class NarrationDialog extends Dialog {
     saveButton.setId("save-narration-button");
     saveButton.setEnabled(false);
 
-    feedbackArea = new TextArea("Feedback");
+    List<WrestlerDTO> segmentParticipants =
+        preloaded.teamDTOs().values().stream()
+            .flatMap(java.util.Collection::stream)
+            .distinct()
+            .collect(Collectors.toList());
+    List<Npc> segmentNpcs = new ArrayList<>();
+    segmentNpcs.addAll(preloaded.referees());
+    segmentNpcs.addAll(preloaded.commissioners());
+    segmentNpcs.addAll(preloaded.commentators());
+    segmentNpcs.addAll(preloaded.announcers());
+    segmentNpcs.addAll(preloaded.otherNpcs());
+    feedbackArea = new GenerationFeedbackEditor("Feedback", segmentParticipants, segmentNpcs);
     feedbackArea.setWidthFull();
     feedbackArea.setPlaceholder("Provide feedback to the AI to improve the narration...");
     feedbackArea.setValue(this.segment.getNotes() == null ? "" : this.segment.getNotes());
