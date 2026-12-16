@@ -562,18 +562,25 @@ public class ShowService {
       }
       pendingSegmentCount++;
       if (involvesPlayer(segment, playerWrestlerIds)) {
-        playerSegments.add(
-            "Segment %d: %s — involves player-controlled wrestler(s)"
-                .formatted(segment.getSegmentOrder(), describeSegment(segment)));
-        boolean isPromo = WellKnownSegmentType.PROMO.matches(segment.getSegmentType());
-        if (!isPromo
-            && segment.getResult() == SegmentResult.WINNERS
-            && segment.getWinners().isEmpty()) {
-          playerMissingWinnerWarnings.add(
-              "Segment %d: %s — no winner selected"
+        boolean fulfillmentPending =
+            matchFulfillmentRepository
+                .findBySegment(segment)
+                .map(f -> f.getStatus() == MatchFulfillment.FulfillmentStatus.PENDING_RESULTS)
+                .orElse(true);
+        if (fulfillmentPending) {
+          playerSegments.add(
+              "Segment %d: %s — involves player-controlled wrestler(s)"
                   .formatted(segment.getSegmentOrder(), describeSegment(segment)));
+          boolean isPromo = WellKnownSegmentType.PROMO.matches(segment.getSegmentType());
+          if (!isPromo
+              && segment.getResult() == SegmentResult.WINNERS
+              && segment.getWinners().isEmpty()) {
+            playerMissingWinnerWarnings.add(
+                "Segment %d: %s — no winner selected"
+                    .formatted(segment.getSegmentOrder(), describeSegment(segment)));
+          }
+          continue;
         }
-        continue;
       }
       if (!segment.isNarrationGenerated()) {
         toNarrate.add(
