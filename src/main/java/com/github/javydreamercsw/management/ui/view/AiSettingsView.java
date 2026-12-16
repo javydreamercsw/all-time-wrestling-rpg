@@ -17,17 +17,20 @@
 package com.github.javydreamercsw.management.ui.view;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.github.javydreamercsw.base.ai.ollama.OllamaInstallService;
 import com.github.javydreamercsw.base.ai.ollama.OllamaValidationService;
 import com.github.javydreamercsw.base.ai.service.AiSettingsService;
 import com.github.javydreamercsw.base.ui.service.NotificationService;
 import com.github.javydreamercsw.management.event.inbox.AiSettingsChangeBroadcaster;
 import com.github.javydreamercsw.management.service.GameSettingService;
 import com.vaadin.flow.component.Key;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.details.DetailsVariant;
 import com.vaadin.flow.component.formlayout.FormLayout;
+import com.vaadin.flow.component.html.Pre;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -54,6 +57,7 @@ public class AiSettingsView extends VerticalLayout {
   private final NotificationService notificationService;
   private final transient AiSettingsChangeBroadcaster aiSettingsChangeBroadcaster;
   private final transient OllamaValidationService ollamaValidationService;
+  private final transient OllamaInstallService ollamaInstallService;
 
   private Checkbox aiProviderAuto;
   private NumberField aiTimeout;
@@ -86,12 +90,14 @@ public class AiSettingsView extends VerticalLayout {
       final GameSettingService gameSettingService,
       final NotificationService notificationService,
       final AiSettingsChangeBroadcaster aiSettingsChangeBroadcaster,
-      final OllamaValidationService ollamaValidationService) {
+      final OllamaValidationService ollamaValidationService,
+      final OllamaInstallService ollamaInstallService) {
     this.aiSettingsService = aiSettingsService;
     this.gameSettingService = gameSettingService;
     this.notificationService = notificationService;
     this.aiSettingsChangeBroadcaster = aiSettingsChangeBroadcaster;
     this.ollamaValidationService = ollamaValidationService;
+    this.ollamaInstallService = ollamaInstallService;
     init();
   }
 
@@ -350,8 +356,86 @@ public class AiSettingsView extends VerticalLayout {
       }
     });
 
+    // ── Install status row ──────────────────────────────────────────────────────
+    Span installedSpan = new Span("Ollama installed ✓");
+    installedSpan.setId("ollama-installed-status");
+    installedSpan.getStyle().setColor("var(--lumo-success-text-color)");
+
+    Pre instructionsText = new Pre(ollamaInstallService.getPlatformInstallInstructions());
+
+    // Forward reference captured in lambda below
+    final Details[] installGuideRef = new Details[1];
+    final Span[] installedSpanRef = new Span[] {installedSpan};
+
+    Button recheckBtn = new Button("Recheck");
+    recheckBtn.addClickListener(e -> {
+      boolean nowInstalled = ollamaInstallService.isOllamaInstalled();
+      installedSpanRef[0].setVisible(nowInstalled);
+      installGuideRef[0].setVisible(!nowInstalled);
+    });
+
+    Details installGuide =
+        new Details("How to install Ollama", new VerticalLayout(instructionsText, recheckBtn));
+    installGuide.setId("ollama-install-guide");
+    installGuideRef[0] = installGuide;
+
+    boolean installed = ollamaInstallService.isOllamaInstalled();
+    installedSpan.setVisible(installed);
+    installGuide.setVisible(!installed);
+
+    // ── Pull model row ──────────────────────────────────────────────────────────
+    Button pullBtn = new Button("Pull Configured Model");
+    pullBtn.setId("ollama-pull-model");
+
+    Span pullResultSpan = new Span();
+    pullResultSpan.setId("ollama-pull-result");
+    pullResultSpan.getStyle().set("alignSelf", "center");
+
+    pullBtn.addClickListener(e -> {
+      UI ui = UI.getCurrent();
+      String model = ollamaValidationService.model();
+      pullBtn.setEnabled(false);
+      pullBtn.setText("Pulling…");
+      pullResultSpan.setText("");
+      ollamaInstallService
+          .pullModel(model)
+          .thenAccept(result ->
+              ui.access(() -> {
+                pullBtn.setEnabled(true);
+                pullBtn.setText("Pull Configured Model");
+                if (result.success()) {
+                  pullResultSpan.getStyle().setColor("var(--lumo-success-text-color)");
+                  pullResultSpan.setText("Model pulled successfully.");
+                } else {
+                  pullResultSpan.getStyle().setColor("var(--lumo-error-text-color)");
+                  String out = result.output();
+                  pullResultSpan.setText(
+                      out.length() > 300 ? out.substring(out.length() - 300) : out);
+                }
+              }))
+          .exceptionally(ex -> {
+            ui.access(() -> {
+              pullBtn.setEnabled(true);
+              pullBtn.setText("Pull Configured Model");
+              pullResultSpan.setText("Pull interrupted.");
+            });
+            return null;
+          });
+    });
+
+    HorizontalLayout pullRow = new HorizontalLayout(pullBtn, pullResultSpan);
+    pullRow.setSpacing(true);
+    pullRow.setId("ollama-pull-row");
+
     ollamaSettingsLayout.add(
-        ollamaBaseUrl, ollamaModel, ollamaMaxTokens, ollamaDisableThinking, ollamaExtraParams);
+        ollamaBaseUrl,
+        ollamaModel,
+        ollamaMaxTokens,
+        ollamaDisableThinking,
+        ollamaExtraParams,
+        installedSpan,
+        installGuide,
+        pullRow);
 
     // Live connectivity check: pings the effective base URL (env var > saved setting) and
     // verifies the configured model is pulled. Reports the runtime's view of the config, so an
