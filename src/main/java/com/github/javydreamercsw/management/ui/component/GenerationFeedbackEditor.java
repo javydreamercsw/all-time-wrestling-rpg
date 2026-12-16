@@ -219,9 +219,11 @@ public class GenerationFeedbackEditor extends CustomField<String> {
         .getElement()
         .executeJs(
             """
-            const ta = this.shadowRoot.querySelector('textarea');
-            const pos = ta.selectionStart != null ? ta.selectionStart : ta.value.length;
-            const end = ta.selectionEnd != null ? ta.selectionEnd : pos;
+            const ta = this.inputElement
+                       ?? this.shadowRoot?.querySelector('textarea');
+            if (!ta) return;
+            const pos = ta.selectionStart ?? ta.value.length;
+            const end = ta.selectionEnd ?? pos;
             const before = ta.value.substring(0, pos);
             const after = ta.value.substring(end);
             const sep = (before.length > 0
