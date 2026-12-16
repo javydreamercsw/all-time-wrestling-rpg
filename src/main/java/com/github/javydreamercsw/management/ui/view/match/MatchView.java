@@ -543,9 +543,15 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
         .set("gap", "var(--lumo-space-m)")
         .set("align-items", "flex-start");
 
-    // Participants — grows to fill remaining width; grid auto-tiles wrestler cards
+    // Left column: participants + narration, grows to fill remaining width
+    VerticalLayout leftCol = new VerticalLayout();
+    leftCol.setPadding(false);
+    leftCol.setSpacing(false);
+    leftCol.getStyle().set("flex", "1 1 500px");
+
+    // Participants — fills the left column; grid auto-tiles wrestler cards
     DashboardCard participantsCard = new DashboardCard("Participants");
-    participantsCard.getStyle().set("flex", "1 1 500px");
+    participantsCard.getStyle().set("width", "100%");
 
     // Opponent penalty: derived from the active wrestler's campaign (primary player wrestler)
     int opponentPenalty = 0;
@@ -644,7 +650,8 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
       wrestlers.stream().filter(Objects::nonNull).forEach(w -> cardGrid.add(cardFactory.apply(w)));
       participantsCard.add(cardGrid);
     }
-    mainContent.add(participantsCard);
+    leftCol.add(participantsCard);
+    mainContent.add(leftCol);
 
     // Side column: rules, ringside actions, adjudication — fixed width, wraps below on mobile
     VerticalLayout sideCol = new VerticalLayout();
@@ -1015,9 +1022,9 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
     mainContent.add(sideCol);
     add(mainContent);
 
-    // Full Width: Narration Section
+    // Narration Section — sits below wrestler cards in the left column
     narrationCard = new DashboardCard(isPromo ? "Promo Narration" : "Match Narration");
-    narrationCard.setMaxWidth("1200px");
+    narrationCard.getStyle().set("width", "100%");
     VerticalLayout narrationContent = new VerticalLayout();
     narrationContent.setPadding(false);
 
@@ -1166,7 +1173,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
     narrationContent.add(commentaryComponent, narrationArea, narrationButtons);
 
     narrationCard.add(narrationContent);
-    add(narrationCard);
+    leftCol.add(narrationCard);
   }
 
   private void updateCommentaryDisplay() {
