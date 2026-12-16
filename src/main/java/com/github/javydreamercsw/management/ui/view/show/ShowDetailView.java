@@ -82,6 +82,7 @@ import com.github.javydreamercsw.management.service.wrestler.WrestlerStatsServic
 import com.github.javydreamercsw.management.ui.ViewContext;
 import com.github.javydreamercsw.management.ui.component.AdjudicationProgressOverlay;
 import com.github.javydreamercsw.management.ui.component.CommentaryComponent;
+import com.github.javydreamercsw.management.ui.component.GenerationFeedbackEditor;
 import com.github.javydreamercsw.management.ui.view.match.QrCodeDialog;
 import com.github.javydreamercsw.management.ui.view.segment.NarrationDialog;
 import com.github.javydreamercsw.management.util.StarRenderer;
@@ -1968,7 +1969,8 @@ public class ShowDetailView extends Main
     formLayout.setColspan(narrationArea, 2);
 
     // Notes
-    TextArea notesArea = new TextArea("Notes/Feedback");
+    GenerationFeedbackEditor notesArea =
+        new GenerationFeedbackEditor("Notes/Feedback", List.of(), List.of());
     notesArea.setWidthFull();
     notesArea.setId("notes-text-area");
     formLayout.setColspan(notesArea, 2);
