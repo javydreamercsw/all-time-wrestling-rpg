@@ -62,6 +62,7 @@ class GuideTextRendererTest {
     assertThat(children.get(0)).isInstanceOf(Span.class);
     assertThat(((Span) children.get(0)).getText()).isEqualTo("Execute a ");
     assertThat(children.get(1)).isInstanceOf(Span.class);
+    assertThat(((Span) children.get(1)).getClassNames()).contains("guide-icon");
     String innerHTML = children.get(1).getElement().getProperty("innerHTML");
     assertThat(innerHTML).isNotBlank();
     assertThat(children.get(2)).isInstanceOf(Span.class);
