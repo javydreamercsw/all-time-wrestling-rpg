@@ -5,7 +5,7 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>4.1.2</version>
+    <version>4.2.0</version>
     <relativePath/>
   </parent>
 
@@ -55,8 +55,8 @@
     <testcontainers.version>2.0.5</testcontainers.version>
     <!-- npm packages for @vaadin/* components lag behind Maven releases. Set this to the latest
          version actually published to npm. Update when npm catches up to vaadin.version. -->
-    <vaadin.npm.version>25.3.5</vaadin.npm.version>
-    <vaadin.version>25.3.5</vaadin.version>
+    <vaadin.npm.version>25.4.0</vaadin.npm.version>
+    <vaadin.version>25.4.0</vaadin.version>
     <webdriver.chrome.driver/>
     <webdriver.chrome.whitelistedIps/>
   </properties>
