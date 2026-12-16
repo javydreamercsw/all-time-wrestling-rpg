@@ -98,4 +98,15 @@ class SegmentTest {
     assertEquals(SegmentResult.WINNERS, segment.getResult());
     assertEquals(1, segment.getWinners().size());
   }
+
+  @Test
+  void fitNarrationErrorTruncatesToColumnWidthAndPassesShortValuesThrough() {
+    assertEquals(null, Segment.fitNarrationError(null));
+    assertEquals("short", Segment.fitNarrationError("short"));
+    String exact = "e".repeat(Segment.NARRATION_LAST_ERROR_MAX_LENGTH);
+    assertEquals(exact, Segment.fitNarrationError(exact));
+    assertEquals(
+        Segment.NARRATION_LAST_ERROR_MAX_LENGTH,
+        Segment.fitNarrationError("e".repeat(2000)).length());
+  }
 }

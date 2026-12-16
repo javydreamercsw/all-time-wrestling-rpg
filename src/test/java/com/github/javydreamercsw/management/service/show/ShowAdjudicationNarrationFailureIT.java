@@ -18,6 +18,7 @@ package com.github.javydreamercsw.management.service.show;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.github.javydreamercsw.base.ai.SegmentNarrationService;
 import com.github.javydreamercsw.base.ai.SegmentNarrationServiceFactory;
 import com.github.javydreamercsw.base.domain.wrestler.Gender;
 import com.github.javydreamercsw.management.ManagementIntegrationTest;
@@ -135,6 +136,31 @@ class ShowAdjudicationNarrationFailureIT extends ManagementIntegrationTest {
     // ATW-v0vh: a skip (no provider) is NOT a failure — no failure mark is recorded, so the
     // show view's Narration column must not flag this segment.
     assertThat(after.getNarrationLastError()).isNull();
+  }
+
+  @Test
+  @DisplayName(
+      "Over-limit provider error: adjudication still completes with a bounded failure mark")
+  void adjudicateShow_overLimitProviderError_storesBoundedMarkAndAdjudicates() {
+    SegmentNarrationService provider = Mockito.mock(SegmentNarrationService.class);
+    Mockito.when(provider.isAvailable()).thenReturn(true);
+    Mockito.when(provider.narrateSegment(Mockito.any()))
+        .thenThrow(new IllegalStateException("x".repeat(2000)));
+    Mockito.when(narrationServiceFactory.getBestAvailableService()).thenReturn(provider);
+
+    showPlanningService.approveSegments(
+        show, List.of(singles(wrestlerA.getName(), wrestlerB.getName())));
+    Segment segment = segmentRepository.findByShowOrderBySegmentOrderAsc(show).get(0);
+
+    // Before the fix the raw 2000-char message was mirrored onto the managed entity and the
+    // adjudication flush failed with "Data too long for column narration_last_error".
+    showService.adjudicateShow(show.getId());
+
+    Segment after = segmentRepository.findById(segment.getId()).orElseThrow();
+    assertThat(after.getAdjudicationStatus()).isEqualTo(AdjudicationStatus.ADJUDICATED);
+    assertThat(after.getNarrationLastError())
+        .hasSize(Segment.NARRATION_LAST_ERROR_MAX_LENGTH)
+        .startsWith("x");
   }
 
   private ProposedSegment singles(String w1, String w2) {

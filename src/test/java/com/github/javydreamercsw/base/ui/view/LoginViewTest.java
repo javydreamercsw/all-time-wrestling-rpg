@@ -17,6 +17,7 @@
 package com.github.javydreamercsw.base.ui.view;
 
 import static com.github.mvysny.kaributesting.v10.LocatorJ._get;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -106,5 +107,40 @@ class LoginViewTest extends AbstractViewTest {
     LoginView view = buildView();
     Checkbox checkbox = _get(view, Checkbox.class, spec -> spec.withId("remember-me-checkbox"));
     assertFalse(checkbox.getValue(), "Remember-me should default to unchecked");
+  }
+
+  @Test
+  @DisplayName("Remember-me checkbox lives in the login form's custom-form-area slot")
+  void rememberMeCheckboxSlottedIntoLoginForm() {
+    LoginView view = buildView();
+    Checkbox checkbox = _get(view, Checkbox.class, spec -> spec.withId("remember-me-checkbox"));
+    LoginForm form = _get(view, LoginForm.class);
+    assertEquals(
+        form.getElement(),
+        checkbox.getElement().getParent(),
+        "The checkbox must be a child of the login form so the client connector picks it"
+            + " up as a custom form field");
+    assertEquals(
+        "custom-form-area",
+        checkbox.getElement().getAttribute("slot"),
+        "The custom-form-area slot is the mechanism the login connector uses to append"
+            + " extra fields to the submitted form data");
+  }
+
+  @Test
+  @DisplayName("Remember-me checkbox carries the remember-me name and an accepted value")
+  void rememberMeCheckboxCarriesNameAndValue() {
+    LoginView view = buildView();
+    Checkbox checkbox = _get(view, Checkbox.class, spec -> spec.withId("remember-me-checkbox"));
+    assertEquals(
+        "remember-me",
+        checkbox.getElement().getAttribute("name"),
+        "The client connector only appends slotted children that have a name attribute");
+    assertEquals(
+        "on",
+        checkbox.getElement().getProperty("value"),
+        "The connector reads the client-side value property, and Spring Security only"
+            + " accepts true/on/yes/1 as the remember-me parameter value — the checkbox's"
+            + " client value otherwise defaults to empty string");
   }
 }

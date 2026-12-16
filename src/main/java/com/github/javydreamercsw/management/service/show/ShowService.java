@@ -811,7 +811,7 @@ public class ShowService {
         // adjudication loop below saves the same row with ADJUDICATED. Hibernate's full-column
         // UPDATE would clobber the committed mark on flush, so mirror it in memory here too.
         // (Mirroring is safe: unlike a re-read on MySQL REPEATABLE READ, this writes forward.)
-        pending.setNarrationLastError(failureMessage);
+        pending.setNarrationLastError(Segment.fitNarrationError(failureMessage));
         failedSegmentIds.add(pending.getId());
       }
       narrationIndex++;
