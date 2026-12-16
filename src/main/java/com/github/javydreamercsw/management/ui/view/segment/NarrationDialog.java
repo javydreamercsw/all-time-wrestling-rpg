@@ -61,6 +61,7 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.progressbar.ProgressBar;
 import com.vaadin.flow.theme.lumo.LumoUtility;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -184,7 +185,7 @@ public class NarrationDialog extends Dialog {
 
     List<WrestlerDTO> segmentParticipants =
         preloaded.teamDTOs().values().stream()
-            .flatMap(java.util.Collection::stream)
+            .flatMap(Collection::stream)
             .distinct()
             .collect(Collectors.toList());
     List<Npc> segmentNpcs = new ArrayList<>();

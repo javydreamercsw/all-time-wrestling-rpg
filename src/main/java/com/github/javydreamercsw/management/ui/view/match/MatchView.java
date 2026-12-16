@@ -1041,7 +1041,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
         segment.getWrestlers().stream()
             .flatMap(w -> wrestlerService.findByIdWithDetails(w.getId()).stream())
             .map(WrestlerDTO::new)
-            .collect(java.util.stream.Collectors.toList());
+            .collect(Collectors.toList());
     List<Npc> segmentNpcs =
         segment.getReferee() != null ? List.of(segment.getReferee()) : List.of();
     feedbackArea = new GenerationFeedbackEditor(feedbackLabel, participantDTOs, segmentNpcs);
