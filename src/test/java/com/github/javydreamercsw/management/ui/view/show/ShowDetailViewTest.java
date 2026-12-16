@@ -114,6 +114,7 @@ import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.listbox.ListBox;
 import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.data.provider.Query;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
 import com.vaadin.flow.router.BeforeEvent;
@@ -508,6 +509,7 @@ class ShowDetailViewTest extends AbstractViewTest {
                 List.of("Match 1 — Wrestler A vs Wrestler B"),
                 true,
                 List.of(),
+                List.of(),
                 1));
     Mockito.when(segmentRepository.findByShow(any(Show.class))).thenReturn(List.of());
 
@@ -540,6 +542,33 @@ class ShowDetailViewTest extends AbstractViewTest {
         .filter(b -> text.equals(b.getText()))
         .findFirst()
         .orElse(null);
+  }
+
+  @SuppressWarnings("unchecked")
+  private static RadioButtonGroup<String> findRadioGroupById(Component root, String id) {
+    if (root instanceof RadioButtonGroup<?> rg && id.equals(rg.getId().orElse(null))) {
+      return (RadioButtonGroup<String>) rg;
+    }
+    for (Component child : root.getChildren().toList()) {
+      RadioButtonGroup<String> found = findRadioGroupById(child, id);
+      if (found != null) {
+        return found;
+      }
+    }
+    return null;
+  }
+
+  private static Div findDivById(Component root, String id) {
+    if (root instanceof Div div && id.equals(div.getId().orElse(null))) {
+      return div;
+    }
+    for (Component child : root.getChildren().toList()) {
+      Div found = findDivById(child, id);
+      if (found != null) {
+        return found;
+      }
+    }
+    return null;
   }
 
   private static ListBox<String> findListBox(Component root) {
@@ -579,7 +608,7 @@ class ShowDetailViewTest extends AbstractViewTest {
     Mockito.when(showService.getAdjudicationPreFlight(51L))
         .thenReturn(
             new ShowService.AdjudicationPreFlight(
-                List.of("Match 1 — no winner"), List.of("Match 1"), true, List.of(), 1));
+                List.of("Match 1 — no winner"), List.of("Match 1"), true, List.of(), List.of(), 1));
     Mockito.when(segmentRepository.findByShow(any(Show.class))).thenReturn(List.of());
 
     ShowDetailView view = buildView(mock(SecurityUtils.class));
@@ -612,7 +641,7 @@ class ShowDetailViewTest extends AbstractViewTest {
     Mockito.when(showService.getAdjudicationPreFlight(52L))
         .thenReturn(
             new ShowService.AdjudicationPreFlight(
-                List.of("Match 1 — no winner"), List.of("Match 1"), true, List.of(), 1));
+                List.of("Match 1 — no winner"), List.of("Match 1"), true, List.of(), List.of(), 1));
     Mockito.when(segmentRepository.findByShow(any(Show.class))).thenReturn(List.of());
 
     ShowDetailView view = buildView(mock(SecurityUtils.class));
@@ -656,7 +685,12 @@ class ShowDetailViewTest extends AbstractViewTest {
     Mockito.when(showService.getAdjudicationPreFlight(52L))
         .thenReturn(
             new ShowService.AdjudicationPreFlight(
-                List.of(), List.of("Match 1 — Wrestler A vs Wrestler B"), false, List.of(), 1));
+                List.of(),
+                List.of("Match 1 — Wrestler A vs Wrestler B"),
+                false,
+                List.of(),
+                List.of(),
+                1));
     Mockito.when(segmentRepository.findByShow(any(Show.class))).thenReturn(List.of());
 
     ShowDetailView view = buildView(mock(SecurityUtils.class));
@@ -673,6 +707,88 @@ class ShowDetailViewTest extends AbstractViewTest {
     assertThat(text).contains("booked descriptions");
     assertThat(text).doesNotContain("AI narration will be generated");
     assertThat(findButtonText(dialog, "Adjudicate Anyway")).isNull();
+  }
+
+  @Test
+  void confirmDialog_playerSegmentWithNoWinner_noDrawWarningByDefault_warnOnInclude() {
+    // Bug fix: a player-controlled segment with no winner used to appear in both the red "draw"
+    // warning AND the player section — contradicting the Exclude default. After the fix, the draw
+    // warning is hidden by default and only shown when the user explicitly switches to Include.
+    ShowType showType = new ShowType();
+    showType.setName("Test");
+    Show show = new Show();
+    show.setId(55L);
+    show.setName("Player No Winner Show");
+    show.setType(showType);
+
+    Mockito.when(showService.getShowById(55L)).thenReturn(Optional.of(show));
+    Mockito.when(showService.getAdjudicationPreFlight(55L))
+        .thenReturn(
+            new ShowService.AdjudicationPreFlight(
+                List.of(),
+                List.of("Segment 6: NPC Match (AI narration will be generated)"),
+                true,
+                List.of("Segment 7: André vs Bobby — involves player-controlled wrestler(s)"),
+                List.of("Segment 7: André vs Bobby — no winner selected"),
+                2));
+    Mockito.when(segmentRepository.findByShow(any(Show.class))).thenReturn(List.of());
+
+    ShowDetailView view = buildView(mock(SecurityUtils.class));
+    ReflectionTestUtils.setField(view, "currentShow", show);
+
+    ReflectionTestUtils.invokeMethod(view, "confirmThenAdjudicate", show);
+
+    AdjudicationPreFlightDialog dialog = LocatorJ._get(AdjudicationPreFlightDialog.class);
+    // No non-player warnings — button must say "Adjudicate" (not "Adjudicate Anyway").
+    assertThat(findButtonText(dialog, "Adjudicate Anyway")).isNull();
+    assertThat(findButtonText(dialog, "Adjudicate")).isNotNull();
+    // Player warning section is hidden by default.
+    Div playerWarningSection = findDivById(dialog, "player-warning-section");
+    assertThat(playerWarningSection).isNotNull();
+    assertThat(playerWarningSection.isVisible()).isFalse();
+
+    // Switching to Include reveals the player draw warning and upgrades the button.
+    @SuppressWarnings("unchecked")
+    RadioButtonGroup<String> choice = findRadioGroupById(dialog, "player-segment-choice");
+    assertThat(choice).isNotNull();
+    choice.setValue("Include (their outcomes count)");
+
+    assertThat(playerWarningSection.isVisible()).isTrue();
+    assertThat(findButtonText(dialog, "Adjudicate Anyway")).isNotNull();
+  }
+
+  @Test
+  void confirmDialog_allPendingArePlayerSegments_confirmDisabledOnOpen() {
+    // Bug fix: when every pending segment is player-controlled and Exclude is the default, the
+    // confirm button was enabled on open (the disabled state was only applied on radio change).
+    ShowType showType = new ShowType();
+    showType.setName("Test");
+    Show show = new Show();
+    show.setId(56L);
+    show.setName("All Player Show");
+    show.setType(showType);
+
+    Mockito.when(showService.getShowById(56L)).thenReturn(Optional.of(show));
+    Mockito.when(showService.getAdjudicationPreFlight(56L))
+        .thenReturn(
+            new ShowService.AdjudicationPreFlight(
+                List.of(),
+                List.of(),
+                true,
+                List.of("Segment 1: Player Match — involves player-controlled wrestler(s)"),
+                List.of(),
+                1));
+    Mockito.when(segmentRepository.findByShow(any(Show.class))).thenReturn(List.of());
+
+    ShowDetailView view = buildView(mock(SecurityUtils.class));
+    ReflectionTestUtils.setField(view, "currentShow", show);
+
+    ReflectionTestUtils.invokeMethod(view, "confirmThenAdjudicate", show);
+
+    AdjudicationPreFlightDialog dialog = LocatorJ._get(AdjudicationPreFlightDialog.class);
+    Button confirmBtn = findButtonText(dialog, "Adjudicate");
+    assertThat(confirmBtn).isNotNull();
+    assertThat(confirmBtn.isEnabled()).isFalse();
   }
 
   @Test
