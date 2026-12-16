@@ -28,6 +28,7 @@ import com.github.javydreamercsw.management.domain.team.Team;
 import com.github.javydreamercsw.management.domain.team.TeamMember;
 import com.github.javydreamercsw.management.domain.title.Title;
 import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
+import com.github.javydreamercsw.management.domain.wrestler.WrestlerDTO;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerState;
 import com.github.javydreamercsw.management.service.expansion.Expansion;
 import com.github.javydreamercsw.management.service.expansion.ExpansionService;
@@ -38,6 +39,7 @@ import com.github.javydreamercsw.management.service.show.planning.ProposedSegmen
 import com.github.javydreamercsw.management.service.team.TeamService;
 import com.github.javydreamercsw.management.service.title.TitleService;
 import com.github.javydreamercsw.management.service.wrestler.WrestlerService;
+import com.github.javydreamercsw.management.ui.component.GenerationFeedbackEditor;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
@@ -310,7 +312,7 @@ public class EditSegmentDialog extends Dialog {
   private final Long universeId;
 
   @Getter private final TextArea narrationArea;
-  @Getter private final TextArea notesArea;
+  @Getter private final GenerationFeedbackEditor notesArea;
   @Getter private final MultiSelectComboBox<Wrestler> participantsCombo;
   @Getter private final MultiSelectComboBox<Title> titleMultiSelectComboBox;
   @Getter private final Button saveButton;
@@ -633,11 +635,17 @@ public class EditSegmentDialog extends Dialog {
     narrationArea.setId("edit-narration-text-area");
     formLayout.setColspan(narrationArea, 2);
 
-    notesArea = new TextArea("Match Feedback / Notes");
+    List<WrestlerDTO> notesParticipants =
+        initial.teams().values().stream()
+            .flatMap(Collection::stream)
+            .map(WrestlerDTO::new)
+            .toList();
+    List<Npc> notesNpcs = initial.referee() != null ? List.of(initial.referee()) : List.of();
+    notesArea =
+        new GenerationFeedbackEditor("Match Feedback / Notes", notesParticipants, notesNpcs);
     notesArea.setWidthFull();
     notesArea.setValue(initial.notes());
     notesArea.setId("edit-notes-text-area");
-    notesArea.setPlaceholder("Provide specific instructions for the AI narration...");
     formLayout.setColspan(notesArea, 2);
 
     titleMultiSelectComboBox = new MultiSelectComboBox<>("Titles");

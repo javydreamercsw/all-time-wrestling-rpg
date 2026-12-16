@@ -25,8 +25,10 @@ import com.github.javydreamercsw.management.domain.feud.FeudScriptWinnerControl;
 import com.github.javydreamercsw.management.domain.show.Show;
 import com.github.javydreamercsw.management.domain.title.Title;
 import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
+import com.github.javydreamercsw.management.domain.wrestler.WrestlerDTO;
 import com.github.javydreamercsw.management.dto.feud.AiSuggestedOpponentDTO;
 import com.github.javydreamercsw.management.service.feud.FeudBeatAssistantService;
+import com.github.javydreamercsw.management.ui.component.GenerationFeedbackEditor;
 import com.github.javydreamercsw.management.ui.component.TeamRowsEditor;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
@@ -41,7 +43,6 @@ import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
-import com.vaadin.flow.component.textfield.TextArea;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -88,7 +89,7 @@ public class BeatEditor extends VerticalLayout {
   private final RadioButtonGroup<String> winnerControlRadio;
   private final ComboBox<Wrestler> plannedWinnerCombo;
   private final Checkbox culminationCheck;
-  private final TextArea notesField;
+  private final GenerationFeedbackEditor notesField;
 
   // External quick-path (mutually exclusive with the custom team layout)
   private final ComboBox<Wrestler> opponentCombo;
@@ -201,8 +202,8 @@ public class BeatEditor extends VerticalLayout {
         e -> plannedWinnerCombo.setVisible(BOOKER_PICKS.equals(e.getValue())));
 
     culminationCheck = new Checkbox("Culmination / Blowoff");
-    notesField = new TextArea("Story Notes");
-    notesField.setPlaceholder("Context for the AI narrator…");
+    List<WrestlerDTO> notesParticipants = participants.stream().map(WrestlerDTO::new).toList();
+    notesField = new GenerationFeedbackEditor("Story Notes", notesParticipants, List.of());
     notesField.setWidthFull();
     notesField.setMaxHeight("120px");
 
