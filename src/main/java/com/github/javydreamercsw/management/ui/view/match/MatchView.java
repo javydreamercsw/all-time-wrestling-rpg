@@ -1039,7 +1039,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
     }
     List<WrestlerDTO> participantDTOs =
         segment.getWrestlers().stream()
-            .flatMap(w -> wrestlerService.findByIdWithDetails(w.getId()).stream())
+            .flatMap(w -> wrestlerService.findByIdWithDecks(w.getId()).stream())
             .map(WrestlerDTO::new)
             .collect(Collectors.toList());
     List<Npc> segmentNpcs =

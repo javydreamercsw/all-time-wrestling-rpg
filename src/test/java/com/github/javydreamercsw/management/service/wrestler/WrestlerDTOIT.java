@@ -36,6 +36,25 @@ public class WrestlerDTOIT extends ManagementIntegrationTest {
     // Redundant init() removed, handled by prepareTestEnvironment()
   }
 
+  /**
+   * Regression: WrestlerDTO constructed outside a Hibernate session (as in Vaadin view layer) must
+   * not throw LazyInitializationException. findByIdWithDecks must eagerly load decks+cards.
+   */
+  @Test
+  void findByIdWithDecks_allowsWrestlerDTOConstructionOutsideTransaction() {
+    // findByName is @Transactional; session closes when it returns, leaving only the ID.
+    Long id =
+        wrestlerService
+            .findByName("Rob Van Dam")
+            .orElseThrow(() -> new AssertionError("Rob Van Dam not found"))
+            .getId();
+
+    // No @Transactional here — simulates Vaadin view layer (session already closed).
+    Wrestler w = wrestlerService.findByIdWithDecks(id).orElseThrow();
+    WrestlerDTO dto = new WrestlerDTO(w);
+    assertThat(dto.getMoveSet().getFinishers()).isNotEmpty();
+  }
+
   @Test
   @Transactional
   void robVanDamMoveSetShouldBePopulatedCorrectly() {

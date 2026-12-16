@@ -203,6 +203,16 @@ public class WrestlerService {
     return wrestlerRepository.findById(id);
   }
 
+  /**
+   * Find wrestler by ID with decks and cards eagerly loaded. Safe to call from non-transactional
+   * contexts (e.g. Vaadin view layer) — no LazyInitializationException on deck/card access.
+   */
+  @PreAuthorize("isAuthenticated()")
+  @Transactional(readOnly = true)
+  public Optional<Wrestler> findByIdWithDecks(final Long id) {
+    return wrestlerRepository.findByIdWithDecks(id);
+  }
+
   /** Find wrestler by ID and fetch injuries and status cards. */
   @PreAuthorize("isAuthenticated()")
   @Transactional(readOnly = true)
