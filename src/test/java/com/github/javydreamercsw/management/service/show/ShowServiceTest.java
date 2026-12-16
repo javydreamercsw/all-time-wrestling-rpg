@@ -34,6 +34,7 @@ import com.github.javydreamercsw.management.domain.commentator.CommentaryTeam;
 import com.github.javydreamercsw.management.domain.commentator.CommentaryTeamRepository;
 import com.github.javydreamercsw.management.domain.league.League;
 import com.github.javydreamercsw.management.domain.league.LeagueRepository;
+import com.github.javydreamercsw.management.domain.league.MatchFulfillment;
 import com.github.javydreamercsw.management.domain.league.MatchFulfillmentRepository;
 import com.github.javydreamercsw.management.domain.npc.Npc;
 import com.github.javydreamercsw.management.domain.season.Season;
@@ -786,6 +787,57 @@ class ShowServiceTest {
         preFlight.toNarrate().get(0).contains("Unnamed segment"),
         "to-narrate entry must describe the segment as unnamed, got: "
             + preFlight.toNarrate().get(0));
+  }
+
+  @Test
+  void preFlight_playerSegmentWithNoWinner_routedToPlayerMissingWinnerWarnings() {
+    // A pending segment involving a player-controlled wrestler with no winner selected must
+    // appear in playerSegments + playerMissingWinnerWarnings, NOT in missingWinnerWarnings
+    // or toNarrate — those lists contain only non-player segments (excluded by default).
+    Wrestler playerWrestler = new Wrestler();
+    playerWrestler.setId(99L);
+    playerWrestler.setName("Player Champ");
+    playerWrestler.setIsPlayer(true);
+
+    pendingSegment.addParticipant(playerWrestler);
+    when(showRepository.findById(1L)).thenReturn(Optional.of(show));
+    when(segmentRepository.findByShow(show)).thenReturn(Arrays.asList(pendingSegment));
+
+    ShowService.AdjudicationPreFlight preFlight = showService.getAdjudicationPreFlight(1L);
+
+    Assertions.assertEquals(1, preFlight.playerSegments().size());
+    Assertions.assertEquals(1, preFlight.playerMissingWinnerWarnings().size());
+    Assertions.assertTrue(preFlight.playerMissingWinnerWarnings().get(0).contains("Player Champ"));
+    Assertions.assertEquals(0, preFlight.missingWinnerWarnings().size());
+    Assertions.assertEquals(0, preFlight.toNarrate().size());
+  }
+
+  @Test
+  void preFlight_playerSegmentWithSubmittedFulfillment_treatedAsRegularSegment() {
+    // A player segment whose league fulfillment is SUBMITTED means the player already
+    // reported their outcome — the runtime will NOT exclude it, so the pre-flight must
+    // also treat it as a regular segment (toNarrate / missingWinnerWarnings, not playerSegments).
+    Wrestler playerWrestler = new Wrestler();
+    playerWrestler.setId(99L);
+    playerWrestler.setName("Player Champ");
+    playerWrestler.setIsPlayer(true);
+
+    pendingSegment.addParticipant(playerWrestler);
+    when(showRepository.findById(1L)).thenReturn(Optional.of(show));
+    when(segmentRepository.findByShow(show)).thenReturn(Arrays.asList(pendingSegment));
+
+    MatchFulfillment submittedFulfillment = new MatchFulfillment();
+    submittedFulfillment.setStatus(MatchFulfillment.FulfillmentStatus.SUBMITTED);
+    when(matchFulfillmentRepository.findBySegment(pendingSegment))
+        .thenReturn(Optional.of(submittedFulfillment));
+
+    ShowService.AdjudicationPreFlight preFlight = showService.getAdjudicationPreFlight(1L);
+
+    Assertions.assertEquals(0, preFlight.playerSegments().size());
+    Assertions.assertEquals(0, preFlight.playerMissingWinnerWarnings().size());
+    Assertions.assertEquals(1, preFlight.missingWinnerWarnings().size());
+    Assertions.assertTrue(preFlight.missingWinnerWarnings().get(0).contains("Player Champ"));
+    Assertions.assertEquals(1, preFlight.toNarrate().size());
   }
 
   @Test

@@ -61,7 +61,8 @@ public class AdjudicationPreFlightDialog extends Dialog {
 
     buildContent(preFlight);
 
-    // Error-toned confirm preserves the old ConfirmDialog semantics for winnerless warnings.
+    // "Adjudicate Anyway" (error-toned) only for non-player missing-winner segments — player
+    // segments are excluded by default, so their missing winner is not an active problem on open.
     confirmButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
     confirmButton.setId("adjudicate-confirm-btn");
     if (!preFlight.missingWinnerWarnings().isEmpty()) {
@@ -125,8 +126,8 @@ public class AdjudicationPreFlightDialog extends Dialog {
       Paragraph playerIntro =
           new Paragraph(
               preFlight.playerSegments().size()
-                  + " segment(s) involve player-controlled wrestlers. Exclude them by default — "
-                  + "their outcomes are the player's story to tell:");
+                  + " segment(s) involve player-controlled wrestlers. These are excluded by default"
+                  + " so their outcomes remain the player's story to tell:");
       playerIntro.addClassNames(LumoUtility.TextColor.BODY);
       content.add(playerIntro);
       ListBox<String> playerList = new ListBox<>();
@@ -135,28 +136,73 @@ public class AdjudicationPreFlightDialog extends Dialog {
       playerList.getElement().getStyle().set("overflowY", "auto");
       content.add(playerList);
 
+      // Shown only when the user switches to Include — player segments are excluded by default.
+      Div playerWarningSection = new Div();
+      playerWarningSection.setId("player-warning-section");
+      playerWarningSection.setVisible(false);
+      if (!preFlight.playerMissingWinnerWarnings().isEmpty()) {
+        Paragraph playerWarnIntro =
+            new Paragraph(
+                "These player segments have no winner selected — if included, they will be draws:");
+        playerWarnIntro.addClassNames(LumoUtility.TextColor.ERROR);
+        ListBox<String> playerWarnList = new ListBox<>();
+        playerWarnList.setItems(preFlight.playerMissingWinnerWarnings());
+        playerWarnList.setMaxHeight("120px");
+        playerWarnList.getElement().getStyle().set("overflowY", "auto");
+        playerWarningSection.add(playerWarnIntro, playerWarnList);
+      }
+
       RadioButtonGroup<String> includeChoice = new RadioButtonGroup<>();
+      includeChoice.setId("player-segment-choice");
       includeChoice.setItems("Exclude (default)", "Include (their outcomes count)");
       includeChoice.setValue("Exclude (default)");
       Div nothingLeftWarning = new Div();
       nothingLeftWarning.setVisible(false);
       boolean nothingLeftWithoutPlayers =
           preFlight.pendingSegmentCount() == preFlight.playerSegments().size();
+      boolean hasNonPlayerWarnings = !preFlight.missingWinnerWarnings().isEmpty();
+      boolean hasPlayerWarnings = !preFlight.playerMissingWinnerWarnings().isEmpty();
+
+      // Apply initial Exclude state immediately so the button is correct before the first click.
+      if (nothingLeftWithoutPlayers) {
+        nothingLeftWarning.setText(
+            "Nothing to adjudicate — every pending segment involves player wrestlers.");
+        nothingLeftWarning.addClassNames(LumoUtility.TextColor.ERROR);
+        nothingLeftWarning.setVisible(true);
+        confirmButton.setEnabled(false);
+      }
+
       includeChoice.addValueChangeListener(
           e -> {
             includePlayerSegments = "Include (their outcomes count)".equals(e.getValue());
-            if (includePlayerSegments || !nothingLeftWithoutPlayers) {
+            if (includePlayerSegments) {
               nothingLeftWarning.setVisible(false);
               confirmButton.setEnabled(true);
+              playerWarningSection.setVisible(hasPlayerWarnings);
+              if (hasPlayerWarnings || hasNonPlayerWarnings) {
+                confirmButton.setText("Adjudicate Anyway");
+                confirmButton.addThemeVariants(ButtonVariant.LUMO_ERROR);
+              }
             } else {
-              nothingLeftWarning.setText(
-                  "Nothing to adjudicate — every pending segment involves player wrestlers.");
-              nothingLeftWarning.addClassNames(LumoUtility.TextColor.ERROR);
-              nothingLeftWarning.setVisible(true);
-              confirmButton.setEnabled(false);
+              playerWarningSection.setVisible(false);
+              if (nothingLeftWithoutPlayers) {
+                nothingLeftWarning.setVisible(true);
+                confirmButton.setEnabled(false);
+              } else {
+                nothingLeftWarning.setVisible(false);
+                confirmButton.setEnabled(true);
+              }
+              // Restore button to base state (non-player warnings still drive "Anyway").
+              if (hasNonPlayerWarnings) {
+                confirmButton.setText("Adjudicate Anyway");
+                confirmButton.addThemeVariants(ButtonVariant.LUMO_ERROR);
+              } else {
+                confirmButton.setText("Adjudicate");
+                confirmButton.removeThemeVariants(ButtonVariant.LUMO_ERROR);
+              }
             }
           });
-      content.add(includeChoice, nothingLeftWarning);
+      content.add(includeChoice, nothingLeftWarning, playerWarningSection);
     }
     add(content);
   }
