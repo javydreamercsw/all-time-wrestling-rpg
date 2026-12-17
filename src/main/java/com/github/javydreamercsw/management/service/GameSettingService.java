@@ -162,14 +162,18 @@ public class GameSettingService {
       if (universeId == null) {
         return Optional.empty();
       }
-      return repository.findBySettingKeyAndUniverseId(key, universeId).map(GameSetting::getValue);
+      Optional<GameSetting> scoped = repository.findBySettingKeyAndUniverseId(key, universeId);
+      if (scoped.isPresent() && hasText(scoped.get().getValue())) {
+        return scoped.map(GameSetting::getValue);
+      }
+      return repository.findGlobal(key).map(GameSetting::getValue);
     }
 
     // Gameplay: universe-scoped first, fall back to global
     if (universeId != null) {
       Optional<String> universeValue =
           repository.findBySettingKeyAndUniverseId(key, universeId).map(GameSetting::getValue);
-      if (universeValue.isPresent()) {
+      if (universeValue.filter(GameSettingService::hasText).isPresent()) {
         return universeValue;
       }
     }
@@ -181,7 +185,8 @@ public class GameSettingService {
    *
    * <ul>
    *   <li>System keys → always saves as global
-   *   <li>Credential keys → saves to current universe (throws if none active)
+   *   <li>Credential keys → saves to current universe (throws if none active); a blank value
+   *       deletes the scoped override instead of persisting an indistinguishable blank row
    *   <li>Gameplay keys → saves to current universe if one is active, else global
    * </ul>
    */
@@ -197,6 +202,14 @@ public class GameSettingService {
     }
 
     final Long finalUniverseId = universeId;
+    if (CREDENTIAL_KEYS.contains(key) && !hasText(value)) {
+      if (finalUniverseId != null) {
+        repository
+            .findBySettingKeyAndUniverseId(key, finalUniverseId)
+            .ifPresent(repository::delete);
+      }
+      return;
+    }
     GameSetting setting =
         (finalUniverseId != null
                 ? repository.findBySettingKeyAndUniverseId(key, finalUniverseId)

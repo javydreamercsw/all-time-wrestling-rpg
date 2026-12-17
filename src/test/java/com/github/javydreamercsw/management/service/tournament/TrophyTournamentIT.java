@@ -179,17 +179,15 @@ class TrophyTournamentIT extends ManagementIntegrationTest {
     // teammates), while a non-member is not.
     String yearPrefix = LocalDate.now().getYear() + " " + trophyName + " winner";
     assertThat(trophyReignService.trophyHonorsOf(ace.getId()))
-        .anySatisfy(
-            line -> {
-              assertThat(line).startsWith(yearPrefix);
-              assertThat(line).contains("(with " + bea.getName() + ")");
-            });
+        .anySatisfy(line -> {
+          assertThat(line).startsWith(yearPrefix);
+          assertThat(line).contains("(with " + bea.getName() + ")");
+        });
     assertThat(trophyReignService.trophyHonorsOf(bea.getId()))
-        .anySatisfy(
-            line -> {
-              assertThat(line).startsWith(yearPrefix);
-              assertThat(line).contains("(with " + ace.getName() + ")");
-            });
+        .anySatisfy(line -> {
+          assertThat(line).startsWith(yearPrefix);
+          assertThat(line).contains("(with " + ace.getName() + ")");
+        });
     assertThat(trophyReignService.trophyHonorsOf(cy.getId()))
         .noneMatch(line -> line.startsWith(yearPrefix));
   }
@@ -214,15 +212,13 @@ class TrophyTournamentIT extends ManagementIntegrationTest {
       for (TournamentMatch match : open) {
         TournamentEntry winner =
             match.entrants().stream()
-                .filter(
-                    e ->
-                        (e.getWrestler() != null && e.getWrestler().getId().equals(winnerId))
-                            || (e.getTeam() != null && e.getTeam().getId().equals(winnerId)))
+                .filter(e ->
+                    (e.getWrestler() != null && e.getWrestler().getId().equals(winnerId))
+                        || (e.getTeam() != null && e.getTeam().getId().equals(winnerId)))
                 .findFirst()
-                .orElseThrow(
-                    () ->
-                        new IllegalStateException(
-                            "Winner id " + winnerId + " is not an entrant of the open match"));
+                .orElseThrow(() ->
+                    new IllegalStateException(
+                        "Winner id " + winnerId + " is not an entrant of the open match"));
         tournamentService.recordMatchResult(match, winner);
       }
       tournamentService.advanceToNextRound(

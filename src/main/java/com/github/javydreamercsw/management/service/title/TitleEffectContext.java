@@ -16,99 +16,87 @@
 */
 package com.github.javydreamercsw.management.service.title;
 
-import com.github.javydreamercsw.base.ai.SegmentNarrationService.SegmentNarrationContext;
-import com.github.javydreamercsw.base.ai.SegmentNarrationService.WrestlerContext;
 import com.github.javydreamercsw.management.domain.show.segment.Segment;
 import com.github.javydreamercsw.management.domain.show.segment.rule.SegmentRuleRepository;
+import com.github.javydreamercsw.management.domain.wrestler.StartingStats;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Context object exposed to Groovy scripts in Titles. Provides methods to manipulate segment
- * context and match flow.
+ * Context object exposed to Groovy scripts in Titles. Provides methods to adjust a wrestler's
+ * {@link StartingStats} and to shape match flow.
  *
- * <p>Two activation paths:
+ * <p>Two kinds of effect:
  *
  * <ul>
- *   <li><b>Narration-time</b> — constructed with just {@code segmentContext} and {@code champion};
- *       use {@link #gainInitiative()}, {@link #gainHitPoints(int)}, {@link #modifyRoll(int)}.
- *   <li><b>Match-time</b> — constructed with the additional {@code segment} and {@code
- *       segmentRuleRepository}; use {@link #addMatchRule(String)} and {@link #setupWeaponCard()}.
+ *   <li><b>Passive</b> — {@link #gainInitiative()}, {@link #gainHitPoints(int)}, {@link
+ *       #modifyRoll(int)}. They only change the {@link StartingStats} handed in, so they apply
+ *       automatically wherever a baseline is built, with no activation.
+ *   <li><b>Activated</b> — {@link #addMatchRule(String)} and {@link #setupWeaponCard()}. They need
+ *       a live segment, so they only take effect on the player-triggered path. Calling either marks
+ *       the script as {@linkplain #isActivationRequired() requiring activation}, even when no
+ *       segment is present (used to probe a script without running it for real).
  * </ul>
  */
 @Slf4j
 public class TitleEffectContext {
 
-  private final SegmentNarrationContext segmentContext;
-  private final WrestlerContext champion;
+  private final StartingStats stats;
+  private final String championName;
   private final Segment segment;
   private final SegmentRuleRepository segmentRuleRepository;
 
   @Getter private boolean weaponCardSetupNeeded = false;
+  @Getter private boolean activationRequired = false;
 
-  /** Narration-time constructor — no live segment access. */
-  public TitleEffectContext(
-      final SegmentNarrationContext segmentContext, final WrestlerContext champion) {
-    this(segmentContext, champion, null, null);
+  /** Passive constructor — no live segment access. */
+  public TitleEffectContext(final StartingStats stats, final String championName) {
+    this(stats, championName, null, null);
   }
 
   /** Match-time constructor — enables {@link #addMatchRule} and {@link #setupWeaponCard}. */
   public TitleEffectContext(
-      final SegmentNarrationContext segmentContext,
-      final WrestlerContext champion,
+      final StartingStats stats,
+      final String championName,
       final Segment segment,
       final SegmentRuleRepository segmentRuleRepository) {
-    this.segmentContext = segmentContext;
-    this.champion = champion;
+    this.stats = stats;
+    this.championName = championName;
     this.segment = segment;
     this.segmentRuleRepository = segmentRuleRepository;
   }
 
-  // ── Narration-time methods ──────────────────────────────────────────────
+  // ── Passive methods ─────────────────────────────────────────────────────
 
   public void gainInitiative() {
-    String instr = segmentContext.getInstructions();
-    if (instr == null) {
-      instr = "";
-    }
-    instr +=
-        "\n\nIMPORTANT: The champion, "
-            + champion.getName()
-            + ", has the initiative at the start of the match.";
-    segmentContext.setInstructions(instr.trim());
-    log.info("[Title Script] {} gained initiative", champion.getName());
+    stats.grantInitiative();
+    stats.addNote(
+        "IMPORTANT: The champion, "
+            + championName
+            + ", has the initiative at the start of the match.");
+    log.info("[Title Script] {} gained initiative", championName);
   }
 
   public void gainHitPoints(final int amount) {
-    champion.setHealth(champion.getHealth() + amount);
-
-    String instr = segmentContext.getInstructions();
-    if (instr == null) {
-      instr = "";
-    }
-    instr +=
-        "\n\nNOTE: "
-            + champion.getName()
+    stats.gainHealth(amount);
+    stats.addNote(
+        "NOTE: "
+            + championName
             + " starts the match with extra physical endurance (+ "
             + amount
-            + " HP) due to being the champion.";
-    segmentContext.setInstructions(instr.trim());
-    log.info("[Title Script] {} gained {} HP", champion.getName(), amount);
+            + " HP) due to being the champion.");
+    log.info("[Title Script] {} gained {} HP", championName, amount);
   }
 
   public void modifyRoll(final int modifier) {
-    String instr = segmentContext.getInstructions();
-    if (instr == null) {
-      instr = "";
-    }
-    instr +=
-        "\n\nNOTE: "
-            + champion.getName()
+    stats.addRollModifier(modifier);
+    stats.addNote(
+        "NOTE: "
+            + championName
             + " has a championship advantage—they have a one-time bonus (+ "
             + modifier
-            + ") to a critical roll during the match.";
-    segmentContext.setInstructions(instr.trim());
-    log.info("[Title Script] {} granted roll bonus: {}", champion.getName(), modifier);
+            + ") to a critical roll during the match.");
+    log.info("[Title Script] {} granted roll bonus: {}", championName, modifier);
   }
 
   // ── Match-time methods ──────────────────────────────────────────────────
@@ -119,6 +107,7 @@ public class TitleEffectContext {
    * @param ruleName the name of the {@code SegmentRule} to inject (e.g. {@code "No DQ"})
    */
   public void addMatchRule(final String ruleName) {
+    activationRequired = true;
     if (segment == null || segmentRuleRepository == null) {
       log.warn(
           "[Title Script] addMatchRule('{}') called outside match-time context — ignored",
@@ -141,7 +130,8 @@ public class TitleEffectContext {
    * activation path.
    */
   public void setupWeaponCard() {
+    activationRequired = true;
     this.weaponCardSetupNeeded = true;
-    log.info("[Title Script] Weapon card setup requested by {}", champion.getName());
+    log.info("[Title Script] Weapon card setup requested by {}", championName);
   }
 }

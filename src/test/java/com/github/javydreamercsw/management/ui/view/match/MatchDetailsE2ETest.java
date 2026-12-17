@@ -165,11 +165,10 @@ class MatchDetailsE2ETest extends AbstractE2ETest {
 
     // Wait for the property to change
     new WebDriverWait(driver, Duration.ofSeconds(10))
-        .until(
-            d ->
-                Boolean.TRUE.equals(
-                    ((JavascriptExecutor) driver)
-                        .executeScript("return arguments[0].opened;", healedDetails)));
+        .until(d ->
+            Boolean.TRUE.equals(
+                ((JavascriptExecutor) driver)
+                    .executeScript("return arguments[0].opened;", healedDetails)));
 
     // Verify content is visible
     WebElement healedInjurySpan =

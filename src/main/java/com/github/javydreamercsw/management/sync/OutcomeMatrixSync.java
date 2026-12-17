@@ -174,29 +174,27 @@ public class OutcomeMatrixSync implements DataSyncContributor {
             outcomeMatrixService.getEntries(matrix.getId()).stream()
                 .filter(e -> e.getDiceRoll() == entryDto.getDiceRoll())
                 .findFirst()
-                .ifPresent(
-                    entry -> {
-                      outcomeMatrixService
-                          .getByName(entryDto.getRedirectToMatrix())
-                          .ifPresentOrElse(
-                              target -> {
-                                entry.setRedirectToMatrix(target);
-                                outcomeMatrixService.updateEntry(entry);
-                                // The redirect target's name is part of the entry fingerprint —
-                                // re-stamp when the second pass just wired a blank-stamped entry.
-                                if (SeedSyncSupport.isBlankFingerprint(
-                                    entry.getSeedFingerprint())) {
-                                  entry.setSeedFingerprint(entryFingerprint(entry));
-                                  outcomeMatrixService.updateEntry(entry);
-                                }
-                              },
-                              () ->
-                                  log.warn(
-                                      "Redirect matrix '{}' not found for entry roll={} in '{}'",
-                                      entryDto.getRedirectToMatrix(),
-                                      entryDto.getDiceRoll(),
-                                      dto.getName()));
-                    });
+                .ifPresent(entry -> {
+                  outcomeMatrixService
+                      .getByName(entryDto.getRedirectToMatrix())
+                      .ifPresentOrElse(
+                          target -> {
+                            entry.setRedirectToMatrix(target);
+                            outcomeMatrixService.updateEntry(entry);
+                            // The redirect target's name is part of the entry fingerprint —
+                            // re-stamp when the second pass just wired a blank-stamped entry.
+                            if (SeedSyncSupport.isBlankFingerprint(entry.getSeedFingerprint())) {
+                              entry.setSeedFingerprint(entryFingerprint(entry));
+                              outcomeMatrixService.updateEntry(entry);
+                            }
+                          },
+                          () ->
+                              log.warn(
+                                  "Redirect matrix '{}' not found for entry roll={} in '{}'",
+                                  entryDto.getRedirectToMatrix(),
+                                  entryDto.getDiceRoll(),
+                                  dto.getName()));
+                });
           }
         } catch (IOException e) {
           log.error("Error wiring redirects for file {}", res.getFilename(), e);

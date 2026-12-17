@@ -55,17 +55,16 @@ public class CustomUserDetailsService implements UserDetailsService {
     Account account =
         accountRepository
             .findByUsername(username)
-            .orElseGet(
-                () -> {
-                  if ("system".equals(username)) {
-                    Account system = new Account("system", "password", "system@example.com");
-                    Role adminRole = new Role(RoleName.ADMIN, "ADMIN");
-                    Role systemRole = new Role(RoleName.SYSTEM, "SYSTEM");
-                    system.setRoles(Set.of(adminRole, systemRole));
-                    return system;
-                  }
-                  throw new UsernameNotFoundException("No user found with username: " + username);
-                });
+            .orElseGet(() -> {
+              if ("system".equals(username)) {
+                Account system = new Account("system", "password", "system@example.com");
+                Role adminRole = new Role(RoleName.ADMIN, "ADMIN");
+                Role systemRole = new Role(RoleName.SYSTEM, "SYSTEM");
+                system.setRoles(Set.of(adminRole, systemRole));
+                return system;
+              }
+              throw new UsernameNotFoundException("No user found with username: " + username);
+            });
 
     // Check if account lock has expired and unlock if necessary
     if (!account.isAccountNonLocked() && account.isLockExpired()) {
@@ -103,24 +102,21 @@ public class CustomUserDetailsService implements UserDetailsService {
   public void recordFailedLoginAttempt(@NonNull final String username) {
     accountRepository
         .findByUsername(username)
-        .ifPresent(
-            account -> {
-              account.incrementFailedAttempts();
-              log.warn(
-                  "Failed login attempt #{} for user: {}",
-                  account.getFailedLoginAttempts(),
-                  username);
+        .ifPresent(account -> {
+          account.incrementFailedAttempts();
+          log.warn(
+              "Failed login attempt #{} for user: {}", account.getFailedLoginAttempts(), username);
 
-              // Lock account after 5 failed attempts
-              if (account.getFailedLoginAttempts() >= 5) {
-                LocalDateTime lockUntil = LocalDateTime.now().plusMinutes(15);
-                account.lockUntil(lockUntil);
-                log.warn("Account locked until {} for user: {}", lockUntil, username);
-                log.warn("[AUDIT] Account locked: username={} until={}", username, lockUntil);
-              }
+          // Lock account after 5 failed attempts
+          if (account.getFailedLoginAttempts() >= 5) {
+            LocalDateTime lockUntil = LocalDateTime.now().plusMinutes(15);
+            account.lockUntil(lockUntil);
+            log.warn("Account locked until {} for user: {}", lockUntil, username);
+            log.warn("[AUDIT] Account locked: username={} until={}", username, lockUntil);
+          }
 
-              accountRepository.save(account);
-            });
+          accountRepository.save(account);
+        });
   }
 
   /**
@@ -132,13 +128,12 @@ public class CustomUserDetailsService implements UserDetailsService {
   public void recordSuccessfulLogin(@NonNull final String username) {
     accountRepository
         .findByUsername(username)
-        .ifPresent(
-            account -> {
-              account.resetFailedAttempts();
-              account.setPreviousLastLogin(account.getLastLogin());
-              account.setLastLogin(LocalDateTime.now());
-              accountRepository.save(account);
-              log.debug("Recorded successful login for user: {}", username);
-            });
+        .ifPresent(account -> {
+          account.resetFailedAttempts();
+          account.setPreviousLastLogin(account.getLastLogin());
+          account.setLastLogin(LocalDateTime.now());
+          accountRepository.save(account);
+          log.debug("Recorded successful login for user: {}", username);
+        });
   }
 }

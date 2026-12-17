@@ -103,55 +103,48 @@ public class GmDashboardView extends VerticalLayout {
     Grid.Column<Wrestler> nameColumn =
         rosterGrid.addColumn(Wrestler::getName).setHeader("Wrestler").setSortable(true);
     rosterGrid
-        .addColumn(
-            w ->
-                Optional.ofNullable(statesByWrestlerId.get(w.getId()))
-                    .map(s -> s.getTier().getDisplayName())
-                    .orElse("Unknown"))
+        .addColumn(w ->
+            Optional.ofNullable(statesByWrestlerId.get(w.getId()))
+                .map(s -> s.getTier().getDisplayName())
+                .orElse("Unknown"))
         .setHeader("Tier");
 
     rosterGrid
-        .addColumn(
-            w ->
-                Optional.ofNullable(statesByWrestlerId.get(w.getId()))
-                    .map(s -> s.getManagementStamina() + "%")
-                    .orElse("100%"))
+        .addColumn(w ->
+            Optional.ofNullable(statesByWrestlerId.get(w.getId()))
+                .map(s -> s.getManagementStamina() + "%")
+                .orElse("100%"))
         .setHeader("Stamina")
-        .setPartNameGenerator(
-            w ->
-                Optional.ofNullable(statesByWrestlerId.get(w.getId()))
-                    .map(s -> s.getManagementStamina() < 40 ? "danger" : "")
-                    .orElse(""));
+        .setPartNameGenerator(w ->
+            Optional.ofNullable(statesByWrestlerId.get(w.getId()))
+                .map(s -> s.getManagementStamina() < 40 ? "danger" : "")
+                .orElse(""));
 
     rosterGrid
-        .addColumn(
-            w ->
-                Optional.ofNullable(statesByWrestlerId.get(w.getId()))
-                    .map(s -> s.getMorale() + "%")
-                    .orElse("100%"))
+        .addColumn(w ->
+            Optional.ofNullable(statesByWrestlerId.get(w.getId()))
+                .map(s -> s.getMorale() + "%")
+                .orElse("100%"))
         .setHeader("Morale")
-        .setPartNameGenerator(
-            w ->
-                Optional.ofNullable(statesByWrestlerId.get(w.getId()))
-                    .map(s -> s.getMorale() < 50 ? "warning" : "")
-                    .orElse(""));
+        .setPartNameGenerator(w ->
+            Optional.ofNullable(statesByWrestlerId.get(w.getId()))
+                .map(s -> s.getMorale() < 50 ? "warning" : "")
+                .orElse(""));
 
     rosterGrid
-        .addColumn(
-            w ->
-                "%,d"
-                    .formatted(
-                        Optional.ofNullable(statesByWrestlerId.get(w.getId()))
-                            .map(WrestlerState::getFans)
-                            .orElse(0L)))
+        .addColumn(w ->
+            "%,d"
+                .formatted(
+                    Optional.ofNullable(statesByWrestlerId.get(w.getId()))
+                        .map(WrestlerState::getFans)
+                        .orElse(0L)))
         .setHeader("Fans")
         .setSortable(true)
         .setComparator(
-            Comparator.comparingLong(
-                w ->
-                    Optional.ofNullable(statesByWrestlerId.get(w.getId()))
-                        .map(WrestlerState::getFans)
-                        .orElse(0L)));
+            Comparator.comparingLong(w ->
+                Optional.ofNullable(statesByWrestlerId.get(w.getId()))
+                    .map(WrestlerState::getFans)
+                    .orElse(0L)));
 
     rosterGrid.addClassNames(LumoUtility.Border.ALL, LumoUtility.BorderRadius.MEDIUM);
 
@@ -180,14 +173,13 @@ public class GmDashboardView extends VerticalLayout {
   private void loadLeagues() {
     securityUtils
         .getAuthenticatedUser()
-        .ifPresent(
-            user -> {
-              List<League> leagues = leagueService.getLeaguesForUser(user.getAccount());
-              leagueSelector.setItems(leagues);
-              if (!leagues.isEmpty()) {
-                leagueSelector.setValue(leagues.get(0));
-              }
-            });
+        .ifPresent(user -> {
+          List<League> leagues = leagueService.getLeaguesForUser(user.getAccount());
+          leagueSelector.setItems(leagues);
+          if (!leagues.isEmpty()) {
+            leagueSelector.setValue(leagues.get(0));
+          }
+        });
   }
 
   private void updateDashboard(final League league) {

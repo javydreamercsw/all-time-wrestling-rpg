@@ -76,13 +76,12 @@ public class StatusCardListView extends Main {
     Editor<StatusCard> editor = cardGrid.getEditor();
     editor.setBuffered(true);
 
-    editor.addSaveListener(
-        event -> {
-          statusCardService.save(event.getItem());
-          cardGrid.getDataProvider().refreshAll();
-          Notification.show("Status Card updated", 3_000, Notification.Position.BOTTOM_END)
-              .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-        });
+    editor.addSaveListener(event -> {
+      statusCardService.save(event.getItem());
+      cardGrid.getDataProvider().refreshAll();
+      Notification.show("Status Card updated", 3_000, Notification.Position.BOTTOM_END)
+          .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+    });
 
     // Create and set the binder
     Binder<StatusCard> binder = new Binder<>(StatusCard.class);
@@ -123,14 +122,13 @@ public class StatusCardListView extends Main {
         .setEditorComponent(positiveField);
 
     cardGrid
-        .addComponentColumn(
-            card -> {
-              Button editButton = new Button("Edit");
-              editButton.addClickListener(e -> cardGrid.getEditor().editItem(card));
-              Button deleteButton = new Button("Delete");
-              deleteButton.addClickListener(e -> deleteCard(card));
-              return new HorizontalLayout(editButton, deleteButton);
-            })
+        .addComponentColumn(card -> {
+          Button editButton = new Button("Edit");
+          editButton.addClickListener(e -> cardGrid.getEditor().editItem(card));
+          Button deleteButton = new Button("Delete");
+          deleteButton.addClickListener(e -> deleteCard(card));
+          return new HorizontalLayout(editButton, deleteButton);
+        })
         .setHeader("Actions");
 
     // Bind editor fields

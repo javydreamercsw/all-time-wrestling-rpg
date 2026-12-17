@@ -148,10 +148,9 @@ public class CommentatorSeedApplier implements SeedDomainApplier {
 
   private Optional<Commentator> findCommentatorByKey(String entityKey) {
     return commentatorRepository.findAll().stream()
-        .filter(
-            c ->
-                c.getNpc() != null
-                    && entityKey.equals(CommentatorSync.entityKeyFor(c.getNpc().getName())))
+        .filter(c ->
+            c.getNpc() != null
+                && entityKey.equals(CommentatorSync.entityKeyFor(c.getNpc().getName())))
         .findFirst();
   }
 

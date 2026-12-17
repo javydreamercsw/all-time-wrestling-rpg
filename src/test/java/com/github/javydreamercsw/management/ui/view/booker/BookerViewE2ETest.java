@@ -111,28 +111,27 @@ public class BookerViewE2ETest extends AbstractE2ETest {
     }
 
     // Navigate to the BookerView
-    assertDoesNotThrow(
-        () -> {
-          navigateTo("booker");
-          // Check that the grids have the correct number of rows
-          assertFalse(getGridRows("roster-overview-grid").isEmpty());
-          assertMultipleRowsVisible("roster-overview-grid");
+    assertDoesNotThrow(() -> {
+      navigateTo("booker");
+      // Check that the grids have the correct number of rows
+      assertFalse(getGridRows("roster-overview-grid").isEmpty());
+      assertMultipleRowsVisible("roster-overview-grid");
 
-          // Click on the "Upcoming Shows" tab
-          click("vaadin-tab", "Upcoming Shows");
-          waitForVaadinElementVisible(By.id("upcoming-shows-grid"));
-          assertFalse(getGridRows("upcoming-shows-grid").isEmpty());
-          assertMultipleRowsVisible("upcoming-shows-grid");
-          assertGridContains("upcoming-shows-grid", "Test Show");
+      // Click on the "Upcoming Shows" tab
+      click("vaadin-tab", "Upcoming Shows");
+      waitForVaadinElementVisible(By.id("upcoming-shows-grid"));
+      assertFalse(getGridRows("upcoming-shows-grid").isEmpty());
+      assertMultipleRowsVisible("upcoming-shows-grid");
+      assertGridContains("upcoming-shows-grid", "Test Show");
 
-          // Click on the "Active Rivalries" tab
-          click("vaadin-tab", "Active Rivalries");
-          waitForVaadinElementVisible(By.id("active-rivalries-grid"));
-          assertFalse(getGridRows("active-rivalries-grid").isEmpty());
-          assertMultipleRowsVisible("active-rivalries-grid");
-          assertGridContains(
-              "active-rivalries-grid", "Test Wrestler 3 vs Opponent B (0 heat - Simmering)");
-        });
+      // Click on the "Active Rivalries" tab
+      click("vaadin-tab", "Active Rivalries");
+      waitForVaadinElementVisible(By.id("active-rivalries-grid"));
+      assertFalse(getGridRows("active-rivalries-grid").isEmpty());
+      assertMultipleRowsVisible("active-rivalries-grid");
+      assertGridContains(
+          "active-rivalries-grid", "Test Wrestler 3 vs Opponent B (0 heat - Simmering)");
+    });
   }
 
   /**
@@ -144,11 +143,10 @@ public class BookerViewE2ETest extends AbstractE2ETest {
   private void assertMultipleRowsVisible(String gridId) {
     WebElement grid = driver.findElement(By.id(gridId));
     new WebDriverWait(driver, Duration.ofSeconds(10))
-        .until(
-            d -> {
-              Long count = countRowsInViewport(grid);
-              return count != null && count >= 2;
-            });
+        .until(d -> {
+          Long count = countRowsInViewport(grid);
+          return count != null && count >= 2;
+        });
   }
 
   private Long countRowsInViewport(WebElement grid) {

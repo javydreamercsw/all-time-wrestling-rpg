@@ -60,14 +60,13 @@ class ShowDetailQrCodeDocsE2ETest extends AbstractE2ETest {
     ShowType showType =
         showTypeRepository
             .findByName("Weekly")
-            .orElseGet(
-                () -> {
-                  ShowType st = new ShowType();
-                  st.setName("Weekly");
-                  st.setExpectedMatches(3);
-                  st.setExpectedPromos(2);
-                  return showTypeRepository.save(st);
-                });
+            .orElseGet(() -> {
+              ShowType st = new ShowType();
+              st.setName("Weekly");
+              st.setExpectedMatches(3);
+              st.setExpectedPromos(2);
+              return showTypeRepository.save(st);
+            });
 
     testShow = new Show();
     testShow.setName("QR Code Test Show");
@@ -88,12 +87,11 @@ class ShowDetailQrCodeDocsE2ETest extends AbstractE2ETest {
     SegmentType matchType =
         segmentTypeRepository
             .findByName("One on One")
-            .orElseGet(
-                () -> {
-                  SegmentType st = new SegmentType();
-                  st.setName("One on One");
-                  return segmentTypeRepository.save(st);
-                });
+            .orElseGet(() -> {
+              SegmentType st = new SegmentType();
+              st.setName("One on One");
+              return segmentTypeRepository.save(st);
+            });
 
     testSegment = new Segment();
     testSegment.setShow(testShow);
@@ -153,22 +151,21 @@ class ShowDetailQrCodeDocsE2ETest extends AbstractE2ETest {
   private Wrestler ensureWrestler(final String name) {
     return wrestlerRepository
         .findByName(name)
-        .orElseGet(
-            () -> {
-              Account account = new Account();
-              String uid = name.replaceAll("\\s+", "_") + "_" + System.currentTimeMillis();
-              account.setUsername(uid);
-              account.setEmail(uid + "@example.com");
-              account.setPassword("password");
-              account = accountRepository.save(account);
-              return wrestlerRepository.save(
-                  Wrestler.builder()
-                      .name(name)
-                      .startingHealth(100)
-                      .startingStamina(100)
-                      .account(account)
-                      .active(true)
-                      .build());
-            });
+        .orElseGet(() -> {
+          Account account = new Account();
+          String uid = name.replaceAll("\\s+", "_") + "_" + System.currentTimeMillis();
+          account.setUsername(uid);
+          account.setEmail(uid + "@example.com");
+          account.setPassword("password");
+          account = accountRepository.save(account);
+          return wrestlerRepository.save(
+              Wrestler.builder()
+                  .name(name)
+                  .startingHealth(100)
+                  .startingStamina(100)
+                  .account(account)
+                  .active(true)
+                  .build());
+        });
   }
 }

@@ -16,7 +16,18 @@
 */
 package com.github.javydreamercsw.management.sync;
 
-/** Ordered seed-data contributor. DataInitializer calls each bean's sync() in @Order sequence. */
+/**
+ * Ordered seed-data contributor. DataInitializer calls each bean's sync() in @Order sequence.
+ *
+ * <p><b>Detached-entity trap:</b> implementations have no transaction of their own — every
+ * repository call runs in its own short-lived transaction, so any entity returned is detached the
+ * moment the next repository call starts. Iterating a lazy collection ({@code getDecks()}, {@code
+ * getMembers()}, a LAZY {@code @ManyToOne} like {@code Segment.getShow()}) on such an entity throws
+ * LazyInitializationException at boot. Route the access through a fetch-join repository finder
+ * instead (see {@code WrestlerRepository.findAllWithAlignments()}, {@code
+ * DeckRepository.findByWrestlerWithCards()}, {@code TeamRepository.findByNameWithMembers()}) —
+ * {@code ProdDumpBootSyncIT} boots against a production dump and catches violations.
+ */
 public interface DataSyncContributor {
   void sync();
 }

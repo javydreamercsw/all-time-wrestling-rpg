@@ -140,15 +140,14 @@ public class FactionRivalryController {
 
     return rivalry
         .<ResponseEntity<Object>>map(ResponseEntity::ok)
-        .orElseGet(
-            () ->
-                ResponseEntity.badRequest()
-                    .body(
-                        new ErrorResponse(
-                            """
-                            Cannot create faction rivalry - factions not found or rivalry already\
-                             exists\
-                            """)));
+        .orElseGet(() ->
+            ResponseEntity.badRequest()
+                .body(
+                    new ErrorResponse(
+                        """
+                        Cannot create faction rivalry - factions not found or rivalry already\
+                         exists\
+                        """)));
   }
 
   @Operation(
@@ -162,12 +161,10 @@ public class FactionRivalryController {
 
     return rivalry
         .<ResponseEntity<Object>>map(ResponseEntity::ok)
-        .orElseGet(
-            () ->
-                ResponseEntity.badRequest()
-                    .body(
-                        new ErrorResponse(
-                            "Cannot add heat - faction rivalry not found or inactive")));
+        .orElseGet(() ->
+            ResponseEntity.badRequest()
+                .body(
+                    new ErrorResponse("Cannot add heat - faction rivalry not found or inactive")));
   }
 
   @Operation(
@@ -182,10 +179,9 @@ public class FactionRivalryController {
 
     return rivalry
         .<ResponseEntity<Object>>map(ResponseEntity::ok)
-        .orElseGet(
-            () ->
-                ResponseEntity.badRequest()
-                    .body(new ErrorResponse("Cannot add heat - factions not found")));
+        .orElseGet(() ->
+            ResponseEntity.badRequest()
+                .body(new ErrorResponse("Cannot add heat - factions not found")));
   }
 
   @Operation(
@@ -209,10 +205,9 @@ public class FactionRivalryController {
 
     return rivalry
         .<ResponseEntity<Object>>map(ResponseEntity::ok)
-        .orElseGet(
-            () ->
-                ResponseEntity.badRequest()
-                    .body(new ErrorResponse("Cannot end faction rivalry - rivalry not found")));
+        .orElseGet(() ->
+            ResponseEntity.badRequest()
+                .body(new ErrorResponse("Cannot end faction rivalry - rivalry not found")));
   }
 
   @Operation(

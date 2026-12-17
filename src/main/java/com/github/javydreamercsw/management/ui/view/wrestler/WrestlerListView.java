@@ -122,55 +122,54 @@ public class WrestlerListView extends Main {
 
     Grid.Column<Wrestler> nameColumn =
         wrestlerGrid
-            .addComponentColumn(
-                wrestler -> {
-                  HorizontalLayout nameLayout = new HorizontalLayout();
-                  nameLayout.setAlignItems(FlexComponent.Alignment.CENTER);
-                  if (wrestler.getActive()) {
-                    Icon activeIcon = new Icon(VaadinIcon.CHECK);
-                    activeIcon.setColor("var(--lumo-success-color)");
-                    activeIcon.getStyle().set("margin-right", "5px");
-                    nameLayout.add(activeIcon);
-                  } else {
-                    Icon inactiveIcon = new Icon(VaadinIcon.MINUS_CIRCLE);
-                    inactiveIcon.setColor("var(--lumo-error-color)");
-                    inactiveIcon.getStyle().set("margin-right", "5px");
-                    nameLayout.add(inactiveIcon);
-                  }
-                  if (injuredWrestlerIds.contains(wrestler.getId())) {
-                    Icon injuryIcon = new Icon(VaadinIcon.AMBULANCE);
-                    injuryIcon.setColor("var(--lumo-error-color)");
-                    injuryIcon.getStyle().set("margin-right", "5px");
-                    nameLayout.add(injuryIcon);
-                  }
-                  if (wrestler.getAccount() != null) {
-                    Icon userIcon = new Icon(VaadinIcon.USER);
-                    userIcon.setColor("var(--lumo-primary-color)");
-                    userIcon.getStyle().set("margin-right", "5px");
-                    nameLayout.add(userIcon);
-                  }
-                  nameLayout.add(new Span(wrestler.getName()));
-                  WrestlerAlignment alignment = alignmentsByWrestlerId.get(wrestler.getId());
-                  if (alignment != null) {
-                    Span badge = new Span(alignment.getAlignmentType().name());
-                    badge.getStyle().set("font-size", "var(--lumo-font-size-xs)");
-                    badge.getStyle().set("padding", "0 4px");
-                    badge.getStyle().set("border-radius", "4px");
-                    badge.getStyle().set("font-weight", "bold");
-                    if (alignment.getAlignmentType() == AlignmentType.FACE) {
-                      badge.getStyle().set("background-color", "var(--lumo-success-color-10pct)");
-                      badge.getStyle().set("color", "var(--lumo-success-color)");
-                    } else if (alignment.getAlignmentType() == AlignmentType.HEEL) {
-                      badge.getStyle().set("background-color", "var(--lumo-error-color-10pct)");
-                      badge.getStyle().set("color", "var(--lumo-error-color)");
-                    } else {
-                      badge.getStyle().set("background-color", "var(--lumo-contrast-10pct)");
-                      badge.getStyle().set("color", "var(--lumo-secondary-text-color)");
-                    }
-                    nameLayout.add(badge);
-                  }
-                  return nameLayout;
-                })
+            .addComponentColumn(wrestler -> {
+              HorizontalLayout nameLayout = new HorizontalLayout();
+              nameLayout.setAlignItems(FlexComponent.Alignment.CENTER);
+              if (wrestler.getActive()) {
+                Icon activeIcon = new Icon(VaadinIcon.CHECK);
+                activeIcon.setColor("var(--lumo-success-color)");
+                activeIcon.getStyle().set("margin-right", "5px");
+                nameLayout.add(activeIcon);
+              } else {
+                Icon inactiveIcon = new Icon(VaadinIcon.MINUS_CIRCLE);
+                inactiveIcon.setColor("var(--lumo-error-color)");
+                inactiveIcon.getStyle().set("margin-right", "5px");
+                nameLayout.add(inactiveIcon);
+              }
+              if (injuredWrestlerIds.contains(wrestler.getId())) {
+                Icon injuryIcon = new Icon(VaadinIcon.AMBULANCE);
+                injuryIcon.setColor("var(--lumo-error-color)");
+                injuryIcon.getStyle().set("margin-right", "5px");
+                nameLayout.add(injuryIcon);
+              }
+              if (wrestler.getAccount() != null) {
+                Icon userIcon = new Icon(VaadinIcon.USER);
+                userIcon.setColor("var(--lumo-primary-color)");
+                userIcon.getStyle().set("margin-right", "5px");
+                nameLayout.add(userIcon);
+              }
+              nameLayout.add(new Span(wrestler.getName()));
+              WrestlerAlignment alignment = alignmentsByWrestlerId.get(wrestler.getId());
+              if (alignment != null) {
+                Span badge = new Span(alignment.getAlignmentType().name());
+                badge.getStyle().set("font-size", "var(--lumo-font-size-xs)");
+                badge.getStyle().set("padding", "0 4px");
+                badge.getStyle().set("border-radius", "4px");
+                badge.getStyle().set("font-weight", "bold");
+                if (alignment.getAlignmentType() == AlignmentType.FACE) {
+                  badge.getStyle().set("background-color", "var(--lumo-success-color-10pct)");
+                  badge.getStyle().set("color", "var(--lumo-success-color)");
+                } else if (alignment.getAlignmentType() == AlignmentType.HEEL) {
+                  badge.getStyle().set("background-color", "var(--lumo-error-color-10pct)");
+                  badge.getStyle().set("color", "var(--lumo-error-color)");
+                } else {
+                  badge.getStyle().set("background-color", "var(--lumo-contrast-10pct)");
+                  badge.getStyle().set("color", "var(--lumo-secondary-text-color)");
+                }
+                nameLayout.add(badge);
+              }
+              return nameLayout;
+            })
             .setHeader("Name")
             .setComparator(Comparator.comparing(Wrestler::getName))
             .setSortProperty("name")
@@ -189,41 +188,38 @@ public class WrestlerListView extends Main {
     wrestlerGrid.addColumn(Wrestler::getLowStamina).setHeader("Low Stamina").setSortable(true);
 
     wrestlerGrid
-        .addColumn(
-            wrestler -> {
-              WrestlerState state = statesByWrestlerId.get(wrestler.getId());
-              return state != null ? state.getFans() : 0L;
-            })
+        .addColumn(wrestler -> {
+          WrestlerState state = statesByWrestlerId.get(wrestler.getId());
+          return state != null ? state.getFans() : 0L;
+        })
         .setHeader("Fans")
         .setSortable(true);
 
     wrestlerGrid
-        .addColumn(
-            wrestler -> {
-              WrestlerState state = statesByWrestlerId.get(wrestler.getId());
-              return state != null ? state.getBumps() : 0;
-            })
+        .addColumn(wrestler -> {
+          WrestlerState state = statesByWrestlerId.get(wrestler.getId());
+          return state != null ? state.getBumps() : 0;
+        })
         .setHeader("Bumps")
         .setSortable(true);
 
     wrestlerGrid
-        .addColumn(
-            wrestler -> {
-              WrestlerState state = statesByWrestlerId.get(wrestler.getId());
-              if (state == null || state.getManager() == null) {
-                return "";
-              }
-              String expansionCode = state.getManager().getExpansionCode();
-              Set<String> enabled =
-                  universeContextService
-                      .getCurrentUniverse()
-                      .map(universeSettingsService::getEnabledExpansionCodesForUniverse)
-                      .orElseGet(() -> new HashSet<>(expansionService.getEnabledExpansionCodes()));
-              if (!enabled.contains(expansionCode)) {
-                return "";
-              }
-              return state.getManager().getName();
-            })
+        .addColumn(wrestler -> {
+          WrestlerState state = statesByWrestlerId.get(wrestler.getId());
+          if (state == null || state.getManager() == null) {
+            return "";
+          }
+          String expansionCode = state.getManager().getExpansionCode();
+          Set<String> enabled =
+              universeContextService
+                  .getCurrentUniverse()
+                  .map(universeSettingsService::getEnabledExpansionCodesForUniverse)
+                  .orElseGet(() -> new HashSet<>(expansionService.getEnabledExpansionCodes()));
+          if (!enabled.contains(expansionCode)) {
+            return "";
+          }
+          return state.getManager().getName();
+        })
         .setHeader("Manager")
         .setSortable(true);
 
@@ -233,27 +229,26 @@ public class WrestlerListView extends Main {
     wrestlerGrid.sort(GridSortOrder.asc(nameColumn).build());
 
     wrestlerGrid
-        .addComponentColumn(
-            wrestler -> {
-              WrestlerActionMenu wrestlerActionMenu =
-                  new WrestlerActionMenu(
-                      wrestler,
-                      wrestlerService,
-                      injuryService,
-                      injuryTypeService,
-                      npcService,
-                      campaignService,
-                      wrestlerStateRepository,
-                      this::reloadGrid,
-                      false,
-                      securityUtils,
-                      accountService,
-                      imageStorageService,
-                      universeContextService,
-                      alignmentService);
-              wrestlerActionMenu.setId("action-menu-" + wrestler.getId());
-              return wrestlerActionMenu;
-            })
+        .addComponentColumn(wrestler -> {
+          WrestlerActionMenu wrestlerActionMenu =
+              new WrestlerActionMenu(
+                  wrestler,
+                  wrestlerService,
+                  injuryService,
+                  injuryTypeService,
+                  npcService,
+                  campaignService,
+                  wrestlerStateRepository,
+                  this::reloadGrid,
+                  false,
+                  securityUtils,
+                  accountService,
+                  imageStorageService,
+                  universeContextService,
+                  alignmentService);
+          wrestlerActionMenu.setId("action-menu-" + wrestler.getId());
+          return wrestlerActionMenu;
+        })
         .setHeader("Actions")
         .setFlexGrow(1)
         .setWidth("200px");
@@ -339,11 +334,10 @@ public class WrestlerListView extends Main {
     Set<Long> excludedIds =
         universeContextService
             .getCurrentUniverse()
-            .map(
-                u ->
-                    universeSettingsService.getExcludedWrestlers(u).stream()
-                        .map(Wrestler::getId)
-                        .collect(Collectors.toSet()))
+            .map(u ->
+                universeSettingsService.getExcludedWrestlers(u).stream()
+                    .map(Wrestler::getId)
+                    .collect(Collectors.toSet()))
             .orElseGet(Collections::emptySet);
     String searchTerm = searchField.getValue();
 
@@ -361,21 +355,19 @@ public class WrestlerListView extends Main {
     } else {
       securityUtils
           .getAuthenticatedUser()
-          .ifPresent(
-              user -> {
-                wrestlerGrid.setItems(
-                    wrestlerService.findAllByAccount(user.getAccount()).stream()
-                        .filter(w -> enabledCodes.contains(w.getExpansionCode()))
-                        .filter(w -> !excludedIds.contains(w.getId()))
-                        .filter(
-                            w ->
-                                searchTerm == null
-                                    || searchTerm.isBlank()
-                                    || w.getName()
-                                        .toLowerCase(Locale.ROOT)
-                                        .contains(searchTerm.trim().toLowerCase(Locale.ROOT)))
-                        .toList());
-              });
+          .ifPresent(user -> {
+            wrestlerGrid.setItems(
+                wrestlerService.findAllByAccount(user.getAccount()).stream()
+                    .filter(w -> enabledCodes.contains(w.getExpansionCode()))
+                    .filter(w -> !excludedIds.contains(w.getId()))
+                    .filter(w ->
+                        searchTerm == null
+                            || searchTerm.isBlank()
+                            || w.getName()
+                                .toLowerCase(Locale.ROOT)
+                                .contains(searchTerm.trim().toLowerCase(Locale.ROOT)))
+                    .toList());
+          });
     }
   }
 

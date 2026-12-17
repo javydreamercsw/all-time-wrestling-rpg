@@ -104,35 +104,33 @@ class CampaignUpgradeSyncTest {
     // The existing (admin-edited, stamped) row is never re-saved.
     verify(upgradeRepository, never())
         .saveAll(
-            ArgumentMatchers.argThat(
-                rows -> {
-                  if (rows == null) {
-                    return false;
-                  }
-                  for (CampaignUpgrade u : rows) {
-                    if ("Iron Man".equals(u.getName())) {
-                      return true;
-                    }
-                  }
-                  return false;
-                }));
+            ArgumentMatchers.argThat(rows -> {
+              if (rows == null) {
+                return false;
+              }
+              for (CampaignUpgrade u : rows) {
+                if ("Iron Man".equals(u.getName())) {
+                  return true;
+                }
+              }
+              return false;
+            }));
     // A missing seed entry IS inserted. The real seed file is read (real ObjectMapper), so the
     // inserted set is whatever campaign_upgrades.json carries beyond "Iron Man" — assert every
     // inserted row arrives stamped.
     verify(upgradeRepository)
         .saveAll(
-            ArgumentMatchers.argThat(
-                rows -> {
-                  if (rows == null) {
-                    return false;
-                  }
-                  for (CampaignUpgrade u : rows) {
-                    if (u.getSeedFingerprint() == null) {
-                      return false;
-                    }
-                  }
-                  return true;
-                }));
+            ArgumentMatchers.argThat(rows -> {
+              if (rows == null) {
+                return false;
+              }
+              for (CampaignUpgrade u : rows) {
+                if (u.getSeedFingerprint() == null) {
+                  return false;
+                }
+              }
+              return true;
+            }));
   }
 
   @Test
@@ -173,20 +171,19 @@ class CampaignUpgradeSyncTest {
 
     verify(upgradeRepository)
         .saveAll(
-            ArgumentMatchers.argThat(
-                rows -> {
-                  if (rows == null) {
-                    return false;
-                  }
-                  int count = 0;
-                  for (CampaignUpgrade u : rows) {
-                    if (u.getSeedFingerprint() == null) {
-                      return false;
-                    }
-                    count++;
-                  }
-                  return count >= 7; // the seed file carries 7 upgrades
-                }));
+            ArgumentMatchers.argThat(rows -> {
+              if (rows == null) {
+                return false;
+              }
+              int count = 0;
+              for (CampaignUpgrade u : rows) {
+                if (u.getSeedFingerprint() == null) {
+                  return false;
+                }
+                count++;
+              }
+              return count >= 7; // the seed file carries 7 upgrades
+            }));
   }
 
   @Test
@@ -284,18 +281,17 @@ class CampaignUpgradeSyncTest {
 
     verify(upgradeRepository, Mockito.atLeastOnce())
         .saveAll(
-            ArgumentMatchers.argThat(
-                rows -> {
-                  if (rows == null) {
-                    return false;
-                  }
-                  for (var u : rows) {
-                    if (u.getSeedFingerprint() == null) {
-                      return false;
-                    }
-                  }
-                  return true;
-                }));
+            ArgumentMatchers.argThat(rows -> {
+              if (rows == null) {
+                return false;
+              }
+              for (var u : rows) {
+                if (u.getSeedFingerprint() == null) {
+                  return false;
+                }
+              }
+              return true;
+            }));
   }
 
   @Test

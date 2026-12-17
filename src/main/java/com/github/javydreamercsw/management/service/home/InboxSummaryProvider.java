@@ -89,16 +89,13 @@ public class InboxSummaryProvider implements LandingPageSummaryProvider {
     if (wrestlerId == null) {
       return wrestlerService.findAllByAccount(account).stream()
           .findFirst()
-          .map(
-              w -> {
-                if (since != null) {
-                  Instant sinceInstant = since.toInstant(ZoneOffset.UTC);
-                  return inboxRepository.findUnreadForWrestlerSince(
-                      w.getId().toString(), sinceInstant);
-                }
-                return inboxRepository.findUnreadForWrestlerSince(
-                    w.getId().toString(), Instant.EPOCH);
-              })
+          .map(w -> {
+            if (since != null) {
+              Instant sinceInstant = since.toInstant(ZoneOffset.UTC);
+              return inboxRepository.findUnreadForWrestlerSince(w.getId().toString(), sinceInstant);
+            }
+            return inboxRepository.findUnreadForWrestlerSince(w.getId().toString(), Instant.EPOCH);
+          })
           .orElse(Collections.emptyList());
     }
 

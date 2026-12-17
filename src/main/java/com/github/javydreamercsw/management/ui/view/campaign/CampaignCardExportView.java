@@ -356,12 +356,11 @@ public class CampaignCardExportView extends VerticalLayout implements HasDynamic
     if (!badges.isEmpty()) {
       Div badgeRow = new Div();
       badgeRow.addClassName("rule-badges");
-      badges.forEach(
-          b -> {
-            Span badge = new Span(b);
-            badge.addClassName("rule-badge");
-            badgeRow.add(badge);
-          });
+      badges.forEach(b -> {
+        Span badge = new Span(b);
+        badge.addClassName("rule-badge");
+        badgeRow.add(badge);
+      });
       header.add(badgeRow);
     }
 

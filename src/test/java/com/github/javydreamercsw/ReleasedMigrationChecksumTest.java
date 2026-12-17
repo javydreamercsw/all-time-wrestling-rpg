@@ -189,20 +189,18 @@ class ReleasedMigrationChecksumTest {
       files
           .map(p -> p.getFileName().toString())
           .filter(name -> name.matches("V[0-9]+__.*\\.sql"))
-          .forEach(
-              name -> {
-                int version = Integer.parseInt(name.replaceAll("V([0-9]+)__.*", "$1"));
-                filesByVersion.computeIfAbsent(version, v -> new ArrayList<>()).add(name);
-              });
+          .forEach(name -> {
+            int version = Integer.parseInt(name.replaceAll("V([0-9]+)__.*", "$1"));
+            filesByVersion.computeIfAbsent(version, v -> new ArrayList<>()).add(name);
+          });
     }
 
     List<String> collisions = new ArrayList<>();
-    filesByVersion.forEach(
-        (version, names) -> {
-          if (names.size() > 1) {
-            collisions.add("V" + version + ": " + String.join(", ", names));
-          }
-        });
+    filesByVersion.forEach((version, names) -> {
+      if (names.size() > 1) {
+        collisions.add("V" + version + ": " + String.join(", ", names));
+      }
+    });
 
     if (!collisions.isEmpty()) {
       fail(

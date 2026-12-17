@@ -43,6 +43,7 @@ import com.github.javydreamercsw.management.service.universe.UniverseContextServ
 import com.github.javydreamercsw.management.service.wrestler.WrestlerService;
 import com.github.javydreamercsw.management.service.wrestler.WrestlerStatsService;
 import com.github.javydreamercsw.management.ui.ViewContext;
+import com.github.javydreamercsw.management.ui.component.GenerationFeedbackEditor;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -58,9 +59,9 @@ import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.progressbar.ProgressBar;
-import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.theme.lumo.LumoUtility;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -100,7 +101,7 @@ public class NarrationDialog extends Dialog {
   private final Button generateButton;
   private final Button saveButton;
   private final Button regenerateButton;
-  private final TextArea feedbackArea;
+  private final GenerationFeedbackEditor feedbackArea;
   private final ComboBox<Npc> refereeField;
   private final ComboBox<Npc> commissionerField;
   private final MultiSelectComboBox<Npc> commentatorsField;
@@ -182,7 +183,18 @@ public class NarrationDialog extends Dialog {
     saveButton.setId("save-narration-button");
     saveButton.setEnabled(false);
 
-    feedbackArea = new TextArea("Feedback");
+    List<WrestlerDTO> segmentParticipants =
+        preloaded.teamDTOs().values().stream()
+            .flatMap(Collection::stream)
+            .distinct()
+            .collect(Collectors.toList());
+    List<Npc> segmentNpcs = new ArrayList<>();
+    segmentNpcs.addAll(preloaded.referees());
+    segmentNpcs.addAll(preloaded.commissioners());
+    segmentNpcs.addAll(preloaded.commentators());
+    segmentNpcs.addAll(preloaded.announcers());
+    segmentNpcs.addAll(preloaded.otherNpcs());
+    feedbackArea = new GenerationFeedbackEditor("Feedback", segmentParticipants, segmentNpcs);
     feedbackArea.setWidthFull();
     feedbackArea.setPlaceholder("Provide feedback to the AI to improve the narration...");
     feedbackArea.setValue(this.segment.getNotes() == null ? "" : this.segment.getNotes());
@@ -200,15 +212,14 @@ public class NarrationDialog extends Dialog {
     Button randomRefereeButton = new Button(new Icon(VaadinIcon.RANDOM));
     randomRefereeButton.addThemeVariants(ButtonVariant.LUMO_ICON);
     randomRefereeButton.setId("random-referee-button");
-    randomRefereeButton.addClickListener(
-        e -> {
-          if (!referees.isEmpty()) {
-            int randomIndex = (int) (Math.random() * referees.size());
-            refereeField.setValue(referees.get(randomIndex));
-          } else {
-            notificationService.showError("No referees available to select randomly.");
-          }
-        });
+    randomRefereeButton.addClickListener(e -> {
+      if (!referees.isEmpty()) {
+        int randomIndex = (int) (Math.random() * referees.size());
+        refereeField.setValue(referees.get(randomIndex));
+      } else {
+        notificationService.showError("No referees available to select randomly.");
+      }
+    });
     HorizontalLayout refereeLayout = new HorizontalLayout(refereeField, randomRefereeButton);
     refereeLayout.setWidthFull();
     refereeLayout.setFlexGrow(1, refereeField);
@@ -279,11 +290,10 @@ public class NarrationDialog extends Dialog {
     removeTeamButton.addThemeVariants(ButtonVariant.LUMO_ERROR);
     HorizontalLayout teamSelector = new HorizontalLayout(wrestlersCombo, removeTeamButton);
     teamSelector.setFlexGrow(1, wrestlersCombo);
-    removeTeamButton.addClickListener(
-        e -> {
-          teamsLayout.remove(teamSelector);
-          updateTeamLabels();
-        });
+    removeTeamButton.addClickListener(e -> {
+      teamsLayout.remove(teamSelector);
+      updateTeamLabels();
+    });
 
     teamsLayout.add(teamSelector);
   }
@@ -325,51 +335,45 @@ public class NarrationDialog extends Dialog {
                 SecurityContextHolder.clearContext();
               }
             })
-        .thenAccept(
-            response ->
-                ui.access(
-                    () -> {
-                      try {
-                        if (response.getStatusCode().isError()) {
-                          try {
-                            JsonNode errorResponse = objectMapper.valueToTree(response.getBody());
-                            if (errorResponse.has("alternativeProviders")) {
-                              showRetryDialog(errorResponse);
-                            } else {
-                              showError(
-                                  "Failed to generate narration: "
-                                      + errorResponse.path("error").asText("Unknown error"));
-                            }
-                          } catch (Exception ex) {
-                            log.error("Error parsing error response", ex);
-                            showError("Failed to generate narration: " + response);
-                          }
-                        } else {
-                          try {
-                            handleNarrationResponse(
-                                objectMapper.writeValueAsString(response.getBody()));
-                          } catch (JsonProcessingException e) {
-                            log.error("Error processing narration response", e);
-                            showError("Failed to process narration response.");
-                          }
-                        }
-                      } finally {
-                        showProgress(false);
-                        ui.push();
-                      }
-                    }))
-        .exceptionally(
-            ex -> {
-              log.error("Error generating segment narration", ex);
-              ui.access(
-                  () -> {
-                    notificationService.showAIServiceError(
-                        ex.getCause() != null ? ex.getCause() : ex);
-                    showProgress(false);
-                    ui.push();
-                  });
-              return null;
-            });
+        .thenAccept(response ->
+            ui.access(() -> {
+              try {
+                if (response.getStatusCode().isError()) {
+                  try {
+                    JsonNode errorResponse = objectMapper.valueToTree(response.getBody());
+                    if (errorResponse.has("alternativeProviders")) {
+                      showRetryDialog(errorResponse);
+                    } else {
+                      showError(
+                          "Failed to generate narration: "
+                              + errorResponse.path("error").asText("Unknown error"));
+                    }
+                  } catch (Exception ex) {
+                    log.error("Error parsing error response", ex);
+                    showError("Failed to generate narration: " + response);
+                  }
+                } else {
+                  try {
+                    handleNarrationResponse(objectMapper.writeValueAsString(response.getBody()));
+                  } catch (JsonProcessingException e) {
+                    log.error("Error processing narration response", e);
+                    showError("Failed to process narration response.");
+                  }
+                }
+              } finally {
+                showProgress(false);
+                ui.push();
+              }
+            }))
+        .exceptionally(ex -> {
+          log.error("Error generating segment narration", ex);
+          ui.access(() -> {
+            notificationService.showAIServiceError(ex.getCause() != null ? ex.getCause() : ex);
+            showProgress(false);
+            ui.push();
+          });
+          return null;
+        });
   }
 
   SegmentNarrationService.SegmentNarrationContext buildSegmentContext() {
@@ -514,17 +518,16 @@ public class NarrationDialog extends Dialog {
         wc.setDescription(wrestler.getDescription());
         wrestlerService
             .findByName(wrestler.getName())
-            .ifPresent(
-                w -> {
-                  Object supporter = ringsideActionService.getBestSupporter(segment, w);
-                  if (supporter != null) {
-                    if (supporter instanceof Npc n) {
-                      wc.setManagerName(n.getName());
-                    } else if (supporter instanceof Wrestler other) {
-                      wc.setManagerName(other.getName());
-                    }
-                  }
-                });
+            .ifPresent(w -> {
+              Object supporter = ringsideActionService.getBestSupporter(segment, w);
+              if (supporter != null) {
+                if (supporter instanceof Npc n) {
+                  wc.setManagerName(n.getName());
+                } else if (supporter instanceof Wrestler other) {
+                  wc.setManagerName(other.getName());
+                }
+              }
+            });
         wc.setTeam("Team " + (i + 1));
         wc.setGender(wrestler.getGender());
         wc.setTier(wrestler.getTier() != null ? wrestler.getTier().name() : "ROOKIE");
@@ -543,31 +546,28 @@ public class NarrationDialog extends Dialog {
                 .getContent()
                 .stream()
                 .filter(de -> de.getEventType() != DramaEventType.OUTCOME_MATRIX_RESULT)
-                .map(
-                    de ->
-                        "[%s] %s: %s"
-                            .formatted(
-                                de.getEventType().getDisplayName(),
-                                de.getTitle(),
-                                truncateDramaDescription(de.getDescription(), 120)))
+                .map(de ->
+                    "[%s] %s: %s"
+                        .formatted(
+                            de.getEventType().getDisplayName(),
+                            de.getTitle(),
+                            truncateDramaDescription(de.getDescription(), 120)))
                 .toList();
         wc.setRecentSegments(recentEvents);
 
         List<String> relationships = new ArrayList<>();
         relationshipService
             .getRelationshipsForWrestler(wrestler.getId())
-            .forEach(
-                rel -> {
-                  Wrestler partner =
-                      rel.getPartner(wrestlerService.findById(wrestler.getId()).get());
-                  relationships.add(
-                      "%s with %s (Level: %d%s)"
-                          .formatted(
-                              rel.getType().getDisplayName(),
-                              partner.getName(),
-                              rel.getLevel(),
-                              rel.getIsStoryline() ? ", Storyline" : ""));
-                });
+            .forEach(rel -> {
+              Wrestler partner = rel.getPartner(wrestlerService.findById(wrestler.getId()).get());
+              relationships.add(
+                  "%s with %s (Level: %d%s)"
+                      .formatted(
+                          rel.getType().getDisplayName(),
+                          partner.getName(),
+                          rel.getLevel(),
+                          rel.getIsStoryline() ? ", Storyline" : ""));
+            });
         wc.setRelationships(relationships);
 
         // Briefcase holder context (ATW-brrz): narration introduces a holder like a champion.
@@ -594,15 +594,13 @@ public class NarrationDialog extends Dialog {
     if (!commentatorsField.getValue().isEmpty()) {
       npcs.addAll(
           commentatorsField.getValue().stream()
-              .map(
-                  commentator -> {
-                    SegmentNarrationService.NPCContext npc =
-                        new SegmentNarrationService.NPCContext();
-                    npc.setName(commentator.getName());
-                    npc.setRole("Commentator");
-                    npc.setDescription("Wrestling commentator");
-                    return npc;
-                  })
+              .map(commentator -> {
+                SegmentNarrationService.NPCContext npc = new SegmentNarrationService.NPCContext();
+                npc.setName(commentator.getName());
+                npc.setRole("Commentator");
+                npc.setDescription("Wrestling commentator");
+                return npc;
+              })
               .toList());
     }
 
@@ -617,14 +615,12 @@ public class NarrationDialog extends Dialog {
     if (!otherNpcsField.getValue().isEmpty()) {
       npcs.addAll(
           otherNpcsField.getValue().stream()
-              .map(
-                  otherNpc -> {
-                    SegmentNarrationService.NPCContext npc =
-                        new SegmentNarrationService.NPCContext();
-                    npc.setName(otherNpc.getName());
-                    npc.setRole(otherNpc.getNpcType());
-                    return npc;
-                  })
+              .map(otherNpc -> {
+                SegmentNarrationService.NPCContext npc = new SegmentNarrationService.NPCContext();
+                npc.setName(otherNpc.getName());
+                npc.setRole(otherNpc.getNpcType());
+                return npc;
+              })
               .toList());
     }
     return npcs;
@@ -747,53 +743,47 @@ public class NarrationDialog extends Dialog {
                 SecurityContextHolder.clearContext();
               }
             })
-        .thenAccept(
-            response ->
-                ui.access(
-                    () -> {
-                      try {
-                        if (response.getStatusCode().isError()) {
-                          try {
-                            JsonNode errorResponse = objectMapper.valueToTree(response.getBody());
-                            if (errorResponse.has("alternativeProviders")) {
-                              showRetryDialog(errorResponse);
-                            } else {
-                              showError(
-                                  "Failed to generate narration: "
-                                      + errorResponse.path("error").asText("Unknown error"));
-                            }
-                          } catch (Exception ex) {
-                            log.error("Error parsing error response", ex);
-                            showError("Failed to generate narration: " + response.toString());
-                          }
-                        } else if (response.getBody() != null) {
-                          try {
-                            handleNarrationResponse(
-                                objectMapper.writeValueAsString(response.getBody()));
-                          } catch (JsonProcessingException e) {
-                            log.error("Error processing response", e);
-                            showError("Failed to process narration response.");
-                          }
-                        } else {
-                          log.warn("Got an empty response from provider!");
-                        }
-                      } finally {
-                        showProgress(false);
-                        ui.push();
-                      }
-                    }))
-        .exceptionally(
-            ex -> {
-              log.error("Error retrying with provider: {}", provider, ex);
-              ui.access(
-                  () -> {
-                    notificationService.showAIServiceError(
-                        ex.getCause() != null ? ex.getCause() : ex);
-                    showProgress(false);
-                    ui.push();
-                  });
-              return null;
-            });
+        .thenAccept(response ->
+            ui.access(() -> {
+              try {
+                if (response.getStatusCode().isError()) {
+                  try {
+                    JsonNode errorResponse = objectMapper.valueToTree(response.getBody());
+                    if (errorResponse.has("alternativeProviders")) {
+                      showRetryDialog(errorResponse);
+                    } else {
+                      showError(
+                          "Failed to generate narration: "
+                              + errorResponse.path("error").asText("Unknown error"));
+                    }
+                  } catch (Exception ex) {
+                    log.error("Error parsing error response", ex);
+                    showError("Failed to generate narration: " + response.toString());
+                  }
+                } else if (response.getBody() != null) {
+                  try {
+                    handleNarrationResponse(objectMapper.writeValueAsString(response.getBody()));
+                  } catch (JsonProcessingException e) {
+                    log.error("Error processing response", e);
+                    showError("Failed to process narration response.");
+                  }
+                } else {
+                  log.warn("Got an empty response from provider!");
+                }
+              } finally {
+                showProgress(false);
+                ui.push();
+              }
+            }))
+        .exceptionally(ex -> {
+          log.error("Error retrying with provider: {}", provider, ex);
+          ui.access(() -> {
+            notificationService.showAIServiceError(ex.getCause() != null ? ex.getCause() : ex);
+            showProgress(false);
+            ui.push();
+          });
+          return null;
+        });
   }
 
   private static String truncateDramaDescription(final String text, final int maxLen) {
@@ -874,12 +864,11 @@ public class NarrationDialog extends Dialog {
       List<Npc> announcers = npcService.findAllByTypeUnfiltered("Announcer");
       List<Npc> otherNpcs =
           npcService.findAllUnfiltered().stream()
-              .filter(
-                  n ->
-                      !"Referee".equals(n.getNpcType())
-                          && !"Commissioner".equals(n.getNpcType())
-                          && !"Commentator".equals(n.getNpcType())
-                          && !"Announcer".equals(n.getNpcType()))
+              .filter(n ->
+                  !"Referee".equals(n.getNpcType())
+                      && !"Commissioner".equals(n.getNpcType())
+                      && !"Commentator".equals(n.getNpcType())
+                      && !"Announcer".equals(n.getNpcType()))
               .collect(Collectors.toList());
 
       List<WrestlerDTO> allWrestlerDTOs =
@@ -895,18 +884,16 @@ public class NarrationDialog extends Dialog {
           teamDTOs.put(i + 1, List.of(flat.get(i)));
         }
       } else {
-        byTeam.forEach(
-            (teamNum, wrestlers) -> {
-              List<WrestlerDTO> dtos =
-                  wrestlers.stream()
-                      .map(
-                          w ->
-                              wrestlerStatsService
-                                  .findByIdAsDTO(w.getId(), universeId)
-                                  .orElseGet(() -> new WrestlerDTO(w)))
-                      .collect(Collectors.toList());
-              teamDTOs.put(teamNum, dtos);
-            });
+        byTeam.forEach((teamNum, wrestlers) -> {
+          List<WrestlerDTO> dtos =
+              wrestlers.stream()
+                  .map(w ->
+                      wrestlerStatsService
+                          .findByIdAsDTO(w.getId(), universeId)
+                          .orElseGet(() -> new WrestlerDTO(w)))
+                  .collect(Collectors.toList());
+          teamDTOs.put(teamNum, dtos);
+        });
       }
 
       return new PreloadedData(

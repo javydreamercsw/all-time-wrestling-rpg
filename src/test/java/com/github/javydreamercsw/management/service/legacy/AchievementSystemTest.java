@@ -160,15 +160,14 @@ class AchievementSystemTest {
     // Mock achievement repository to return an achievement if found
     lenient()
         .when(achievementRepository.findByKey(anyString()))
-        .thenAnswer(
-            invocation -> {
-              String key = invocation.getArgument(0);
-              Achievement a = new Achievement();
-              a.setKey(key);
-              a.setName(key.replace("_", " "));
-              a.setXpValue(10);
-              return Optional.of(a);
-            });
+        .thenAnswer(invocation -> {
+          String key = invocation.getArgument(0);
+          Achievement a = new Achievement();
+          a.setKey(key);
+          a.setName(key.replace("_", " "));
+          a.setXpValue(10);
+          return Optional.of(a);
+        });
 
     lenient()
         .when(wrestlerService.getOrCreateState(anyLong(), anyLong()))

@@ -1773,10 +1773,9 @@ class FeudScriptServiceTest {
     // External who is part of the arc → addBeat's validateExternals throws.
     badBeat.addExternalParticipant(w1, FeudBeatParticipantRole.OPPONENT);
 
-    assertThatThrownBy(
-            () ->
-                service.createScriptWithBeats(
-                    "Doomed Arc", List.of(w1, w2), 2, List.of(goodBeat, badBeat)))
+    assertThatThrownBy(() ->
+            service.createScriptWithBeats(
+                "Doomed Arc", List.of(w1, w2), 2, List.of(goodBeat, badBeat)))
         .isInstanceOf(IllegalStateException.class)
         .hasMessageContaining("part of this arc");
     // Only the good beat reached save; the @Transactional boundary rolls it back in production.

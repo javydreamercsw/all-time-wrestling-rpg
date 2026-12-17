@@ -262,12 +262,11 @@ class MarkdownShowCardFormatterTest {
     when(segment.getWinners()).thenReturn(Collections.emptyList());
     List<Wrestler> wrestlers =
         Arrays.stream(wrestlerNames)
-            .map(
-                name -> {
-                  Wrestler w = mock(Wrestler.class);
-                  when(w.getName()).thenReturn(name);
-                  return w;
-                })
+            .map(name -> {
+              Wrestler w = mock(Wrestler.class);
+              when(w.getName()).thenReturn(name);
+              return w;
+            })
             .toList();
     when(segment.getWrestlers()).thenReturn(wrestlers);
     TreeMap<Integer, List<Wrestler>> byTeam = new TreeMap<>();

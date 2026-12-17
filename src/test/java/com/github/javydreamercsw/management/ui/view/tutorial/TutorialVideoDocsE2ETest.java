@@ -51,10 +51,9 @@ class TutorialVideoDocsE2ETest extends AbstractE2ETest {
 
     accountRepository
         .findByUsername("player")
-        .ifPresent(
-            account ->
-                tutorialService.createTutorialUniverse(
-                    account, Universe.UniverseType.GLOBAL, Map.of()));
+        .ifPresent(account ->
+            tutorialService.createTutorialUniverse(
+                account, Universe.UniverseType.GLOBAL, Map.of()));
 
     login("player", "player123");
     navigateTo("tutorial");
@@ -63,9 +62,8 @@ class TutorialVideoDocsE2ETest extends AbstractE2ETest {
 
     accountRepository
         .findByUsername("player")
-        .ifPresent(
-            account ->
-                tutorialService.advanceStep(account.getId(), Universe.UniverseType.GLOBAL, 1, 5));
+        .ifPresent(account ->
+            tutorialService.advanceStep(account.getId(), Universe.UniverseType.GLOBAL, 1, 5));
 
     navigateTo("tutorial");
     waitForVaadinClientToLoad();
@@ -73,9 +71,8 @@ class TutorialVideoDocsE2ETest extends AbstractE2ETest {
 
     accountRepository
         .findByUsername("player")
-        .ifPresent(
-            account ->
-                tutorialService.advanceStep(account.getId(), Universe.UniverseType.GLOBAL, 2, 5));
+        .ifPresent(account ->
+            tutorialService.advanceStep(account.getId(), Universe.UniverseType.GLOBAL, 2, 5));
 
     navigateTo("tutorial");
     waitForVaadinClientToLoad();
@@ -83,9 +80,8 @@ class TutorialVideoDocsE2ETest extends AbstractE2ETest {
 
     accountRepository
         .findByUsername("player")
-        .ifPresent(
-            account ->
-                tutorialService.advanceStep(account.getId(), Universe.UniverseType.GLOBAL, 3, 5));
+        .ifPresent(account ->
+            tutorialService.advanceStep(account.getId(), Universe.UniverseType.GLOBAL, 3, 5));
 
     navigateTo("tutorial");
     waitForVaadinClientToLoad();
@@ -93,9 +89,8 @@ class TutorialVideoDocsE2ETest extends AbstractE2ETest {
 
     accountRepository
         .findByUsername("player")
-        .ifPresent(
-            account ->
-                tutorialService.advanceStep(account.getId(), Universe.UniverseType.GLOBAL, 4, 5));
+        .ifPresent(account ->
+            tutorialService.advanceStep(account.getId(), Universe.UniverseType.GLOBAL, 4, 5));
 
     navigateTo("tutorial");
     waitForVaadinClientToLoad();
@@ -112,10 +107,9 @@ class TutorialVideoDocsE2ETest extends AbstractE2ETest {
 
     accountRepository
         .findByUsername("player")
-        .ifPresent(
-            account ->
-                tutorialService.createTutorialUniverse(
-                    account, Universe.UniverseType.LEAGUE, Map.of()));
+        .ifPresent(account ->
+            tutorialService.createTutorialUniverse(
+                account, Universe.UniverseType.LEAGUE, Map.of()));
 
     login("player", "player123");
     navigateTo("tutorial");
@@ -124,9 +118,8 @@ class TutorialVideoDocsE2ETest extends AbstractE2ETest {
 
     accountRepository
         .findByUsername("player")
-        .ifPresent(
-            account ->
-                tutorialService.advanceStep(account.getId(), Universe.UniverseType.LEAGUE, 1, 4));
+        .ifPresent(account ->
+            tutorialService.advanceStep(account.getId(), Universe.UniverseType.LEAGUE, 1, 4));
 
     navigateTo("tutorial");
     waitForVaadinClientToLoad();
@@ -134,9 +127,8 @@ class TutorialVideoDocsE2ETest extends AbstractE2ETest {
 
     accountRepository
         .findByUsername("player")
-        .ifPresent(
-            account ->
-                tutorialService.advanceStep(account.getId(), Universe.UniverseType.LEAGUE, 2, 4));
+        .ifPresent(account ->
+            tutorialService.advanceStep(account.getId(), Universe.UniverseType.LEAGUE, 2, 4));
 
     navigateTo("tutorial");
     waitForVaadinClientToLoad();
@@ -144,9 +136,8 @@ class TutorialVideoDocsE2ETest extends AbstractE2ETest {
 
     accountRepository
         .findByUsername("player")
-        .ifPresent(
-            account ->
-                tutorialService.advanceStep(account.getId(), Universe.UniverseType.LEAGUE, 3, 4));
+        .ifPresent(account ->
+            tutorialService.advanceStep(account.getId(), Universe.UniverseType.LEAGUE, 3, 4));
 
     navigateTo("tutorial");
     waitForVaadinClientToLoad();
@@ -163,10 +154,9 @@ class TutorialVideoDocsE2ETest extends AbstractE2ETest {
 
     accountRepository
         .findByUsername("player")
-        .ifPresent(
-            account ->
-                tutorialService.createTutorialUniverse(
-                    account, Universe.UniverseType.CAMPAIGN, Map.of()));
+        .ifPresent(account ->
+            tutorialService.createTutorialUniverse(
+                account, Universe.UniverseType.CAMPAIGN, Map.of()));
 
     login("player", "player123");
     navigateTo("tutorial");
@@ -175,9 +165,8 @@ class TutorialVideoDocsE2ETest extends AbstractE2ETest {
 
     accountRepository
         .findByUsername("player")
-        .ifPresent(
-            account ->
-                tutorialService.advanceStep(account.getId(), Universe.UniverseType.CAMPAIGN, 1, 3));
+        .ifPresent(account ->
+            tutorialService.advanceStep(account.getId(), Universe.UniverseType.CAMPAIGN, 1, 3));
 
     navigateTo("tutorial");
     waitForVaadinClientToLoad();
@@ -185,9 +174,8 @@ class TutorialVideoDocsE2ETest extends AbstractE2ETest {
 
     accountRepository
         .findByUsername("player")
-        .ifPresent(
-            account ->
-                tutorialService.advanceStep(account.getId(), Universe.UniverseType.CAMPAIGN, 2, 3));
+        .ifPresent(account ->
+            tutorialService.advanceStep(account.getId(), Universe.UniverseType.CAMPAIGN, 2, 3));
 
     navigateTo("tutorial");
     waitForVaadinClientToLoad();

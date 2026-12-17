@@ -18,8 +18,10 @@ package com.github.javydreamercsw.base.ui.view;
 
 import com.github.javydreamercsw.base.domain.account.Account;
 import com.github.javydreamercsw.base.domain.account.AccountRepository;
+import com.github.javydreamercsw.base.security.IdpLoginConfig;
 import com.github.javydreamercsw.management.ui.view.account.ForgotPasswordView;
 import com.vaadin.flow.component.checkbox.Checkbox;
+import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Image;
@@ -31,10 +33,13 @@ import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.server.VaadinRequest;
+import com.vaadin.flow.server.VaadinService;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.vaadin.flow.theme.lumo.LumoUtility;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 /** Login view for the application. */
@@ -52,12 +57,17 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
 
   private final LoginForm loginForm = new LoginForm();
 
+  private final transient IdpLoginConfig idpLoginConfig;
+
   public LoginView(
-      final AccountRepository accountRepository, final PasswordEncoder passwordEncoder) {
+      final AccountRepository accountRepository,
+      final PasswordEncoder passwordEncoder,
+      final IdpLoginConfig idpLoginConfig) {
     addClassName("login-view");
     setSizeFull();
     setAlignItems(Alignment.CENTER);
     setJustifyContentMode(JustifyContentMode.CENTER);
+    this.idpLoginConfig = idpLoginConfig;
 
     // Create login form with custom i18n (unset properties fall back to component defaults)
     LoginI18n i18n = new LoginI18n();
@@ -123,6 +133,31 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
     loginForm.getElement().appendChild(rememberMeCheckbox.getElement());
 
     add(header, loginForm);
+
+    // External IdP sign-in: rendered only when a provider registration is configured
+    // (config-absence flag). The anchor targets Spring Security's standard authorization
+    // endpoint directly — with a single provider (Google, phase 1) that skips the
+    // provider-list intermediate page; when more providers arrive the target becomes the
+    // built-in provider-list page instead.
+    if (idpLoginConfig.isEnabled()) {
+      // An Anchor href starting with "/" resolves against the SERVER ROOT, not the servlet
+      // context — with the /atw-rpg context path (Boot dev config and the Tomcat WAR
+      // deployment alike) the bare href 404s in the browser at /oauth2/authorization/google.
+      // Prefix the context path so the browser reaches the endpoint through the context.
+      String contextPath =
+          Optional.ofNullable(VaadinService.getCurrentRequest())
+              .map(VaadinRequest::getContextPath)
+              .orElse("");
+      Anchor googleAnchor =
+          new Anchor(contextPath + "/oauth2/authorization/google", "Sign in with Google");
+      googleAnchor.setId("google-login-anchor");
+      // Vaadin Flow's client-side router intercepts same-origin anchor clicks and tries to
+      // navigate in-app — the OAuth2 authorization endpoint is a full-page redirect to the
+      // IdP, not a Vaadin route, so opt out (same mechanism Flow's Download helper uses).
+      googleAnchor.getElement().setAttribute("router-ignore", "");
+      googleAnchor.addClassNames(LumoUtility.Margin.Top.SMALL);
+      add(googleAnchor);
+    }
   }
 
   private Div createHeader() {

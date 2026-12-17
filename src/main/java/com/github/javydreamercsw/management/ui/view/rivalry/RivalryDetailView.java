@@ -177,11 +177,10 @@ public class RivalryDetailView extends Main implements HasUrlParameter<Long> {
               wrestlerService,
               showService,
               titleService);
-      scripts.forEach(
-          script ->
-              content.add(
-                  new FeudScriptCard(
-                      script, FeudScriptCard.participantsOf(script), services, this::reload)));
+      scripts.forEach(script ->
+          content.add(
+              new FeudScriptCard(
+                  script, FeudScriptCard.participantsOf(script), services, this::reload)));
     }
   }
 

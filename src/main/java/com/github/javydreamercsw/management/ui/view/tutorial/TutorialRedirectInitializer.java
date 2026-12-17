@@ -52,54 +52,51 @@ public class TutorialRedirectInitializer {
     return event ->
         event
             .getSource()
-            .addUIInitListener(
-                uiEvent ->
-                    uiEvent
-                        .getUI()
-                        .addBeforeEnterListener(
-                            enterEvent -> {
-                              if (!redirectEnabled) {
-                                return;
-                              }
-                              if (TutorialView.class.equals(enterEvent.getNavigationTarget())) {
-                                return;
-                              }
-                              if (!securityUtils.isAuthenticated() || !securityUtils.isPlayer()) {
-                                return;
-                              }
+            .addUIInitListener(uiEvent ->
+                uiEvent
+                    .getUI()
+                    .addBeforeEnterListener(enterEvent -> {
+                      if (!redirectEnabled) {
+                        return;
+                      }
+                      if (TutorialView.class.equals(enterEvent.getNavigationTarget())) {
+                        return;
+                      }
+                      if (!securityUtils.isAuthenticated() || !securityUtils.isPlayer()) {
+                        return;
+                      }
 
-                              securityUtils
-                                  .getCurrentAccountId()
-                                  .flatMap(accountService::get)
-                                  .ifPresent(
-                                      account -> {
-                                        // Once the player has a tutorial universe they are
-                                        // actively working through the wizard — let them
-                                        // navigate freely to complete each step's required action.
-                                        if (tutorialService
-                                            .findTutorialUniverse(account.getUsername())
-                                            .isPresent()) {
-                                          return;
-                                        }
+                      securityUtils
+                          .getCurrentAccountId()
+                          .flatMap(accountService::get)
+                          .ifPresent(account -> {
+                            // Once the player has a tutorial universe they are
+                            // actively working through the wizard — let them
+                            // navigate freely to complete each step's required action.
+                            if (tutorialService
+                                .findTutorialUniverse(account.getUsername())
+                                .isPresent()) {
+                              return;
+                            }
 
-                                        // No tutorial universe yet: redirect to /tutorial so the
-                                        // player picks a mode before doing anything else.
-                                        Universe.UniverseType type =
-                                            universeContextService
-                                                .getCurrentUniverse()
-                                                .map(Universe::getType)
-                                                .orElse(Universe.UniverseType.GLOBAL);
+                            // No tutorial universe yet: redirect to /tutorial so the
+                            // player picks a mode before doing anything else.
+                            Universe.UniverseType type =
+                                universeContextService
+                                    .getCurrentUniverse()
+                                    .map(Universe::getType)
+                                    .orElse(Universe.UniverseType.GLOBAL);
 
-                                        if (tutorialService.shouldShowTutorial(account, type)) {
-                                          if (!tutorialService.hasBeenRedirected(account, type)) {
-                                            tutorialService.recordFirstRedirect(account, type);
-                                            enterEvent.rerouteTo(TutorialView.class);
-                                          } else {
-                                            inboxService.createTutorialReminderIfAbsent(
-                                                account, tutorialReminderEventType);
-                                          }
-                                        }
-                                      });
-                            }));
+                            if (tutorialService.shouldShowTutorial(account, type)) {
+                              if (!tutorialService.hasBeenRedirected(account, type)) {
+                                tutorialService.recordFirstRedirect(account, type);
+                                enterEvent.rerouteTo(TutorialView.class);
+                              } else {
+                                inboxService.createTutorialReminderIfAbsent(
+                                    account, tutorialReminderEventType);
+                              }
+                            }
+                          });
+                    }));
   }
 }

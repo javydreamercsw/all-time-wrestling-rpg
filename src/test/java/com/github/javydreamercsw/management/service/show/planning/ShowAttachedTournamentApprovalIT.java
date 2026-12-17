@@ -138,26 +138,24 @@ class ShowAttachedTournamentApprovalIT extends ManagementIntegrationTest {
   private SegmentType seedSinglesType() {
     return segmentTypeRepository
         .findByCode(WellKnownSegmentType.ONE_ON_ONE.getCode())
-        .orElseGet(
-            () -> {
-              SegmentType type = new SegmentType();
-              type.setName("One on One");
-              type.setDescription("IT fixture singles type");
-              return segmentTypeRepository.saveAndFlush(type);
-            });
+        .orElseGet(() -> {
+          SegmentType type = new SegmentType();
+          type.setName("One on One");
+          type.setDescription("IT fixture singles type");
+          return segmentTypeRepository.saveAndFlush(type);
+        });
   }
 
   private ShowType seedWeeklyType() {
     return showTypeRepository.findAll().stream()
         .filter(t -> t.getCategory() == ShowCategory.WEEKLY)
         .findFirst()
-        .orElseGet(
-            () -> {
-              ShowType type = new ShowType();
-              type.setName("Weekly IT " + System.nanoTime());
-              type.setCategory(ShowCategory.WEEKLY);
-              return showTypeRepository.saveAndFlush(type);
-            });
+        .orElseGet(() -> {
+          ShowType type = new ShowType();
+          type.setName("Weekly IT " + System.nanoTime());
+          type.setCategory(ShowCategory.WEEKLY);
+          return showTypeRepository.saveAndFlush(type);
+        });
   }
 
   private Show seedShow(ShowType weeklyType, String name, LocalDate date) {

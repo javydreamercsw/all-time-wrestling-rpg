@@ -124,12 +124,11 @@ class SegmentRatingRebalanceSyncTest {
 
     // computeAndPersist's contract: mutate segment ratings in place AND set show.qualityScore.
     when(showQualityService.computeAndPersist(any(), any()))
-        .thenAnswer(
-            inv -> {
-              Show s = inv.getArgument(0);
-              s.setQualityScore(3.5);
-              return 3.5;
-            });
+        .thenAnswer(inv -> {
+          Show s = inv.getArgument(0);
+          s.setQualityScore(3.5);
+          return 3.5;
+        });
     match.setSegmentRating(70); // what computeAndPersist would persist
 
     sync.sync();

@@ -70,14 +70,13 @@ public class SegmentQrPickerDialog extends Dialog {
     segmentPicker.setEnabled(false);
     segmentPicker.setPlaceholder("Select a show first");
     segmentPicker.setItemLabelGenerator(Segment::getName);
-    segmentPicker.addValueChangeListener(
-        event -> {
-          Segment segment = event.getValue();
-          if (segment != null) {
-            close();
-            new QrCodeDialog(segment.getId()).open();
-          }
-        });
+    segmentPicker.addValueChangeListener(event -> {
+      Segment segment = event.getValue();
+      if (segment != null) {
+        close();
+        new QrCodeDialog(segment.getId()).open();
+      }
+    });
 
     VerticalLayout layout = new VerticalLayout(showPicker, segmentPicker);
     layout.setPadding(false);

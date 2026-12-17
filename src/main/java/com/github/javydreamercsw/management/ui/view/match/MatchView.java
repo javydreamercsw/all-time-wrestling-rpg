@@ -48,9 +48,11 @@ import com.github.javydreamercsw.management.domain.title.TitleOpportunity;
 import com.github.javydreamercsw.management.domain.universe.Universe;
 import com.github.javydreamercsw.management.domain.world.Arena;
 import com.github.javydreamercsw.management.domain.world.Location;
+import com.github.javydreamercsw.management.domain.wrestler.StartingStats;
 import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerAbility;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerAbilityRepository;
+import com.github.javydreamercsw.management.domain.wrestler.WrestlerDTO;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerState;
 import com.github.javydreamercsw.management.service.campaign.CampaignEncounterService;
 import com.github.javydreamercsw.management.service.campaign.CampaignService;
@@ -71,12 +73,15 @@ import com.github.javydreamercsw.management.service.tournament.TrophyReignServic
 import com.github.javydreamercsw.management.service.universe.UniverseContextService;
 import com.github.javydreamercsw.management.service.world.ArenaService;
 import com.github.javydreamercsw.management.service.wrestler.AbilityReminderTextService;
+import com.github.javydreamercsw.management.service.wrestler.StartingStatsService;
+import com.github.javydreamercsw.management.service.wrestler.WrestlerFacade;
 import com.github.javydreamercsw.management.service.wrestler.WrestlerService;
 import com.github.javydreamercsw.management.service.wrestler.WrestlerStatsService;
 import com.github.javydreamercsw.management.ui.ViewContext;
 import com.github.javydreamercsw.management.ui.component.AdjudicationTable;
 import com.github.javydreamercsw.management.ui.component.CommentaryComponent;
 import com.github.javydreamercsw.management.ui.component.DashboardCard;
+import com.github.javydreamercsw.management.ui.component.GenerationFeedbackEditor;
 import com.github.javydreamercsw.management.ui.component.RingsideActionComponent;
 import com.github.javydreamercsw.management.ui.component.WrestlerAbilityPanel;
 import com.github.javydreamercsw.management.ui.component.WrestlerSummaryCard;
@@ -119,6 +124,7 @@ import com.vaadin.flow.theme.lumo.LumoUtility.TextColor;
 import jakarta.annotation.security.PermitAll;
 import java.time.Instant;
 import java.util.*;
+import java.util.ArrayList;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
@@ -152,6 +158,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
   private final NotificationService notificationService;
   private final ViewContext viewContext;
   private final TitleScriptService titleScriptService;
+  private final StartingStatsService startingStatsService;
   @Autowired private ArenaService arenaService;
   @Autowired private CampaignEncounterService campaignEncounterService;
   @Autowired private DeckService deckService;
@@ -162,7 +169,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
 
   private Segment segment;
   private TextArea narrationArea;
-  private TextArea feedbackArea;
+  private GenerationFeedbackEditor feedbackArea;
   private MultiSelectComboBox<Wrestler> winnersComboBox;
   private RadioButtonGroup<SegmentResult> resultRadio;
   private Map<Long, IntegerField> momentumFields = new HashMap<>();
@@ -197,6 +204,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
       final RingsideAiService ringsideAiService,
       final RingsideActionDataService ringsideActionDataService,
       final TitleScriptService titleScriptService,
+      final WrestlerFacade wrestlerFacade,
       final NotificationService notificationService,
       final ViewContext viewContext) {
     this.segmentService = segmentService;
@@ -219,6 +227,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
     this.ringsideAiService = ringsideAiService;
     this.ringsideActionDataService = ringsideActionDataService;
     this.titleScriptService = titleScriptService;
+    this.startingStatsService = wrestlerFacade.getStartingStatsService();
     this.notificationService = notificationService;
     this.viewContext = viewContext;
   }
@@ -382,11 +391,9 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
       Button howToPlayButton = new Button("How to Play", new Icon(VaadinIcon.INFO_CIRCLE));
       howToPlayButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
       howToPlayButton.setId("how-to-play-button");
-      howToPlayButton.addClickListener(
-          e ->
-              new MatchInfoDialog(
-                      segment.getSegmentType(), segment.getSegmentRules().stream().toList())
-                  .open());
+      howToPlayButton.addClickListener(e ->
+          new MatchInfoDialog(segment.getSegmentType(), segment.getSegmentRules().stream().toList())
+              .open());
       header.add(howToPlayButton);
     }
 
@@ -396,18 +403,17 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
     if (playerWrestler != null) {
       campaignRepository
           .findActiveByWrestler(playerWrestler)
-          .ifPresent(
-              campaign -> {
-                if (campaign.getState() != null
-                    && campaign.getState().getCurrentMatch() != null
-                    && campaign.getState().getCurrentMatch().getId().equals(segment.getId())) {
-                  Button backToCampaignBtn =
-                      new Button("Back to Campaign", e -> UI.getCurrent().navigate("campaign"));
-                  backToCampaignBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
-                  backToCampaignBtn.setId("back-to-campaign-button");
-                  add(backToCampaignBtn);
-                }
-              });
+          .ifPresent(campaign -> {
+            if (campaign.getState() != null
+                && campaign.getState().getCurrentMatch() != null
+                && campaign.getState().getCurrentMatch().getId().equals(segment.getId())) {
+              Button backToCampaignBtn =
+                  new Button("Back to Campaign", e -> UI.getCurrent().navigate("campaign"));
+              backToCampaignBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+              backToCampaignBtn.setId("back-to-campaign-button");
+              add(backToCampaignBtn);
+            }
+          });
     }
   }
 
@@ -438,47 +444,46 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
     // Input Area
     MessageInput messageInput = new MessageInput();
     messageInput.setWidthFull();
-    messageInput.addSubmitListener(
-        e -> {
-          String text = e.getValue();
-          // Add player message
-          MessageListItem playerItem = new MessageListItem(text, Instant.now(), "You");
-          playerItem.setUserColorIndex(1);
-          List<MessageListItem> items = new ArrayList<>(messageList.getItems());
-          items.add(playerItem);
-          messageList.setItems(items);
+    messageInput.addSubmitListener(e -> {
+      String text = e.getValue();
+      // Add player message
+      MessageListItem playerItem = new MessageListItem(text, Instant.now(), "You");
+      playerItem.setUserColorIndex(1);
+      List<MessageListItem> items = new ArrayList<>(messageList.getItems());
+      items.add(playerItem);
+      messageList.setItems(items);
 
-          // Generate Retort — reload opponent with alignments to avoid lazy init in PromoService
-          Wrestler opponent =
-              segment.getWrestlers().stream()
-                  .filter(w -> !w.equals(playerWrestler))
-                  .findFirst()
-                  .flatMap(w -> wrestlerService.findByIdWithDetails(w.getId()))
-                  .orElse(null);
+      // Generate Retort — reload opponent with alignments to avoid lazy init in PromoService
+      Wrestler opponent =
+          segment.getWrestlers().stream()
+              .filter(w -> !w.equals(playerWrestler))
+              .findFirst()
+              .flatMap(w -> wrestlerService.findByIdWithDetails(w.getId()))
+              .orElse(null);
 
-          if (opponent != null) {
-            String retort = promoService.generateRetort(text, segment, opponent);
-            MessageListItem opponentItem =
-                new MessageListItem(retort, Instant.now(), opponent.getName());
-            opponentItem.setUserColorIndex(2);
-            items.add(opponentItem);
-            messageList.setItems(items);
+      if (opponent != null) {
+        String retort = promoService.generateRetort(text, segment, opponent);
+        MessageListItem opponentItem =
+            new MessageListItem(retort, Instant.now(), opponent.getName());
+        opponentItem.setUserColorIndex(2);
+        items.add(opponentItem);
+        messageList.setItems(items);
 
-            // Save to narration
-            String currentNarration = narrationArea.getValue();
-            if (currentNarration == null) {
-              currentNarration = "";
-            }
-            currentNarration += "\n\nYou: " + text + "\n" + opponent.getName() + ": " + retort;
-            narrationArea.setValue(currentNarration.trim());
+        // Save to narration
+        String currentNarration = narrationArea.getValue();
+        if (currentNarration == null) {
+          currentNarration = "";
+        }
+        currentNarration += "\n\nYou: " + text + "\n" + opponent.getName() + ": " + retort;
+        narrationArea.setValue(currentNarration.trim());
 
-            segment.setNarration(narrationArea.getValue());
-            // Chat-mode retorts are part of the final promo narration.
-            segment.setNarrationGenerated(true);
-            segmentService.updateSegment(segment);
-            UI.getCurrent().push();
-          }
-        });
+        segment.setNarration(narrationArea.getValue());
+        // Chat-mode retorts are part of the final promo narration.
+        segment.setNarrationGenerated(true);
+        segmentService.updateSegment(segment);
+        UI.getCurrent().push();
+      }
+    });
 
     Button closeChatBtn =
         new Button(
@@ -519,11 +524,10 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
     Set<Long> playerWrestlerIds =
         wrestlers.stream()
             .filter(Objects::nonNull)
-            .filter(
-                w ->
-                    currentAccountId != null
-                        && w.getAccount() != null
-                        && currentAccountId.equals(w.getAccount().getId()))
+            .filter(w ->
+                currentAccountId != null
+                    && w.getAccount() != null
+                    && currentAccountId.equals(w.getAccount().getId()))
             .map(Wrestler::getId)
             .collect(Collectors.toSet());
     boolean isPlayerInMatch = !playerWrestlerIds.isEmpty();
@@ -539,9 +543,15 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
         .set("gap", "var(--lumo-space-m)")
         .set("align-items", "flex-start");
 
-    // Participants — grows to fill remaining width; grid auto-tiles wrestler cards
+    // Left column: participants + narration, grows to fill remaining width
+    VerticalLayout leftCol = new VerticalLayout();
+    leftCol.setPadding(false);
+    leftCol.setSpacing(false);
+    leftCol.getStyle().set("flex", "1 1 500px");
+
+    // Participants — fills the left column; grid auto-tiles wrestler cards
     DashboardCard participantsCard = new DashboardCard("Participants");
-    participantsCard.getStyle().set("flex", "1 1 500px");
+    participantsCard.getStyle().set("width", "100%");
 
     // Opponent penalty: derived from the active wrestler's campaign (primary player wrestler)
     int opponentPenalty = 0;
@@ -564,7 +574,8 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
                   injuryService,
                   isThisWrestlerPlayer,
                   isThisWrestlerPlayer ? 0 : penalty,
-                  wrestlerStatsService);
+                  wrestlerStatsService,
+                  startingStatsService);
           // Table-side reminders: everyone sees what each wrestler's default abilities do.
           // The player's own abilities get the full interactive panel in the side column.
           List<WrestlerAbility> defaultAbilities =
@@ -585,11 +596,10 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
     Map<Integer, List<Wrestler>> teams = new TreeMap<>();
     wrestlers.stream()
         .filter(Objects::nonNull)
-        .forEach(
-            w ->
-                teams
-                    .computeIfAbsent(teamNumbers.getOrDefault(w.getId(), 1), t -> new ArrayList<>())
-                    .add(w));
+        .forEach(w ->
+            teams
+                .computeIfAbsent(teamNumbers.getOrDefault(w.getId(), 1), t -> new ArrayList<>())
+                .add(w));
     // Only draw team boxes for real team matches — a 1v1 or triple threat (every team
     // a single wrestler) keeps the plain grid to avoid visual noise.
     boolean isTeamMatch = teams.size() > 1 && teams.values().stream().anyMatch(m -> m.size() > 1);
@@ -603,31 +613,30 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
           .set("gap", "var(--lumo-space-m)")
           .set("width", "100%")
           .set("align-items", "stretch");
-      teams.forEach(
-          (teamNumber, members) -> {
-            Div teamBox = new Div();
-            teamBox.setId("match-team-" + teamNumber);
-            teamBox
-                .getStyle()
-                .set("flex", "1 1 280px")
-                .set("border", "1px solid var(--lumo-contrast-20pct)")
-                .set("border-radius", "var(--lumo-border-radius-m)")
-                .set("padding", "var(--lumo-space-s)");
-            Span teamLabel = new Span("Team " + teamNumber);
-            teamLabel.addClassNames(FontSize.XSMALL, FontWeight.SEMIBOLD, TextColor.SECONDARY);
-            teamLabel.getStyle().set("text-transform", "uppercase").set("letter-spacing", "0.05em");
-            Div memberGrid = new Div();
-            memberGrid
-                .getStyle()
-                .set("display", "grid")
-                .set("grid-template-columns", "repeat(auto-fill, minmax(240px, 1fr))")
-                .set("gap", "var(--lumo-space-s)")
-                .set("margin-top", "var(--lumo-space-xs)")
-                .set("align-items", "start");
-            members.forEach(w -> memberGrid.add(cardFactory.apply(w)));
-            teamBox.add(teamLabel, memberGrid);
-            teamRow.add(teamBox);
-          });
+      teams.forEach((teamNumber, members) -> {
+        Div teamBox = new Div();
+        teamBox.setId("match-team-" + teamNumber);
+        teamBox
+            .getStyle()
+            .set("flex", "1 1 280px")
+            .set("border", "1px solid var(--lumo-contrast-20pct)")
+            .set("border-radius", "var(--lumo-border-radius-m)")
+            .set("padding", "var(--lumo-space-s)");
+        Span teamLabel = new Span("Team " + teamNumber);
+        teamLabel.addClassNames(FontSize.XSMALL, FontWeight.SEMIBOLD, TextColor.SECONDARY);
+        teamLabel.getStyle().set("text-transform", "uppercase").set("letter-spacing", "0.05em");
+        Div memberGrid = new Div();
+        memberGrid
+            .getStyle()
+            .set("display", "grid")
+            .set("grid-template-columns", "repeat(auto-fill, minmax(240px, 1fr))")
+            .set("gap", "var(--lumo-space-s)")
+            .set("margin-top", "var(--lumo-space-xs)")
+            .set("align-items", "start");
+        members.forEach(w -> memberGrid.add(cardFactory.apply(w)));
+        teamBox.add(teamLabel, memberGrid);
+        teamRow.add(teamBox);
+      });
       participantsCard.add(teamRow);
     } else {
       Div cardGrid = new Div();
@@ -641,7 +650,8 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
       wrestlers.stream().filter(Objects::nonNull).forEach(w -> cardGrid.add(cardFactory.apply(w)));
       participantsCard.add(cardGrid);
     }
-    mainContent.add(participantsCard);
+    leftCol.add(participantsCard);
+    mainContent.add(leftCol);
 
     // Side column: rules, ringside actions, adjudication — fixed width, wraps below on mobile
     VerticalLayout sideCol = new VerticalLayout();
@@ -657,14 +667,13 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
       p.addClassNames(FontSize.SMALL, TextColor.SECONDARY, Margin.Left.MEDIUM);
       infoCard.add(p);
     } else {
-      rules.forEach(
-          rule -> {
-            if (rule != null) {
-              Span p = new Span("• " + rule.getName());
-              p.addClassNames(FontSize.SMALL, Margin.Left.MEDIUM);
-              infoCard.add(p);
-            }
-          });
+      rules.forEach(rule -> {
+        if (rule != null) {
+          Span p = new Span("• " + rule.getName());
+          p.addClassNames(FontSize.SMALL, Margin.Left.MEDIUM);
+          infoCard.add(p);
+        }
+      });
     }
 
     infoCard.add(new Span("Referee"));
@@ -689,14 +698,13 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
       p.addClassNames(FontSize.SMALL, TextColor.SECONDARY, Margin.Left.MEDIUM);
       infoCard.add(p);
     } else {
-      titles.forEach(
-          t -> {
-            if (t != null) {
-              Span p = new Span("🏆 " + t.getName());
-              p.addClassNames(FontSize.SMALL, FontWeight.BOLD, Margin.Left.MEDIUM);
-              infoCard.add(p);
-            }
-          });
+      titles.forEach(t -> {
+        if (t != null) {
+          Span p = new Span("🏆 " + t.getName());
+          p.addClassNames(FontSize.SMALL, FontWeight.BOLD, Margin.Left.MEDIUM);
+          infoCard.add(p);
+        }
+      });
     }
 
     // Title skill button — visible to the champion of a contested title, once per match
@@ -708,27 +716,23 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
         && titles != null) {
       final Wrestler finalPlayer = playerWrestler;
       titles.stream()
-          .filter(
-              t ->
-                  t != null
-                      && t.getEffectScript() != null
-                      && !t.getEffectScript().isBlank()
-                      && t.getCurrentChampions().stream()
-                          .anyMatch(c -> c.getId().equals(finalPlayer.getId())))
+          .filter(t ->
+              t != null
+                  && TitleScriptService.hasActivatedEffects(t)
+                  && t.getCurrentChampions().stream()
+                      .anyMatch(c -> c.getId().equals(finalPlayer.getId())))
           .findFirst()
-          .ifPresent(
-              championTitle -> {
-                Button skillBtn =
-                    new Button(
-                        "Activate Title Skill: " + championTitle.getName(),
-                        new Icon(VaadinIcon.STAR));
-                skillBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SMALL);
-                skillBtn.setId("activate-title-skill-button");
-                skillBtn.setWidthFull();
-                skillBtn.addClickListener(
-                    e -> onActivateTitleSkill(championTitle, finalPlayer, skillBtn));
-                infoCard.add(skillBtn);
-              });
+          .ifPresent(championTitle -> {
+            Button skillBtn =
+                new Button(
+                    "Activate Title Skill: " + championTitle.getName(), new Icon(VaadinIcon.STAR));
+            skillBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SMALL);
+            skillBtn.setId("activate-title-skill-button");
+            skillBtn.setWidthFull();
+            skillBtn.addClickListener(
+                e -> onActivateTitleSkill(championTitle, finalPlayer, skillBtn));
+            infoCard.add(skillBtn);
+          });
     }
 
     sideCol.add(infoCard);
@@ -738,33 +742,31 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
       wrestlers.stream()
           .filter(w -> w != null && playerWrestlerIds.contains(w.getId()))
           .findFirst()
-          .ifPresent(
-              matchPlayer -> {
-                var abilities = wrestlerAbilityRepository.findByWrestlerId(matchPlayer.getId());
-                if (!abilities.isEmpty()) {
-                  // Reminder mode: timing chips + human-readable trigger lines so the player
-                  // remembers when to apply each ability at the table. "Mark used" logs the
-                  // usage into the match notes (advisory — the table is the authority); notes
-                  // feed the AI narration and, from there, the match summary.
-                  Map<String, Integer> usedCounts = new HashMap<>();
-                  abilities.forEach(
-                      a ->
-                          usedCounts.put(
-                              a.getName(),
-                              abilityReminderTextService.countUses(
-                                  segment.getNotes(), a.getName(), matchPlayer.getName())));
-                  Details abilitiesSection =
-                      new Details(
-                          "Your Abilities",
-                          new WrestlerAbilityPanel(
-                              abilities,
-                              abilityReminderTextService,
-                              ability -> logAbilityUsage(matchPlayer.getName(), ability),
-                              usedCounts));
-                  abilitiesSection.setOpened(false);
-                  sideCol.add(abilitiesSection);
-                }
-              });
+          .ifPresent(matchPlayer -> {
+            var abilities = wrestlerAbilityRepository.findByWrestlerId(matchPlayer.getId());
+            if (!abilities.isEmpty()) {
+              // Reminder mode: timing chips + human-readable trigger lines so the player
+              // remembers when to apply each ability at the table. "Mark used" logs the
+              // usage into the match notes (advisory — the table is the authority); notes
+              // feed the AI narration and, from there, the match summary.
+              Map<String, Integer> usedCounts = new HashMap<>();
+              abilities.forEach(a ->
+                  usedCounts.put(
+                      a.getName(),
+                      abilityReminderTextService.countUses(
+                          segment.getNotes(), a.getName(), matchPlayer.getName())));
+              Details abilitiesSection =
+                  new Details(
+                      "Your Abilities",
+                      new WrestlerAbilityPanel(
+                          abilities,
+                          abilityReminderTextService,
+                          ability -> logAbilityUsage(matchPlayer.getName(), ability),
+                          usedCounts));
+              abilitiesSection.setOpened(false);
+              sideCol.add(abilitiesSection);
+            }
+          });
     }
 
     // Ringside Actions Section — only available in GLOBAL universe matches
@@ -795,36 +797,32 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
                 // Chance for NPC opponent to retaliate if they have a manager or faction member
                 segment.getWrestlers().stream()
                     .filter(w -> w != null && !w.equals(playerWrestler))
-                    .forEach(
-                        opponent ->
-                            wrestlerService
-                                .findByIdWithDetails(opponent.getId())
-                                .flatMap(Wrestler::getDefaultState)
-                                .map(WrestlerState::getManager)
-                                .flatMap(
-                                    manager ->
-                                        ringsideAiService.evaluateRingsideAction(
-                                            segment, manager, opponent))
-                                .ifPresent(
-                                    npcResult -> {
-                                      Notification.show(
-                                              "Opponent Retaliation: " + npcResult.message())
-                                          .addThemeVariants(NotificationVariant.LUMO_CONTRAST);
-                                      if (npcResult.success()) {
-                                        String currentFeedback = feedbackArea.getValue();
-                                        feedbackArea.setValue(
-                                            (currentFeedback == null ? "" : currentFeedback)
-                                                + "\n"
-                                                + "Incorporate successful opponent"
-                                                + " ringside action: "
-                                                + npcResult.action().getName()
-                                                + ".");
-                                      }
-                                      // Update UI to reflect new awareness level
-                                      if (actionComponentWrapper[0] != null) {
-                                        actionComponentWrapper[0].updateUI();
-                                      }
-                                    }));
+                    .forEach(opponent ->
+                        wrestlerService
+                            .findByIdWithDetails(opponent.getId())
+                            .flatMap(Wrestler::getDefaultState)
+                            .map(WrestlerState::getManager)
+                            .flatMap(manager ->
+                                ringsideAiService.evaluateRingsideAction(
+                                    segment, manager, opponent))
+                            .ifPresent(npcResult -> {
+                              Notification.show("Opponent Retaliation: " + npcResult.message())
+                                  .addThemeVariants(NotificationVariant.LUMO_CONTRAST);
+                              if (npcResult.success()) {
+                                String currentFeedback = feedbackArea.getValue();
+                                feedbackArea.setValue(
+                                    (currentFeedback == null ? "" : currentFeedback)
+                                        + "\n"
+                                        + "Incorporate successful opponent"
+                                        + " ringside action: "
+                                        + npcResult.action().getName()
+                                        + ".");
+                              }
+                              // Update UI to reflect new awareness level
+                              if (actionComponentWrapper[0] != null) {
+                                actionComponentWrapper[0].updateUI();
+                              }
+                            }));
               });
       sideCol.add(new DashboardCard("Ringside Actions", actionComponentWrapper[0]));
     }
@@ -839,13 +837,12 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
         isPlayerOnly
             && wrestlers.stream()
                 .filter(Objects::nonNull)
-                .anyMatch(
-                    w -> {
-                      Long accountId = securityUtils.getCurrentAccountId().orElse(null);
-                      return accountId != null
-                          && w.getAccount() != null
-                          && accountId.equals(w.getAccount().getId());
-                    });
+                .anyMatch(w -> {
+                  Long accountId = securityUtils.getCurrentAccountId().orElse(null);
+                  return accountId != null
+                      && w.getAccount() != null
+                      && accountId.equals(w.getAccount().getId());
+                });
     boolean canSubmitResult = isBookerOrAdmin || isParticipatingPlayer;
 
     DashboardCard winnersCard = new DashboardCard("Match Result");
@@ -863,23 +860,21 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
     // a booked draw/no-contest is authoritative and carries no winner).
     resultRadio = new RadioButtonGroup<>("Outcome");
     resultRadio.setItems(SegmentResult.values());
-    resultRadio.setItemLabelGenerator(
-        r ->
-            switch (r) {
-              case WINNERS -> "Winners";
-              case DRAW -> "Draw";
-              case NO_CONTEST -> "No Contest";
-            });
+    resultRadio.setItemLabelGenerator(r ->
+        switch (r) {
+          case WINNERS -> "Winners";
+          case DRAW -> "Draw";
+          case NO_CONTEST -> "No Contest";
+        });
     resultRadio.setValue(segment.getResult() != null ? segment.getResult() : SegmentResult.WINNERS);
     resultRadio.setId("match-result-radio");
-    resultRadio.addValueChangeListener(
-        e -> {
-          boolean hasWinners = e.getValue() == SegmentResult.WINNERS;
-          winnersComboBox.setEnabled(hasWinners);
-          if (!hasWinners) {
-            winnersComboBox.clear();
-          }
-        });
+    resultRadio.addValueChangeListener(e -> {
+      boolean hasWinners = e.getValue() == SegmentResult.WINNERS;
+      winnersComboBox.setEnabled(hasWinners);
+      if (!hasWinners) {
+        winnersComboBox.clear();
+      }
+    });
     if (segment.getResult() != null && segment.getResult() != SegmentResult.WINNERS) {
       // Booked draw/no-contest: outcome is fixed, result entry is disabled.
       resultRadio.setEnabled(false);
@@ -936,7 +931,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
             AdjudicationTable.wrestlerRow(
                 w.getName(),
                 w.getId(),
-                w.getStartingHealth(),
+                startingStatsService.resolve(w).getHealth(),
                 existingMomentum,
                 existingStamina,
                 existingHealth);
@@ -953,11 +948,10 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
               .filter(w -> w.getAccount() != null)
               .map(w -> campaignRepository.findActiveByWrestler(w).orElse(null))
               .filter(Objects::nonNull)
-              .filter(
-                  c -> {
-                    var cm = c.getState().getCurrentMatch();
-                    return cm != null && cm.getId().equals(segment.getId());
-                  })
+              .filter(c -> {
+                var cm = c.getState().getCurrentMatch();
+                return cm != null && cm.getId().equals(segment.getId());
+              })
               .findFirst()
               .orElse(null);
       if (activeCampaign != null) {
@@ -1028,9 +1022,9 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
     mainContent.add(sideCol);
     add(mainContent);
 
-    // Full Width: Narration Section
+    // Narration Section — sits below wrestler cards in the left column
     narrationCard = new DashboardCard(isPromo ? "Promo Narration" : "Match Narration");
-    narrationCard.setMaxWidth("1200px");
+    narrationCard.getStyle().set("width", "100%");
     VerticalLayout narrationContent = new VerticalLayout();
     narrationContent.setPadding(false);
 
@@ -1050,7 +1044,14 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
               ? "Describe what happened in the promo..."
               : "Describe what happened in the match (key spots, outcome details, etc.)...";
     }
-    feedbackArea = new TextArea(feedbackLabel);
+    List<WrestlerDTO> participantDTOs =
+        segment.getWrestlers().stream()
+            .flatMap(w -> wrestlerService.findByIdWithDecks(w.getId()).stream())
+            .map(WrestlerDTO::new)
+            .collect(Collectors.toList());
+    List<Npc> segmentNpcs =
+        segment.getReferee() != null ? List.of(segment.getReferee()) : List.of();
+    feedbackArea = new GenerationFeedbackEditor(feedbackLabel, participantDTOs, segmentNpcs);
     feedbackArea.setWidthFull();
     feedbackArea.setPlaceholder(feedbackPlaceholder);
     feedbackArea.setValue(segment.getNotes() == null ? "" : segment.getNotes());
@@ -1107,11 +1108,10 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
     if (roleplayWrestler == null && currentAccountId != null) {
       roleplayWrestler =
           segment.getWrestlers().stream()
-              .filter(
-                  w ->
-                      w != null
-                          && w.getAccount() != null
-                          && w.getAccount().getId().equals(currentAccountId))
+              .filter(w ->
+                  w != null
+                      && w.getAccount() != null
+                      && w.getAccount().getId().equals(currentAccountId))
               .findFirst()
               .orElse(null);
     }
@@ -1173,7 +1173,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
     narrationContent.add(commentaryComponent, narrationArea, narrationButtons);
 
     narrationCard.add(narrationContent);
-    add(narrationCard);
+    leftCol.add(narrationCard);
   }
 
   private void updateCommentaryDisplay() {
@@ -1183,12 +1183,11 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
       CommentaryTeam team = segment.getShow().getCommentaryTeam();
       if (team != null) {
         team.getCommentators()
-            .forEach(
-                c -> {
-                  if (c.getNpc().getAlignment() != null) {
-                    alignments.put(c.getNpc().getName(), c.getNpc().getAlignment().name());
-                  }
-                });
+            .forEach(c -> {
+              if (c.getNpc().getAlignment() != null) {
+                alignments.put(c.getNpc().getName(), c.getNpc().getAlignment().name());
+              }
+            });
       }
       commentaryComponent.setCommentary(narrationParserService.parse(narration), alignments);
       commentaryComponent.setVisible(true);
@@ -1216,71 +1215,68 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
       typeContext.setRules(segment.getSegmentRules().stream().map(SegmentRule::getName).toList());
       context.setSegmentType(typeContext);
 
+      List<String> passiveEffectNotes = new ArrayList<>();
       context.setWrestlers(
           segment.getParticipants().stream()
-              .map(
-                  p -> {
-                    WrestlerContext wc = new WrestlerContext();
-                    Wrestler w =
-                        wrestlerService
-                            .findByIdWithDetails(p.getWrestler().getId())
-                            .orElse(p.getWrestler());
-                    wc.setName(w.getName());
-                    wc.setDescription(w.getDescription());
-                    wc.setHailingFrom(w.getHeritageTag());
-                    wc.setHealth(
-                        w.getEffectiveStartingHealth(
-                            universeContextService.getCurrentUniverseId()));
-                    wc.setStamina(w.getEffectiveStartingStamina());
-                    wc.setMomentum(w.getEffectiveStartingMomentum());
-                    wc.setHandSize(w.getEffectiveHandSize());
-                    wc.setActiveStatuses(
-                        w.getStatuses().stream()
-                            .map(
-                                status ->
-                                    (status.getLevel() == 1
-                                            ? status.getStatusCard().getLevel1Name()
-                                            : status.getStatusCard().getLevel2Name())
-                                        + " (Level "
-                                        + status.getLevel()
-                                        + ")")
-                            .toList());
-                    // Ability reminders so the narration can reference signature abilities.
-                    wc.setAbilities(
-                        wrestlerAbilityRepository.findByWrestlerId(w.getId()).stream()
-                            .filter(WrestlerAbility::isDefault)
-                            .map(
-                                a -> {
-                                  String trigger = abilityReminderTextService.triggerText(a);
-                                  return a.getName()
-                                      + (trigger.isBlank() ? "" : " (" + trigger + ")")
-                                      + (a.getDescription() == null
-                                          ? ""
-                                          : ": " + a.getDescription());
-                                })
-                            .toList());
-                    if (w.getAlignment() != null) {
-                      wc.setAlignment(w.getAlignment().getAlignmentType().name());
-                    }
+              .map(p -> {
+                WrestlerContext wc = new WrestlerContext();
+                Wrestler w =
+                    wrestlerService
+                        .findByIdWithDetails(p.getWrestler().getId())
+                        .orElse(p.getWrestler());
+                wc.setName(w.getName());
+                wc.setDescription(w.getDescription());
+                wc.setHailingFrom(w.getHeritageTag());
+                // Resolved stats already include passive title effects, in any match type.
+                StartingStats stats = startingStatsService.resolve(w);
+                wc.setHealth(stats.getHealth());
+                wc.setStamina(stats.getStamina());
+                wc.setMomentum(stats.getMomentum());
+                wc.setHandSize(stats.getHandSize());
+                passiveEffectNotes.addAll(stats.getNotes());
+                wc.setActiveStatuses(
+                    w.getStatuses().stream()
+                        .map(status ->
+                            (status.getLevel() == 1
+                                    ? status.getStatusCard().getLevel1Name()
+                                    : status.getStatusCard().getLevel2Name())
+                                + " (Level "
+                                + status.getLevel()
+                                + ")")
+                        .toList());
+                // Ability reminders so the narration can reference signature abilities.
+                wc.setAbilities(
+                    wrestlerAbilityRepository.findByWrestlerId(w.getId()).stream()
+                        .filter(WrestlerAbility::isDefault)
+                        .map(a -> {
+                          String trigger = abilityReminderTextService.triggerText(a);
+                          return a.getName()
+                              + (trigger.isBlank() ? "" : " (" + trigger + ")")
+                              + (a.getDescription() == null ? "" : ": " + a.getDescription());
+                        })
+                        .toList());
+                if (w.getAlignment() != null) {
+                  wc.setAlignment(w.getAlignment().getAlignmentType().name());
+                }
 
-                    // Briefcase holder context (ATW-brrz): narration introduces a holder like a
-                    // champion.
-                    wc.setHeldBriefcase(titleOpportunityService.heldBriefcaseContextOf(w.getId()));
-                    // Trophy honors: past tournament wins the narrator can reference.
-                    wc.setTrophyHonors(trophyReignService.trophyHonorsOf(w.getId()));
+                // Briefcase holder context (ATW-brrz): narration introduces a holder like a
+                // champion.
+                wc.setHeldBriefcase(titleOpportunityService.heldBriefcaseContextOf(w.getId()));
+                // Trophy honors: past tournament wins the narrator can reference.
+                wc.setTrophyHonors(trophyReignService.trophyHonorsOf(w.getId()));
 
-                    // Set manager/supporter context
-                    Object supporter = ringsideActionService.getBestSupporter(segment, w);
-                    if (supporter != null) {
-                      if (supporter instanceof Npc n) {
-                        wc.setManagerName(n.getName());
-                      } else if (supporter instanceof Wrestler other) {
-                        wc.setManagerName(other.getName());
-                      }
-                    }
+                // Set manager/supporter context
+                Object supporter = ringsideActionService.getBestSupporter(segment, w);
+                if (supporter != null) {
+                  if (supporter instanceof Npc n) {
+                    wc.setManagerName(n.getName());
+                  } else if (supporter instanceof Wrestler other) {
+                    wc.setManagerName(other.getName());
+                  }
+                }
 
-                    return wc;
-                  })
+                return wc;
+              })
               .toList());
 
       context.setDeterminedOutcome(
@@ -1304,14 +1300,13 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
         npcService
             .getByName(wc.getManagerName())
             .filter(n -> !relevantNpcs.containsKey(n.getName()))
-            .ifPresent(
-                npc -> {
-                  NPCContext nc = new NPCContext();
-                  nc.setName(npc.getName());
-                  nc.setDescription(npc.getDescription());
-                  nc.setRole(npc.getNpcType());
-                  relevantNpcs.put(npc.getName(), nc);
-                });
+            .ifPresent(npc -> {
+              NPCContext nc = new NPCContext();
+              nc.setName(npc.getName());
+              nc.setDescription(npc.getDescription());
+              nc.setRole(npc.getNpcType());
+              relevantNpcs.put(npc.getName(), nc);
+            });
       }
       context.setNpcs(List.copyOf(relevantNpcs.values()));
 
@@ -1329,22 +1324,19 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
       if (team != null) {
         context.setCommentators(
             team.getCommentators().stream()
-                .map(
-                    c -> {
-                      CommentatorContext cc = new CommentatorContext();
-                      cc.setName(c.getNpc().getName());
-                      cc.setGender(
-                          c.getNpc().getGender() != null ? c.getNpc().getGender().name() : null);
-                      cc.setAlignment(
-                          c.getNpc().getAlignment() != null
-                              ? c.getNpc().getAlignment().name()
-                              : null);
-                      cc.setStyle(c.getStyle());
-                      cc.setCatchphrase(c.getCatchphrase());
-                      cc.setPersonaDescription(c.getPersonaDescription());
-                      cc.setDescription(c.getNpc().getDescription());
-                      return cc;
-                    })
+                .map(c -> {
+                  CommentatorContext cc = new CommentatorContext();
+                  cc.setName(c.getNpc().getName());
+                  cc.setGender(
+                      c.getNpc().getGender() != null ? c.getNpc().getGender().name() : null);
+                  cc.setAlignment(
+                      c.getNpc().getAlignment() != null ? c.getNpc().getAlignment().name() : null);
+                  cc.setStyle(c.getStyle());
+                  cc.setCatchphrase(c.getCatchphrase());
+                  cc.setPersonaDescription(c.getPersonaDescription());
+                  cc.setDescription(c.getNpc().getDescription());
+                  return cc;
+                })
                 .toList());
       }
 
@@ -1415,9 +1407,10 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
 
       context.setInstructions(instructions);
 
-      // Apply Title Effects
-      if (segment.getIsTitleSegment() && !segment.getTitles().isEmpty()) {
-        titleScriptService.applyTitleEffects(context, segment.getTitles());
+      // Passive effects (titles etc.) were folded into each wrestler's stats above; surface why.
+      if (!passiveEffectNotes.isEmpty()) {
+        context.setInstructions(
+            (context.getInstructions() + "\n\n" + String.join("\n\n", passiveEffectNotes)).trim());
       }
 
       // Campaign Context
@@ -1426,38 +1419,36 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
       if (playerWrestler != null) {
         campaignRepository
             .findActiveByWrestler(playerWrestler)
-            .ifPresent(
-                campaign -> {
-                  CampaignState state = campaign.getState();
-                  if (state != null) {
-                    CampaignContext cc = new CampaignContext();
-                    try {
-                      cc.setChapter(Integer.parseInt(state.getCurrentChapterId()));
-                    } catch (NumberFormatException e) {
-                      cc.setChapter(0);
-                    }
-                    cc.setAlignmentType(
-                        playerWrestler.getAlignment() != null
-                            ? playerWrestler.getAlignment().getAlignmentType().name()
-                            : "NEUTRAL");
-                    cc.setAlignmentLevel(
-                        playerWrestler.getAlignment() != null
-                            ? playerWrestler.getAlignment().getLevel()
-                            : 0);
-                    cc.setCurrentRival(
-                        state.getRival() != null ? state.getRival().getName() : null);
-                    cc.setActiveInjuries(
-                        playerWrestler
-                            .getDefaultState()
-                            .map(WrestlerState::getActiveInjuries)
-                            .orElseGet(Collections::emptyList)
-                            .stream()
-                            .map(Injury::getName)
-                            .toList());
+            .ifPresent(campaign -> {
+              CampaignState state = campaign.getState();
+              if (state != null) {
+                CampaignContext cc = new CampaignContext();
+                try {
+                  cc.setChapter(Integer.parseInt(state.getCurrentChapterId()));
+                } catch (NumberFormatException e) {
+                  cc.setChapter(0);
+                }
+                cc.setAlignmentType(
+                    playerWrestler.getAlignment() != null
+                        ? playerWrestler.getAlignment().getAlignmentType().name()
+                        : "NEUTRAL");
+                cc.setAlignmentLevel(
+                    playerWrestler.getAlignment() != null
+                        ? playerWrestler.getAlignment().getLevel()
+                        : 0);
+                cc.setCurrentRival(state.getRival() != null ? state.getRival().getName() : null);
+                cc.setActiveInjuries(
+                    playerWrestler
+                        .getDefaultState()
+                        .map(WrestlerState::getActiveInjuries)
+                        .orElseGet(Collections::emptyList)
+                        .stream()
+                        .map(Injury::getName)
+                        .toList());
 
-                    context.setCampaignContext(cc);
-                  }
-                });
+                context.setCampaignContext(cc);
+              }
+            });
       }
 
       UI ui = UI.getCurrent();
@@ -1465,45 +1456,39 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
       narrationServiceFactory
           .getBestAvailableService()
           .narrateSegmentAsync(context)
-          .thenAccept(
-              generated -> {
-                if (generated != null && !generated.isEmpty()) {
-                  ui.access(
-                      () -> {
-                        narrationArea.setValue(generated);
-                        segment.setNarration(generated);
-                        // The flag marks narration as final so the adjudication flow
-                        // never regenerates over it.
-                        segment.setNarrationGenerated(true);
-                        // Persist the feedback that drove this generation (ATW-mkvj) so it
-                        // survives regeneration and shows in segment notes.
-                        segment.setNotes(feedback);
-                        segmentService.updateSegment(segment);
-                        updateCommentaryDisplay();
-                        notificationService.showSuccess("Narration generated!");
-                        aiGenerateButton.setEnabled(true);
-                        ui.push();
-                      });
-                } else {
-                  ui.access(
-                      () -> {
-                        aiGenerateButton.setEnabled(true);
-                        ui.push();
-                      });
-                }
-              })
-          .exceptionally(
-              ex -> {
-                log.error("Failed to generate AI narration", ex);
-                ui.access(
-                    () -> {
-                      notificationService.showAIServiceError(
-                          ex.getCause() != null ? ex.getCause() : ex);
-                      aiGenerateButton.setEnabled(true);
-                      ui.push();
-                    });
-                return null;
+          .thenAccept(generated -> {
+            if (generated != null && !generated.isEmpty()) {
+              ui.access(() -> {
+                narrationArea.setValue(generated);
+                segment.setNarration(generated);
+                // The flag marks narration as final so the adjudication flow
+                // never regenerates over it.
+                segment.setNarrationGenerated(true);
+                // Persist the feedback that drove this generation (ATW-mkvj) so it
+                // survives regeneration and shows in segment notes.
+                segment.setNotes(feedback);
+                segmentService.updateSegment(segment);
+                updateCommentaryDisplay();
+                notificationService.showSuccess("Narration generated!");
+                aiGenerateButton.setEnabled(true);
+                ui.push();
               });
+            } else {
+              ui.access(() -> {
+                aiGenerateButton.setEnabled(true);
+                ui.push();
+              });
+            }
+          })
+          .exceptionally(ex -> {
+            log.error("Failed to generate AI narration", ex);
+            ui.access(() -> {
+              notificationService.showAIServiceError(ex.getCause() != null ? ex.getCause() : ex);
+              aiGenerateButton.setEnabled(true);
+              ui.push();
+            });
+            return null;
+          });
     } catch (Exception e) {
       log.error("Failed to build narration context", e);
       notificationService.showAIServiceError(e);
@@ -1583,7 +1568,12 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
     if (maybeOfferBriefcaseRunIn()) {
       return;
     }
+    adjudicateSavedWinners();
+  }
 
+  /** Continues the original match after no run-in was requested or the booker declined one. */
+  private void adjudicateSavedWinners() {
+    List<Wrestler> winners = new ArrayList<>(segment.getWinners());
     // Persist bonus match data (finish type, winning card) for bonus VP evaluation
     if (finishTypeGroup != null || winningCardField != null) {
       String ft = finishTypeGroup != null ? finishTypeGroup.getValue() : null;
@@ -1594,12 +1584,11 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
           p.setWinningCardName(wc);
           if (!cardPlayedFields.isEmpty()) {
             Map<String, Integer> played = new HashMap<>();
-            cardPlayedFields.forEach(
-                (cardName, f) -> {
-                  if (f.getValue() != null && f.getValue() > 0) {
-                    played.put(cardName, f.getValue());
-                  }
-                });
+            cardPlayedFields.forEach((cardName, f) -> {
+              if (f.getValue() != null && f.getValue() > 0) {
+                played.put(cardName, f.getValue());
+              }
+            });
             p.setCardsPlayed(played);
           }
         }
@@ -1620,16 +1609,15 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
           && !securityUtils.isBooker()) {
         securityUtils
             .getAuthenticatedUser()
-            .ifPresent(
-                userDetails -> {
-                  matchFulfillmentService.submitResult(
-                      fulfillmentOpt.get(),
-                      winners.isEmpty() ? null : winners.getFirst(),
-                      userDetails.getAccount());
-                  Notification.show("Match result reported to league commissioner.")
-                      .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-                  UI.getCurrent().navigate("player");
-                });
+            .ifPresent(userDetails -> {
+              matchFulfillmentService.submitResult(
+                  fulfillmentOpt.get(),
+                  winners.isEmpty() ? null : winners.getFirst(),
+                  userDetails.getAccount());
+              Notification.show("Match result reported to league commissioner.")
+                  .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+              UI.getCurrent().navigate("player");
+            });
         return;
       }
 
@@ -1701,13 +1689,11 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
   }
 
   /**
-   * The half-HP run-in trigger (ATW-qsm9): when a participant in a title match was recorded at or
-   * below half their starting HP and an eligible HELD briefcase exists for the title on the line,
-   * offer the mid-match cash-in. Accepting books the 3-team free-for-all via {@code
-   * TitleOpportunityService.bookRunIn} — the interrupted match stays as recorded (its winner stands
-   * for rivalry/league purposes) and the cash-in FFA adjudicates as its own segment.
+   * Offers an eligible briefcase holder a mid-match interruption when the health signal permits.
+   * Declining resumes ordinary adjudication; accepting replaces the interrupted outcome with a
+   * three-team free-for-all whose own adjudication decides the title.
    *
-   * @return true when a run-in was booked (the caller must skip normal adjudication)
+   * @return true when the dialog was opened and the caller must wait for an explicit choice
    */
   private boolean maybeOfferBriefcaseRunIn() {
     if (!securityUtils.isBooker() && !securityUtils.isAdmin()) {
@@ -1715,33 +1701,44 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
     }
     if (!Boolean.TRUE.equals(segment.getIsTitleSegment())
         || segment.getTitles() == null
-        || segment.getTitles().isEmpty()
+        || segment.getTitles().size() != 1
         || segment.getShow() == null) {
       return false;
     }
-    // Trigger: a wrestler at/below half their starting health in this encounter.
+    // Trigger: a wrestler at/below half their starting health in this encounter. Health is
+    // recorded only for player-controlled wrestlers, so an NPC-only match carries no signal at
+    // all — absence of health data means the half-HP condition is untestable, not unmet. A
+    // title match with a held briefcase therefore still gets the offer; the booker decides.
+    boolean anyHealthRecorded =
+        segment.getParticipants().stream().anyMatch(p -> p.getFinalHealth() != null);
     boolean halfHpReached =
         segment.getParticipants().stream()
-            .anyMatch(
-                p ->
-                    p.getWrestler() != null
-                        && p.getFinalHealth() != null
-                        && p.getWrestler().getStartingHealth() > 0
-                        && p.getFinalHealth() * 2 <= p.getWrestler().getStartingHealth());
-    if (!halfHpReached) {
+            .anyMatch(p -> {
+              if (p.getWrestler() == null || p.getFinalHealth() == null) {
+                return false;
+              }
+              int startingHealth = startingStatsService.resolve(p.getWrestler()).getHealth();
+              return startingHealth > 0 && p.getFinalHealth() * 2 <= startingHealth;
+            });
+    if (!halfHpReached && anyHealthRecorded) {
       return false;
     }
     Title title = segment.getTitles().iterator().next();
-    // An eligible HELD case for an offer: active holder. Full validation (expiry, gender,
-    // division, reigning champion in the match) runs inside bookRunIn — this gate is just for
-    // showing the prompt. The holder is read after the service transaction closes, so the
-    // holder-fetching variant is required: the plain list leaves the wrestler as an
-    // uninitialized lazy proxy (LazyInitializationException on getActive()).
+    // Use the same holder/title compatibility rules as booking. Reigning-champion and
+    // interrupted-match validation still run inside bookRunIn. The holder is read after the
+    // service transaction closes, so the holder-fetching variant is required: the plain list
+    // leaves the wrestler as an uninitialized lazy proxy.
+    var gameDate = viewContext.getGameClock().gameToday();
     Optional<TitleOpportunity> candidate =
         titleOpportunityService.findHeldWithHolder().stream()
-            .filter(
-                opp ->
-                    opp.getWrestler() != null && Boolean.TRUE.equals(opp.getWrestler().getActive()))
+            .filter(opp -> {
+              try {
+                opp.validateChallengeEligibility(title, gameDate);
+                return true;
+              } catch (IllegalStateException e) {
+                return false;
+              }
+            })
             .findFirst();
     if (candidate.isEmpty()) {
       return false;
@@ -1750,42 +1747,68 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
     Wrestler holder = opportunity.getWrestler();
     ConfirmDialog dialog = new ConfirmDialog();
     dialog.setHeader("Briefcase run-in?");
-    dialog.setText(
-        holder.getName()
-            + " holds "
-            + opportunity.getName()
-            + ". A wrestler in this match just hit half their starting HP — did "
-            + holder.getName()
-            + " storm the ring and cash in mid-match?");
+    if (anyHealthRecorded) {
+      dialog.setText(
+          holder.getName()
+              + " holds "
+              + opportunity.getName()
+              + ". A wrestler in this match just hit half their starting HP — did "
+              + holder.getName()
+              + " storm the ring and cash in mid-match?");
+    } else {
+      dialog.setText(
+          holder.getName()
+              + " holds "
+              + opportunity.getName()
+              + " on the line in this match — did "
+              + holder.getName()
+              + " storm the ring and cash in mid-match?");
+    }
     dialog.setConfirmText("Cash in mid-match");
     dialog.setCancelText("No run-in");
-    // The dialog is async; resolve the choice via the confirm listener: on confirm, book the
-    // run-in segment. The interrupted match itself still adjudicates normally — additive.
-    dialog.addConfirmListener(
-        event -> {
-          try {
-            Segment runIn =
-                GeneralSecurityUtils.runAsAdmin(
-                    () ->
-                        titleOpportunityService.bookRunIn(
-                            opportunity.getId(),
-                            title.getId(),
-                            segment.getShow().getId(),
-                            segment));
-            Notification.show(
-                    "Run-in cash-in booked: "
-                        + runIn.getSegmentType().getName()
-                        + " — adjudicate it after this match.")
-                .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-          } catch (Exception e) {
-            log.error("Run-in cash-in booking failed for segment {}", segment.getId(), e);
-            Notification.show("Run-in failed: " + e.getMessage())
-                .addThemeVariants(NotificationVariant.LUMO_ERROR);
-          }
-        });
+    dialog.setCancelable(true);
+    dialog.setCloseOnEsc(false);
+    dialog.addCancelListener(event -> adjudicateSavedWinners());
+    dialog.addConfirmListener(event -> {
+      try {
+        Segment runIn =
+            GeneralSecurityUtils.runAsAdmin(() ->
+                titleOpportunityService.bookRunIn(
+                    opportunity.getId(), title.getId(), segment.getShow().getId(), segment));
+        // Booking atomically closes the interrupted match as no contest and creates its
+        // replacement, leaving the title to the free-for-all's adjudication.
+        Notification.show(
+                "Run-in cash-in booked: "
+                    + runIn.getSegmentType().getName()
+                    + " — adjudicate it to decide the title.")
+            .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+        if (runIn.getId() != null) {
+          UI.getCurrent().navigate("match/" + runIn.getId());
+        }
+      } catch (Exception e) {
+        log.error("Run-in cash-in booking failed for segment {}", segment.getId(), e);
+        Notification failure = new Notification();
+        failure.add(
+            new Span(
+                "Run-in failed: "
+                    + e.getMessage()
+                    + ". Retry the cash-in or adjudicate the original match without a run-in."));
+        Button adjudicateOriginal =
+            new Button(
+                "No run-in — adjudicate original",
+                click -> {
+                  failure.close();
+                  adjudicateSavedWinners();
+                });
+        adjudicateOriginal.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        failure.add(adjudicateOriginal);
+        failure.addThemeVariants(NotificationVariant.LUMO_ERROR);
+        failure.setDuration(0);
+        failure.open();
+      }
+    });
     dialog.open();
-    // The interrupted match adjudicates normally — the run-in is additive.
-    return false;
+    return true;
   }
 
   private void saveNarration() {

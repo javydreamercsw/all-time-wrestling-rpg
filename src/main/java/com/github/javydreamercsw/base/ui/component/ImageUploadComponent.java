@@ -40,39 +40,36 @@ public class ImageUploadComponent extends Composite<Div> {
 
     this.upload = new Upload();
     this.upload.setUploadHandler(
-        UploadHandler.inMemory(
-            (metadata, bytes) -> {
-              try {
-                String base64Data = Base64.getEncoder().encodeToString(bytes);
-                String savedUrl = imageStorageService.saveImage(base64Data, true);
+        UploadHandler.inMemory((metadata, bytes) -> {
+          try {
+            String base64Data = Base64.getEncoder().encodeToString(bytes);
+            String savedUrl = imageStorageService.saveImage(base64Data, true);
 
-                onImageSaved.accept(savedUrl);
+            onImageSaved.accept(savedUrl);
 
-                Notification.show(
-                        "Image uploaded successfully", 3000, Notification.Position.BOTTOM_END)
-                    .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+            Notification.show("Image uploaded successfully", 3000, Notification.Position.BOTTOM_END)
+                .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
 
-                this.upload.clearFileList();
-              } catch (IOException e) {
-                log.error("Failed to save uploaded image", e);
-                Notification.show(
-                        "Failed to upload image: " + e.getMessage(),
-                        5000,
-                        Notification.Position.BOTTOM_END)
-                    .addThemeVariants(NotificationVariant.LUMO_ERROR);
-              }
-            }));
+            this.upload.clearFileList();
+          } catch (IOException e) {
+            log.error("Failed to save uploaded image", e);
+            Notification.show(
+                    "Failed to upload image: " + e.getMessage(),
+                    5000,
+                    Notification.Position.BOTTOM_END)
+                .addThemeVariants(NotificationVariant.LUMO_ERROR);
+          }
+        }));
 
     upload.setAcceptedFileTypes("image/*");
     upload.setMaxFiles(1);
     // Set max file size to 5MB
     upload.setMaxFileSize(5 * 1024 * 1024);
 
-    upload.addFileRejectedListener(
-        event -> {
-          Notification.show(event.getErrorMessage(), 5000, Notification.Position.BOTTOM_END)
-              .addThemeVariants(NotificationVariant.LUMO_ERROR);
-        });
+    upload.addFileRejectedListener(event -> {
+      Notification.show(event.getErrorMessage(), 5000, Notification.Position.BOTTOM_END)
+          .addThemeVariants(NotificationVariant.LUMO_ERROR);
+    });
 
     getContent().add(upload);
   }

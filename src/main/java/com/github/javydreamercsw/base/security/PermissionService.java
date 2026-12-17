@@ -91,11 +91,10 @@ public class PermissionService {
     // We prioritize the database as the source of truth for ownership.
     accountRepository
         .findByUsername(userDetails.getUsername())
-        .ifPresent(
-            account -> {
-              List<Wrestler> wrestlers = wrestlerRepository.findByAccount(account);
-              wrestlers.forEach(w -> ownedWrestlerIds.add(w.getId()));
-            });
+        .ifPresent(account -> {
+          List<Wrestler> wrestlers = wrestlerRepository.findByAccount(account);
+          wrestlers.forEach(w -> ownedWrestlerIds.add(w.getId()));
+        });
 
     // InboxItem ownership can be established by account ID alone — don't short-circuit.
     if (ownedWrestlerIds.isEmpty() && !(targetDomainObject instanceof InboxItem)) {
@@ -161,18 +160,17 @@ public class PermissionService {
               .map(a -> a.getId())
               .orElse(null);
       return inboxItem.getTargets().stream()
-          .anyMatch(
-              target -> {
-                try {
-                  long targetIdLong = Long.parseLong(target.getTargetId());
-                  if (InboxItemTarget.TargetType.ACCOUNT == target.getTargetType()) {
-                    return accountId != null && accountId.equals(targetIdLong);
-                  }
-                  return ownedWrestlerIds.contains(targetIdLong);
-                } catch (NumberFormatException e) {
-                  return false;
-                }
-              });
+          .anyMatch(target -> {
+            try {
+              long targetIdLong = Long.parseLong(target.getTargetId());
+              if (InboxItemTarget.TargetType.ACCOUNT == target.getTargetType()) {
+                return accountId != null && accountId.equals(targetIdLong);
+              }
+              return ownedWrestlerIds.contains(targetIdLong);
+            } catch (NumberFormatException e) {
+              return false;
+            }
+          });
     }
 
     if (targetDomainObject instanceof Collection<?> collection) {

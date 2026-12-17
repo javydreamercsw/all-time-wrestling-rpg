@@ -232,25 +232,23 @@ class DataMigrationServiceTest {
         if ("flyway_schema_history".equalsIgnoreCase(tableName)) {
           continue;
         }
-        assertions.add(
-            () -> {
-              int sourceCount;
-              try (ResultSet rs =
-                  sourceStatement.executeQuery("SELECT count(*) FROM " + tableName)) {
-                rs.next();
-                sourceCount = rs.getInt(1);
-              }
+        assertions.add(() -> {
+          int sourceCount;
+          try (ResultSet rs = sourceStatement.executeQuery("SELECT count(*) FROM " + tableName)) {
+            rs.next();
+            sourceCount = rs.getInt(1);
+          }
 
-              int targetCount;
-              try (ResultSet rs =
-                  stmt.executeQuery("SELECT count(*) FROM " + tableName.toLowerCase())) {
-                rs.next();
-                targetCount = rs.getInt(1);
-              }
+          int targetCount;
+          try (ResultSet rs =
+              stmt.executeQuery("SELECT count(*) FROM " + tableName.toLowerCase())) {
+            rs.next();
+            targetCount = rs.getInt(1);
+          }
 
-              Assertions.assertEquals(
-                  sourceCount, targetCount, "Row count for table " + tableName + " should match!");
-            });
+          Assertions.assertEquals(
+              sourceCount, targetCount, "Row count for table " + tableName + " should match!");
+        });
       }
       Assertions.assertAll(assertions);
     }

@@ -127,13 +127,12 @@ public class WrestlerSeedApplier implements SeedDomainApplier {
     return wrestlerRepository.findAll().stream()
         .filter(w -> entityKey.equals(WrestlerSync.entityKeyFor(w.getName())))
         .findFirst()
-        .map(
-            wrestler ->
-                (wrestler.getDecks() != null && !wrestler.getDecks().isEmpty())
-                    || (wrestler.getRivalriesAsWrestler1() != null
-                        && !wrestler.getRivalriesAsWrestler1().isEmpty())
-                    || (wrestler.getRivalriesAsWrestler2() != null
-                        && !wrestler.getRivalriesAsWrestler2().isEmpty()))
+        .map(wrestler ->
+            (wrestler.getDecks() != null && !wrestler.getDecks().isEmpty())
+                || (wrestler.getRivalriesAsWrestler1() != null
+                    && !wrestler.getRivalriesAsWrestler1().isEmpty())
+                || (wrestler.getRivalriesAsWrestler2() != null
+                    && !wrestler.getRivalriesAsWrestler2().isEmpty()))
         .orElse(false);
   }
 

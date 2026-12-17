@@ -159,27 +159,26 @@ public class AdminView extends VerticalLayout {
     tabsToPages.values().forEach(p -> p.setVisible(false));
     adminToolsPage.setVisible(true);
 
-    tabs.addSelectedChangeListener(
-        event -> {
-          tabsToPages.values().forEach(page -> page.setVisible(false));
-          Tab selectedTab = tabs.getSelectedTab();
-          Component selectedPage = tabsToPages.get(selectedTab);
-          if (selectedPage != null) {
-            selectedPage.setVisible(true);
-            if (selectedPage instanceof ExpansionManagementView emv) {
-              emv.refresh();
-            }
-            if (selectedPage instanceof WrestlerRelationshipManagementView rmv) {
-              rmv.refresh();
-            }
-            if (selectedPage instanceof StatusCardListView sclv) {
-              sclv.refresh();
-            }
-            if (selectedPage instanceof CampaignAbilityCardListView caclv) {
-              caclv.refresh();
-            }
-          }
-        });
+    tabs.addSelectedChangeListener(event -> {
+      tabsToPages.values().forEach(page -> page.setVisible(false));
+      Tab selectedTab = tabs.getSelectedTab();
+      Component selectedPage = tabsToPages.get(selectedTab);
+      if (selectedPage != null) {
+        selectedPage.setVisible(true);
+        if (selectedPage instanceof ExpansionManagementView emv) {
+          emv.refresh();
+        }
+        if (selectedPage instanceof WrestlerRelationshipManagementView rmv) {
+          rmv.refresh();
+        }
+        if (selectedPage instanceof StatusCardListView sclv) {
+          sclv.refresh();
+        }
+        if (selectedPage instanceof CampaignAbilityCardListView caclv) {
+          caclv.refresh();
+        }
+      }
+    });
 
     return pages;
   }
@@ -191,48 +190,45 @@ public class AdminView extends VerticalLayout {
 
     Button recalculateTiersButton = new Button("Recalculate Wrestler Tiers");
     recalculateTiersButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-    recalculateTiersButton.addClickListener(
-        event -> {
-          try {
-            if (rankingService instanceof TierRecalculationService trs) {
-              trs.recalculateAllTiers();
-            } else {
-              // Fallback if not TierRecalculationService
-              rankingService.recalculateRanking(new ArrayList<>(wrestlerStateRepository.findAll()));
-            }
-            notificationService.showSuccess("All wrestler tiers recalculated successfully!");
-          } catch (Exception e) {
-            notificationService.showError("Error recalculating tiers: " + e.getMessage());
-            log.error("Error during tier recalculation", e);
-          }
-        });
+    recalculateTiersButton.addClickListener(event -> {
+      try {
+        if (rankingService instanceof TierRecalculationService trs) {
+          trs.recalculateAllTiers();
+        } else {
+          // Fallback if not TierRecalculationService
+          rankingService.recalculateRanking(new ArrayList<>(wrestlerStateRepository.findAll()));
+        }
+        notificationService.showSuccess("All wrestler tiers recalculated successfully!");
+      } catch (Exception e) {
+        notificationService.showError("Error recalculating tiers: " + e.getMessage());
+        log.error("Error during tier recalculation", e);
+      }
+    });
 
     Button cleanupImagesButton = new Button("Cleanup AI Generated Images");
     cleanupImagesButton.addThemeVariants(ButtonVariant.LUMO_ERROR);
-    cleanupImagesButton.addClickListener(
-        event -> {
-          try {
-            int count = imageCleanupService.cleanupUnusedImages();
-            notificationService.showSuccess(
-                "AI image cleanup completed successfully! Deleted " + count + " images.");
-          } catch (Exception e) {
-            notificationService.showError("Error during image cleanup: " + e.getMessage());
-            log.error("Error during image cleanup", e);
-          }
-        });
+    cleanupImagesButton.addClickListener(event -> {
+      try {
+        int count = imageCleanupService.cleanupUnusedImages();
+        notificationService.showSuccess(
+            "AI image cleanup completed successfully! Deleted " + count + " images.");
+      } catch (Exception e) {
+        notificationService.showError("Error during image cleanup: " + e.getMessage());
+        log.error("Error during image cleanup", e);
+      }
+    });
 
     Button resetConditionButton = new Button("Reset Wrestler Physical Condition");
     resetConditionButton.addThemeVariants(ButtonVariant.LUMO_ERROR);
-    resetConditionButton.addClickListener(
-        event -> {
-          try {
-            wrestlerService.resetAllWearAndTear(universeContextService.getCurrentUniverseId());
-            notificationService.showSuccess("All wrestlers reset to 100% physical condition!");
-          } catch (Exception e) {
-            notificationService.showError("Error resetting physical condition: " + e.getMessage());
-            log.error("Error during physical condition reset", e);
-          }
-        });
+    resetConditionButton.addClickListener(event -> {
+      try {
+        wrestlerService.resetAllWearAndTear(universeContextService.getCurrentUniverseId());
+        notificationService.showSuccess("All wrestlers reset to 100% physical condition!");
+      } catch (Exception e) {
+        notificationService.showError("Error resetting physical condition: " + e.getMessage());
+        log.error("Error during physical condition reset", e);
+      }
+    });
 
     Button observabilityButton = new Button("System Observability Dashboard");
     observabilityButton.setId("observability-dashboard");

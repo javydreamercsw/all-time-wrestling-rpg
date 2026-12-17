@@ -118,16 +118,15 @@ public class TeamRowsEditor extends VerticalLayout {
     combo.setItemLabelGenerator(Wrestler::getName);
     combo.setWidthFull();
     combo.addThemeVariants(MultiSelectComboBoxVariant.LUMO_SMALL);
-    combo.addValueChangeListener(
-        e -> {
-          enforceTeamSize(combo);
-          refreshRowItems();
-          // The refresh re-pins values (setItems resets a Vaadin combobox's selection); the
-          // synthetic re-fire must not count as a booker change.
-          if (!refreshingRowItems) {
-            notifyChanged();
-          }
-        });
+    combo.addValueChangeListener(e -> {
+      enforceTeamSize(combo);
+      refreshRowItems();
+      // The refresh re-pins values (setItems resets a Vaadin combobox's selection); the
+      // synthetic re-fire must not count as a booker change.
+      if (!refreshingRowItems) {
+        notifyChanged();
+      }
+    });
     teamCombos.add(combo);
 
     HorizontalLayout row = new HorizontalLayout();

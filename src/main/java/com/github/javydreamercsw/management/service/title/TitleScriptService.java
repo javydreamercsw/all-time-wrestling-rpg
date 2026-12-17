@@ -16,21 +16,19 @@
 */
 package com.github.javydreamercsw.management.service.title;
 
-import com.github.javydreamercsw.base.ai.SegmentNarrationService.SegmentNarrationContext;
 import com.github.javydreamercsw.base.ai.SegmentNarrationService.WrestlerContext;
 import com.github.javydreamercsw.management.domain.show.segment.Segment;
 import com.github.javydreamercsw.management.domain.show.segment.rule.SegmentRuleRepository;
 import com.github.javydreamercsw.management.domain.title.Title;
-import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
+import com.github.javydreamercsw.management.domain.wrestler.StartingStats;
+import com.github.javydreamercsw.management.domain.wrestler.StartingStatsModifier;
 import groovy.lang.Binding;
 import groovy.lang.GroovyShell;
-import java.util.Collection;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-/** Service for executing scripts associated with Titles to modify narration context. */
+/** Service for executing scripts associated with Titles against wrestler starting stats. */
 @Service
 @Slf4j
 @RequiredArgsConstructor
@@ -39,40 +37,42 @@ public class TitleScriptService {
   private final SegmentRuleRepository segmentRuleRepository;
 
   /**
-   * Applies title-based effects to the segment narration context.
+   * A {@link StartingStatsModifier} that runs the title's passive script against the given stats.
+   * Match-time calls inside the script ({@code addMatchRule}, {@code setupWeaponCard}) are ignored
+   * here; they only take effect through {@link #activateTitleSkill}.
    *
-   * @param context The segment narration context to modify.
-   * @param titles The titles to check for effects.
+   * @param title the title whose script to run
+   * @param championName the champion's name, used in narration notes
    */
-  public void applyTitleEffects(
-      final SegmentNarrationContext context, final Collection<Title> titles) {
-    if (titles == null || titles.isEmpty()) {
-      return;
+  public static StartingStatsModifier modifierFor(final Title title, final String championName) {
+    return stats -> {
+      if (!hasScript(title)) {
+        return;
+      }
+      try {
+        evaluate(title.getEffectScript(), new TitleEffectContext(stats, championName));
+      } catch (Exception e) {
+        log.error("Error executing title script: {}", title.getEffectScript(), e);
+      }
+    };
+  }
+
+  /**
+   * Whether the title's script contains effects that need the player to trigger them (a match rule
+   * or weapon card), as opposed to purely passive championship benefits. Probed against a throwaway
+   * context, so nothing is modified.
+   */
+  public static boolean hasActivatedEffects(final Title title) {
+    if (!hasScript(title)) {
+      return false;
     }
-
-    for (Title title : titles) {
-      if (title.getEffectScript() == null || title.getEffectScript().isBlank()) {
-        continue;
-      }
-
-      List<Wrestler> currentChampions = title.getCurrentChampions();
-      if (currentChampions == null || currentChampions.isEmpty()) {
-        continue;
-      }
-
-      for (Wrestler champion : currentChampions) {
-        // Find corresponding WrestlerContext in the segment context
-        WrestlerContext wrestlerContext =
-            context.getWrestlers().stream()
-                .filter(w -> w.getName().equalsIgnoreCase(champion.getName()))
-                .findFirst()
-                .orElse(null);
-
-        if (wrestlerContext != null) {
-          executeTitleScript(title.getEffectScript(), context, wrestlerContext);
-        }
-      }
+    TitleEffectContext probe = new TitleEffectContext(new StartingStats(0, 0, 0, 0), "probe");
+    try {
+      evaluate(title.getEffectScript(), probe);
+    } catch (Exception e) {
+      log.warn("Could not probe title script for {}: {}", title.getName(), e.getMessage());
     }
+    return probe.isActivationRequired();
   }
 
   /**
@@ -85,18 +85,16 @@ public class TitleScriptService {
    */
   public TitleActivationResult activateTitleSkill(
       final Title title, final Segment segment, final WrestlerContext champion) {
-    if (title.getEffectScript() == null || title.getEffectScript().isBlank()) {
+    if (!hasScript(title)) {
       return new TitleActivationResult(false);
     }
     log.info("Activating title skill for {} (title: {})", champion.getName(), title.getName());
     try {
-      Binding binding = new Binding();
+      // Passive effects already apply automatically; the throwaway stats keep them from stacking.
       TitleEffectContext effectContext =
-          new TitleEffectContext(noOpNarrationContext(), champion, segment, segmentRuleRepository);
-      binding.setProperty("context", effectContext);
-
-      GroovyShell shell = new GroovyShell(binding);
-      shell.evaluate("context.with { " + title.getEffectScript() + " }");
+          new TitleEffectContext(
+              new StartingStats(0, 0, 0, 0), champion.getName(), segment, segmentRuleRepository);
+      evaluate(title.getEffectScript(), effectContext);
       return new TitleActivationResult(effectContext.isWeaponCardSetupNeeded());
     } catch (Exception e) {
       log.error("Error activating title skill for {}: {}", title.getName(), e.getMessage(), e);
@@ -107,25 +105,13 @@ public class TitleScriptService {
   /** Result returned after a player-triggered title skill activation. */
   public record TitleActivationResult(boolean weaponCardSetupNeeded) {}
 
-  private void executeTitleScript(
-      final String script, final SegmentNarrationContext context, final WrestlerContext champion) {
-    log.info("Executing title script for {}: {}", champion.getName(), script);
-    try {
-      Binding binding = new Binding();
-      TitleEffectContext effectContext = new TitleEffectContext(context, champion);
-      binding.setProperty("context", effectContext);
-
-      // Use Delegate to allow direct method calls
-      GroovyShell shell = new GroovyShell(binding);
-      String fullScript = "context.with { " + script + " }";
-      shell.evaluate(fullScript);
-    } catch (Exception e) {
-      log.error("Error executing title script: {}", script, e);
-    }
+  private static boolean hasScript(final Title title) {
+    return title != null && title.getEffectScript() != null && !title.getEffectScript().isBlank();
   }
 
-  /** Minimal narration context for match-time activation where no AI context is needed. */
-  private static SegmentNarrationContext noOpNarrationContext() {
-    return new SegmentNarrationContext();
+  private static void evaluate(final String script, final TitleEffectContext effectContext) {
+    Binding binding = new Binding();
+    binding.setProperty("context", effectContext);
+    new GroovyShell(binding).evaluate("context.with { " + script + " }");
   }
 }

@@ -128,11 +128,10 @@ public class RelationshipSeedApplier implements SeedDomainApplier {
 
   private Optional<WrestlerRelationship> findRelationshipByKey(String entityKey) {
     return relationshipRepository.findAllWithWrestlers().stream()
-        .filter(
-            r ->
-                entityKey.equals(
-                    RelationshipSync.entityKeyFor(
-                        r.getWrestler1().getName(), r.getWrestler2().getName(), r.getType())))
+        .filter(r ->
+            entityKey.equals(
+                RelationshipSync.entityKeyFor(
+                    r.getWrestler1().getName(), r.getWrestler2().getName(), r.getType())))
         .findFirst();
   }
 

@@ -45,14 +45,13 @@ class ShowExportDocsE2ETest extends AbstractE2ETest {
     ShowType weekly =
         showTypeRepository
             .findByName("Weekly")
-            .orElseGet(
-                () -> {
-                  ShowType st = new ShowType();
-                  st.setName("Weekly");
-                  st.setExpectedMatches(5);
-                  st.setExpectedPromos(2);
-                  return showTypeRepository.save(st);
-                });
+            .orElseGet(() -> {
+              ShowType st = new ShowType();
+              st.setName("Weekly");
+              st.setExpectedMatches(5);
+              st.setExpectedPromos(2);
+              return showTypeRepository.save(st);
+            });
 
     Show show = new Show();
     show.setName("Export Docs Show");

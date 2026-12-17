@@ -118,13 +118,12 @@ public class UniverseFormDialog extends Dialog {
         Arrays.stream(UniverseType.values())
             .sorted(Comparator.comparing(UniverseType::name))
             .collect(Collectors.toList()));
-    type.setItemLabelGenerator(
-        t ->
-            switch (t) {
-              case GLOBAL -> "Global";
-              case LEAGUE -> "League";
-              case CAMPAIGN -> "Campaign";
-            });
+    type.setItemLabelGenerator(t ->
+        switch (t) {
+          case GLOBAL -> "Global";
+          case LEAGUE -> "League";
+          case CAMPAIGN -> "Campaign";
+        });
     type.setRequired(true);
     type.setWidthFull();
 
@@ -176,30 +175,27 @@ public class UniverseFormDialog extends Dialog {
             m -> {
               Button remove = new Button("Remove");
               remove.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_ERROR);
-              remove.addClickListener(
-                  e -> {
-                    ConfirmDialog confirmDialog = new ConfirmDialog();
-                    confirmDialog.setHeader("Remove member");
-                    confirmDialog.setText(
-                        "Remove "
-                            + m.getAccount().getUsername()
-                            + " from this universe? They will lose access immediately.");
-                    confirmDialog.setCancelable(true);
-                    confirmDialog.setConfirmText("Remove");
-                    confirmDialog.setConfirmButtonTheme("error primary");
-                    confirmDialog.addConfirmListener(
-                        ev -> {
-                          try {
-                            membershipService.removeMember(universe, m.getAccount());
-                            refreshMembersGrid(grid, membershipService);
-                          } catch (IllegalStateException ex) {
-                            Notification.show(
-                                    ex.getMessage(), 4000, Notification.Position.BOTTOM_END)
-                                .addThemeVariants(NotificationVariant.LUMO_ERROR);
-                          }
-                        });
-                    confirmDialog.open();
-                  });
+              remove.addClickListener(e -> {
+                ConfirmDialog confirmDialog = new ConfirmDialog();
+                confirmDialog.setHeader("Remove member");
+                confirmDialog.setText(
+                    "Remove "
+                        + m.getAccount().getUsername()
+                        + " from this universe? They will lose access immediately.");
+                confirmDialog.setCancelable(true);
+                confirmDialog.setConfirmText("Remove");
+                confirmDialog.setConfirmButtonTheme("error primary");
+                confirmDialog.addConfirmListener(ev -> {
+                  try {
+                    membershipService.removeMember(universe, m.getAccount());
+                    refreshMembersGrid(grid, membershipService);
+                  } catch (IllegalStateException ex) {
+                    Notification.show(ex.getMessage(), 4000, Notification.Position.BOTTOM_END)
+                        .addThemeVariants(NotificationVariant.LUMO_ERROR);
+                  }
+                });
+                confirmDialog.open();
+              });
               return remove;
             })
         .setHeader("Actions");
@@ -218,22 +214,21 @@ public class UniverseFormDialog extends Dialog {
 
     Button addButton = new Button("Add Member");
     addButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SMALL);
-    addButton.addClickListener(
-        e -> {
-          Account selected = accountPicker.getValue();
-          UniverseMemberRole role = rolePicker.getValue();
-          if (selected == null || role == null) {
-            return;
-          }
-          try {
-            membershipService.addMember(universe, selected, role);
-            accountPicker.clear();
-            refreshMembersGrid(grid, membershipService);
-          } catch (IllegalStateException ex) {
-            Notification.show(ex.getMessage(), 4000, Notification.Position.BOTTOM_END)
-                .addThemeVariants(NotificationVariant.LUMO_ERROR);
-          }
-        });
+    addButton.addClickListener(e -> {
+      Account selected = accountPicker.getValue();
+      UniverseMemberRole role = rolePicker.getValue();
+      if (selected == null || role == null) {
+        return;
+      }
+      try {
+        membershipService.addMember(universe, selected, role);
+        accountPicker.clear();
+        refreshMembersGrid(grid, membershipService);
+      } catch (IllegalStateException ex) {
+        Notification.show(ex.getMessage(), 4000, Notification.Position.BOTTOM_END)
+            .addThemeVariants(NotificationVariant.LUMO_ERROR);
+      }
+    });
 
     HorizontalLayout addRow = new HorizontalLayout(accountPicker, rolePicker, addButton);
     addRow.setAlignItems(Alignment.BASELINE);
@@ -254,25 +249,23 @@ public class UniverseFormDialog extends Dialog {
     expansionGrid.addColumn(Expansion::getName).setHeader("Expansion").setSortable(true);
     expansionGrid.addColumn(Expansion::getCode).setHeader("Code").setSortable(true);
     expansionGrid
-        .addComponentColumn(
-            exp -> {
-              Checkbox cb = new Checkbox(exp.isEnabled());
-              cb.setId("universe-expansion-" + exp.getCode());
-              cb.addValueChangeListener(
-                  ev -> {
-                    settingsService.setExpansionEnabled(universe, exp.getCode(), ev.getValue());
-                    String state = ev.getValue() ? "enabled" : "disabled";
-                    Notification.show(
-                            "Expansion '%s' %s for this universe.".formatted(exp.getName(), state),
-                            3000,
-                            Notification.Position.BOTTOM_END)
-                        .addThemeVariants(
-                            ev.getValue()
-                                ? NotificationVariant.LUMO_SUCCESS
-                                : NotificationVariant.LUMO_CONTRAST);
-                  });
-              return cb;
-            })
+        .addComponentColumn(exp -> {
+          Checkbox cb = new Checkbox(exp.isEnabled());
+          cb.setId("universe-expansion-" + exp.getCode());
+          cb.addValueChangeListener(ev -> {
+            settingsService.setExpansionEnabled(universe, exp.getCode(), ev.getValue());
+            String state = ev.getValue() ? "enabled" : "disabled";
+            Notification.show(
+                    "Expansion '%s' %s for this universe.".formatted(exp.getName(), state),
+                    3000,
+                    Notification.Position.BOTTOM_END)
+                .addThemeVariants(
+                    ev.getValue()
+                        ? NotificationVariant.LUMO_SUCCESS
+                        : NotificationVariant.LUMO_CONTRAST);
+          });
+          return cb;
+        })
         .setHeader("Enabled");
     expansionGrid.setItems(settingsService.getExpansionsForUniverse(universe));
     expansionGrid.setHeight("200px");
@@ -282,27 +275,24 @@ public class UniverseFormDialog extends Dialog {
     Grid<Wrestler> exclusionGrid = new Grid<>(Wrestler.class, false);
     exclusionGrid.addColumn(Wrestler::getName).setHeader("Wrestler").setSortable(true);
     exclusionGrid
-        .addComponentColumn(
-            w -> {
-              Button include = new Button("Remove Exclusion");
-              include.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_ERROR);
-              include.addClickListener(
-                  e -> {
-                    ConfirmDialog confirmDialog = new ConfirmDialog();
-                    confirmDialog.setHeader("Remove exclusion");
-                    confirmDialog.setText("Allow " + w.getName() + " in this universe again?");
-                    confirmDialog.setCancelable(true);
-                    confirmDialog.setConfirmText("Remove");
-                    confirmDialog.setConfirmButtonTheme("error primary");
-                    confirmDialog.addConfirmListener(
-                        ev -> {
-                          settingsService.includeWrestler(universe, w);
-                          refreshExclusionGrid(exclusionGrid, settingsService);
-                        });
-                    confirmDialog.open();
-                  });
-              return include;
-            })
+        .addComponentColumn(w -> {
+          Button include = new Button("Remove Exclusion");
+          include.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_ERROR);
+          include.addClickListener(e -> {
+            ConfirmDialog confirmDialog = new ConfirmDialog();
+            confirmDialog.setHeader("Remove exclusion");
+            confirmDialog.setText("Allow " + w.getName() + " in this universe again?");
+            confirmDialog.setCancelable(true);
+            confirmDialog.setConfirmText("Remove");
+            confirmDialog.setConfirmButtonTheme("error primary");
+            confirmDialog.addConfirmListener(ev -> {
+              settingsService.includeWrestler(universe, w);
+              refreshExclusionGrid(exclusionGrid, settingsService);
+            });
+            confirmDialog.open();
+          });
+          return include;
+        })
         .setHeader("Actions");
     refreshExclusionGrid(exclusionGrid, settingsService);
     exclusionGrid.setHeight("200px");
@@ -317,24 +307,21 @@ public class UniverseFormDialog extends Dialog {
 
     Button excludeButton = new Button("Exclude");
     excludeButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SMALL);
-    excludeButton.addClickListener(
-        e -> {
-          Wrestler selected = wrestlerPicker.getValue();
-          if (selected == null) {
-            return;
-          }
-          Set<Wrestler> excluded = settingsService.getExcludedWrestlers(universe);
-          if (excluded.contains(selected)) {
-            Notification.show(
-                selected.getName() + " is already excluded.",
-                3000,
-                Notification.Position.BOTTOM_END);
-            return;
-          }
-          settingsService.excludeWrestler(universe, selected);
-          wrestlerPicker.clear();
-          refreshExclusionGrid(exclusionGrid, settingsService);
-        });
+    excludeButton.addClickListener(e -> {
+      Wrestler selected = wrestlerPicker.getValue();
+      if (selected == null) {
+        return;
+      }
+      Set<Wrestler> excluded = settingsService.getExcludedWrestlers(universe);
+      if (excluded.contains(selected)) {
+        Notification.show(
+            selected.getName() + " is already excluded.", 3000, Notification.Position.BOTTOM_END);
+        return;
+      }
+      settingsService.excludeWrestler(universe, selected);
+      wrestlerPicker.clear();
+      refreshExclusionGrid(exclusionGrid, settingsService);
+    });
 
     HorizontalLayout addExclusionRow = new HorizontalLayout(wrestlerPicker, excludeButton);
     addExclusionRow.setAlignItems(Alignment.BASELINE);

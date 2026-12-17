@@ -74,11 +74,10 @@ public class ShowTypeService {
   public void setActive(@NonNull final Long id, final boolean active) {
     showTypeRepository
         .findById(id)
-        .ifPresent(
-            st -> {
-              st.setActive(active);
-              showTypeRepository.save(st);
-            });
+        .ifPresent(st -> {
+          st.setActive(active);
+          showTypeRepository.save(st);
+        });
   }
 
   @PreAuthorize("hasAuthority('ROLE_ADMIN') or hasAuthority('ROLE_BOOKER')")

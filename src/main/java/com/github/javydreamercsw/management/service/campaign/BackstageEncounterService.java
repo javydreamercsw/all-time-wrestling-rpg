@@ -122,9 +122,8 @@ public class BackstageEncounterService {
     CampaignChapterDTO chapter =
         campaignService
             .getCurrentChapter(campaign)
-            .orElseThrow(
-                () ->
-                    new IllegalStateException("Chapter not found: " + state.getCurrentChapterId()));
+            .orElseThrow(() ->
+                new IllegalStateException("Chapter not found: " + state.getCurrentChapterId()));
 
     String prompt = buildBackstagePrompt(campaign, chapter);
 
@@ -203,13 +202,12 @@ public class BackstageEncounterService {
     wrestlerRepository.findAll().stream()
         .filter(w -> !w.getName().equals(player.getName()))
         .limit(10)
-        .forEach(
-            w ->
-                sb.append("- ")
-                    .append(w.getName())
-                    .append(" (Tier: ")
-                    .append(w.getDefaultState().map(WrestlerState::getTier).orElse(null))
-                    .append(")\n"));
+        .forEach(w ->
+            sb.append("- ")
+                .append(w.getName())
+                .append(" (Tier: ")
+                .append(w.getDefaultState().map(WrestlerState::getTier).orElse(null))
+                .append(")\n"));
 
     sb.append("\nINSTRUCTIONS:\n");
     sb.append("1. The situation should be concise (1-3 paragraphs).\n");

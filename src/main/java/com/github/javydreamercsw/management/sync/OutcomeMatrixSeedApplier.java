@@ -169,10 +169,9 @@ public class OutcomeMatrixSeedApplier implements SeedDomainApplier {
       return false;
     }
     return findMatrixByKey(entityKey)
-        .map(
-            matrix ->
-                entryRepository.findAllWithMatrixAndRedirect().stream()
-                    .anyMatch(e -> e.isRedirect() && matrix.equals(e.getRedirectToMatrix())))
+        .map(matrix ->
+            entryRepository.findAllWithMatrixAndRedirect().stream()
+                .anyMatch(e -> e.isRedirect() && matrix.equals(e.getRedirectToMatrix())))
         .orElse(false);
   }
 
@@ -202,10 +201,9 @@ public class OutcomeMatrixSeedApplier implements SeedDomainApplier {
     // Entry keys slug the owning matrix's name (entry:NAME-slug#roll) — match against every
     // entry's reminted key.
     return entryRepository.findAllWithMatrixAndRedirect().stream()
-        .filter(
-            e ->
-                entityKey.equals(
-                    OutcomeMatrixSync.entryEntityKeyFor(e.getMatrix().getName(), e.getDiceRoll())))
+        .filter(e ->
+            entityKey.equals(
+                OutcomeMatrixSync.entryEntityKeyFor(e.getMatrix().getName(), e.getDiceRoll())))
         .findFirst();
   }
 

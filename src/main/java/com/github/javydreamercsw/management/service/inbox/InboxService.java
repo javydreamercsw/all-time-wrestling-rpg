@@ -310,15 +310,14 @@ public class InboxService {
       return;
     }
     InboxItem item =
-        GeneralSecurityUtils.runAsAdmin(
-            () ->
-                createInboxItem(
-                    tutorialReminderEventType,
-                    "Unfinished tutorial",
-                    "You have an unfinished tutorial. Open your Profile drawer to continue.",
-                    InboxItem.Urgency.INFO,
-                    accountId,
-                    InboxItemTarget.TargetType.ACCOUNT));
+        GeneralSecurityUtils.runAsAdmin(() ->
+            createInboxItem(
+                tutorialReminderEventType,
+                "Unfinished tutorial",
+                "You have an unfinished tutorial. Open your Profile drawer to continue.",
+                InboxItem.Urgency.INFO,
+                accountId,
+                InboxItemTarget.TargetType.ACCOUNT));
     item.setActionType("OPEN_DRAWER");
     GeneralSecurityUtils.runAsAdmin(() -> save(item));
   }

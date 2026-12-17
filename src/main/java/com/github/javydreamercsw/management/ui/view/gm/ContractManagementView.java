@@ -87,14 +87,13 @@ public class ContractManagementView extends VerticalLayout {
   private void loadLeagues() {
     securityUtils
         .getAuthenticatedUser()
-        .ifPresent(
-            user -> {
-              List<League> leagues = leagueService.getLeaguesForUser(user.getAccount());
-              leagueSelector.setItems(leagues);
-              if (!leagues.isEmpty()) {
-                leagueSelector.setValue(leagues.get(0));
-              }
-            });
+        .ifPresent(user -> {
+          List<League> leagues = leagueService.getLeaguesForUser(user.getAccount());
+          leagueSelector.setItems(leagues);
+          if (!leagues.isEmpty()) {
+            leagueSelector.setValue(leagues.get(0));
+          }
+        });
   }
 
   private void refreshGrid(final League league) {

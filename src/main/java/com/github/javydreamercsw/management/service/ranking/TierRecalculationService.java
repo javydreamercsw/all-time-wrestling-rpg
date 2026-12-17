@@ -230,11 +230,10 @@ public class TierRecalculationService implements RankingService {
         .filter(boundary -> fans >= boundary.getMinFans() && fans <= boundary.getMaxFans())
         .map(TierBoundary::getTier)
         .findFirst()
-        .orElseGet(
-            () ->
-                Arrays.stream(WrestlerTier.values())
-                    .filter(tier -> fans >= tier.getMinFans() && fans <= tier.getMaxFans())
-                    .findFirst()
-                    .orElse(WrestlerTier.ROOKIE));
+        .orElseGet(() ->
+            Arrays.stream(WrestlerTier.values())
+                .filter(tier -> fans >= tier.getMinFans() && fans <= tier.getMaxFans())
+                .findFirst()
+                .orElse(WrestlerTier.ROOKIE));
   }
 }

@@ -53,11 +53,10 @@ public class ReignHistoryPanel extends Composite<Div> {
 
     expandControl = new Button();
     expandControl.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
-    expandControl.addClickListener(
-        event -> {
-          visibleCount = Math.min(visibleCount + EXPAND_BATCH, history.size());
-          renderWindow();
-        });
+    expandControl.addClickListener(event -> {
+      visibleCount = Math.min(visibleCount + EXPAND_BATCH, history.size());
+      renderWindow();
+    });
 
     this.visibleCount = Math.min(INITIAL_VISIBLE_REIGNS, history.size());
     renderWindow();

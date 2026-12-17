@@ -262,12 +262,11 @@ public abstract class AbstractIntegrationTest {
       // 2. Pre-initialize defaultUniverse from DB if it exists
       universeRepository
           .findByName("Default Universe")
-          .ifPresent(
-              u -> {
-                this.defaultUniverse = u;
-                TestUtils.setDefaultUniverse(u);
-                universeContextService.setCurrentUniverse(u);
-              });
+          .ifPresent(u -> {
+            this.defaultUniverse = u;
+            TestUtils.setDefaultUniverse(u);
+            universeContextService.setCurrentUniverse(u);
+          });
 
       // 3. Elevate to admin before cleanup so DataInitializer can create protected entities
       //    (test method annotations like @WithCustomMockUser may restrict the context).
@@ -298,16 +297,15 @@ public abstract class AbstractIntegrationTest {
 
     // 1. Clear ID sequences and basic links in a separate transaction
     transactionTemplate.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
-    transactionTemplate.execute(
-        status -> {
-          entityManager
-              .createNativeQuery("ALTER TABLE wrestler_state ALTER COLUMN id RESTART WITH 1")
-              .executeUpdate();
-          entityManager
-              .createNativeQuery("ALTER TABLE account ALTER COLUMN id RESTART WITH 1")
-              .executeUpdate();
-          return null;
-        });
+    transactionTemplate.execute(status -> {
+      entityManager
+          .createNativeQuery("ALTER TABLE wrestler_state ALTER COLUMN id RESTART WITH 1")
+          .executeUpdate();
+      entityManager
+          .createNativeQuery("ALTER TABLE account ALTER COLUMN id RESTART WITH 1")
+          .executeUpdate();
+      return null;
+    });
 
     // 2. Perform deep repository cleanup without an outer transaction. Running with
     //    PROPAGATION_NOT_SUPPORTED ensures that JPA failures in individual deleteAllInBatch()
@@ -315,32 +313,29 @@ public abstract class AbstractIntegrationTest {
     //    rollback-only — which previously triggered UnexpectedRollbackException and rolled back
     //    all cleanup work, causing cascading failures in subsequent tests.
     transactionTemplate.setPropagationBehavior(TransactionDefinition.PROPAGATION_NOT_SUPPORTED);
-    transactionTemplate.execute(
-        status -> {
-          log.debug("Running DatabaseCleanup.clearRepositories()...");
-          databaseCleanup.clearRepositories();
-          return null;
-        });
+    transactionTemplate.execute(status -> {
+      log.debug("Running DatabaseCleanup.clearRepositories()...");
+      databaseCleanup.clearRepositories();
+      return null;
+    });
 
     // 3. Ensure universe in a transaction
     transactionTemplate.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
-    transactionTemplate.execute(
-        status -> {
-          log.debug("Ensuring default universe...");
-          clearCache();
-          ensureDefaultUniverseExists();
-          return null;
-        });
+    transactionTemplate.execute(status -> {
+      log.debug("Ensuring default universe...");
+      clearCache();
+      ensureDefaultUniverseExists();
+      return null;
+    });
 
     // 4. Re-initialize data. Wrap in runAsAdmin() so that DataInitializer's own internal
     //    runAsAdmin() sees "system" is already active (re-entrancy shortcut) and skips the
     //    context switch — using the outer system+ROLE_ADMIN context for @PreAuthorize checks.
     if (dataInitializerEnabled) {
-      GeneralSecurityUtils.runAsAdmin(
-          () -> {
-            dataInitializer.init();
-            return null;
-          });
+      GeneralSecurityUtils.runAsAdmin(() -> {
+        dataInitializer.init();
+        return null;
+      });
     }
 
     // Final cache clear to be safe
@@ -357,14 +352,41 @@ public abstract class AbstractIntegrationTest {
     if (cacheManager != null) {
       cacheManager
           .getCacheNames()
-          .forEach(
-              name -> {
-                var cache = cacheManager.getCache(name);
-                if (cache != null) {
-                  cache.clear();
-                }
-              });
+          .forEach(name -> {
+            var cache = cacheManager.getCache(name);
+            if (cache != null) {
+              cache.clear();
+            }
+          });
     }
+  }
+
+  /**
+   * Detaches seeded template-assignment rows from their contender titles so {@code
+   * titleRepository.deleteAll()} can run: the seeded Abu Dhabi Rumble assignment declares ATW World
+   * its contender title, and FK_ASSIGNMENT_CONTENDER_TITLE blocks deleting a referenced title.
+   * Tests that need an empty-title baseline call this first. Runs in its own transaction — callers
+   * (E2E setups especially) may have none.
+   */
+  protected void clearContenderTitleReferences() {
+    // Everything must run INSIDE the joining transaction: the re-seeded assignment insert may be
+    // sitting UNCOMMITTED in the caller's active test transaction (@Transactional ITs:
+    // dataInitializer.init() joins it), so the flush and UPDATE must run on that same connection
+    // — a REQUIRES_NEW transaction would read only committed state, affect 0 rows, and leave the
+    // FK blocking the caller's title delete. And when no transaction exists (E2E setups), a bare
+    // entityManager.flush() throws TransactionRequiredException, so it must ride inside the one
+    // the REQUIRED template opens. The shared transactionTemplate is mutated by
+    // clearAllRepositories and must not be relied on here.
+    TransactionTemplate joining =
+        new TransactionTemplate(transactionTemplate.getTransactionManager());
+    joining.executeWithoutResult(status -> {
+      entityManager.flush();
+      entityManager.clear();
+      entityManager
+          .createNativeQuery(
+              "UPDATE show_template_segment_assignment SET contender_title_id = NULL")
+          .executeUpdate();
+    });
   }
 
   protected void ensureDefaultUniverseExists() {
@@ -377,14 +399,17 @@ public abstract class AbstractIntegrationTest {
         TestUtils.setDefaultUniverse(newUniverse);
         universeContextService.setCurrentUniverse(newUniverse);
       } catch (DataIntegrityViolationException e) {
-        universeRepository
-            .findByName("Default Universe")
-            .ifPresent(
-                u -> {
-                  this.defaultUniverse = u;
-                  TestUtils.setDefaultUniverse(u);
-                  universeContextService.setCurrentUniverse(u);
-                });
+        // findAll+filter, not findByName: the cleaner's swallowed-failure path can leave two
+        // "Default Universe" rows behind (a partially-successful delete pass), and the unique
+        // query would throw NonUniqueResultException in every fixture that resolves by name.
+        universeRepository.findAll().stream()
+            .filter(u -> "Default Universe".equals(u.getName()))
+            .findFirst()
+            .ifPresent(u -> {
+              this.defaultUniverse = u;
+              TestUtils.setDefaultUniverse(u);
+              universeContextService.setCurrentUniverse(u);
+            });
       }
     }
   }
@@ -419,13 +444,12 @@ public abstract class AbstractIntegrationTest {
 
     return accountRepository
         .findByUsername(username)
-        .orElseGet(
-            () -> {
-              Account account =
-                  new Account(username, passwordEncoder.encode(password), username + "@test.com");
-              account.setRoles(Collections.singleton(role));
-              return accountRepository.saveAndFlush(account);
-            });
+        .orElseGet(() -> {
+          Account account =
+              new Account(username, passwordEncoder.encode(password), username + "@test.com");
+          account.setRoles(Collections.singleton(role));
+          return accountRepository.saveAndFlush(account);
+        });
   }
 
   protected void login(final Object principal) {
@@ -556,37 +580,34 @@ public abstract class AbstractIntegrationTest {
 
   protected void clearRepositoriesOnly() {
     transactionTemplate.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
-    transactionTemplate.execute(
-        status -> {
-          log.debug("Cleaning up database using DatabaseCleanup...");
-          databaseCleanup.clearRepositories();
+    transactionTemplate.execute(status -> {
+      log.debug("Cleaning up database using DatabaseCleanup...");
+      databaseCleanup.clearRepositories();
 
-          if (cacheManager != null) {
-            log.debug("Clearing all caches...");
-            cacheManager
-                .getCacheNames()
-                .forEach(
-                    name -> {
-                      var cache = cacheManager.getCache(name);
-                      if (cache != null) {
-                        cache.clear();
-                      }
-                    });
-          }
+      if (cacheManager != null) {
+        log.debug("Clearing all caches...");
+        cacheManager
+            .getCacheNames()
+            .forEach(name -> {
+              var cache = cacheManager.getCache(name);
+              if (cache != null) {
+                cache.clear();
+              }
+            });
+      }
 
-          // Always ensure at least one universe exists for tests
-          ensureDefaultUniverseExists();
+      // Always ensure at least one universe exists for tests
+      ensureDefaultUniverseExists();
 
-          if (dataInitializerEnabled) {
-            log.debug("Re-initializing data using DataInitializer...");
-            GeneralSecurityUtils.runAsAdmin(
-                () -> {
-                  dataInitializer.init();
-                  return null;
-                });
-          }
-          log.debug("Database reset complete.");
+      if (dataInitializerEnabled) {
+        log.debug("Re-initializing data using DataInitializer...");
+        GeneralSecurityUtils.runAsAdmin(() -> {
+          dataInitializer.init();
           return null;
         });
+      }
+      log.debug("Database reset complete.");
+      return null;
+    });
   }
 }

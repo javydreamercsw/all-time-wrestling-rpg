@@ -76,29 +76,28 @@ public class InjuryService {
     InjuryType injuryType = resolveInjuryType(injuryTypeId);
     return wrestlerRepository
         .findById(wrestlerId)
-        .map(
-            wrestler -> {
-              Universe universe = universeRepository.findById(universeId).orElseThrow();
-              WrestlerState state = getWrestlerState(wrestlerId, universeId);
-              Injury injury = new Injury();
-              injury.setInjuryType(injuryType);
-              injury.setWrestler(wrestler);
-              injury.setUniverse(universe);
-              injury.setName(name);
-              injury.setDescription(description);
-              injury.setSeverity(severity);
-              injury.setHealthPenalty(severity.getRandomHealthPenalty(random));
-              injury.setStaminaPenalty(severity.getRandomStaminaPenalty(random));
-              injury.setHandSizePenalty(severity.getRandomHandSizePenalty(random));
-              injury.setHealingCost(severity.getBaseHealingCost());
-              injury.setInjuryDate(gameClock.gameNowStaggered());
-              injury.setInjuryNotes(injuryNotes);
-              injury.setCreationDate(gameClock.gameNow());
+        .map(wrestler -> {
+          Universe universe = universeRepository.findById(universeId).orElseThrow();
+          WrestlerState state = getWrestlerState(wrestlerId, universeId);
+          Injury injury = new Injury();
+          injury.setInjuryType(injuryType);
+          injury.setWrestler(wrestler);
+          injury.setUniverse(universe);
+          injury.setName(name);
+          injury.setDescription(description);
+          injury.setSeverity(severity);
+          injury.setHealthPenalty(severity.getRandomHealthPenalty(random));
+          injury.setStaminaPenalty(severity.getRandomStaminaPenalty(random));
+          injury.setHandSizePenalty(severity.getRandomHandSizePenalty(random));
+          injury.setHealingCost(severity.getBaseHealingCost());
+          injury.setInjuryDate(gameClock.gameNowStaggered());
+          injury.setInjuryNotes(injuryNotes);
+          injury.setCreationDate(gameClock.gameNow());
 
-              Injury savedInjury = injuryRepository.saveAndFlush(injury);
-              eventPublisher.publishEvent(new WrestlerInjuryEvent(this, state, savedInjury));
-              return savedInjury;
-            });
+          Injury savedInjury = injuryRepository.saveAndFlush(injury);
+          eventPublisher.publishEvent(new WrestlerInjuryEvent(this, state, savedInjury));
+          return savedInjury;
+        });
   }
 
   /**
@@ -146,19 +145,18 @@ public class InjuryService {
   public WrestlerState getWrestlerState(final Long wrestlerId, final Long universeId) {
     return wrestlerStateRepository
         .findByWrestlerIdAndUniverseId(wrestlerId, universeId)
-        .orElseGet(
-            () -> {
-              Wrestler wrestler = wrestlerRepository.findById(wrestlerId).orElseThrow();
-              Universe universe = universeRepository.findById(universeId).orElseThrow();
-              return wrestlerStateRepository.save(
-                  WrestlerState.builder()
-                      .wrestler(wrestler)
-                      .universe(universe)
-                      .physicalCondition(100)
-                      .fans(0L)
-                      .bumps(0)
-                      .build());
-            });
+        .orElseGet(() -> {
+          Wrestler wrestler = wrestlerRepository.findById(wrestlerId).orElseThrow();
+          Universe universe = universeRepository.findById(universeId).orElseThrow();
+          return wrestlerStateRepository.save(
+              WrestlerState.builder()
+                  .wrestler(wrestler)
+                  .universe(universe)
+                  .physicalCondition(100)
+                  .fans(0L)
+                  .bumps(0)
+                  .build());
+        });
   }
 
   /** Attempt to heal an injury. */
@@ -383,11 +381,10 @@ public class InjuryService {
       @NonNull final Long wrestlerId, @NonNull final Long universeId) {
     return universeRepository
         .findById(universeId)
-        .flatMap(
-            universe ->
-                wrestlerRepository
-                    .findById(wrestlerId)
-                    .map(w -> injuryRepository.getTotalHealthPenaltyForWrestler(w, universe)))
+        .flatMap(universe ->
+            wrestlerRepository
+                .findById(wrestlerId)
+                .map(w -> injuryRepository.getTotalHealthPenaltyForWrestler(w, universe)))
         .orElse(0);
   }
 
@@ -408,19 +405,18 @@ public class InjuryService {
       final String injuryNotes) {
     return injuryRepository
         .findById(injuryId)
-        .map(
-            injury -> {
-              if (name != null) {
-                injury.setName(name);
-              }
-              if (description != null) {
-                injury.setDescription(description);
-              }
-              if (injuryNotes != null) {
-                injury.setInjuryNotes(injuryNotes);
-              }
-              return injuryRepository.saveAndFlush(injury);
-            });
+        .map(injury -> {
+          if (name != null) {
+            injury.setName(name);
+          }
+          if (description != null) {
+            injury.setDescription(description);
+          }
+          if (injuryNotes != null) {
+            injury.setInjuryNotes(injuryNotes);
+          }
+          return injuryRepository.saveAndFlush(injury);
+        });
   }
 
   /** Get injury statistics for a wrestler in a specific universe. */
@@ -472,10 +468,9 @@ public class InjuryService {
     }
     return injuryTypeRepository
         .findByInjuryName("Legacy Injury")
-        .orElseThrow(
-            () ->
-                new IllegalStateException(
-                    "Legacy Injury sentinel not found — run Flyway migrations first."));
+        .orElseThrow(() ->
+            new IllegalStateException(
+                "Legacy Injury sentinel not found — run Flyway migrations first."));
   }
 
   /**

@@ -203,13 +203,12 @@ public class FeudBeatAssistantService {
       sb.append("RECENT DRAMA:\n");
       drama.stream()
           .limit(5)
-          .forEach(
-              de ->
-                  sb.append("- ")
-                      .append(de.getPrimaryWrestler().getName())
-                      .append(": ")
-                      .append(truncate(de.getDescription(), 80))
-                      .append("\n"));
+          .forEach(de ->
+              sb.append("- ")
+                  .append(de.getPrimaryWrestler().getName())
+                  .append(": ")
+                  .append(truncate(de.getDescription(), 80))
+                  .append("\n"));
     }
 
     sb.append("CANDIDATES (pick exactly one id from this list):\n");

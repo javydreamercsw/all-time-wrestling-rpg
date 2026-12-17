@@ -110,11 +110,10 @@ public class RelationshipSync implements DataSyncContributor {
                 .filter(r -> r.getType() == dto.getType())
                 .filter(r -> SeedSyncSupport.isBlankFingerprint(r.getSeedFingerprint()))
                 .findFirst()
-                .ifPresent(
-                    r -> {
-                      r.setSeedFingerprint(relationshipFingerprint(r));
-                      relationshipRepository.save(r);
-                    });
+                .ifPresent(r -> {
+                  r.setSeedFingerprint(relationshipFingerprint(r));
+                  relationshipRepository.save(r);
+                });
           }
         }
         log.debug("Relationship loading completed - {} relationships processed", dtos.size());
@@ -170,10 +169,9 @@ public class RelationshipSync implements DataSyncContributor {
         Optional<WrestlerRelationship> existing =
             all.stream()
                 .filter(r -> r.getType() == dto.getType())
-                .filter(
-                    r ->
-                        (r.getWrestler1().equals(w1) && r.getWrestler2().equals(w2))
-                            || (r.getWrestler1().equals(w2) && r.getWrestler2().equals(w1)))
+                .filter(r ->
+                    (r.getWrestler1().equals(w1) && r.getWrestler2().equals(w2))
+                        || (r.getWrestler1().equals(w2) && r.getWrestler2().equals(w1)))
                 .findFirst();
         if (existing.isEmpty()) {
           continue; // user-created rows have no seed match; missing rows are the FULL load's job

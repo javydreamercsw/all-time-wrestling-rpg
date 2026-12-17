@@ -90,12 +90,11 @@ abstract class AbstractTournamentFedPleIT extends ManagementIntegrationTest {
     synchronized (AbstractTournamentFedPleIT.class) {
       return universeRepository
           .findByName("Default Universe")
-          .orElseGet(
-              () -> {
-                Universe u = new Universe();
-                u.setName("Default Universe");
-                return universeRepository.saveAndFlush(u);
-              });
+          .orElseGet(() -> {
+            Universe u = new Universe();
+            u.setName("Default Universe");
+            return universeRepository.saveAndFlush(u);
+          });
     }
   }
 
@@ -132,13 +131,12 @@ abstract class AbstractTournamentFedPleIT extends ManagementIntegrationTest {
     return showTypeRepository.findAll().stream()
         .filter(t -> t.getCategory() == ShowCategory.PLE)
         .findFirst()
-        .orElseGet(
-            () -> {
-              ShowType type = new ShowType();
-              type.setName("PLE IT " + System.nanoTime());
-              type.setCategory(ShowCategory.PLE);
-              return showTypeRepository.saveAndFlush(type);
-            });
+        .orElseGet(() -> {
+          ShowType type = new ShowType();
+          type.setName("PLE IT " + System.nanoTime());
+          type.setCategory(ShowCategory.PLE);
+          return showTypeRepository.saveAndFlush(type);
+        });
   }
 
   private Tournament seedTournament() {

@@ -257,11 +257,10 @@ class FactionListViewE2ETest extends AbstractE2ETest {
     assertTrue(updatedFaction.isPresent());
     assertTrue(
         updatedFaction.get().getMembers().stream()
-            .anyMatch(
-                m -> {
-                  Assertions.assertNotNull(m.getWrestler());
-                  return m.getWrestler().getId().equals(wrestler.getId());
-                }));
+            .anyMatch(m -> {
+              Assertions.assertNotNull(m.getWrestler());
+              return m.getWrestler().getId().equals(wrestler.getId());
+            }));
   }
 
   @Test
@@ -306,22 +305,20 @@ class FactionListViewE2ETest extends AbstractE2ETest {
     // Poll the DB until the removal is reflected — the UI update can slightly lead the commit
     long wrestlerId = wrestler.getId();
     long factionId = faction.getId();
-    wait.until(
-        d -> {
-          Optional<Faction> f = factionService.getFactionByIdWithMembers(factionId);
-          return f.isPresent()
-              && f.get().getMembers().stream()
-                  .noneMatch(m -> m.getWrestler() != null && wrestlerId == m.getWrestler().getId());
-        });
+    wait.until(d -> {
+      Optional<Faction> f = factionService.getFactionByIdWithMembers(factionId);
+      return f.isPresent()
+          && f.get().getMembers().stream()
+              .noneMatch(m -> m.getWrestler() != null && wrestlerId == m.getWrestler().getId());
+    });
 
     Optional<Faction> updatedFaction = factionService.getFactionByIdWithMembers(factionId);
     assertTrue(updatedFaction.isPresent());
     assertTrue(
         updatedFaction.get().getMembers().stream()
-            .noneMatch(
-                m -> {
-                  Assertions.assertNotNull(m.getWrestler());
-                  return m.getWrestler().getId().equals(wrestler.getId());
-                }));
+            .noneMatch(m -> {
+              Assertions.assertNotNull(m.getWrestler());
+              return m.getWrestler().getId().equals(wrestler.getId());
+            }));
   }
 }

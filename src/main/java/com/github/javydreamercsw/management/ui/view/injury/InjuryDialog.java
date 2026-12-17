@@ -95,52 +95,48 @@ public class InjuryDialog extends Dialog {
         .addColumn(injury -> injury.isCurrentlyActive() ? "Active" : "Healed")
         .setHeader("Status");
     injuryGrid
-        .addComponentColumn(
-            injury -> {
-              HorizontalLayout actions = new HorizontalLayout();
+        .addComponentColumn(injury -> {
+          HorizontalLayout actions = new HorizontalLayout();
 
-              Button healButton = new Button("Heal");
-              healButton.setId("heal-injury-" + injury.getId());
-              healButton.setEnabled(injury.canBeHealed());
-              healButton.addClickListener(
-                  e -> {
-                    var result = injuryService.attemptHealing(injury.getId());
-                    if (result.success()) {
-                      Notification.show(result.message())
-                          .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-                    } else {
-                      Notification.show(result.message())
-                          .addThemeVariants(NotificationVariant.LUMO_ERROR);
-                    }
-                    updateGrid();
-                    onSave.run();
-                  });
-              healButton.setVisible(securityUtils.canEdit(injury));
-              actions.add(healButton);
+          Button healButton = new Button("Heal");
+          healButton.setId("heal-injury-" + injury.getId());
+          healButton.setEnabled(injury.canBeHealed());
+          healButton.addClickListener(e -> {
+            var result = injuryService.attemptHealing(injury.getId());
+            if (result.success()) {
+              Notification.show(result.message())
+                  .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+            } else {
+              Notification.show(result.message()).addThemeVariants(NotificationVariant.LUMO_ERROR);
+            }
+            updateGrid();
+            onSave.run();
+          });
+          healButton.setVisible(securityUtils.canEdit(injury));
+          actions.add(healButton);
 
-              if (securityUtils.isAdmin()) {
-                Button forceHealButton = new Button("Force Heal");
-                forceHealButton.setId("force-heal-injury-" + injury.getId());
-                forceHealButton.addThemeVariants(ButtonVariant.LUMO_ERROR);
-                forceHealButton.setEnabled(injury.canBeHealed());
-                forceHealButton.addClickListener(
-                    e -> {
-                      var result = injuryService.forceHeal(injury.getId());
-                      if (result.success()) {
-                        Notification.show(result.message())
-                            .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-                      } else {
-                        Notification.show(result.message())
-                            .addThemeVariants(NotificationVariant.LUMO_ERROR);
-                      }
-                      updateGrid();
-                      onSave.run();
-                    });
-                actions.add(forceHealButton);
+          if (securityUtils.isAdmin()) {
+            Button forceHealButton = new Button("Force Heal");
+            forceHealButton.setId("force-heal-injury-" + injury.getId());
+            forceHealButton.addThemeVariants(ButtonVariant.LUMO_ERROR);
+            forceHealButton.setEnabled(injury.canBeHealed());
+            forceHealButton.addClickListener(e -> {
+              var result = injuryService.forceHeal(injury.getId());
+              if (result.success()) {
+                Notification.show(result.message())
+                    .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+              } else {
+                Notification.show(result.message())
+                    .addThemeVariants(NotificationVariant.LUMO_ERROR);
               }
+              updateGrid();
+              onSave.run();
+            });
+            actions.add(forceHealButton);
+          }
 
-              return actions;
-            })
+          return actions;
+        })
         .setHeader("Actions")
         .setKey("actions");
   }

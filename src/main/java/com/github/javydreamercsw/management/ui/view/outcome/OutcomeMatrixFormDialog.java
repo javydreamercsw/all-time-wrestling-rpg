@@ -148,18 +148,17 @@ public class OutcomeMatrixFormDialog extends Dialog {
         .setFlexGrow(1);
 
     entriesGrid
-        .addComponentColumn(
-            entry -> {
-              Button editBtn = new Button(new Icon(VaadinIcon.EDIT));
-              editBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
-              editBtn.addClickListener(e -> openEntryDialog(entry));
+        .addComponentColumn(entry -> {
+          Button editBtn = new Button(new Icon(VaadinIcon.EDIT));
+          editBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+          editBtn.addClickListener(e -> openEntryDialog(entry));
 
-              Button deleteBtn = new Button(new Icon(VaadinIcon.TRASH));
-              deleteBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ERROR);
-              deleteBtn.addClickListener(e -> deleteEntry(entry));
+          Button deleteBtn = new Button(new Icon(VaadinIcon.TRASH));
+          deleteBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ERROR);
+          deleteBtn.addClickListener(e -> deleteEntry(entry));
 
-              return new HorizontalLayout(editBtn, deleteBtn);
-            })
+          return new HorizontalLayout(editBtn, deleteBtn);
+        })
         .setHeader("Actions")
         .setWidth("110px")
         .setFlexGrow(0);

@@ -28,6 +28,7 @@ import com.github.javydreamercsw.management.domain.team.Team;
 import com.github.javydreamercsw.management.domain.team.TeamMember;
 import com.github.javydreamercsw.management.domain.title.Title;
 import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
+import com.github.javydreamercsw.management.domain.wrestler.WrestlerDTO;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerState;
 import com.github.javydreamercsw.management.service.expansion.Expansion;
 import com.github.javydreamercsw.management.service.expansion.ExpansionService;
@@ -38,6 +39,7 @@ import com.github.javydreamercsw.management.service.show.planning.ProposedSegmen
 import com.github.javydreamercsw.management.service.team.TeamService;
 import com.github.javydreamercsw.management.service.title.TitleService;
 import com.github.javydreamercsw.management.service.wrestler.WrestlerService;
+import com.github.javydreamercsw.management.ui.component.GenerationFeedbackEditor;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
@@ -208,11 +210,10 @@ public class EditSegmentDialog extends Dialog {
           proposed.getRules() == null
               ? new HashSet<>()
               : proposed.getRules().stream()
-                  .map(
-                      name ->
-                          data.segmentRules().stream()
-                              .filter(r -> r.getName().equals(name))
-                              .findFirst())
+                  .map(name ->
+                      data.segmentRules().stream()
+                          .filter(r -> r.getName().equals(name))
+                          .findFirst())
                   .filter(Optional::isPresent)
                   .map(Optional::get)
                   .collect(Collectors.toSet());
@@ -311,7 +312,7 @@ public class EditSegmentDialog extends Dialog {
   private final Long universeId;
 
   @Getter private final TextArea narrationArea;
-  @Getter private final TextArea notesArea;
+  @Getter private final GenerationFeedbackEditor notesArea;
   @Getter private final MultiSelectComboBox<Wrestler> participantsCombo;
   @Getter private final MultiSelectComboBox<Title> titleMultiSelectComboBox;
   @Getter private final Button saveButton;
@@ -442,23 +443,21 @@ public class EditSegmentDialog extends Dialog {
     // this covers direct edits of persisted tournament segments.
     resultRadio = new RadioButtonGroup<>("Outcome");
     resultRadio.setItems(SegmentResult.values());
-    resultRadio.setItemLabelGenerator(
-        r ->
-            switch (r) {
-              case WINNERS -> "Winners";
-              case DRAW -> "Draw";
-              case NO_CONTEST -> "No Contest";
-            });
+    resultRadio.setItemLabelGenerator(r ->
+        switch (r) {
+          case WINNERS -> "Winners";
+          case DRAW -> "Draw";
+          case NO_CONTEST -> "No Contest";
+        });
     resultRadio.setValue(SegmentResult.WINNERS);
     resultRadio.setId("edit-segment-result-radio");
-    resultRadio.addValueChangeListener(
-        e -> {
-          boolean hasWinners = e.getValue() == SegmentResult.WINNERS;
-          winnersCombo.setEnabled(hasWinners);
-          if (!hasWinners) {
-            winnersCombo.clear();
-          }
-        });
+    resultRadio.addValueChangeListener(e -> {
+      boolean hasWinners = e.getValue() == SegmentResult.WINNERS;
+      winnersCombo.setEnabled(hasWinners);
+      if (!hasWinners) {
+        winnersCombo.clear();
+      }
+    });
     if (initial.tournamentBound()) {
       // Tournament-bound segments stay resolvable: the caller disables the selector for
       // non-admin bookers (admins may always edit — owner decision).
@@ -522,19 +521,18 @@ public class EditSegmentDialog extends Dialog {
                     .collect(Collectors.toSet());
             teamCombo.setValue(canonical);
           }
-          teamCombo.addValueChangeListener(
-              e -> {
-                allAssignedWrestlers.clear();
-                teamCombos.forEach(c -> allAssignedWrestlers.addAll(c.getValue()));
-                refreshWinners.run();
-                // Hard intergender enforcement: the first pick locks every combo to that
-                // gender, so the other dropdowns must be re-filtered after each selection.
-                // Only user-originated selections trigger this — the internal value-change
-                // events fired by setItems() during a refresh must not recurse.
-                if (e.isFromClient() && !intergenderCheckbox.getValue()) {
-                  refreshTeamComboItems();
-                }
-              });
+          teamCombo.addValueChangeListener(e -> {
+            allAssignedWrestlers.clear();
+            teamCombos.forEach(c -> allAssignedWrestlers.addAll(c.getValue()));
+            refreshWinners.run();
+            // Hard intergender enforcement: the first pick locks every combo to that
+            // gender, so the other dropdowns must be re-filtered after each selection.
+            // Only user-originated selections trigger this — the internal value-change
+            // events fired by setItems() during a refresh must not recurse.
+            if (e.isFromClient() && !intergenderCheckbox.getValue()) {
+              refreshTeamComboItems();
+            }
+          });
           teamCombos.add(teamCombo);
 
           ComboBox<Team> rosterTeamPicker = new ComboBox<>();
@@ -546,31 +544,29 @@ public class EditSegmentDialog extends Dialog {
             Map<Long, Wrestler> activeById =
                 data.activeWrestlers().stream()
                     .collect(Collectors.toMap(Wrestler::getId, w -> w, (a, b) -> a));
-            rosterTeamPicker.setItemLabelGenerator(
-                t -> {
-                  String name = t.getName();
-                  String members =
-                      t.getMembers().stream()
-                          .map(TeamMember::getWrestler)
-                          .map(Wrestler::getName)
-                          .collect(Collectors.joining(" & "));
-                  return name != null && !name.isBlank() ? name + " (" + members + ")" : members;
-                });
-            rosterTeamPicker.addValueChangeListener(
-                e -> {
-                  Team picked = e.getValue();
-                  if (picked != null) {
-                    Set<Wrestler> current = new HashSet<>(teamCombo.getValue());
-                    for (TeamMember member : picked.getMembers()) {
-                      Wrestler memberWrestler = member.getWrestler();
-                      current.add(activeById.getOrDefault(memberWrestler.getId(), memberWrestler));
-                    }
-                    List<Wrestler> newItems = getFilteredWrestlers(current);
-                    teamCombo.setItems(newItems);
-                    teamCombo.setValue(current);
-                    rosterTeamPicker.clear();
-                  }
-                });
+            rosterTeamPicker.setItemLabelGenerator(t -> {
+              String name = t.getName();
+              String members =
+                  t.getMembers().stream()
+                      .map(TeamMember::getWrestler)
+                      .map(Wrestler::getName)
+                      .collect(Collectors.joining(" & "));
+              return name != null && !name.isBlank() ? name + " (" + members + ")" : members;
+            });
+            rosterTeamPicker.addValueChangeListener(e -> {
+              Team picked = e.getValue();
+              if (picked != null) {
+                Set<Wrestler> current = new HashSet<>(teamCombo.getValue());
+                for (TeamMember member : picked.getMembers()) {
+                  Wrestler memberWrestler = member.getWrestler();
+                  current.add(activeById.getOrDefault(memberWrestler.getId(), memberWrestler));
+                }
+                List<Wrestler> newItems = getFilteredWrestlers(current);
+                teamCombo.setItems(newItems);
+                teamCombo.setValue(current);
+                rosterTeamPicker.clear();
+              }
+            });
           } else {
             rosterTeamPicker.setVisible(false);
           }
@@ -587,17 +583,16 @@ public class EditSegmentDialog extends Dialog {
           teamSection.setSpacing(false);
           teamSection.setPadding(false);
           teamSection.setWidthFull();
-          removeTeamButton.addClickListener(
-              e -> {
-                teamsLayout.remove(teamSection);
-                teamCombos.remove(teamCombo);
-                for (int i = 0; i < teamCombos.size(); i++) {
-                  teamCombos.get(i).setLabel("Team " + (i + 1));
-                }
-                allAssignedWrestlers.clear();
-                teamCombos.forEach(c -> allAssignedWrestlers.addAll(c.getValue()));
-                refreshWinners.run();
-              });
+          removeTeamButton.addClickListener(e -> {
+            teamsLayout.remove(teamSection);
+            teamCombos.remove(teamCombo);
+            for (int i = 0; i < teamCombos.size(); i++) {
+              teamCombos.get(i).setLabel("Team " + (i + 1));
+            }
+            allAssignedWrestlers.clear();
+            teamCombos.forEach(c -> allAssignedWrestlers.addAll(c.getValue()));
+            refreshWinners.run();
+          });
           teamsLayout.add(teamSection);
           refreshWinners.run();
         };
@@ -640,11 +635,17 @@ public class EditSegmentDialog extends Dialog {
     narrationArea.setId("edit-narration-text-area");
     formLayout.setColspan(narrationArea, 2);
 
-    notesArea = new TextArea("Match Feedback / Notes");
+    List<WrestlerDTO> notesParticipants =
+        initial.teams().values().stream()
+            .flatMap(Collection::stream)
+            .map(WrestlerDTO::nameOnly)
+            .toList();
+    List<Npc> notesNpcs = initial.referee() != null ? List.of(initial.referee()) : List.of();
+    notesArea =
+        new GenerationFeedbackEditor("Match Feedback / Notes", notesParticipants, notesNpcs);
     notesArea.setWidthFull();
     notesArea.setValue(initial.notes());
     notesArea.setId("edit-notes-text-area");
-    notesArea.setPlaceholder("Provide specific instructions for the AI narration...");
     formLayout.setColspan(notesArea, 2);
 
     titleMultiSelectComboBox = new MultiSelectComboBox<>("Titles");
@@ -691,12 +692,11 @@ public class EditSegmentDialog extends Dialog {
           }
         };
 
-    segmentTypeCombo.addValueChangeListener(
-        e -> {
-          refreshHealthFields.run();
-          // Promo vs match changes whether the intergender restriction applies.
-          refreshTeamComboItems();
-        });
+    segmentTypeCombo.addValueChangeListener(e -> {
+      refreshHealthFields.run();
+      // Promo vs match changes whether the intergender restriction applies.
+      refreshTeamComboItems();
+    });
     teamCombos.forEach(c -> c.addValueChangeListener(e -> refreshHealthFields.run()));
     refreshHealthFields.run();
 
@@ -758,12 +758,11 @@ public class EditSegmentDialog extends Dialog {
                 teamMap.put(i + 1, new ArrayList<>(teamCombos.get(i).getValue()));
               }
               Map<Long, Integer> healthValues = new HashMap<>();
-              healthFields.forEach(
-                  (wrestlerId, field) -> {
-                    if (field.getValue() != null) {
-                      healthValues.put(wrestlerId, field.getValue());
-                    }
-                  });
+              healthFields.forEach((wrestlerId, field) -> {
+                if (field.getValue() != null) {
+                  healthValues.put(wrestlerId, field.getValue());
+                }
+              });
               onSave.onSave(
                   new SegmentSaveData(
                       segmentTypeCombo.getValue(),
@@ -826,9 +825,8 @@ public class EditSegmentDialog extends Dialog {
           segment.setNotes(saveData.notes());
           List<List<String>> teams =
               saveData.teams().values().stream()
-                  .map(
-                      wrestlers ->
-                          wrestlers.stream().map(Wrestler::getName).collect(Collectors.toList()))
+                  .map(wrestlers ->
+                      wrestlers.stream().map(Wrestler::getName).collect(Collectors.toList()))
                   .collect(Collectors.toList());
           segment.setTeams(teams);
           segment.setTeamIds(null);
@@ -987,12 +985,11 @@ public class EditSegmentDialog extends Dialog {
       }
       w.getDefaultState()
           .map(WrestlerState::getFaction)
-          .ifPresent(
-              faction -> {
-                Long fid = faction.getId();
-                factionCounts.put(fid, factionCounts.getOrDefault(fid, 0) + 1);
-                factionAffinity.put(fid, faction.getAffinity());
-              });
+          .ifPresent(faction -> {
+            Long fid = faction.getId();
+            factionCounts.put(fid, factionCounts.getOrDefault(fid, 0) + 1);
+            factionAffinity.put(fid, faction.getAffinity());
+          });
     }
 
     for (Map.Entry<Long, Integer> entry : factionCounts.entrySet()) {

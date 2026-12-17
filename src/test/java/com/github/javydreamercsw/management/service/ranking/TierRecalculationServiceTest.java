@@ -92,27 +92,24 @@ class TierRecalculationServiceTest {
 
     // Configure the mocked TierBoundaryService to use the in-memory map
     when(tierBoundaryService.save(any(TierBoundary.class)))
-        .thenAnswer(
-            invocation -> {
-              TierBoundary boundary = invocation.getArgument(0);
-              inMemoryTierBoundaries.get(boundary.getGender()).put(boundary.getTier(), boundary);
-              return boundary;
-            });
+        .thenAnswer(invocation -> {
+          TierBoundary boundary = invocation.getArgument(0);
+          inMemoryTierBoundaries.get(boundary.getGender()).put(boundary.getTier(), boundary);
+          return boundary;
+        });
 
     when(tierBoundaryService.findAllByGender(any(Gender.class)))
-        .thenAnswer(
-            invocation -> {
-              Gender gender = invocation.getArgument(0);
-              return new ArrayList<>(inMemoryTierBoundaries.get(gender).values());
-            });
+        .thenAnswer(invocation -> {
+          Gender gender = invocation.getArgument(0);
+          return new ArrayList<>(inMemoryTierBoundaries.get(gender).values());
+        });
 
     when(tierBoundaryService.findByTierAndGender(any(WrestlerTier.class), any(Gender.class)))
-        .thenAnswer(
-            invocation -> {
-              WrestlerTier tier = invocation.getArgument(0);
-              Gender gender = invocation.getArgument(1);
-              return Optional.ofNullable(inMemoryTierBoundaries.get(gender).get(tier));
-            });
+        .thenAnswer(invocation -> {
+          WrestlerTier tier = invocation.getArgument(0);
+          Gender gender = invocation.getArgument(1);
+          return Optional.ofNullable(inMemoryTierBoundaries.get(gender).get(tier));
+        });
 
     when(wrestlerStateRepository.save(any(WrestlerState.class)))
         .thenAnswer(invocation -> invocation.getArgument(0));

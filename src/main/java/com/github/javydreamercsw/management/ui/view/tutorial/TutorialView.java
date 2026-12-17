@@ -254,12 +254,11 @@ public class TutorialView extends VerticalLayout implements BeforeEnterObserver 
     selectBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
     selectBtn.setWidthFull();
     selectBtn.addClassNames(LumoUtility.Margin.Top.MEDIUM);
-    selectBtn.addClickListener(
-        e -> {
-          selectedMode = mode;
-          currentPhase = ViewPhase.SETUP_FEATURES;
-          renderCurrentPhase();
-        });
+    selectBtn.addClickListener(e -> {
+      selectedMode = mode;
+      currentPhase = ViewPhase.SETUP_FEATURES;
+      renderCurrentPhase();
+    });
 
     card.add(iconSpan, titleRow, desc);
 
@@ -335,20 +334,19 @@ public class TutorialView extends VerticalLayout implements BeforeEnterObserver 
             || aiSettingsService.isGeminiEnabled()
             || aiSettingsService.isPollinationsEnabled();
 
-    labels.forEach(
-        (key, label) -> {
-          Checkbox cb = new Checkbox(label, features.get(key));
-          boolean isAiFeature = GameSettingService.AI_NEWS_ENABLED_KEY.equals(key);
-          if (isAiFeature && !aiConfigured) {
-            cb.setValue(false);
-            cb.setEnabled(false);
-            features.put(key, false);
-            cb.setHelperText("Requires an AI provider configured in Game Settings");
-          } else {
-            cb.addValueChangeListener(e -> features.put(key, e.getValue()));
-          }
-          featureList.add(cb);
-        });
+    labels.forEach((key, label) -> {
+      Checkbox cb = new Checkbox(label, features.get(key));
+      boolean isAiFeature = GameSettingService.AI_NEWS_ENABLED_KEY.equals(key);
+      if (isAiFeature && !aiConfigured) {
+        cb.setValue(false);
+        cb.setEnabled(false);
+        features.put(key, false);
+        cb.setHelperText("Requires an AI provider configured in Game Settings");
+      } else {
+        cb.addValueChangeListener(e -> features.put(key, e.getValue()));
+      }
+      featureList.add(cb);
+    });
 
     add(featureList);
 
@@ -376,14 +374,13 @@ public class TutorialView extends VerticalLayout implements BeforeEnterObserver 
 
       for (Expansion exp : expansions) {
         Checkbox cb = new Checkbox(exp.getName(), false);
-        cb.addValueChangeListener(
-            ev -> {
-              if (ev.getValue()) {
-                enabledExpansions.add(exp.getCode());
-              } else {
-                enabledExpansions.remove(exp.getCode());
-              }
-            });
+        cb.addValueChangeListener(ev -> {
+          if (ev.getValue()) {
+            enabledExpansions.add(exp.getCode());
+          } else {
+            enabledExpansions.remove(exp.getCode());
+          }
+        });
         expList.add(cb);
       }
       add(expList);
@@ -443,11 +440,10 @@ public class TutorialView extends VerticalLayout implements BeforeEnterObserver 
     Button skipButton = new Button("Skip Tutorial");
     skipButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_SMALL);
     skipButton.addClassNames(LumoUtility.Margin.Left.AUTO);
-    skipButton.addClickListener(
-        e -> {
-          tutorialService.markSkipped(account.getId(), universeType, totalStepsVal);
-          navigateToDashboard();
-        });
+    skipButton.addClickListener(e -> {
+      tutorialService.markSkipped(account.getId(), universeType, totalStepsVal);
+      navigateToDashboard();
+    });
 
     header.add(stepLabel, progress, skipButton);
     add(header);
@@ -512,27 +508,23 @@ public class TutorialView extends VerticalLayout implements BeforeEnterObserver 
     // the alignments collection is fully loaded before the session closes. runAsAdmin handles
     // the security elevation needed to call the service as a PLAYER.
     List<WrestlerSnapshot> snapshots =
-        GeneralSecurityUtils.runAsAdmin(
-            () ->
-                wrestlerService.findAllActiveWithAlignments().stream()
-                    .filter(w -> expansionService.isExpansionEnabled(w.getExpansionCode()))
-                    .filter(
-                        w ->
-                            allowedNames == null
-                                || allowedNames.isEmpty()
-                                || allowedNames.contains(w.getName()))
-                    .map(
-                        w -> {
-                          String alignment =
-                              w.getAlignment() != null
-                                      && w.getAlignment().getAlignmentType() != null
-                                  ? w.getAlignment().getAlignmentType().name()
-                                  : null;
-                          String imageUrl = wrestlerService.resolveWrestlerImage(w).url();
-                          return new WrestlerSnapshot(
-                              w.getId(), w.getName(), alignment, w.getDescription(), imageUrl);
-                        })
-                    .toList());
+        GeneralSecurityUtils.runAsAdmin(() ->
+            wrestlerService.findAllActiveWithAlignments().stream()
+                .filter(w -> expansionService.isExpansionEnabled(w.getExpansionCode()))
+                .filter(w ->
+                    allowedNames == null
+                        || allowedNames.isEmpty()
+                        || allowedNames.contains(w.getName()))
+                .map(w -> {
+                  String alignment =
+                      w.getAlignment() != null && w.getAlignment().getAlignmentType() != null
+                          ? w.getAlignment().getAlignmentType().name()
+                          : null;
+                  String imageUrl = wrestlerService.resolveWrestlerImage(w).url();
+                  return new WrestlerSnapshot(
+                      w.getId(), w.getName(), alignment, w.getDescription(), imageUrl);
+                })
+                .toList());
 
     if (snapshots.isEmpty()) {
       Span empty =
@@ -624,22 +616,21 @@ public class TutorialView extends VerticalLayout implements BeforeEnterObserver 
 
     Button selectBtn = new Button("Select");
     selectBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SMALL);
-    selectBtn.addClickListener(
-        e -> {
-          // setActiveWrestlerId handles both persisting and refreshing the SecurityContext
-          // so subsequent calls to account.getActiveWrestlerId() reflect the new value.
-          GeneralSecurityUtils.runAsAdmin(
-              () -> accountService.setActiveWrestlerId(account.getId(), wrestler.id()));
-          account = accountService.get(account.getId()).orElse(account);
-          String error = tutorialService.validateStep(account, universeType, currentStepIndex);
-          if (error == null) {
-            Notification.show("✅ " + wrestler.name() + " is now your wrestler!")
-                .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-            advanceAfterSuccess(totalSteps);
-          } else {
-            Notification.show("⚠ " + error).addThemeVariants(NotificationVariant.LUMO_ERROR);
-          }
-        });
+    selectBtn.addClickListener(e -> {
+      // setActiveWrestlerId handles both persisting and refreshing the SecurityContext
+      // so subsequent calls to account.getActiveWrestlerId() reflect the new value.
+      GeneralSecurityUtils.runAsAdmin(
+          () -> accountService.setActiveWrestlerId(account.getId(), wrestler.id()));
+      account = accountService.get(account.getId()).orElse(account);
+      String error = tutorialService.validateStep(account, universeType, currentStepIndex);
+      if (error == null) {
+        Notification.show("✅ " + wrestler.name() + " is now your wrestler!")
+            .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+        advanceAfterSuccess(totalSteps);
+      } else {
+        Notification.show("⚠ " + error).addThemeVariants(NotificationVariant.LUMO_ERROR);
+      }
+    });
     card.add(selectBtn);
 
     return card;

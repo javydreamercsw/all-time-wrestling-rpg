@@ -188,14 +188,13 @@ public class BookerView extends VerticalLayout {
             tabs.getTabAt(2), rivalriesWrapper,
             tabs.getTabAt(3), briefcasesPanel);
 
-    tabs.addSelectedChangeListener(
-        event -> {
-          tabsToPages.values().forEach(page -> page.setVisible(false));
-          Component selectedPage = tabsToPages.get(tabs.getSelectedTab());
-          if (selectedPage != null) {
-            selectedPage.setVisible(true);
-          }
-        });
+    tabs.addSelectedChangeListener(event -> {
+      tabsToPages.values().forEach(page -> page.setVisible(false));
+      Component selectedPage = tabsToPages.get(tabs.getSelectedTab());
+      if (selectedPage != null) {
+        selectedPage.setVisible(true);
+      }
+    });
 
     return pages;
   }
@@ -249,15 +248,12 @@ public class BookerView extends VerticalLayout {
     grid.addComponentColumn(
             show -> {
               Button viewDetailsButton = new Button("View Details");
-              viewDetailsButton.addClickListener(
-                  e ->
-                      getUI()
-                          .ifPresent(
-                              ui -> {
-                                String showDetailPath =
-                                    "show-detail/" + show.getId() + "?ref=booker";
-                                ui.navigate(showDetailPath);
-                              }));
+              viewDetailsButton.addClickListener(e ->
+                  getUI()
+                      .ifPresent(ui -> {
+                        String showDetailPath = "show-detail/" + show.getId() + "?ref=booker";
+                        ui.navigate(showDetailPath);
+                      }));
               return viewDetailsButton;
             })
         .setHeader("Actions");
@@ -300,15 +296,13 @@ public class BookerView extends VerticalLayout {
     // The holder is a lazy proxy — grid value providers run outside a transaction, so resolve
     // names eagerly into a map (the same discipline as the career view's title grid).
     Map<Long, String> holderNames = new HashMap<>();
-    held.forEach(
-        o -> {
-          Wrestler holder = o.getWrestler();
-          if (holder != null && holder.getId() != null) {
-            holderNames.put(
-                o.getId(),
-                wrestlerService.findById(holder.getId()).map(Wrestler::getName).orElse("?"));
-          }
-        });
+    held.forEach(o -> {
+      Wrestler holder = o.getWrestler();
+      if (holder != null && holder.getId() != null) {
+        holderNames.put(
+            o.getId(), wrestlerService.findById(holder.getId()).map(Wrestler::getName).orElse("?"));
+      }
+    });
     grid.addColumn(o -> holderNames.getOrDefault(o.getId(), "—"))
         .setHeader("Holder")
         .setAutoWidth(true);
@@ -323,15 +317,14 @@ public class BookerView extends VerticalLayout {
     grid.addComponentColumn(
             opportunity -> {
               Button cashIn = new Button("Cash In");
-              cashIn.addClickListener(
-                  e ->
-                      new BriefcaseCashInDialog(
-                              opportunity,
-                              titleOpportunityService,
-                              titleService,
-                              showService,
-                              this::buildDashboard)
-                          .open());
+              cashIn.addClickListener(e ->
+                  new BriefcaseCashInDialog(
+                          opportunity,
+                          titleOpportunityService,
+                          titleService,
+                          showService,
+                          this::buildDashboard)
+                      .open());
               return cashIn;
             })
         .setHeader("Actions")

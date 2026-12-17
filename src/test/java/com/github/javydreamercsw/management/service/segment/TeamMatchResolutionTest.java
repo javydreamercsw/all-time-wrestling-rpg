@@ -76,23 +76,21 @@ class TeamMatchResolutionTest extends ManagementIntegrationTest {
     tagTeamSegmentType =
         segmentTypeRepository
             .findByName("Tag Team")
-            .orElseGet(
-                () -> {
-                  SegmentType tagTeam = new SegmentType();
-                  tagTeam.setName("Tag Team");
-                  tagTeam.setDescription("2 vs 2 match");
-                  return segmentTypeRepository.save(tagTeam);
-                });
+            .orElseGet(() -> {
+              SegmentType tagTeam = new SegmentType();
+              tagTeam.setName("Tag Team");
+              tagTeam.setDescription("2 vs 2 match");
+              return segmentTypeRepository.save(tagTeam);
+            });
     handicapSegmentType =
         segmentTypeRepository
             .findByName("Handicap Match")
-            .orElseGet(
-                () -> {
-                  SegmentType handicap = new SegmentType();
-                  handicap.setName("Handicap Match");
-                  handicap.setDescription("Uneven teams match");
-                  return segmentTypeRepository.save(handicap);
-                });
+            .orElseGet(() -> {
+              SegmentType handicap = new SegmentType();
+              handicap.setName("Handicap Match");
+              handicap.setDescription("Uneven teams match");
+              return segmentTypeRepository.save(handicap);
+            });
 
     // Create segment rules for testing
     segmentRuleService.createOrUpdateRule(
@@ -116,13 +114,12 @@ class TeamMatchResolutionTest extends ManagementIntegrationTest {
     ShowType showType =
         showTypeRepository
             .findByName("Weekly")
-            .orElseGet(
-                () -> {
-                  ShowType weeklyShowType = new ShowType();
-                  weeklyShowType.setName("Weekly");
-                  weeklyShowType.setDescription("Weekly Show");
-                  return showTypeRepository.save(weeklyShowType);
-                });
+            .orElseGet(() -> {
+              ShowType weeklyShowType = new ShowType();
+              weeklyShowType.setName("Weekly");
+              weeklyShowType.setDescription("Weekly Show");
+              return showTypeRepository.save(weeklyShowType);
+            });
 
     testShow = new Show();
     testShow.setName("Test Show");

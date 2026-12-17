@@ -127,17 +127,16 @@ public class TestUtils {
     WrestlerState state =
         wrestler
             .getDefaultState()
-            .orElseGet(
-                () -> {
-                  if (universe == null) {
-                    // Don't create a state if we don't have a universe
-                    return null;
-                  }
-                  WrestlerState s =
-                      WrestlerState.builder().wrestler(wrestler).universe(universe).build();
-                  wrestler.getWrestlerStates().add(s);
-                  return s;
-                });
+            .orElseGet(() -> {
+              if (universe == null) {
+                // Don't create a state if we don't have a universe
+                return null;
+              }
+              WrestlerState s =
+                  WrestlerState.builder().wrestler(wrestler).universe(universe).build();
+              wrestler.getWrestlerStates().add(s);
+              return s;
+            });
 
     if (state != null) {
       state.setFans(fans);

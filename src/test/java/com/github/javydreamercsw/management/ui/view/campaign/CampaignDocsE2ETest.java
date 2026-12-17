@@ -303,20 +303,19 @@ class CampaignDocsE2ETest extends AbstractDocsE2ETest {
     Wrestler rvd =
         wrestlerRepository
             .findByName("Rob Van Dam")
-            .orElseGet(
-                () -> {
-                  Wrestler w =
-                      Wrestler.builder()
-                          .name("Rob Van Dam")
-                          .startingHealth(100)
-                          .startingStamina(100)
-                          .account(admin)
-                          .isPlayer(true)
-                          .active(true)
-                          .gender(Gender.MALE)
-                          .build();
-                  return wrestlerRepository.saveAndFlush(w);
-                });
+            .orElseGet(() -> {
+              Wrestler w =
+                  Wrestler.builder()
+                      .name("Rob Van Dam")
+                      .startingHealth(100)
+                      .startingStamina(100)
+                      .account(admin)
+                      .isPlayer(true)
+                      .active(true)
+                      .gender(Gender.MALE)
+                      .build();
+              return wrestlerRepository.saveAndFlush(w);
+            });
     rvd.setAccount(admin);
     rvd.setIsPlayer(true);
     rvd.setActive(true);

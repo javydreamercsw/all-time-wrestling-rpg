@@ -58,17 +58,16 @@ public class AlignmentService {
       @NonNull final Wrestler wrestler, @NonNull final Universe universe) {
     return wrestlerAlignmentRepository
         .findByWrestlerAndUniverse(wrestler, universe)
-        .orElseGet(
-            () -> {
-              WrestlerAlignment alignment =
-                  WrestlerAlignment.builder()
-                      .wrestler(wrestler)
-                      .universe(universe)
-                      .alignmentType(AlignmentType.NEUTRAL)
-                      .level(0)
-                      .build();
-              return wrestlerAlignmentRepository.save(alignment);
-            });
+        .orElseGet(() -> {
+          WrestlerAlignment alignment =
+              WrestlerAlignment.builder()
+                  .wrestler(wrestler)
+                  .universe(universe)
+                  .alignmentType(AlignmentType.NEUTRAL)
+                  .level(0)
+                  .build();
+          return wrestlerAlignmentRepository.save(alignment);
+        });
   }
 
   public WrestlerAlignment setUniverseAlignment(
@@ -221,11 +220,10 @@ public class AlignmentService {
     cards.stream()
         .filter(c -> c.getLevel() == level)
         .findFirst()
-        .ifPresent(
-            card -> {
-              cards.remove(card);
-              log.debug("Removed Level {} card: {}", level, card.getName());
-            });
+        .ifPresent(card -> {
+          cards.remove(card);
+          log.debug("Removed Level {} card: {}", level, card.getName());
+        });
   }
 
   private void recalculatePendingPicks(

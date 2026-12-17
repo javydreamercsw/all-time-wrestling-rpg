@@ -44,14 +44,13 @@ public class ThemePersistenceE2ETest extends AbstractE2ETest {
 
     // Explicitly wait for the theme attribute to be set
     new WebDriverWait(driver, Duration.ofSeconds(5))
-        .until(
-            d -> {
-              String t =
-                  (String)
-                      ((JavascriptExecutor) d)
-                          .executeScript("return document.documentElement.getAttribute('theme')");
-              return "dark".equals(t);
-            });
+        .until(d -> {
+          String t =
+              (String)
+                  ((JavascriptExecutor) d)
+                      .executeScript("return document.documentElement.getAttribute('theme')");
+          return "dark".equals(t);
+        });
 
     String theme =
         (String)
@@ -70,14 +69,13 @@ public class ThemePersistenceE2ETest extends AbstractE2ETest {
     waitForVaadinClientToLoad();
 
     new WebDriverWait(driver, Duration.ofSeconds(5))
-        .until(
-            d -> {
-              String t =
-                  (String)
-                      ((JavascriptExecutor) d)
-                          .executeScript("return document.documentElement.getAttribute('theme')");
-              return "retro".equals(t);
-            });
+        .until(d -> {
+          String t =
+              (String)
+                  ((JavascriptExecutor) d)
+                      .executeScript("return document.documentElement.getAttribute('theme')");
+          return "retro".equals(t);
+        });
 
     theme =
         (String)
@@ -103,14 +101,13 @@ public class ThemePersistenceE2ETest extends AbstractE2ETest {
     waitForVaadinClientToLoad();
 
     new WebDriverWait(driver, Duration.ofSeconds(5))
-        .until(
-            d -> {
-              String t =
-                  (String)
-                      ((JavascriptExecutor) d)
-                          .executeScript("return document.documentElement.getAttribute('theme')");
-              return "neon".equals(t);
-            });
+        .until(d -> {
+          String t =
+              (String)
+                  ((JavascriptExecutor) d)
+                      .executeScript("return document.documentElement.getAttribute('theme')");
+          return "neon".equals(t);
+        });
 
     String theme =
         (String)

@@ -80,103 +80,101 @@ class SegmentAdjudicationDetachedWrestlerIT extends AbstractMockUserIntegrationT
     // ── Step 1: Persist all required data in a committed transaction ──────────────────────────
     Long[] segmentIdHolder = new Long[1];
 
-    transactionTemplate.execute(
-        txStatus -> {
-          // Enable the status-cards mechanic so the trigger-evaluation block executes
-          gameSettingService.setStatusCardsEnabled(true);
+    transactionTemplate.execute(txStatus -> {
+      // Enable the status-cards mechanic so the trigger-evaluation block executes
+      gameSettingService.setStatusCardsEnabled(true);
 
-          // Wrestler WITH a status (the one that triggers the lazy-load bug)
-          Wrestler winner =
-              Wrestler.builder()
-                  .name("Detach Test Winner")
-                  .startingHealth(13)
-                  .startingStamina(14)
-                  .lowHealth(2)
-                  .lowStamina(2)
-                  .deckSize(16)
-                  .isPlayer(false)
-                  .build();
-          winner = wrestlerRepository.save(winner);
-          wrestlerService.getOrCreateState(winner.getId(), defaultUniverse.getId());
+      // Wrestler WITH a status (the one that triggers the lazy-load bug)
+      Wrestler winner =
+          Wrestler.builder()
+              .name("Detach Test Winner")
+              .startingHealth(13)
+              .startingStamina(14)
+              .lowHealth(2)
+              .lowStamina(2)
+              .deckSize(16)
+              .isPlayer(false)
+              .build();
+      winner = wrestlerRepository.save(winner);
+      wrestlerService.getOrCreateState(winner.getId(), defaultUniverse.getId());
 
-          // Assign a status card with a momentum effect so getEffectiveStartingMomentum()
-          // actually iterates the statuses collection
-          StatusCard statusCard =
-              StatusCard.builder()
-                  .key("test-momentum-boost")
-                  .level1Name("Focused")
-                  .level1Effect("momentum:1")
-                  .description("Test status card for regression")
-                  .positive(true)
-                  .build();
-          statusCardRepository.save(statusCard);
+      // Assign a status card with a momentum effect so getEffectiveStartingMomentum()
+      // actually iterates the statuses collection
+      StatusCard statusCard =
+          StatusCard.builder()
+              .key("test-momentum-boost")
+              .level1Name("Focused")
+              .level1Effect("momentum:1")
+              .description("Test status card for regression")
+              .positive(true)
+              .build();
+      statusCardRepository.save(statusCard);
 
-          WrestlerStatus wrestlerStatus =
-              WrestlerStatus.builder().wrestler(winner).statusCard(statusCard).level(1).build();
-          wrestlerStatusRepository.save(wrestlerStatus);
+      WrestlerStatus wrestlerStatus =
+          WrestlerStatus.builder().wrestler(winner).statusCard(statusCard).level(1).build();
+      wrestlerStatusRepository.save(wrestlerStatus);
 
-          // Opponent (no status — just needs to exist for the segment)
-          Wrestler loser =
-              Wrestler.builder()
-                  .name("Detach Test Loser")
-                  .startingHealth(13)
-                  .startingStamina(14)
-                  .lowHealth(2)
-                  .lowStamina(2)
-                  .deckSize(16)
-                  .isPlayer(false)
-                  .build();
-          loser = wrestlerRepository.save(loser);
-          wrestlerService.getOrCreateState(loser.getId(), defaultUniverse.getId());
+      // Opponent (no status — just needs to exist for the segment)
+      Wrestler loser =
+          Wrestler.builder()
+              .name("Detach Test Loser")
+              .startingHealth(13)
+              .startingStamina(14)
+              .lowHealth(2)
+              .lowStamina(2)
+              .deckSize(16)
+              .isPlayer(false)
+              .build();
+      loser = wrestlerRepository.save(loser);
+      wrestlerService.getOrCreateState(loser.getId(), defaultUniverse.getId());
 
-          // Show + segment scaffolding
-          ShowType showType = new ShowType();
-          showType.setName("Detach Regression Show Type");
-          showType.setDescription("Regression test");
-          showTypeRepository.save(showType);
+      // Show + segment scaffolding
+      ShowType showType = new ShowType();
+      showType.setName("Detach Regression Show Type");
+      showType.setDescription("Regression test");
+      showTypeRepository.save(showType);
 
-          Show show = new Show();
-          show.setName("Detach Regression Show");
-          show.setDescription("Regression test");
-          show.setShowDate(LocalDate.now());
-          show.setType(showType);
-          show.setUniverse(defaultUniverse);
-          showRepository.save(show);
+      Show show = new Show();
+      show.setName("Detach Regression Show");
+      show.setDescription("Regression test");
+      show.setShowDate(LocalDate.now());
+      show.setType(showType);
+      show.setUniverse(defaultUniverse);
+      showRepository.save(show);
 
-          SegmentType segmentType = new SegmentType();
-          segmentType.setName("Detach Regression Match");
-          segmentTypeRepository.save(segmentType);
+      SegmentType segmentType = new SegmentType();
+      segmentType.setName("Detach Regression Match");
+      segmentTypeRepository.save(segmentType);
 
-          Segment segment = new Segment();
-          segment.setShow(show);
-          segment.setSegmentType(segmentType);
-          segment.addParticipant(winner);
-          segment.addParticipant(loser);
+      Segment segment = new Segment();
+      segment.setShow(show);
+      segment.setSegmentType(segmentType);
+      segment.addParticipant(winner);
+      segment.addParticipant(loser);
 
-          // Capture winner's ID for the lambda (must be effectively final)
-          final Wrestler finalWinner = winner;
-          segment.setWinners(List.of(finalWinner));
-          segmentRepository.save(segment);
+      // Capture winner's ID for the lambda (must be effectively final)
+      final Wrestler finalWinner = winner;
+      segment.setWinners(List.of(finalWinner));
+      segmentRepository.save(segment);
 
-          segmentIdHolder[0] = segment.getId();
-          return null;
-        });
+      segmentIdHolder[0] = segment.getId();
+      return null;
+    });
 
     // ── Step 2: Load the segment the way MatchView does ───────────────────────────────────────
     // A separate (committed) transaction loads the segment and initialises the participants
     // collection, but deliberately does NOT touch each wrestler's statuses.  After this
     // transaction commits the session is gone and the wrestlers are detached.
     Segment[] detachedSegment = new Segment[1];
-    transactionTemplate.execute(
-        txStatus -> {
-          Segment segment = segmentRepository.findById(segmentIdHolder[0]).orElseThrow();
-          // Touch participants so that collection is initialised (MatchView renders them),
-          // but do NOT access wrestler.getStatuses() — that collection stays uninitialized.
-          int participantCount = segment.getWrestlers().size();
-          assert participantCount == 2 : "expected 2 participants";
-          detachedSegment[0] = segment;
-          return null;
-        });
+    transactionTemplate.execute(txStatus -> {
+      Segment segment = segmentRepository.findById(segmentIdHolder[0]).orElseThrow();
+      // Touch participants so that collection is initialised (MatchView renders them),
+      // but do NOT access wrestler.getStatuses() — that collection stays uninitialized.
+      int participantCount = segment.getWrestlers().size();
+      assert participantCount == 2 : "expected 2 participants";
+      detachedSegment[0] = segment;
+      return null;
+    });
     // detachedSegment[0] is now detached: its wrestlers' statuses PersistentBag is uninitialized.
 
     // ── Step 3: Adjudicate by ID (as MatchView does — no surrounding transaction) ─────────────

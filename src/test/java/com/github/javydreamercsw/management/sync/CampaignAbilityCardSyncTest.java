@@ -99,13 +99,12 @@ class CampaignAbilityCardSyncTest {
             any(),
             ArgumentMatchers.anyBoolean(),
             any()))
-        .thenAnswer(
-            inv -> {
-              CampaignAbilityCard c = card(inv.getArgument(0));
-              c.setDescription(inv.getArgument(1));
-              c.setEffectScript(inv.getArgument(6));
-              return c;
-            });
+        .thenAnswer(inv -> {
+          CampaignAbilityCard c = card(inv.getArgument(0));
+          c.setDescription(inv.getArgument(1));
+          c.setEffectScript(inv.getArgument(6));
+          return c;
+        });
 
     sync.sync();
 
@@ -159,13 +158,12 @@ class CampaignAbilityCardSyncTest {
             any(),
             ArgumentMatchers.anyBoolean(),
             any()))
-        .thenAnswer(
-            inv -> {
-              CampaignAbilityCard c = card(inv.getArgument(0));
-              c.setDescription(inv.getArgument(1));
-              c.setEffectScript(inv.getArgument(6));
-              return c;
-            });
+        .thenAnswer(inv -> {
+          CampaignAbilityCard c = card(inv.getArgument(0));
+          c.setDescription(inv.getArgument(1));
+          c.setEffectScript(inv.getArgument(6));
+          return c;
+        });
 
     verifySync.sync();
 
@@ -222,13 +220,12 @@ class CampaignAbilityCardSyncTest {
             any(),
             ArgumentMatchers.anyBoolean(),
             any()))
-        .thenAnswer(
-            inv -> {
-              CampaignAbilityCard c = card(inv.getArgument(0));
-              c.setDescription(inv.getArgument(1));
-              c.setEffectScript(inv.getArgument(6));
-              return c;
-            });
+        .thenAnswer(inv -> {
+          CampaignAbilityCard c = card(inv.getArgument(0));
+          c.setDescription(inv.getArgument(1));
+          c.setEffectScript(inv.getArgument(6));
+          return c;
+        });
 
     verifySync.sync();
 

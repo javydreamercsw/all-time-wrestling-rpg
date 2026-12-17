@@ -82,115 +82,103 @@ public class NpcListView extends Main {
 
     refreshGrid();
     npcGrid
-        .addComponentColumn(
-            npc -> {
-              HorizontalLayout nameLayout = new HorizontalLayout();
-              nameLayout.setAlignItems(FlexComponent.Alignment.CENTER);
-              nameLayout.setSpacing(false);
-              nameLayout.setPadding(false);
-              if (!npc.isActive()) {
-                Icon inactiveIcon = VaadinIcon.EYE_SLASH.create();
-                inactiveIcon.setColor("var(--lumo-disabled-text-color)");
-                inactiveIcon.getStyle().set("margin-right", "6px");
-                nameLayout.add(inactiveIcon);
-              }
-              nameLayout.add(new Span(npc.getName()));
-              return nameLayout;
-            })
+        .addComponentColumn(npc -> {
+          HorizontalLayout nameLayout = new HorizontalLayout();
+          nameLayout.setAlignItems(FlexComponent.Alignment.CENTER);
+          nameLayout.setSpacing(false);
+          nameLayout.setPadding(false);
+          if (!npc.isActive()) {
+            Icon inactiveIcon = VaadinIcon.EYE_SLASH.create();
+            inactiveIcon.setColor("var(--lumo-disabled-text-color)");
+            inactiveIcon.getStyle().set("margin-right", "6px");
+            nameLayout.add(inactiveIcon);
+          }
+          nameLayout.add(new Span(npc.getName()));
+          return nameLayout;
+        })
         .setHeader("Name")
         .setComparator(Comparator.comparing(Npc::getName))
         .setSortable(true);
     npcGrid.addColumn(Npc::getNpcType).setHeader("Type").setSortable(true);
 
     npcGrid
-        .addColumn(
-            npc ->
-                "Referee".equalsIgnoreCase(npc.getNpcType()) ? npcService.getAwareness(npc) : null)
+        .addColumn(npc ->
+            "Referee".equalsIgnoreCase(npc.getNpcType()) ? npcService.getAwareness(npc) : null)
         .setHeader("Awareness")
         .setSortable(true);
 
     npcGrid.addColumn(Npc::getImageUrl).setHeader("Image URL").setSortable(true);
 
     npcGrid
-        .addComponentColumn(
-            npc -> {
-              HorizontalLayout buttons = new HorizontalLayout();
+        .addComponentColumn(npc -> {
+          HorizontalLayout buttons = new HorizontalLayout();
 
-              Button viewProfileButton = new Button("View Profile");
-              viewProfileButton.addClickListener(
-                  e -> {
-                    getUI()
-                        .ifPresent(
-                            ui ->
-                                ui.navigate(
-                                    NpcProfileView.class,
-                                    new RouteParameters("npcId", String.valueOf(npc.getId()))));
-                  });
-              viewProfileButton.setId("view-profile-btn-" + npc.getId());
-              buttons.add(viewProfileButton);
+          Button viewProfileButton = new Button("View Profile");
+          viewProfileButton.addClickListener(e -> {
+            getUI()
+                .ifPresent(ui ->
+                    ui.navigate(
+                        NpcProfileView.class,
+                        new RouteParameters("npcId", String.valueOf(npc.getId()))));
+          });
+          viewProfileButton.setId("view-profile-btn-" + npc.getId());
+          buttons.add(viewProfileButton);
 
-              Button editButton = new Button("Edit");
-              editButton.addClickListener(
-                  e -> {
-                    new NpcFormDialog(npcService, storageService, npc, () -> refreshGrid()).open();
-                  });
-              editButton.setVisible(securityUtils.canEdit());
-              buttons.add(editButton);
+          Button editButton = new Button("Edit");
+          editButton.addClickListener(e -> {
+            new NpcFormDialog(npcService, storageService, npc, () -> refreshGrid()).open();
+          });
+          editButton.setVisible(securityUtils.canEdit());
+          buttons.add(editButton);
 
-              if (securityUtils.canEdit()) {
-                Icon toggleIcon =
-                    npc.isActive() ? VaadinIcon.EYE.create() : VaadinIcon.EYE_SLASH.create();
-                toggleIcon.setColor(
-                    npc.isActive()
-                        ? "var(--lumo-success-color)"
-                        : "var(--lumo-disabled-text-color)");
-                Button toggleButton = new Button(toggleIcon);
-                toggleButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
-                toggleButton.setTooltipText(npc.isActive() ? "Deactivate" : "Activate");
-                toggleButton.setAriaLabel(npc.isActive() ? "Deactivate" : "Activate");
-                toggleButton.addClickListener(
-                    e -> {
-                      npcService.setActive(npc.getId(), !npc.isActive());
-                      refreshGrid();
-                    });
-                buttons.add(toggleButton);
-              }
+          if (securityUtils.canEdit()) {
+            Icon toggleIcon =
+                npc.isActive() ? VaadinIcon.EYE.create() : VaadinIcon.EYE_SLASH.create();
+            toggleIcon.setColor(
+                npc.isActive() ? "var(--lumo-success-color)" : "var(--lumo-disabled-text-color)");
+            Button toggleButton = new Button(toggleIcon);
+            toggleButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+            toggleButton.setTooltipText(npc.isActive() ? "Deactivate" : "Activate");
+            toggleButton.setAriaLabel(npc.isActive() ? "Deactivate" : "Activate");
+            toggleButton.addClickListener(e -> {
+              npcService.setActive(npc.getId(), !npc.isActive());
+              refreshGrid();
+            });
+            buttons.add(toggleButton);
+          }
 
-              Button generateImageButton = new Button("Generate Image");
-              generateImageButton.setId("generate-image-btn-" + npc.getId());
-              generateImageButton.addClickListener(
-                  e -> {
-                    new NpcImageGenerationDialog(
-                            npc,
-                            npcService,
-                            imageFactory,
-                            storageService,
-                            aiSettingsService,
-                            () -> npcGrid.getDataProvider().refreshAll())
-                        .open();
-                  });
-              generateImageButton.setVisible(securityUtils.canEdit());
-              buttons.add(generateImageButton);
+          Button generateImageButton = new Button("Generate Image");
+          generateImageButton.setId("generate-image-btn-" + npc.getId());
+          generateImageButton.addClickListener(e -> {
+            new NpcImageGenerationDialog(
+                    npc,
+                    npcService,
+                    imageFactory,
+                    storageService,
+                    aiSettingsService,
+                    () -> npcGrid.getDataProvider().refreshAll())
+                .open();
+          });
+          generateImageButton.setVisible(securityUtils.canEdit());
+          buttons.add(generateImageButton);
 
-              return buttons;
-            })
+          return buttons;
+        })
         .setHeader("Actions");
 
     npcGrid
-        .addComponentColumn(
-            npc -> {
-              Button deleteButton = new Button("Delete");
-              deleteButton.addThemeVariants(ButtonVariant.LUMO_ERROR);
-              deleteButton.addClickListener(
-                  e -> {
-                    npcService.delete(npc);
-                    refreshGrid();
-                    Notification.show("NPC deleted", 2000, Notification.Position.BOTTOM_END)
-                        .addThemeVariants(NotificationVariant.LUMO_ERROR);
-                  });
-              deleteButton.setVisible(securityUtils.canDelete());
-              return deleteButton;
-            })
+        .addComponentColumn(npc -> {
+          Button deleteButton = new Button("Delete");
+          deleteButton.addThemeVariants(ButtonVariant.LUMO_ERROR);
+          deleteButton.addClickListener(e -> {
+            npcService.delete(npc);
+            refreshGrid();
+            Notification.show("NPC deleted", 2000, Notification.Position.BOTTOM_END)
+                .addThemeVariants(NotificationVariant.LUMO_ERROR);
+          });
+          deleteButton.setVisible(securityUtils.canDelete());
+          return deleteButton;
+        })
         .setHeader("Delete");
 
     npcGrid.setSizeFull();

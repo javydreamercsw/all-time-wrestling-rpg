@@ -113,9 +113,8 @@ public class CampaignEncounterService {
     CampaignChapterDTO chapter =
         campaignService
             .getCurrentChapter(campaign)
-            .orElseThrow(
-                () ->
-                    new IllegalStateException("Chapter not found: " + state.getCurrentChapterId()));
+            .orElseThrow(() ->
+                new IllegalStateException("Chapter not found: " + state.getCurrentChapterId()));
 
     List<CampaignEncounter> history =
         encounterRepository.findByCampaignOrderByEncounterDateAsc(campaign);
@@ -302,14 +301,13 @@ public class CampaignEncounterService {
         sb.append("- Stipulations: ");
         match
             .getSegmentRules()
-            .forEach(
-                rule -> {
-                  sb.append(rule.getName());
-                  if (rule.getDescription() != null && !rule.getDescription().isBlank()) {
-                    sb.append(" (").append(rule.getDescription()).append(")");
-                  }
-                  sb.append("; ");
-                });
+            .forEach(rule -> {
+              sb.append(rule.getName());
+              if (rule.getDescription() != null && !rule.getDescription().isBlank()) {
+                sb.append(" (").append(rule.getDescription()).append(")");
+              }
+              sb.append("; ");
+            });
         sb.append("\n");
       }
       sb.append("- Result: ").append(won ? "VICTORY" : "DEFEAT").append("\n");
@@ -332,25 +330,21 @@ public class CampaignEncounterService {
         .filter(w -> !w.getName().equals(campaign.getWrestler().getName()))
         .filter(w -> Boolean.TRUE.equals(w.getActive()))
         .filter(w -> expansionService.isExpansionEnabled(w.getExpansionCode()))
-        .filter(
-            w ->
-                injuryService.getActiveInjuriesForWrestler(w.getId(), universeId).isEmpty()
-                    && wrestlerService
-                            .getOrCreateState(w.getId(), universeId)
-                            .getPhysicalCondition()
-                        >= conditionThreshold)
+        .filter(w ->
+            injuryService.getActiveInjuriesForWrestler(w.getId(), universeId).isEmpty()
+                && wrestlerService.getOrCreateState(w.getId(), universeId).getPhysicalCondition()
+                    >= conditionThreshold)
         .limit(20) // Don't overwhelm but give choice
-        .forEach(
-            w -> {
-              sb.append("- ").append(w.getName());
-              sb.append(" (Tier: ")
-                  .append(w.getDefaultState().map(WrestlerState::getTier).orElse(null));
-              sb.append(", Gender: ").append(w.getGender()).append(")");
-              if (w.getDescription() != null) {
-                sb.append(". Bio: ").append(w.getDescription());
-              }
-              sb.append("\n");
-            });
+        .forEach(w -> {
+          sb.append("- ").append(w.getName());
+          sb.append(" (Tier: ")
+              .append(w.getDefaultState().map(WrestlerState::getTier).orElse(null));
+          sb.append(", Gender: ").append(w.getGender()).append(")");
+          if (w.getDescription() != null) {
+            sb.append(". Bio: ").append(w.getDescription());
+          }
+          sb.append("\n");
+        });
 
     if (!history.isEmpty()) {
       sb.append("\nRECENT HISTORY (Player Decisions):\n");
@@ -465,14 +459,13 @@ public class CampaignEncounterService {
     sb.append("\nAVAILABLE STATUS CARDS (keys):\n");
     wrestlerStatusService
         .getAllStatusCards()
-        .forEach(
-            card -> {
-              sb.append("- ")
-                  .append(card.getKey())
-                  .append(": ")
-                  .append(card.getDescription())
-                  .append("\n");
-            });
+        .forEach(card -> {
+          sb.append("- ")
+              .append(card.getKey())
+              .append(": ")
+              .append(card.getDescription())
+              .append("\n");
+        });
 
     return sb.toString();
   }
@@ -575,10 +568,9 @@ public class CampaignEncounterService {
     String wrestlerName = campaign.getWrestler().getName();
     List<StaticEncounterDTO> encounters =
         chapter.getStaticEncounters().stream()
-            .filter(
-                e ->
-                    e.getRequiredWrestlerName() == null
-                        || wrestlerName.equals(e.getRequiredWrestlerName()))
+            .filter(e ->
+                e.getRequiredWrestlerName() == null
+                    || wrestlerName.equals(e.getRequiredWrestlerName()))
             .toList();
     if (encounters.isEmpty()) {
       throw new IllegalStateException("No static encounters for chapter " + chapter.getId());
@@ -613,21 +605,19 @@ public class CampaignEncounterService {
           encounters.stream()
               .filter(e -> currentId.equals(e.getId()))
               .findFirst()
-              .orElseThrow(
-                  () ->
-                      new IllegalStateException(
-                          "Static encounter '"
-                              + currentId
-                              + "' not found in chapter "
-                              + chapter.getId()));
+              .orElseThrow(() ->
+                  new IllegalStateException(
+                      "Static encounter '"
+                          + currentId
+                          + "' not found in chapter "
+                          + chapter.getId()));
     } else {
       // 3. Sequential fallback — filter expansion-gated encounters, then use count as index
       List<StaticEncounterDTO> available =
           encounters.stream()
-              .filter(
-                  e ->
-                      e.getRequiredExpansion() == null
-                          || expansionService.isExpansionEnabled(e.getRequiredExpansion()))
+              .filter(e ->
+                  e.getRequiredExpansion() == null
+                      || expansionService.isExpansionEnabled(e.getRequiredExpansion()))
               .toList();
       long stepIndex = encounterRepository.countByCampaignAndChapterId(campaign, chapter.getId());
       if (stepIndex >= available.size()) {
@@ -638,43 +628,41 @@ public class CampaignEncounterService {
 
     List<CampaignEncounterResponseDTO.Choice> choices =
         encounter.getChoices().stream()
-            .filter(
-                sc ->
-                    sc.getRequiredExpansion() == null
-                        || expansionService.isExpansionEnabled(sc.getRequiredExpansion()))
-            .map(
-                sc ->
-                    CampaignEncounterResponseDTO.Choice.builder()
-                        .text(sc.getText())
-                        .label(sc.getLabel())
-                        .vpReward(sc.getVpReward())
-                        .alignmentShift(sc.getAlignmentShift())
-                        .momentumBonus(sc.getMomentumBonus())
-                        .unlockPromo(sc.isUnlockPromo())
-                        .unlockAttack(sc.isUnlockAttack())
-                        .featureFlags(sc.getFeatureFlags())
-                        .nextPhase(sc.getNextPhase() != null ? sc.getNextPhase().name() : null)
-                        .statusCardKeys(sc.getStatusCardKeys())
-                        .outcomeText(sc.getOutcomeText())
-                        .matchType(sc.getMatchType())
-                        .segmentRules(sc.getSegmentRules())
-                        .forcedOpponentName(sc.getForcedOpponentName())
-                        .opponentPool(sc.getOpponentPool())
-                        .opponentGenderFilter(
-                            sc.getOpponentGenderFilter() != null
-                                ? sc.getOpponentGenderFilter()
-                                : chapter.getDefaultOpponentGenderFilter())
-                        .excludedOpponents(
-                            mergeExclusions(
-                                sc.getExcludedOpponents(), chapter.getDefaultExcludedOpponents()))
-                        .setRivalFromMatchOpponent(sc.isSetRivalFromMatchOpponent())
-                        .assignRivalBeforeMatch(sc.isAssignRivalBeforeMatch())
-                        .nextEncounterId(sc.getNextEncounterId())
-                        .onWinNextEncounterId(sc.getOnWinNextEncounterId())
-                        .onLossNextEncounterId(sc.getOnLossNextEncounterId())
-                        .intendedPath(sc.isIntendedPath())
-                        .bonusVpConditions(sc.getBonusVpConditions())
-                        .build())
+            .filter(sc ->
+                sc.getRequiredExpansion() == null
+                    || expansionService.isExpansionEnabled(sc.getRequiredExpansion()))
+            .map(sc ->
+                CampaignEncounterResponseDTO.Choice.builder()
+                    .text(sc.getText())
+                    .label(sc.getLabel())
+                    .vpReward(sc.getVpReward())
+                    .alignmentShift(sc.getAlignmentShift())
+                    .momentumBonus(sc.getMomentumBonus())
+                    .unlockPromo(sc.isUnlockPromo())
+                    .unlockAttack(sc.isUnlockAttack())
+                    .featureFlags(sc.getFeatureFlags())
+                    .nextPhase(sc.getNextPhase() != null ? sc.getNextPhase().name() : null)
+                    .statusCardKeys(sc.getStatusCardKeys())
+                    .outcomeText(sc.getOutcomeText())
+                    .matchType(sc.getMatchType())
+                    .segmentRules(sc.getSegmentRules())
+                    .forcedOpponentName(sc.getForcedOpponentName())
+                    .opponentPool(sc.getOpponentPool())
+                    .opponentGenderFilter(
+                        sc.getOpponentGenderFilter() != null
+                            ? sc.getOpponentGenderFilter()
+                            : chapter.getDefaultOpponentGenderFilter())
+                    .excludedOpponents(
+                        mergeExclusions(
+                            sc.getExcludedOpponents(), chapter.getDefaultExcludedOpponents()))
+                    .setRivalFromMatchOpponent(sc.isSetRivalFromMatchOpponent())
+                    .assignRivalBeforeMatch(sc.isAssignRivalBeforeMatch())
+                    .nextEncounterId(sc.getNextEncounterId())
+                    .onWinNextEncounterId(sc.getOnWinNextEncounterId())
+                    .onLossNextEncounterId(sc.getOnLossNextEncounterId())
+                    .intendedPath(sc.isIntendedPath())
+                    .bonusVpConditions(sc.getBonusVpConditions())
+                    .build())
             .toList();
 
     CampaignEncounter record =

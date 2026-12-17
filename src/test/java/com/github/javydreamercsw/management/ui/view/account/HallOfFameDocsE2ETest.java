@@ -32,20 +32,18 @@ class HallOfFameDocsE2ETest extends AbstractE2ETest {
   void testHallOfFameAchievementsDialog() {
     // Grant a few achievements to the admin account inside a transaction so
     // the lazy achievements collection can be initialized and modified.
-    transactionTemplate.execute(
-        status -> {
-          var admin = accountRepository.findByUsername("admin").orElseThrow();
-          achievementRepository.findAll().stream()
-              .limit(3)
-              .forEach(
-                  a -> {
-                    if (!admin.getAchievements().contains(a)) {
-                      admin.getAchievements().add(a);
-                    }
-                  });
-          accountRepository.saveAndFlush(admin);
-          return null;
-        });
+    transactionTemplate.execute(status -> {
+      var admin = accountRepository.findByUsername("admin").orElseThrow();
+      achievementRepository.findAll().stream()
+          .limit(3)
+          .forEach(a -> {
+            if (!admin.getAchievements().contains(a)) {
+              admin.getAchievements().add(a);
+            }
+          });
+      accountRepository.saveAndFlush(admin);
+      return null;
+    });
 
     navigateTo("hall-of-fame");
     waitForVaadinElement(driver, By.id("hall-of-fame-grid"));
