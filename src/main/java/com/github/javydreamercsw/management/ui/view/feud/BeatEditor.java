@@ -202,7 +202,7 @@ public class BeatEditor extends VerticalLayout {
         e -> plannedWinnerCombo.setVisible(BOOKER_PICKS.equals(e.getValue())));
 
     culminationCheck = new Checkbox("Culmination / Blowoff");
-    List<WrestlerDTO> notesParticipants = participants.stream().map(WrestlerDTO::new).toList();
+    List<WrestlerDTO> notesParticipants = participants.stream().map(WrestlerDTO::nameOnly).toList();
     notesField = new GenerationFeedbackEditor("Story Notes", notesParticipants, List.of());
     notesField.setWidthFull();
     notesField.setMaxHeight("120px");

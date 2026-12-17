@@ -638,7 +638,7 @@ public class EditSegmentDialog extends Dialog {
     List<WrestlerDTO> notesParticipants =
         initial.teams().values().stream()
             .flatMap(Collection::stream)
-            .map(WrestlerDTO::new)
+            .map(WrestlerDTO::nameOnly)
             .toList();
     List<Npc> notesNpcs = initial.referee() != null ? List.of(initial.referee()) : List.of();
     notesArea =

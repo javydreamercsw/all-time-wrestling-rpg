@@ -89,6 +89,17 @@ public class WrestlerDTO implements Serializable {
     }
   }
 
+  /**
+   * Creates a minimal DTO containing only the wrestler's id and name. Safe to call on detached JPA
+   * entities because only basic persistent fields are accessed (no lazy associations).
+   */
+  public static WrestlerDTO nameOnly(@NonNull final Wrestler wrestler) {
+    WrestlerDTO dto = new WrestlerDTO();
+    dto.setId(wrestler.getId());
+    dto.setName(wrestler.getName());
+    return dto;
+  }
+
   private MoveSet convertToMoveSet(final Wrestler wrestler) {
     MoveSet ms = new MoveSet();
     List<Move> finishers = new ArrayList<>();
