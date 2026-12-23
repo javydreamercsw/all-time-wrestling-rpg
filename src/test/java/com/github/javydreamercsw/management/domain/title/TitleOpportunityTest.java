@@ -16,6 +16,7 @@
 */
 package com.github.javydreamercsw.management.domain.title;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -24,8 +25,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.github.javydreamercsw.base.domain.wrestler.Gender;
 import com.github.javydreamercsw.management.domain.show.segment.Segment;
 import com.github.javydreamercsw.management.domain.tournament.Tournament;
+import com.github.javydreamercsw.management.domain.universe.Universe;
+import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
 import java.time.LocalDate;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -101,5 +105,118 @@ class TitleOpportunityTest {
     when(tournament.getId()).thenReturn(42L);
     opportunity.setEarnedFromTournament(tournament);
     assertEquals(42L, opportunity.getEarnedFromTournamentId());
+  }
+
+  private TitleOpportunity challengeableCase() {
+    Universe universe = new Universe();
+    universe.setId(1L);
+
+    Wrestler holder = new Wrestler();
+    holder.setId(1L);
+    holder.setName("Eligible holder");
+    holder.setActive(true);
+    holder.setGender(Gender.MALE);
+
+    TitleOpportunity opportunity = held();
+    opportunity.setWrestler(holder);
+    opportunity.setUniverse(universe);
+    opportunity.setGender(Gender.MALE);
+    return opportunity;
+  }
+
+  private Title activeTitleFor(TitleOpportunity opportunity) {
+    Title title = new Title();
+    title.setName("World title");
+    title.setIsActive(true);
+    title.setUniverse(opportunity.getUniverse());
+    title.setGender(Gender.MALE);
+    return title;
+  }
+
+  @Test
+  void challengeEligibility_acceptsMatchingUniverseAndDivision() {
+    TitleOpportunity opportunity = challengeableCase();
+
+    assertDoesNotThrow(
+        () -> opportunity.validateChallengeEligibility(activeTitleFor(opportunity), EARNED));
+  }
+
+  @Test
+  void challengeEligibility_rejectsNonHeldCase() {
+    TitleOpportunity opportunity = challengeableCase();
+    opportunity.setStatus(TitleOpportunityStatus.CASHED_IN);
+
+    assertThrows(
+        IllegalStateException.class,
+        () -> opportunity.validateChallengeEligibility(activeTitleFor(opportunity), EARNED));
+  }
+
+  @Test
+  void challengeEligibility_rejectsExpiredCase() {
+    TitleOpportunity opportunity = challengeableCase();
+    opportunity.setExpiryDate(EARNED.minusDays(1));
+
+    assertThrows(
+        IllegalStateException.class,
+        () -> opportunity.validateChallengeEligibility(activeTitleFor(opportunity), EARNED));
+  }
+
+  @Test
+  void challengeEligibility_rejectsUnsavedAndInactiveHolders() {
+    TitleOpportunity opportunity = challengeableCase();
+    Title title = activeTitleFor(opportunity);
+
+    opportunity.getWrestler().setId(null);
+    assertThrows(
+        IllegalStateException.class, () -> opportunity.validateChallengeEligibility(title, EARNED));
+
+    opportunity.getWrestler().setId(1L);
+    opportunity.getWrestler().setActive(false);
+    assertThrows(
+        IllegalStateException.class, () -> opportunity.validateChallengeEligibility(title, EARNED));
+  }
+
+  @Test
+  void challengeEligibility_allowsUnscopedUniversesAndUnknownHolderGender() {
+    TitleOpportunity opportunity = challengeableCase();
+    Title title = activeTitleFor(opportunity);
+
+    title.setUniverse(null);
+    assertDoesNotThrow(() -> opportunity.validateChallengeEligibility(title, EARNED));
+
+    title.setUniverse(opportunity.getUniverse());
+    opportunity.setUniverse(null);
+    assertDoesNotThrow(() -> opportunity.validateChallengeEligibility(title, EARNED));
+
+    opportunity.setUniverse(title.getUniverse());
+    opportunity.setGender(null);
+    opportunity.getWrestler().setGender(null);
+    title.setGender(Gender.FEMALE);
+    assertDoesNotThrow(() -> opportunity.validateChallengeEligibility(title, EARNED));
+  }
+
+  @Test
+  void challengeEligibility_rejectsDivisionMismatchWhenHolderGenderIsUnknown() {
+    TitleOpportunity opportunity = challengeableCase();
+    opportunity.getWrestler().setGender(null);
+    Title title = activeTitleFor(opportunity);
+    title.setGender(Gender.FEMALE);
+
+    IllegalStateException error =
+        assertThrows(
+            IllegalStateException.class,
+            () -> opportunity.validateChallengeEligibility(title, EARNED));
+    assertTrue(error.getMessage().contains("division briefcase"));
+  }
+
+  @Test
+  void challengeEligibility_rejectsNullArguments() {
+    TitleOpportunity opportunity = challengeableCase();
+
+    assertThrows(
+        NullPointerException.class, () -> opportunity.validateChallengeEligibility(null, EARNED));
+    assertThrows(
+        NullPointerException.class,
+        () -> opportunity.validateChallengeEligibility(activeTitleFor(opportunity), null));
   }
 }

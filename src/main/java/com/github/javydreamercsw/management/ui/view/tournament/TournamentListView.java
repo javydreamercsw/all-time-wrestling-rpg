@@ -173,14 +173,13 @@ public class TournamentListView extends VerticalLayout {
     g.addColumn(tournamentService::countEntries).setHeader("Entrants");
     g.addColumn(t -> t.getStatus().name()).setHeader("Status").setSortable(true);
     // EAGER mapping — safe to read on detached rows (ATW-xbn4).
-    g.addColumn(
-            t ->
-                t.getPayoffShow() != null
-                    ? t.getPayoffShow().getName()
-                        + (t.getPayoffShow().getShowDate() != null
-                            ? " — " + t.getPayoffShow().getShowDate()
-                            : "")
-                    : "")
+    g.addColumn(t ->
+            t.getPayoffShow() != null
+                ? t.getPayoffShow().getName()
+                    + (t.getPayoffShow().getShowDate() != null
+                        ? " — " + t.getPayoffShow().getShowDate()
+                        : "")
+                : "")
         .setHeader("Host Show");
 
     // AutoWidth so both buttons fit: a fixed narrow width clips the Delete button once the
@@ -192,16 +191,15 @@ public class TournamentListView extends VerticalLayout {
         .setAutoWidth(true)
         .setFlexGrow(0);
 
-    g.addItemClickListener(
-        e -> {
-          // Clicks inside the Actions cell belong to the Edit/Delete buttons — the buttons
-          // open their dialogs; navigating away here would instantly destroy the just-opened
-          // dialog (user-reported: Delete appeared dead). Anywhere else opens the detail view.
-          if (e.getColumn() != null && "actions".equals(e.getColumn().getKey())) {
-            return;
-          }
-          UI.getCurrent().navigate("tournament-detail/" + e.getItem().getId());
-        });
+    g.addItemClickListener(e -> {
+      // Clicks inside the Actions cell belong to the Edit/Delete buttons — the buttons
+      // open their dialogs; navigating away here would instantly destroy the just-opened
+      // dialog (user-reported: Delete appeared dead). Anywhere else opens the detail view.
+      if (e.getColumn() != null && "actions".equals(e.getColumn().getKey())) {
+        return;
+      }
+      UI.getCurrent().navigate("tournament-detail/" + e.getItem().getId());
+    });
     return g;
   }
 
@@ -279,27 +277,25 @@ public class TournamentListView extends VerticalLayout {
     trophyNameField.setWidthFull();
     trophyNameField.setValue(managed.getTrophyName() != null ? managed.getTrophyName() : "");
     trophyNameField.setVisible("Winner earns a trophy".equals(payoffMode.getValue()));
-    titleCombo.addValueChangeListener(
-        e -> {
-          if (e.getValue() != null
-              && ("Winner earns the briefcase".equals(payoffMode.getValue())
-                  || "Winner earns a trophy".equals(payoffMode.getValue())
-                  || "No payoff — bragging rights".equals(payoffMode.getValue()))) {
-            payoffMode.setValue("Title on the line");
-          }
-        });
-    payoffMode.addValueChangeListener(
-        e -> {
-          boolean noTitle =
-              "Winner earns the briefcase".equals(e.getValue())
-                  || "Winner earns a trophy".equals(e.getValue())
-                  || "No payoff — bragging rights".equals(e.getValue());
-          if (noTitle) {
-            titleCombo.clear();
-          }
-          titleCombo.setEnabled(!noTitle);
-          trophyNameField.setVisible("Winner earns a trophy".equals(e.getValue()));
-        });
+    titleCombo.addValueChangeListener(e -> {
+      if (e.getValue() != null
+          && ("Winner earns the briefcase".equals(payoffMode.getValue())
+              || "Winner earns a trophy".equals(payoffMode.getValue())
+              || "No payoff — bragging rights".equals(payoffMode.getValue()))) {
+        payoffMode.setValue("Title on the line");
+      }
+    });
+    payoffMode.addValueChangeListener(e -> {
+      boolean noTitle =
+          "Winner earns the briefcase".equals(e.getValue())
+              || "Winner earns a trophy".equals(e.getValue())
+              || "No payoff — bragging rights".equals(e.getValue());
+      if (noTitle) {
+        titleCombo.clear();
+      }
+      titleCombo.setEnabled(!noTitle);
+      trophyNameField.setVisible("Winner earns a trophy".equals(e.getValue()));
+    });
 
     // One-time host-show binding (ATW-xbn4).
     ComboBox<Show> hostShowCombo = new ComboBox<>("Host Show (optional)");
@@ -327,16 +323,15 @@ public class TournamentListView extends VerticalLayout {
     payoffRuleCombo.setClearButtonVisible(true);
     payoffTypeCombo.setEnabled(managed.getPayoffShow() != null);
     payoffRuleCombo.setEnabled(managed.getPayoffShow() != null);
-    hostShowCombo.addValueChangeListener(
-        e -> {
-          boolean hasHost = e.getValue() != null;
-          payoffTypeCombo.setEnabled(hasHost);
-          payoffRuleCombo.setEnabled(hasHost);
-          if (!hasHost) {
-            payoffTypeCombo.clear();
-            payoffRuleCombo.clear();
-          }
-        });
+    hostShowCombo.addValueChangeListener(e -> {
+      boolean hasHost = e.getValue() != null;
+      payoffTypeCombo.setEnabled(hasHost);
+      payoffRuleCombo.setEnabled(hasHost);
+      if (!hasHost) {
+        payoffTypeCombo.clear();
+        payoffRuleCombo.clear();
+      }
+    });
 
     MultiSelectComboBox<SegmentRule> rulesPicker =
         new MultiSelectComboBox<>("Allowed Segment Rules (optional)");
@@ -433,25 +428,24 @@ public class TournamentListView extends VerticalLayout {
     confirmDialog.setConfirmText("Delete");
     confirmDialog.setConfirmButtonTheme("error primary");
 
-    confirmDialog.addConfirmListener(
-        e -> {
-          try {
-            assert tournament.getId() != null;
-            boolean deleted = tournamentService.deleteTournament(tournament.getId());
-            if (deleted) {
-              refresh();
-              Notification.show("Tournament deleted", 3000, Notification.Position.BOTTOM_END)
-                  .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-            } else {
-              Notification.show("Tournament not found.", 5000, Notification.Position.BOTTOM_END)
-                  .addThemeVariants(NotificationVariant.LUMO_ERROR);
-            }
-          } catch (Exception ex) {
-            log.error("Error deleting tournament", ex);
-            Notification.show("Error: " + ex.getMessage(), 5000, Notification.Position.MIDDLE)
-                .addThemeVariants(NotificationVariant.LUMO_ERROR);
-          }
-        });
+    confirmDialog.addConfirmListener(e -> {
+      try {
+        assert tournament.getId() != null;
+        boolean deleted = tournamentService.deleteTournament(tournament.getId());
+        if (deleted) {
+          refresh();
+          Notification.show("Tournament deleted", 3000, Notification.Position.BOTTOM_END)
+              .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+        } else {
+          Notification.show("Tournament not found.", 5000, Notification.Position.BOTTOM_END)
+              .addThemeVariants(NotificationVariant.LUMO_ERROR);
+        }
+      } catch (Exception ex) {
+        log.error("Error deleting tournament", ex);
+        Notification.show("Error: " + ex.getMessage(), 5000, Notification.Position.MIDDLE)
+            .addThemeVariants(NotificationVariant.LUMO_ERROR);
+      }
+    });
     confirmDialog.open();
   }
 
@@ -472,11 +466,10 @@ public class TournamentListView extends VerticalLayout {
         universe.map(tournamentService::findByUniverse).orElseGet(tournamentService::findAll);
     items =
         items.stream()
-            .filter(
-                t ->
-                    t.getCode() == null
-                        || t.getStatus() != TournamentStatus.SCHEDULED
-                        || tournamentService.countEntries(t) != 0)
+            .filter(t ->
+                t.getCode() == null
+                    || t.getStatus() != TournamentStatus.SCHEDULED
+                    || tournamentService.countEntries(t) != 0)
             .toList();
     if (!showPastEditionsCheckbox.getValue()) {
       // Recurring chains show the latest edition only (ATW-o4ad) — past editions surface via

@@ -73,11 +73,10 @@ public class InviteManagementDialog extends Dialog {
     typeGroup.setId("invite-type-group");
     typeGroup.setItems(InviteType.TARGETED, InviteType.COMMUNITY);
     typeGroup.setValue(InviteType.COMMUNITY);
-    typeGroup.setItemLabelGenerator(
-        t ->
-            t == InviteType.TARGETED
-                ? "Targeted (single-use, 7-day expiry)"
-                : "Community (multi-use, no expiry)");
+    typeGroup.setItemLabelGenerator(t ->
+        t == InviteType.TARGETED
+            ? "Targeted (single-use, 7-day expiry)"
+            : "Community (multi-use, no expiry)");
 
     TextField generatedLink = new TextField("Generated link");
     generatedLink.setId("generated-invite-link");
@@ -88,44 +87,41 @@ public class InviteManagementDialog extends Dialog {
     Button copyBtn = new Button("Copy");
     copyBtn.setId("copy-invite-link");
     copyBtn.setVisible(false);
-    copyBtn.addClickListener(
-        e -> {
-          UI.getCurrent()
-              .getPage()
-              .executeJs("navigator.clipboard.writeText($0)", generatedLink.getValue());
-          Notification.show("Link copied to clipboard!", 2000, Notification.Position.BOTTOM_END)
-              .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-        });
+    copyBtn.addClickListener(e -> {
+      UI.getCurrent()
+          .getPage()
+          .executeJs("navigator.clipboard.writeText($0)", generatedLink.getValue());
+      Notification.show("Link copied to clipboard!", 2000, Notification.Position.BOTTOM_END)
+          .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+    });
 
     Button generateBtn = new Button("Generate Link");
     generateBtn.setId("generate-invite-button");
     generateBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-    generateBtn.addClickListener(
-        e -> {
-          try {
-            UniverseInvite invite =
-                inviteService.generateInvite(universe, typeGroup.getValue(), admin);
-            String token = invite.getId();
-            // Resolve the absolute URL client-side to handle reverse proxies correctly
-            UI.getCurrent()
-                .getPage()
-                .executeJs("return window.location.origin + '/join/' + $0", token)
-                .then(
-                    String.class,
-                    url -> {
-                      generatedLink.setValue(url);
-                      generatedLink.setVisible(true);
-                      copyBtn.setVisible(true);
-                    });
-            refreshGrid();
-            Notification.show("Link generated!", 2000, Notification.Position.BOTTOM_END)
-                .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-          } catch (Exception ex) {
-            log.error("Failed to generate invite", ex);
-            Notification.show("Failed: " + ex.getMessage())
-                .addThemeVariants(NotificationVariant.LUMO_ERROR);
-          }
-        });
+    generateBtn.addClickListener(e -> {
+      try {
+        UniverseInvite invite = inviteService.generateInvite(universe, typeGroup.getValue(), admin);
+        String token = invite.getId();
+        // Resolve the absolute URL client-side to handle reverse proxies correctly
+        UI.getCurrent()
+            .getPage()
+            .executeJs("return window.location.origin + '/join/' + $0", token)
+            .then(
+                String.class,
+                url -> {
+                  generatedLink.setValue(url);
+                  generatedLink.setVisible(true);
+                  copyBtn.setVisible(true);
+                });
+        refreshGrid();
+        Notification.show("Link generated!", 2000, Notification.Position.BOTTOM_END)
+            .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+      } catch (Exception ex) {
+        log.error("Failed to generate invite", ex);
+        Notification.show("Failed: " + ex.getMessage())
+            .addThemeVariants(NotificationVariant.LUMO_ERROR);
+      }
+    });
 
     HorizontalLayout linkRow = new HorizontalLayout(generatedLink, copyBtn);
     linkRow.setWidthFull();
@@ -156,39 +152,34 @@ public class InviteManagementDialog extends Dialog {
         .setWidth("80px")
         .setFlexGrow(0);
     activeInvitesGrid
-        .addComponentColumn(
-            invite -> {
-              Button copy = new Button("Copy");
-              copy.addThemeVariants(ButtonVariant.LUMO_SMALL);
-              copy.addClickListener(
-                  e ->
-                      UI.getCurrent()
-                          .getPage()
-                          .executeJs(
-                              "return window.location.origin + '/join/' + $0", invite.getId())
-                          .then(
-                              String.class,
-                              url -> {
-                                UI.getCurrent()
-                                    .getPage()
-                                    .executeJs("navigator.clipboard.writeText($0)", url);
-                                Notification.show(
-                                        "Link copied!", 2000, Notification.Position.BOTTOM_END)
-                                    .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-                              }));
+        .addComponentColumn(invite -> {
+          Button copy = new Button("Copy");
+          copy.addThemeVariants(ButtonVariant.LUMO_SMALL);
+          copy.addClickListener(e ->
+              UI.getCurrent()
+                  .getPage()
+                  .executeJs("return window.location.origin + '/join/' + $0", invite.getId())
+                  .then(
+                      String.class,
+                      url -> {
+                        UI.getCurrent()
+                            .getPage()
+                            .executeJs("navigator.clipboard.writeText($0)", url);
+                        Notification.show("Link copied!", 2000, Notification.Position.BOTTOM_END)
+                            .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                      }));
 
-              Button revoke = new Button("Revoke");
-              revoke.addThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_SMALL);
-              revoke.addClickListener(
-                  e -> {
-                    inviteService.revokeInvite(invite.getId());
-                    refreshGrid();
-                    Notification.show("Invite revoked.", 2000, Notification.Position.BOTTOM_END)
-                        .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-                  });
+          Button revoke = new Button("Revoke");
+          revoke.addThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_SMALL);
+          revoke.addClickListener(e -> {
+            inviteService.revokeInvite(invite.getId());
+            refreshGrid();
+            Notification.show("Invite revoked.", 2000, Notification.Position.BOTTOM_END)
+                .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+          });
 
-              return new HorizontalLayout(copy, revoke);
-            })
+          return new HorizontalLayout(copy, revoke);
+        })
         .setHeader("Actions")
         .setWidth("160px")
         .setFlexGrow(0);

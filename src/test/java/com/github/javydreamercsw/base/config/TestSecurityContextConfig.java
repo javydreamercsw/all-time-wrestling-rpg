@@ -40,29 +40,26 @@ public class TestSecurityContextConfig {
         .thenAnswer(inv -> SecurityContextHolder.getContext().getAuthentication() != null);
 
     Mockito.when(mock.getAuthenticatedUser(Mockito.any()))
-        .thenAnswer(
-            inv -> {
-              Class<?> type = inv.getArgument(0);
-              Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-              if (auth != null && type != null && type.isInstance(auth.getPrincipal())) {
-                return Optional.of(type.cast(auth.getPrincipal()));
-              }
-              return Optional.empty();
-            });
+        .thenAnswer(inv -> {
+          Class<?> type = inv.getArgument(0);
+          Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+          if (auth != null && type != null && type.isInstance(auth.getPrincipal())) {
+            return Optional.of(type.cast(auth.getPrincipal()));
+          }
+          return Optional.empty();
+        });
 
     Mockito.when(mock.hasRole(Mockito.anyString()))
-        .thenAnswer(
-            inv -> {
-              String role = inv.getArgument(0);
-              Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-              if (auth == null) {
-                return false;
-              }
-              return auth.getAuthorities().stream()
-                  .anyMatch(
-                      a ->
-                          a.getAuthority().equals(role) || a.getAuthority().equals("ROLE_" + role));
-            });
+        .thenAnswer(inv -> {
+          String role = inv.getArgument(0);
+          Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+          if (auth == null) {
+            return false;
+          }
+          return auth.getAuthorities().stream()
+              .anyMatch(
+                  a -> a.getAuthority().equals(role) || a.getAuthority().equals("ROLE_" + role));
+        });
 
     return mock;
   }

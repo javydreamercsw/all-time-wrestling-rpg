@@ -132,9 +132,8 @@ public class ArenaListView extends Main {
             })
         .setHeader("Image")
         .setAutoWidth(true);
-    grid.addColumn(
-            arena ->
-                arena.getEnvironmentalTraits().stream().sorted().collect(Collectors.joining(", ")))
+    grid.addColumn(arena ->
+            arena.getEnvironmentalTraits().stream().sorted().collect(Collectors.joining(", ")))
         .setHeader("Traits")
         .setFlexGrow(1);
 
@@ -162,11 +161,10 @@ public class ArenaListView extends Main {
     toggleButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
     toggleButton.setTooltipText(arena.isActive() ? "Deactivate" : "Activate");
     toggleButton.setAriaLabel(arena.isActive() ? "Deactivate" : "Activate");
-    toggleButton.addClickListener(
-        e -> {
-          arenaService.setActive(arena.getId(), !arena.isActive());
-          listItems();
-        });
+    toggleButton.addClickListener(e -> {
+      arenaService.setActive(arena.getId(), !arena.isActive());
+      listItems();
+    });
 
     Button deleteButton = new Button(new Icon(VaadinIcon.TRASH));
     deleteButton.setId("delete-arena-" + arena.getId());

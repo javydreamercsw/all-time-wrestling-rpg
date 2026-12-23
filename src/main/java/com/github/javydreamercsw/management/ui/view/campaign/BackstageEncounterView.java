@@ -91,22 +91,21 @@ public class BackstageEncounterView extends VerticalLayout {
   private void loadCampaign() {
     securityUtils
         .getAuthenticatedUser()
-        .ifPresent(
-            user -> {
-              Account account = user.getAccount();
-              List<Wrestler> wrestlers = wrestlerRepository.findByAccount(account);
-              playerWrestler =
-                  wrestlers.stream()
-                      .filter(w -> w.getId().equals(account.getActiveWrestlerId()))
-                      .findFirst()
-                      .orElse(wrestlers.isEmpty() ? null : wrestlers.get(0));
+        .ifPresent(user -> {
+          Account account = user.getAccount();
+          List<Wrestler> wrestlers = wrestlerRepository.findByAccount(account);
+          playerWrestler =
+              wrestlers.stream()
+                  .filter(w -> w.getId().equals(account.getActiveWrestlerId()))
+                  .findFirst()
+                  .orElse(wrestlers.isEmpty() ? null : wrestlers.get(0));
 
-              if (playerWrestler != null) {
-                campaignService
-                    .getCampaignForWrestler(playerWrestler)
-                    .ifPresent(c -> currentCampaign = c);
-              }
-            });
+          if (playerWrestler != null) {
+            campaignService
+                .getCampaignForWrestler(playerWrestler)
+                .ifPresent(c -> currentCampaign = c);
+          }
+        });
   }
 
   private void initUI() {
@@ -152,21 +151,20 @@ public class BackstageEncounterView extends VerticalLayout {
     narrativeContainer.removeAll();
     choicesContainer.removeAll();
 
-    GeneralSecurityUtils.runAsAdmin(
-        () -> {
-          try {
-            log.debug("Generating backstage situation synchronously");
-            CampaignEncounterResponseDTO encounter =
-                backstageEncounterService.generateBackstageEncounter(currentCampaign);
-            displaySituation(encounter);
-          } catch (Exception e) {
-            log.error("Failed to start backstage situation", e);
-            notificationService.showAIServiceError(e);
-            addBackButton();
-          } finally {
-            showLoading(false);
-          }
-        });
+    GeneralSecurityUtils.runAsAdmin(() -> {
+      try {
+        log.debug("Generating backstage situation synchronously");
+        CampaignEncounterResponseDTO encounter =
+            backstageEncounterService.generateBackstageEncounter(currentCampaign);
+        displaySituation(encounter);
+      } catch (Exception e) {
+        log.error("Failed to start backstage situation", e);
+        notificationService.showAIServiceError(e);
+        addBackButton();
+      } finally {
+        showLoading(false);
+      }
+    });
   }
 
   private void displaySituation(@NonNull final CampaignEncounterResponseDTO context) {
@@ -193,20 +191,19 @@ public class BackstageEncounterView extends VerticalLayout {
     choicesContainer.removeAll();
     narrativeContainer.removeAll();
 
-    GeneralSecurityUtils.runAsAdmin(
-        () -> {
-          try {
-            log.debug("Processing backstage choice synchronously: {}", choice.getLabel());
-            backstageEncounterService.recordBackstageChoice(currentCampaign, choice);
-            displayOutcome(choice);
-          } catch (Exception e) {
-            log.error("Failed to process backstage choice synchronously", e);
-            notificationService.showAIServiceError(e);
-            addBackButton();
-          } finally {
-            showLoading(false);
-          }
-        });
+    GeneralSecurityUtils.runAsAdmin(() -> {
+      try {
+        log.debug("Processing backstage choice synchronously: {}", choice.getLabel());
+        backstageEncounterService.recordBackstageChoice(currentCampaign, choice);
+        displayOutcome(choice);
+      } catch (Exception e) {
+        log.error("Failed to process backstage choice synchronously", e);
+        notificationService.showAIServiceError(e);
+        addBackButton();
+      } finally {
+        showLoading(false);
+      }
+    });
   }
 
   private void displayOutcome(@NonNull final CampaignEncounterResponseDTO.Choice choice) {

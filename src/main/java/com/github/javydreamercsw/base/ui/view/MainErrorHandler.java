@@ -37,18 +37,16 @@ class MainErrorHandler {
     return event ->
         event
             .getSource()
-            .addSessionInitListener(
-                sessionInitEvent ->
-                    sessionInitEvent
-                        .getSession()
-                        .setErrorHandler(
-                            errorEvent -> {
-                              log.error("An unexpected error occurred", errorEvent.getThrowable());
-                              errorEvent
-                                  .getComponent()
-                                  .flatMap(Component::getUI)
-                                  .ifPresent(ui -> showError(errorEvent.getThrowable()));
-                            }));
+            .addSessionInitListener(sessionInitEvent ->
+                sessionInitEvent
+                    .getSession()
+                    .setErrorHandler(errorEvent -> {
+                      log.error("An unexpected error occurred", errorEvent.getThrowable());
+                      errorEvent
+                          .getComponent()
+                          .flatMap(Component::getUI)
+                          .ifPresent(ui -> showError(errorEvent.getThrowable()));
+                    }));
   }
 
   /**

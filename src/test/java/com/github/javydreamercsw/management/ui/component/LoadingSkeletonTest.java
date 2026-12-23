@@ -37,9 +37,8 @@ class LoadingSkeletonTest {
   void textLinesReturnsRequestedCount() {
     List<Div> lines = LoadingSkeleton.textLines(4);
     assertEquals(4, lines.size());
-    lines.forEach(
-        line ->
-            assertEquals("var(--lumo-font-size-m)", line.getElement().getStyle().get("height")));
+    lines.forEach(line ->
+        assertEquals("var(--lumo-font-size-m)", line.getElement().getStyle().get("height")));
   }
 
   @Test

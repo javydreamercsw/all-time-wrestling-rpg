@@ -463,10 +463,9 @@ public class InboxListenersIT extends ManagementIntegrationTest {
     List<InboxService.TargetInfo> targets = targetsCaptor.getValue();
     assertTrue(
         targets.stream()
-            .anyMatch(
-                t ->
-                    t.type() == InboxItemTarget.TargetType.ACCOUNT
-                        && t.targetId().equals(admin.getId().toString())),
+            .anyMatch(t ->
+                t.type() == InboxItemTarget.TargetType.ACCOUNT
+                    && t.targetId().equals(admin.getId().toString())),
         "the ADMIN account must be an ACCOUNT target — inbox items without one are invisible");
   }
 
@@ -474,10 +473,9 @@ public class InboxListenersIT extends ManagementIntegrationTest {
       List<InboxService.TargetInfo> targets, Wrestler wrestler) {
     assertTrue(
         targets.stream()
-            .anyMatch(
-                t ->
-                    t.type() == InboxItemTarget.TargetType.WRESTLER
-                        && t.targetId().equals(wrestler.getId().toString())),
+            .anyMatch(t ->
+                t.type() == InboxItemTarget.TargetType.WRESTLER
+                    && t.targetId().equals(wrestler.getId().toString())),
         "Expected WRESTLER target for id " + wrestler.getId());
   }
 
@@ -485,10 +483,9 @@ public class InboxListenersIT extends ManagementIntegrationTest {
       List<InboxService.TargetInfo> targets, Account account) {
     assertTrue(
         targets.stream()
-            .anyMatch(
-                t ->
-                    t.type() == InboxItemTarget.TargetType.ACCOUNT
-                        && t.targetId().equals(account.getId().toString())),
+            .anyMatch(t ->
+                t.type() == InboxItemTarget.TargetType.ACCOUNT
+                    && t.targetId().equals(account.getId().toString())),
         "Expected ACCOUNT target for id "
             + account.getId()
             + " — inbox items without an ACCOUNT target are invisible in the inbox view");

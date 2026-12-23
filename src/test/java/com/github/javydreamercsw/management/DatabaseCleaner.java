@@ -67,125 +67,124 @@ public class DatabaseCleaner implements DatabaseCleanup {
     log.debug("🧹 Starting database cleanup...");
 
     // Ensure we have admin privileges for this manual execution
-    GeneralSecurityUtils.runAsAdmin(
-        () -> {
-          // 1. First break known circular dependencies and clear tables with many-to-many
-          // relationships
-          log.debug("💔 Breaking circular dependencies...");
-          breakCircularDependencies();
+    GeneralSecurityUtils.runAsAdmin(() -> {
+      // 1. First break known circular dependencies and clear tables with many-to-many
+      // relationships
+      log.debug("💔 Breaking circular dependencies...");
+      breakCircularDependencies();
 
-          // 2. Clear join tables (defined via @JoinTable)
-          log.debug("🔗 Clearing join tables...");
-          clearJoinTables();
+      // 2. Clear join tables (defined via @JoinTable)
+      log.debug("🔗 Clearing join tables...");
+      clearJoinTables();
 
-          // 3. Discover all JPA repositories (with caching)
-          if (cachedRepositories == null) {
-            log.debug("📦 Discovering JPA repositories...");
-            cachedRepositories = discoverRepositories();
-            log.debug("✅ Discovered {} repositories", cachedRepositories.size());
-          }
+      // 3. Discover all JPA repositories (with caching)
+      if (cachedRepositories == null) {
+        log.debug("📦 Discovering JPA repositories...");
+        cachedRepositories = discoverRepositories();
+        log.debug("✅ Discovered {} repositories", cachedRepositories.size());
+      }
 
-          // 4. Get the correct synchronization/deletion order (with caching).
-          // Since circular dependencies are broken manually in breakCircularDependencies(),
-          // we can use any order — just derive from the discovered repositories.
-          if (cachedSyncOrder == null) {
-            log.debug("🔄 Calculating deletion order...");
-            cachedSyncOrder = new ArrayList<>(cachedRepositories.keySet());
-            log.debug("✅ Deletion order calculated ({} entities)", cachedSyncOrder.size());
-          }
+      // 4. Get the correct synchronization/deletion order (with caching).
+      // Since circular dependencies are broken manually in breakCircularDependencies(),
+      // we can use any order — just derive from the discovered repositories.
+      if (cachedSyncOrder == null) {
+        log.debug("🔄 Calculating deletion order...");
+        cachedSyncOrder = new ArrayList<>(cachedRepositories.keySet());
+        log.debug("✅ Deletion order calculated ({} entities)", cachedSyncOrder.size());
+      }
 
-          // Entities that should not be cleared (static config, core roles, etc.)
-          Set<String> protectedEntities =
-              new HashSet<>(
-                  Arrays.asList(
-                      "showtype",
-                      "segmenttype",
-                      "segmentrule",
-                      "cardset",
-                      "card",
-                      "campaignabilitycard",
-                      "campaignupgrade",
-                      "holiday",
-                      "injurytype",
-                      "location",
-                      "arena",
-                      "npc",
-                      "faction",
-                      "title",
-                      "achievement",
-                      "ringsideaction",
-                      "ringsideactiontype",
-                      "commentator",
-                      "commentaryteam",
-                      "statuscard",
-                      "role"));
+      // Entities that should not be cleared (static config, core roles, etc.)
+      Set<String> protectedEntities =
+          new HashSet<>(
+              Arrays.asList(
+                  "showtype",
+                  "segmenttype",
+                  "segmentrule",
+                  "cardset",
+                  "card",
+                  "campaignabilitycard",
+                  "campaignupgrade",
+                  "holiday",
+                  "injurytype",
+                  "location",
+                  "arena",
+                  "npc",
+                  "faction",
+                  "title",
+                  "achievement",
+                  "ringsideaction",
+                  "ringsideactiontype",
+                  "commentator",
+                  "commentaryteam",
+                  "statuscard",
+                  "role"));
 
-          // Determine if we should use surgical cleanup (optimized for E2E)
-          // or full cleanup (safer for Integration Tests)
-          boolean isE2E = Arrays.asList(environment.getActiveProfiles()).contains("e2e");
-          log.debug("🧹 Cleanup mode: {}", isE2E ? "SURGICAL (E2E)" : "FULL (Integration)");
+      // Determine if we should use surgical cleanup (optimized for E2E)
+      // or full cleanup (safer for Integration Tests)
+      boolean isE2E = Arrays.asList(environment.getActiveProfiles()).contains("e2e");
+      log.debug("🧹 Cleanup mode: {}", isE2E ? "SURGICAL (E2E)" : "FULL (Integration)");
 
-          // Delete data in the correct order
-          int deletedCount = 0;
-          for (String entityName : cachedSyncOrder) {
-            if (protectedEntities.contains(entityName.toLowerCase())) {
-              log.debug("🛡️ Skipping protected entity: {}", entityName);
-              continue;
+      // Delete data in the correct order
+      int deletedCount = 0;
+      for (String entityName : cachedSyncOrder) {
+        if (protectedEntities.contains(entityName.toLowerCase())) {
+          log.debug("🛡️ Skipping protected entity: {}", entityName);
+          continue;
+        }
+
+        log.debug("🗑️ Clearing entity: {}", entityName);
+
+        JpaRepository<?, ?> repository = cachedRepositories.get(entityName.toLowerCase());
+        if (repository != null) {
+          try {
+            if (repository.count() > 0) {
+              repository.deleteAllInBatch();
+              resetSequence(entityName);
+              deletedCount++;
+              log.debug("✅ Cleared repository: {}", entityName);
             }
-
-            log.debug("🗑️ Clearing entity: {}", entityName);
-
-            JpaRepository<?, ?> repository = cachedRepositories.get(entityName.toLowerCase());
-            if (repository != null) {
-              try {
-                if (repository.count() > 0) {
-                  repository.deleteAllInBatch();
-                  resetSequence(entityName);
-                  deletedCount++;
-                  log.debug("✅ Cleared repository: {}", entityName);
-                }
-              } catch (Exception e) {
-                log.warn("Could not clear repository {}: {}", entityName, e.getMessage());
-                // Fallback to manual DELETE for critical tables if repository fails
-                try {
-                  jdbcTemplate.execute("DELETE FROM " + entityName.toUpperCase(Locale.ROOT));
-                  resetSequence(entityName);
-                  deletedCount++;
-                  log.debug("✅ Manually cleared table: {}", entityName);
-                } catch (Exception ex) {
-                  log.trace("Manual delete also failed for {}: {}", entityName, ex.getMessage());
-                }
-              }
+          } catch (Exception e) {
+            log.warn("Could not clear repository {}: {}", entityName, e.getMessage());
+            // Fallback to manual DELETE for critical tables if repository fails
+            try {
+              jdbcTemplate.execute("DELETE FROM " + entityName.toUpperCase(Locale.ROOT));
+              resetSequence(entityName);
+              deletedCount++;
+              log.debug("✅ Manually cleared table: {}", entityName);
+            } catch (Exception ex) {
+              log.trace("Manual delete also failed for {}: {}", entityName, ex.getMessage());
             }
           }
+        }
+      }
 
-          // Clean up any remaining repositories not in the entity list
-          for (Map.Entry<String, JpaRepository<?, ?>> entry : cachedRepositories.entrySet()) {
-            if (!cachedSyncOrder.contains(entry.getKey())
-                && !protectedEntities.contains(entry.getKey().toLowerCase())) {
-              try {
-                if (entry.getValue().count() > 0) {
-                  entry.getValue().deleteAllInBatch();
-                  resetSequence(entry.getKey());
-                  deletedCount++;
-                  log.debug("✅ Cleared remaining repository: {}", entry.getKey());
-                }
-              } catch (Exception e) {
-                log.trace(
-                    "Could not clear remaining repository {}: {}", entry.getKey(), e.getMessage());
-              }
+      // Clean up any remaining repositories not in the entity list
+      for (Map.Entry<String, JpaRepository<?, ?>> entry : cachedRepositories.entrySet()) {
+        if (!cachedSyncOrder.contains(entry.getKey())
+            && !protectedEntities.contains(entry.getKey().toLowerCase())) {
+          try {
+            if (entry.getValue().count() > 0) {
+              entry.getValue().deleteAllInBatch();
+              resetSequence(entry.getKey());
+              deletedCount++;
+              log.debug("✅ Cleared remaining repository: {}", entry.getKey());
             }
+          } catch (Exception e) {
+            log.trace(
+                "Could not clear remaining repository {}: {}", entry.getKey(), e.getMessage());
           }
+        }
+      }
 
-          // Re-initialize accounts to ensure admin, booker, etc. are available
-          log.debug("👤 Re-initializing accounts...");
-          accountInitializer.init();
-          // No flush — clearRepositories() runs without an outer transaction
-          // (PROPAGATION_NOT_SUPPORTED),
-          // so flushing would throw TransactionRequiredException. Clear the first-level cache only.
-          entityManager.clear();
-          log.debug("✨ Database cleanup completed. Cleared {} repositories", deletedCount);
-        });
+      // Re-initialize accounts to ensure admin, booker, etc. are available
+      log.debug("👤 Re-initializing accounts...");
+      accountInitializer.init();
+      // No flush — clearRepositories() runs without an outer transaction
+      // (PROPAGATION_NOT_SUPPORTED),
+      // so flushing would throw TransactionRequiredException. Clear the first-level cache only.
+      entityManager.clear();
+      log.debug("✨ Database cleanup completed. Cleared {} repositories", deletedCount);
+    });
   }
 
   /**

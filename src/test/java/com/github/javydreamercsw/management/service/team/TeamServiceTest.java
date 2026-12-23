@@ -73,13 +73,12 @@ class TeamServiceTest extends ManagementIntegrationTest {
     Universe universe =
         universeRepository.findAll().stream()
             .findFirst()
-            .orElseGet(
-                () ->
-                    universeRepository.saveAndFlush(
-                        Universe.builder()
-                            .name("Default Universe")
-                            .type(Universe.UniverseType.GLOBAL)
-                            .build()));
+            .orElseGet(() ->
+                universeRepository.saveAndFlush(
+                    Universe.builder()
+                        .name("Default Universe")
+                        .type(Universe.UniverseType.GLOBAL)
+                        .build()));
 
     // 2. Use it for all creations
     wrestler1 = TestUtils.createWrestler("Wrestler 1", 0L, universe);
@@ -371,15 +370,14 @@ class TeamServiceTest extends ManagementIntegrationTest {
     // Then
     assertThat(wrestler1Teams).hasSize(2);
     assertThat(wrestler1Teams)
-        .allMatch(
-            team -> {
-              Assertions.assertNotNull(team.getWrestler1().getId());
-              if (team.getWrestler1().getId().equals(wrestler1.getId())) {
-                return true;
-              }
-              Assertions.assertNotNull(team.getWrestler2().getId());
-              return team.getWrestler2().getId().equals(wrestler1.getId());
-            });
+        .allMatch(team -> {
+          Assertions.assertNotNull(team.getWrestler1().getId());
+          if (team.getWrestler1().getId().equals(wrestler1.getId())) {
+            return true;
+          }
+          Assertions.assertNotNull(team.getWrestler2().getId());
+          return team.getWrestler2().getId().equals(wrestler1.getId());
+        });
   }
 
   @Test

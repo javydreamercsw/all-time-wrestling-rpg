@@ -89,15 +89,14 @@ public class WrestlerRelationshipService {
         existing.stream()
             .filter(r -> r.getType() == type)
             .findFirst()
-            .orElseGet(
-                () -> {
-                  WrestlerRelationship newRel = new WrestlerRelationship();
-                  newRel.setWrestler1(w1);
-                  newRel.setWrestler2(w2);
-                  newRel.setType(type);
-                  newRel.setStartedDate(gameClock.gameNowStaggered());
-                  return newRel;
-                });
+            .orElseGet(() -> {
+              WrestlerRelationship newRel = new WrestlerRelationship();
+              newRel.setWrestler1(w1);
+              newRel.setWrestler2(w2);
+              newRel.setType(type);
+              newRel.setStartedDate(gameClock.gameNowStaggered());
+              return newRel;
+            });
 
     relationship.setLevel(level);
     relationship.setIsStoryline(isStoryline);

@@ -227,32 +227,31 @@ public class MultiWrestlerFeudService {
     return multiWrestlerFeudRepository
         .findById(feudId)
         .filter(MultiWrestlerFeud::getIsActive)
-        .map(
-            feud -> {
-              int oldHeat = feud.getHeat();
-              feud.addHeat(heatGain, reason);
+        .map(feud -> {
+          int oldHeat = feud.getHeat();
+          feud.addHeat(heatGain, reason);
 
-              MultiWrestlerFeud savedFeud = multiWrestlerFeudRepository.saveAndFlush(feud);
+          MultiWrestlerFeud savedFeud = multiWrestlerFeudRepository.saveAndFlush(feud);
 
-              log.info(
-                  "Added {} heat to feud {} (total: {}, reason: {})",
-                  heatGain,
-                  feud.getName(),
-                  feud.getHeat(),
-                  reason);
+          log.info(
+              "Added {} heat to feud {} (total: {}, reason: {})",
+              heatGain,
+              feud.getName(),
+              feud.getHeat(),
+              reason);
 
-              eventPublisher.publishEvent(
-                  new FeudHeatChangeEvent(
-                      this,
-                      savedFeud,
-                      oldHeat,
-                      reason,
-                      savedFeud.getParticipants().stream()
-                          .map(FeudParticipant::getWrestler)
-                          .collect(Collectors.toList())));
+          eventPublisher.publishEvent(
+              new FeudHeatChangeEvent(
+                  this,
+                  savedFeud,
+                  oldHeat,
+                  reason,
+                  savedFeud.getParticipants().stream()
+                      .map(FeudParticipant::getWrestler)
+                      .collect(Collectors.toList())));
 
-              return savedFeud;
-            });
+          return savedFeud;
+        });
   }
 
   /** End a feud. */

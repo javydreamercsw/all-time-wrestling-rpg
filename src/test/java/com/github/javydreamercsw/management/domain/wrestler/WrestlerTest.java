@@ -17,14 +17,52 @@
 package com.github.javydreamercsw.management.domain.wrestler;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.github.javydreamercsw.base.domain.account.Account;
 import com.github.javydreamercsw.management.domain.relationship.RelationshipType;
 import com.github.javydreamercsw.management.domain.relationship.WrestlerRelationship;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class WrestlerTest {
+
+  @Test
+  void isPlayerControlledTrueWhenAccountLinked() {
+    Wrestler w = new Wrestler();
+    w.setName("Owned");
+    w.setIsPlayer(false);
+    w.setAccount(new Account());
+
+    assertTrue(w.isPlayerControlled());
+  }
+
+  @Test
+  void isPlayerControlledTrueWhenFlagSetWithoutAccount() {
+    Wrestler w = new Wrestler();
+    w.setName("Legacy Flag");
+    w.setIsPlayer(true);
+
+    assertTrue(w.isPlayerControlled());
+  }
+
+  @Test
+  void isPlayerControlledFalseForPlainNpc() {
+    Wrestler w = new Wrestler();
+    w.setName("NPC");
+    w.setIsPlayer(false);
+
+    assertFalse(w.isPlayerControlled());
+  }
+
+  @Test
+  void isPlayerControlledFalseWhenFlagNullAndNoAccount() {
+    Wrestler w = new Wrestler();
+    w.setName("Legacy Null Flag");
+
+    assertFalse(w.isPlayerControlled());
+  }
 
   @Test
   void testGetAllRelationships() {

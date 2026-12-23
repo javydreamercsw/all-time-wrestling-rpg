@@ -86,11 +86,10 @@ public class HistoryTimelineComponent extends Composite<Div> {
   private Button createExpandControl(int hiddenCount) {
     Button expand = new Button("%d older reigns — show older…".formatted(hiddenCount));
     expand.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
-    expand.addClickListener(
-        event -> {
-          visibleCount = Math.min(visibleCount + EXPAND_BATCH, history.size());
-          renderWindow();
-        });
+    expand.addClickListener(event -> {
+      visibleCount = Math.min(visibleCount + EXPAND_BATCH, history.size());
+      renderWindow();
+    });
     return expand;
   }
 

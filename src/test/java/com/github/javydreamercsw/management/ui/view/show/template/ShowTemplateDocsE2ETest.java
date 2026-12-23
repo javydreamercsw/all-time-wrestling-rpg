@@ -16,10 +16,15 @@
 */
 package com.github.javydreamercsw.management.ui.view.show.template;
 
+import com.github.javydreamercsw.management.domain.show.segment.type.SegmentTypeRepository;
+import com.github.javydreamercsw.management.domain.show.segment.type.WellKnownSegmentType;
 import com.github.javydreamercsw.management.domain.show.template.RecurrenceType;
 import com.github.javydreamercsw.management.domain.show.template.ShowTemplate;
 import com.github.javydreamercsw.management.domain.show.template.ShowTemplateRepository;
 import com.github.javydreamercsw.management.domain.show.template.ShowTemplateSegmentAssignment;
+import com.github.javydreamercsw.management.domain.title.ChampionshipType;
+import com.github.javydreamercsw.management.domain.title.Title;
+import com.github.javydreamercsw.management.domain.title.TitleRepository;
 import com.github.javydreamercsw.management.domain.tournament.Tournament;
 import com.github.javydreamercsw.management.domain.tournament.TournamentRepository;
 import com.github.javydreamercsw.management.domain.tournament.TournamentStatus;
@@ -39,6 +44,8 @@ class ShowTemplateDocsE2ETest extends AbstractDocsE2ETest {
   @Autowired private ShowTemplateService showTemplateService;
   @Autowired private ShowTemplateRepository showTemplateRepository;
   @Autowired private TournamentRepository tournamentRepository;
+  @Autowired private TitleRepository titleRepository;
+  @Autowired private SegmentTypeRepository segmentTypeRepository;
 
   private ShowTemplate template;
 
@@ -49,24 +56,23 @@ class ShowTemplateDocsE2ETest extends AbstractDocsE2ETest {
     template =
         showTemplateRepository
             .findByName("Docs Gen Template")
-            .orElseGet(
-                () -> {
-                  return showTemplateService.createOrUpdateTemplate(
-                      "Docs Gen Template",
-                      "A template for documentation generation.",
-                      "Weekly",
-                      null,
-                      null,
-                      5,
-                      3,
-                      1,
-                      RecurrenceType.NONE,
-                      null,
-                      null,
-                      null,
-                      null,
-                      null);
-                });
+            .orElseGet(() -> {
+              return showTemplateService.createOrUpdateTemplate(
+                  "Docs Gen Template",
+                  "A template for documentation generation.",
+                  "Weekly",
+                  null,
+                  null,
+                  5,
+                  3,
+                  1,
+                  RecurrenceType.NONE,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null);
+            });
   }
 
   @Test
@@ -115,14 +121,13 @@ class ShowTemplateDocsE2ETest extends AbstractDocsE2ETest {
         tournamentRepository.findAll().stream()
             .filter(t -> "Docs Crown Cup".equals(t.getName()))
             .findFirst()
-            .orElseGet(
-                () -> {
-                  Tournament t = new Tournament();
-                  t.setName("Docs Crown Cup");
-                  t.setFormatId("SINGLE_ELIMINATION");
-                  t.setStatus(TournamentStatus.SCHEDULED);
-                  return tournamentRepository.saveAndFlush(t);
-                });
+            .orElseGet(() -> {
+              Tournament t = new Tournament();
+              t.setName("Docs Crown Cup");
+              t.setFormatId("SINGLE_ELIMINATION");
+              t.setStatus(TournamentStatus.SCHEDULED);
+              return tournamentRepository.saveAndFlush(t);
+            });
 
     ShowTemplate managed =
         showTemplateService.getTemplateWithAssignments(template.getId()).orElseThrow();
@@ -157,5 +162,57 @@ class ShowTemplateDocsE2ETest extends AbstractDocsE2ETest {
          the next open bracket match, and a completed one books a winner showcase.\
         """,
         "admin-show-template-tournament-assignment");
+  }
+
+  @Test
+  void testCaptureTemplateContenderDecidingAssignment() {
+    // A template assignment row carrying a "Decides #1 Contender For" title flags its matching
+    // segments as #1 contender determinations at approval — the winner earns the title shot.
+    Title contenderTitle =
+        titleRepository.findAll().stream()
+            .filter(t -> t.getChampionshipType() == ChampionshipType.SINGLE)
+            .filter(t -> t.getIsActive())
+            .findFirst()
+            .orElseGet(() -> {
+              Title t = new Title();
+              t.setName("Docs Contender Title");
+              t.setChampionshipType(ChampionshipType.SINGLE);
+              t.setIsActive(true);
+              return titleRepository.saveAndFlush(t);
+            });
+
+    ShowTemplate managed =
+        showTemplateService.getTemplateWithAssignments(template.getId()).orElseThrow();
+    managed.getSegmentAssignments().clear();
+    ShowTemplateSegmentAssignment row = new ShowTemplateSegmentAssignment();
+    row.setTemplate(managed);
+    row.setSegmentType(
+        segmentTypeRepository.findByCode(WellKnownSegmentType.ONE_ON_ONE.getCode()).orElseThrow());
+    row.setContenderTitle(contenderTitle);
+    row.setMode(ShowTemplateSegmentAssignment.AssignmentMode.AUTO_ATTACH);
+    managed.getSegmentAssignments().add(row);
+    showTemplateService.save(managed);
+
+    navigateTo("show-template-list");
+    waitForGridToPopulate("template-grid");
+
+    WebElement editButton = waitForVaadinElement(driver, By.id("edit-btn-" + template.getId()));
+    clickElement(editButton);
+
+    WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+    wait.until(
+        ExpectedConditions.presenceOfElementLocated(
+            By.xpath("//*[contains(text(), 'Template Assignments')]")));
+
+    documentFeature(
+        "Admin",
+        "Contender-Deciding Template Assignments",
+        """
+        Mark a template assignment as deciding a title's #1 contender. Every approved segment\
+         matching the assignment on a show of this template designates its winner as that\
+         title's next challenger — the earned shot the title's next title match books\
+         against. Keep exactly one contender-deciding segment per title per card.\
+        """,
+        "admin-show-template-contender-assignment");
   }
 }

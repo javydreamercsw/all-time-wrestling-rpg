@@ -194,14 +194,13 @@ class UniverseFormDialogMembersTest extends AbstractViewTest {
   @SuppressWarnings("unchecked")
   private List<Component> renderCells(final Grid<?> grid, final Object item) {
     return grid.getColumns().stream()
-        .map(
-            column -> {
-              if (column.getRenderer() instanceof ComponentRenderer<?, ?> cr) {
-                var renderer = (ComponentRenderer<Component, Object>) cr;
-                return renderer.createComponent(item);
-              }
-              return null;
-            })
+        .map(column -> {
+          if (column.getRenderer() instanceof ComponentRenderer<?, ?> cr) {
+            var renderer = (ComponentRenderer<Component, Object>) cr;
+            return renderer.createComponent(item);
+          }
+          return null;
+        })
         .toList();
   }
 

@@ -145,17 +145,16 @@ public class JoinView extends VerticalLayout implements BeforeEnterObserver {
       Button submitBtn = new Button("Request to Join");
       submitBtn.setId("join-submit-button");
       submitBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-      submitBtn.addClickListener(
-          e -> {
-            try {
-              joinRequestService.submitRequest(
-                  invite, current.getUsername(), current.getEmail(), current);
-              renderConfirmation();
-            } catch (Exception ex) {
-              log.warn("Failed to submit join request: {}", ex.getMessage());
-              Notification.show(ex.getMessage()).addThemeVariants(NotificationVariant.LUMO_ERROR);
-            }
-          });
+      submitBtn.addClickListener(e -> {
+        try {
+          joinRequestService.submitRequest(
+              invite, current.getUsername(), current.getEmail(), current);
+          renderConfirmation();
+        } catch (Exception ex) {
+          log.warn("Failed to submit join request: {}", ex.getMessage());
+          Notification.show(ex.getMessage()).addThemeVariants(NotificationVariant.LUMO_ERROR);
+        }
+      });
 
       add(usernameField, emailField, submitBtn);
     } catch (Exception ex) {
@@ -192,46 +191,44 @@ public class JoinView extends VerticalLayout implements BeforeEnterObserver {
     submitBtn.setId("join-register-submit");
     submitBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
     submitBtn.setWidthFull();
-    submitBtn.addClickListener(
-        e -> {
-          String username = usernameField.getValue().trim();
-          String password = passwordField.getValue();
-          String confirm = confirmField.getValue();
-          String email = emailField.getValue().trim();
+    submitBtn.addClickListener(e -> {
+      String username = usernameField.getValue().trim();
+      String password = passwordField.getValue();
+      String confirm = confirmField.getValue();
+      String email = emailField.getValue().trim();
 
-          if (username.isBlank()) {
-            showError("Username is required.");
-            return;
-          }
-          if (email.isBlank()) {
-            showError("Email is required.");
-            return;
-          }
-          if (password.isBlank()) {
-            showError("Password is required.");
-            return;
-          }
-          if (!password.equals(confirm)) {
-            showError("Passwords do not match.");
-            return;
-          }
-          if (accountService.findByUsername(username).isPresent()) {
-            showError("Username '" + username + "' is already taken. Please choose another.");
-            return;
-          }
+      if (username.isBlank()) {
+        showError("Username is required.");
+        return;
+      }
+      if (email.isBlank()) {
+        showError("Email is required.");
+        return;
+      }
+      if (password.isBlank()) {
+        showError("Password is required.");
+        return;
+      }
+      if (!password.equals(confirm)) {
+        showError("Passwords do not match.");
+        return;
+      }
+      if (accountService.findByUsername(username).isPresent()) {
+        showError("Username '" + username + "' is already taken. Please choose another.");
+        return;
+      }
 
-          try {
-            Account account =
-                accountService.createPlayerAccountForInvite(username, password, email);
-            joinRequestService.submitRequest(invite, username, email, account);
-            renderConfirmation();
-          } catch (IllegalArgumentException ex) {
-            showError(ex.getMessage());
-          } catch (Exception ex) {
-            log.error("Registration + join failed", ex);
-            showError("Something went wrong. Please try again.");
-          }
-        });
+      try {
+        Account account = accountService.createPlayerAccountForInvite(username, password, email);
+        joinRequestService.submitRequest(invite, username, email, account);
+        renderConfirmation();
+      } catch (IllegalArgumentException ex) {
+        showError(ex.getMessage());
+      } catch (Exception ex) {
+        log.error("Registration + join failed", ex);
+        showError("Something went wrong. Please try again.");
+      }
+    });
 
     add(accountHeader, usernameField, passwordField, confirmField, emailField, submitBtn);
   }

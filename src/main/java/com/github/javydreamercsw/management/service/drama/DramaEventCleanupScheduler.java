@@ -48,22 +48,21 @@ public class DramaEventCleanupScheduler {
 
   @Scheduled(cron = "0 0 3 * * SUN")
   public void runCleanup() {
-    GeneralSecurityUtils.runAsAdmin(
-        () -> {
-          try {
-            log.info(
-                "Starting DramaEvent cleanup (processed >{}d, unprocessed >{}d)",
-                processedRetentionDays,
-                unprocessedRetentionDays);
-            DramaEventCleanupResult result =
-                dramaEventService.purgeOldEvents(processedRetentionDays, unprocessedRetentionDays);
-            log.info(
-                "DramaEvent cleanup complete: {} processed, {} unprocessed deleted",
-                result.processedDeleted(),
-                result.unprocessedDeleted());
-          } catch (Exception e) {
-            log.error("Error during DramaEvent cleanup", e);
-          }
-        });
+    GeneralSecurityUtils.runAsAdmin(() -> {
+      try {
+        log.info(
+            "Starting DramaEvent cleanup (processed >{}d, unprocessed >{}d)",
+            processedRetentionDays,
+            unprocessedRetentionDays);
+        DramaEventCleanupResult result =
+            dramaEventService.purgeOldEvents(processedRetentionDays, unprocessedRetentionDays);
+        log.info(
+            "DramaEvent cleanup complete: {} processed, {} unprocessed deleted",
+            result.processedDeleted(),
+            result.unprocessedDeleted());
+      } catch (Exception e) {
+        log.error("Error during DramaEvent cleanup", e);
+      }
+    });
   }
 }

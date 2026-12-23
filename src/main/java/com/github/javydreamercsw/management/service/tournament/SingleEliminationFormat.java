@@ -135,11 +135,10 @@ public class SingleEliminationFormat implements TournamentFormat {
   @Override
   public boolean isComplete(Tournament tournament) {
     return tournament.getRounds().stream()
-        .anyMatch(
-            r ->
-                r.getStatus() == TournamentRoundStatus.COMPLETE
-                    && r.getMatches().size() == 1
-                    && r.getMatches().get(0).getWinner() != null);
+        .anyMatch(r ->
+            r.getStatus() == TournamentRoundStatus.COMPLETE
+                && r.getMatches().size() == 1
+                && r.getMatches().get(0).getWinner() != null);
   }
 
   private String roundName(int round, int totalRounds) {
@@ -245,12 +244,11 @@ public class SingleEliminationFormat implements TournamentFormat {
     return built.stream()
         .filter(m -> m.matchNumber() == sourceMatchNumber)
         .findFirst()
-        .map(
-            src ->
-                src.decidedWinnerId() != null
-                    ? new ProjectedSlot(
-                        src.decidedWinnerName(), src.decidedWinnerId(), sourceMatchNumber, true)
-                    : new ProjectedSlot(null, null, sourceMatchNumber, false))
+        .map(src ->
+            src.decidedWinnerId() != null
+                ? new ProjectedSlot(
+                    src.decidedWinnerName(), src.decidedWinnerId(), sourceMatchNumber, true)
+                : new ProjectedSlot(null, null, sourceMatchNumber, false))
         .orElse(new ProjectedSlot(null, null, sourceMatchNumber, false));
   }
 

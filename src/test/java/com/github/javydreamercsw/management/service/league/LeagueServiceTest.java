@@ -63,12 +63,11 @@ class LeagueServiceTest {
     commissioner.setUsername("commish");
 
     when(leagueRepository.save(any(League.class)))
-        .thenAnswer(
-            i -> {
-              League l = i.getArgument(0);
-              l.setId(100L);
-              return l;
-            });
+        .thenAnswer(i -> {
+          League l = i.getArgument(0);
+          l.setId(100L);
+          return l;
+        });
 
     League league =
         leagueService.createLeague("Test League", commissioner, 1, Collections.emptySet(), false);

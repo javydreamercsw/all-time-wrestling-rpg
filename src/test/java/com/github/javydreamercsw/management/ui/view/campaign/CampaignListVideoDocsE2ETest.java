@@ -114,20 +114,19 @@ class CampaignListVideoDocsE2ETest extends AbstractDocsE2ETest {
     return wrestlerRepository.findByAccount(account).stream()
         .filter(w -> name.equals(w.getName()))
         .findFirst()
-        .orElseGet(
-            () -> {
-              Wrestler w =
-                  Wrestler.builder()
-                      .name(name)
-                      .startingHealth(100)
-                      .startingStamina(100)
-                      .account(account)
-                      .isPlayer(true)
-                      .active(true)
-                      .gender(Gender.MALE)
-                      .build();
-              return wrestlerRepository.saveAndFlush(w);
-            });
+        .orElseGet(() -> {
+          Wrestler w =
+              Wrestler.builder()
+                  .name(name)
+                  .startingHealth(100)
+                  .startingStamina(100)
+                  .account(account)
+                  .isPlayer(true)
+                  .active(true)
+                  .gender(Gender.MALE)
+                  .build();
+          return wrestlerRepository.saveAndFlush(w);
+        });
   }
 
   private Campaign createCampaignInChapter(

@@ -118,13 +118,12 @@ class PleAdjudicationTournamentAutoStartIT extends AbstractTournamentFedPleIT {
         showTypeRepository.findAll().stream()
             .filter(t -> t.getCategory() == ShowCategory.WEEKLY)
             .findFirst()
-            .orElseGet(
-                () -> {
-                  ShowType type = new ShowType();
-                  type.setName("Weekly IT " + System.nanoTime());
-                  type.setCategory(ShowCategory.WEEKLY);
-                  return showTypeRepository.saveAndFlush(type);
-                });
+            .orElseGet(() -> {
+              ShowType type = new ShowType();
+              type.setName("Weekly IT " + System.nanoTime());
+              type.setCategory(ShowCategory.WEEKLY);
+              return showTypeRepository.saveAndFlush(type);
+            });
     ShowTemplate weeklyTemplate = new ShowTemplate();
     weeklyTemplate.setName("Fed Weekly Template " + System.nanoTime());
     weeklyTemplate.setShowType(weeklyType);

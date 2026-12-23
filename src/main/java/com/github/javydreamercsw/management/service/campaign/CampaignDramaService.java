@@ -172,27 +172,24 @@ public class CampaignDramaService {
     List<Wrestler> candidates =
         wrestlerRepository.findAll().stream()
             .filter(w -> !w.getId().equals(player.getId()))
-            .filter(
-                w -> {
-                  Object wFaction = w.getDefaultState().map(s -> s.getFaction()).orElse(null);
-                  return playerFaction == null || !playerFaction.equals(wFaction);
-                })
+            .filter(w -> {
+              Object wFaction = w.getDefaultState().map(s -> s.getFaction()).orElse(null);
+              return playerFaction == null || !playerFaction.equals(wFaction);
+            })
             .sorted(
-                Comparator.comparingInt(
-                        (Wrestler w) ->
-                            w.getDefaultState()
-                                .map(s -> s.getTier())
-                                .orElse(WrestlerTier.ROOKIE)
-                                .ordinal())
+                Comparator.comparingInt((Wrestler w) ->
+                        w.getDefaultState()
+                            .map(s -> s.getTier())
+                            .orElse(WrestlerTier.ROOKIE)
+                            .ordinal())
                     .reversed())
             .toList();
 
     // Prefer a candidate at least one tier above the player
     return candidates.stream()
-        .filter(
-            w ->
-                w.getDefaultState().map(s -> s.getTier()).orElse(WrestlerTier.ROOKIE).ordinal()
-                    > playerTier.ordinal())
+        .filter(w ->
+            w.getDefaultState().map(s -> s.getTier()).orElse(WrestlerTier.ROOKIE).ordinal()
+                > playerTier.ordinal())
         .findFirst()
         .or(() -> candidates.stream().findFirst())
         .orElse(null);

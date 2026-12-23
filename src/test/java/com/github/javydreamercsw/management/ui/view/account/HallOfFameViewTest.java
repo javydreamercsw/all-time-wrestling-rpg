@@ -50,11 +50,10 @@ class HallOfFameViewTest extends AbstractViewTest {
   @SuppressWarnings("unchecked")
   void setup() {
     when(transactionTemplate.execute(any(TransactionCallback.class)))
-        .thenAnswer(
-            inv -> {
-              TransactionCallback<?> callback = inv.getArgument(0);
-              return callback.doInTransaction(null);
-            });
+        .thenAnswer(inv -> {
+          TransactionCallback<?> callback = inv.getArgument(0);
+          return callback.doInTransaction(null);
+        });
     when(accountRepository.findAll(any(Sort.class))).thenReturn(Collections.emptyList());
 
     view = new HallOfFameView(accountRepository, accountAchievementRepository, transactionTemplate);

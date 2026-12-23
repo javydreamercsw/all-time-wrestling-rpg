@@ -163,10 +163,8 @@ public class ChallengeListView extends VerticalLayout {
       printChallengeSelect.setPlaceholder("All filtered challenges");
       printChallengeSelect.setClearButtonVisible(true);
       printChallengeSelect.setWidth("340px");
-      printChallengeSelect.setItemLabelGenerator(
-          c ->
-              (c.getWeekNumber() != null ? "Week " + c.getWeekNumber() + " — " : "")
-                  + c.getTitle());
+      printChallengeSelect.setItemLabelGenerator(c ->
+          (c.getWeekNumber() != null ? "Week " + c.getWeekNumber() + " — " : "") + c.getTitle());
 
       Button printBtn = new Button("Print", new Icon(VaadinIcon.PRINT));
       printBtn.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_PRIMARY);
@@ -187,20 +185,18 @@ public class ChallengeListView extends VerticalLayout {
     btn.setEnabled(false);
     UI ui = UI.getCurrent();
     CompletableFuture.supplyAsync(updateService::checkAndApply)
-        .thenAccept(
-            result ->
-                ui.access(
-                    () -> {
-                      Notification n = Notification.show(result.message());
-                      n.addThemeVariants(
-                          result.downloaded() > 0
-                              ? NotificationVariant.LUMO_SUCCESS
-                              : NotificationVariant.LUMO_PRIMARY);
-                      btn.setEnabled(true);
-                      if (result.downloaded() > 0) {
-                        refreshCards();
-                      }
-                    }));
+        .thenAccept(result ->
+            ui.access(() -> {
+              Notification n = Notification.show(result.message());
+              n.addThemeVariants(
+                  result.downloaded() > 0
+                      ? NotificationVariant.LUMO_SUCCESS
+                      : NotificationVariant.LUMO_PRIMARY);
+              btn.setEnabled(true);
+              if (result.downloaded() > 0) {
+                refreshCards();
+              }
+            }));
   }
 
   private Optional<Account> currentAccount() {
@@ -234,11 +230,10 @@ public class ChallengeListView extends VerticalLayout {
     List<ChallengeDTO> filtered =
         all.stream()
             .filter(c -> !officialOnlyFilter.getValue() || !"CUSTOM".equals(c.getExpansionCode()))
-            .filter(
-                c ->
-                    selectedSeason == null
-                        || selectedSeason.isBlank()
-                        || selectedSeason.equals(c.getSeason()))
+            .filter(c ->
+                selectedSeason == null
+                    || selectedSeason.isBlank()
+                    || selectedSeason.equals(c.getSeason()))
             .sorted(
                 Comparator.comparing(
                         ChallengeDTO::getWeekNumber,
@@ -315,13 +310,12 @@ public class ChallengeListView extends VerticalLayout {
     if (!isLocked) {
       currentAccount()
           .filter(account -> completionService.isCompleted(account, challenge.getId()))
-          .ifPresent(
-              account -> {
-                Span done = new Span("Completed ✓");
-                done.getElement().getThemeList().add("badge");
-                done.getElement().getThemeList().add("success");
-                badges.add(done);
-              });
+          .ifPresent(account -> {
+            Span done = new Span("Completed ✓");
+            done.getElement().getThemeList().add("badge");
+            done.getElement().getThemeList().add("success");
+            badges.add(done);
+          });
     }
 
     card.add(badges);
@@ -366,11 +360,10 @@ public class ChallengeListView extends VerticalLayout {
         for (String code : missing) {
           Button enableBtn = new Button("Enable " + code, new Icon(VaadinIcon.UNLOCK));
           enableBtn.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_PRIMARY);
-          enableBtn.addClickListener(
-              e -> {
-                expansionService.setExpansionEnabled(code, true);
-                refreshCards();
-              });
+          enableBtn.addClickListener(e -> {
+            expansionService.setExpansionEnabled(code, true);
+            refreshCards();
+          });
           enableButtons.add(enableBtn);
         }
         card.add(enableButtons);
@@ -541,13 +534,12 @@ public class ChallengeListView extends VerticalLayout {
       Button removePhoto = new Button("Remove photo", new Icon(VaadinIcon.TRASH));
       removePhoto.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ERROR);
       removePhoto.addClassName(Margin.Bottom.SMALL);
-      removePhoto.addClickListener(
-          e -> {
-            proofUrl[0] = null;
-            content.remove(proofLabel);
-            content.remove(currentProof);
-            content.remove(removePhoto);
-          });
+      removePhoto.addClickListener(e -> {
+        proofUrl[0] = null;
+        content.remove(proofLabel);
+        content.remove(currentProof);
+        content.remove(removePhoto);
+      });
       content.add(removePhoto);
     }
 
@@ -566,15 +558,14 @@ public class ChallengeListView extends VerticalLayout {
             : new Button("Mark as Complete", new Icon(VaadinIcon.CHECK_CIRCLE));
     actionBtn.addThemeVariants(ButtonVariant.LUMO_SUCCESS, ButtonVariant.LUMO_PRIMARY);
     actionBtn.addClassName(Margin.Top.SMALL);
-    actionBtn.addClickListener(
-        e -> {
-          completionService.markComplete(
-              account, challenge.getId(), notesField.getValue(), proofUrl[0]);
-          String msg = alreadyCompleted ? "Changes saved!" : "Challenge marked as complete!";
-          Notification.show(msg).addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-          dialog.close();
-          refreshCards();
-        });
+    actionBtn.addClickListener(e -> {
+      completionService.markComplete(
+          account, challenge.getId(), notesField.getValue(), proofUrl[0]);
+      String msg = alreadyCompleted ? "Changes saved!" : "Challenge marked as complete!";
+      Notification.show(msg).addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+      dialog.close();
+      refreshCards();
+    });
     content.add(actionBtn);
   }
 
@@ -592,24 +583,22 @@ public class ChallengeListView extends VerticalLayout {
       // List items render through GuideTextRenderer so [[icon]] placeholders
       // (e.g. [[signature]], [[finisher]]) become inline SVGs; plain text is
       // unaffected. The renderer returns a Div that works as a ListItem child.
-      items.forEach(
-          item -> {
-            ListItem li = new ListItem();
-            li.add(GuideTextRenderer.render(item));
-            ul.add(li);
-          });
+      items.forEach(item -> {
+        ListItem li = new ListItem();
+        li.add(GuideTextRenderer.render(item));
+        ul.add(li);
+      });
       parent.add(ul);
     } else {
-      items.forEach(
-          item -> {
-            Component rendered = GuideTextRenderer.render(item);
-            rendered.getElement().getStyle().set("font-size", "var(--lumo-font-size-s)");
-            rendered
-                .getElement()
-                .getStyle()
-                .set("margin", "0 var(--lumo-space-m) var(--lumo-space-xs) 0");
-            parent.add(rendered);
-          });
+      items.forEach(item -> {
+        Component rendered = GuideTextRenderer.render(item);
+        rendered.getElement().getStyle().set("font-size", "var(--lumo-font-size-s)");
+        rendered
+            .getElement()
+            .getStyle()
+            .set("margin", "0 var(--lumo-space-m) var(--lumo-space-xs) 0");
+        parent.add(rendered);
+      });
     }
   }
 
@@ -638,11 +627,10 @@ public class ChallengeListView extends VerticalLayout {
     String selectedSeason = seasonFilter.getValue();
     return challengeService.getActiveChallenges().stream()
         .filter(c -> !officialOnlyFilter.getValue() || !"CUSTOM".equals(c.getExpansionCode()))
-        .filter(
-            c ->
-                selectedSeason == null
-                    || selectedSeason.isBlank()
-                    || selectedSeason.equals(c.getSeason()))
+        .filter(c ->
+            selectedSeason == null
+                || selectedSeason.isBlank()
+                || selectedSeason.equals(c.getSeason()))
         .sorted(
             Comparator.comparing(
                     ChallengeDTO::getWeekNumber, Comparator.nullsLast(Comparator.naturalOrder()))

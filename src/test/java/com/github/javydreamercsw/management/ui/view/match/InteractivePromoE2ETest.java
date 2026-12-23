@@ -110,15 +110,14 @@ public class InteractivePromoE2ETest extends AbstractE2ETest {
     Account admin =
         accountRepository
             .findByUsername("admin")
-            .orElseGet(
-                () -> {
-                  Account a = new Account();
-                  a.setUsername("admin");
-                  a.setPassword(passwordEncoder.encode("admin123"));
-                  a.setEmail("admin@example.com");
-                  a.setRoles(Set.of(roleRepository.findByName(RoleName.ADMIN).orElseThrow()));
-                  return accountRepository.saveAndFlush(a);
-                });
+            .orElseGet(() -> {
+              Account a = new Account();
+              a.setUsername("admin");
+              a.setPassword(passwordEncoder.encode("admin123"));
+              a.setEmail("admin@example.com");
+              a.setRoles(Set.of(roleRepository.findByName(RoleName.ADMIN).orElseThrow()));
+              return accountRepository.saveAndFlush(a);
+            });
     league.setCommissioner(admin);
     leagueRepository.saveAndFlush(league);
 
@@ -126,12 +125,11 @@ public class InteractivePromoE2ETest extends AbstractE2ETest {
     ShowType weeklyShow =
         showTypeRepository
             .findByName("Weekly")
-            .orElseGet(
-                () -> {
-                  ShowType st = new ShowType();
-                  st.setName("Weekly");
-                  return showTypeRepository.save(st);
-                });
+            .orElseGet(() -> {
+              ShowType st = new ShowType();
+              st.setName("Weekly");
+              return showTypeRepository.save(st);
+            });
 
     Show show = new Show();
     show.setName("Mic Drop");
@@ -143,12 +141,11 @@ public class InteractivePromoE2ETest extends AbstractE2ETest {
     SegmentType promoType =
         segmentTypeRepository
             .findByName("Promo")
-            .orElseGet(
-                () -> {
-                  SegmentType st = new SegmentType();
-                  st.setName("Promo");
-                  return segmentTypeRepository.save(st);
-                });
+            .orElseGet(() -> {
+              SegmentType st = new SegmentType();
+              st.setName("Promo");
+              return segmentTypeRepository.save(st);
+            });
 
     promoSegment = new Segment();
     promoSegment.setSegmentType(promoType);
@@ -231,21 +228,20 @@ public class InteractivePromoE2ETest extends AbstractE2ETest {
         4500);
 
     // 5. Verify AI Retort appears (The Silent One)
-    wait.until(
-        d -> {
-          Boolean foundInMessages =
-              (Boolean)
-                  ((JavascriptExecutor) d)
-                      .executeScript(
-                          """
-                          const list = document.querySelector('vaadin-message-list');if (!list)\
-                           return false;const items = list.items;if (!items ||\
-                           items.length < 2) return false;return items.some(it => it &&\
-                           it.userName && String(it.userName).includes('The Silent\
-                           One'));\
-                          """);
-          return Boolean.TRUE.equals(foundInMessages);
-        });
+    wait.until(d -> {
+      Boolean foundInMessages =
+          (Boolean)
+              ((JavascriptExecutor) d)
+                  .executeScript(
+                      """
+                      const list = document.querySelector('vaadin-message-list');if (!list)\
+                       return false;const items = list.items;if (!items ||\
+                       items.length < 2) return false;return items.some(it => it &&\
+                       it.userName && String(it.userName).includes('The Silent\
+                       One'));\
+                      """);
+      return Boolean.TRUE.equals(foundInMessages);
+    });
 
     captureCaption(
         "The Silent One responds — AI-generated retort appears under the opponent's name."

@@ -99,12 +99,11 @@ class ExtremeCampaignChapterTest {
 
   private StaticEncounterDTO findEncounterInPathA(final String encounterId) {
     return findChapter(PATH_A_ID)
-        .map(
-            ch ->
-                ch.getStaticEncounters().stream()
-                    .filter(e -> encounterId.equals(e.getId()))
-                    .findFirst()
-                    .orElse(null))
+        .map(ch ->
+            ch.getStaticEncounters().stream()
+                .filter(e -> encounterId.equals(e.getId()))
+                .findFirst()
+                .orElse(null))
         .orElse(null);
   }
 
@@ -265,11 +264,10 @@ class ExtremeCampaignChapterTest {
         .as("At least one encounter choice should restrict opponents to the extreme pool")
         .isNotEmpty();
 
-    choicesWithPool.forEach(
-        choice ->
-            assertThat(choice.getOpponentPool())
-                .as("opponentPool must include all four extreme wrestlers")
-                .containsAll(EXTREME_WRESTLERS));
+    choicesWithPool.forEach(choice ->
+        assertThat(choice.getOpponentPool())
+            .as("opponentPool must include all four extreme wrestlers")
+            .containsAll(EXTREME_WRESTLERS));
   }
 
   // ---------------------------------------------------------------------------

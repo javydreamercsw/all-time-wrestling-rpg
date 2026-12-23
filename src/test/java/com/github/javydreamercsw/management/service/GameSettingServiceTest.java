@@ -417,11 +417,10 @@ class GameSettingServiceTest {
 
     verify(repository)
         .save(
-            assertThatCaptorMatches(
-                s ->
-                    GameSettingService.BRIEFCASE_EXPIRY_DAYS_KEY.equals(s.getSettingKey())
-                        && "120".equals(s.getValue())
-                        && s.getUniverseId() == null));
+            assertThatCaptorMatches(s ->
+                GameSettingService.BRIEFCASE_EXPIRY_DAYS_KEY.equals(s.getSettingKey())
+                    && "120".equals(s.getValue())
+                    && s.getUniverseId() == null));
   }
 
   // ── NPC briefcase cash-in advisor (ATW-2b9u) ──────────────────────────────
@@ -450,11 +449,10 @@ class GameSettingServiceTest {
 
     verify(repository)
         .save(
-            assertThatCaptorMatches(
-                s ->
-                    GameSettingService.BRIEFCASE_NPC_CASH_IN_ENABLED_KEY.equals(s.getSettingKey())
-                        && "false".equals(s.getValue())
-                        && s.getUniverseId() == null));
+            assertThatCaptorMatches(s ->
+                GameSettingService.BRIEFCASE_NPC_CASH_IN_ENABLED_KEY.equals(s.getSettingKey())
+                    && "false".equals(s.getValue())
+                    && s.getUniverseId() == null));
   }
 
   // ── Local show planner flag (ATW-wbch) ─────────────────────────────────────
@@ -485,15 +483,61 @@ class GameSettingServiceTest {
 
     verify(repository)
         .save(
-            assertThatCaptorMatches(
-                s ->
-                    GameSettingService.SHOW_PLANNING_LOCAL_PLANNER_KEY.equals(s.getSettingKey())
-                        && "false".equals(s.getValue())
-                        && s.getUniverseId() == null));
+            assertThatCaptorMatches(s ->
+                GameSettingService.SHOW_PLANNING_LOCAL_PLANNER_KEY.equals(s.getSettingKey())
+                    && "false".equals(s.getValue())
+                    && s.getUniverseId() == null));
   }
 
   private GameSetting assertThatCaptorMatches(Predicate<GameSetting> match) {
     return ArgumentMatchers.argThat(s -> match.test(s));
+  }
+
+  // ── Blank values across read and write paths ────────────────────────────────
+
+  @Test
+  void getNewsStrategyBlankScopedRowFallsBackToGlobal() {
+    Long universeId = 12L;
+    Mockito.when(universeContextService.getCurrentUniverseId()).thenReturn(universeId);
+    GameSetting blankScoped = setting(GameSettingService.NEWS_STRATEGY_KEY, "");
+    blankScoped.setUniverseId(universeId);
+    GameSetting globalSetting = setting(GameSettingService.NEWS_STRATEGY_KEY, "SHOW");
+    Mockito.when(
+            repository.findBySettingKeyAndUniverseId(
+                GameSettingService.NEWS_STRATEGY_KEY, universeId))
+        .thenReturn(Optional.of(blankScoped));
+    Mockito.when(repository.findGlobal(GameSettingService.NEWS_STRATEGY_KEY))
+        .thenReturn(Optional.of(globalSetting));
+
+    assertThat(service.getNewsStrategy()).isEqualTo("SHOW");
+  }
+
+  @Test
+  void saveBlankCredentialDeletesScopedOverride() {
+    Long universeId = 13L;
+    Mockito.when(universeContextService.getCurrentUniverseId()).thenReturn(universeId);
+    GameSetting scoped = setting("AI_GEMINI_API_KEY", "old-scoped-key");
+    scoped.setUniverseId(universeId);
+    Mockito.when(repository.findBySettingKeyAndUniverseId("AI_GEMINI_API_KEY", universeId))
+        .thenReturn(Optional.of(scoped));
+
+    service.save("AI_GEMINI_API_KEY", "   ");
+
+    verify(repository).delete(scoped);
+    verify(repository, never()).save(any());
+  }
+
+  @Test
+  void saveBlankCredentialWithoutScopedOverrideCreatesNoBlankRow() {
+    Long universeId = 14L;
+    Mockito.when(universeContextService.getCurrentUniverseId()).thenReturn(universeId);
+    Mockito.when(repository.findBySettingKeyAndUniverseId("AI_CLAUDE_API_KEY", universeId))
+        .thenReturn(Optional.empty());
+
+    service.save("AI_CLAUDE_API_KEY", "");
+
+    verify(repository, never()).save(any());
+    verify(repository, never()).delete(any(GameSetting.class));
   }
 
   // ── Credential fallback (beads ATW-p2y2) ────────────────────────────────────

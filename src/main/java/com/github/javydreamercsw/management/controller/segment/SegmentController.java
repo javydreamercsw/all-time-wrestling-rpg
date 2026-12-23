@@ -37,11 +37,10 @@ public class SegmentController {
       @PathVariable final Long segmentId, @RequestBody final String narration) {
     segmentService
         .findById(segmentId)
-        .ifPresent(
-            segment -> {
-              segment.setNarration(narration);
-              segmentService.updateSegment(segment);
-            });
+        .ifPresent(segment -> {
+          segment.setNarration(narration);
+          segmentService.updateSegment(segment);
+        });
     return ResponseEntity.ok().build();
   }
 }

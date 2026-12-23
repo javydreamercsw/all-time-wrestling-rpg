@@ -113,21 +113,20 @@ public class SegmentNarrationController {
                     config.getAi().getWordCount().getTarget())),
             "providerLimits",
             Arrays.stream(SegmentNarrationConfig.ProviderLimits.values())
-                .map(
-                    limit ->
-                        Map.of(
-                            "provider",
-                            limit.getDisplayName(),
-                            "requestsPerMinute",
-                            limit.getRequestsPerMinute(),
-                            "requestsPerDay",
-                            limit.getRequestsPerDay(),
-                            "maxOutputTokens",
-                            limit.getMaxOutputTokens(),
-                            "maxInputTokens",
-                            limit.getMaxInputTokens(),
-                            "estimatedMaxWords",
-                            (int) (limit.getMaxOutputTokens() * 0.75)))
+                .map(limit ->
+                    Map.of(
+                        "provider",
+                        limit.getDisplayName(),
+                        "requestsPerMinute",
+                        limit.getRequestsPerMinute(),
+                        "requestsPerDay",
+                        limit.getRequestsPerDay(),
+                        "maxOutputTokens",
+                        limit.getMaxOutputTokens(),
+                        "maxInputTokens",
+                        limit.getMaxInputTokens(),
+                        "estimatedMaxWords",
+                        (int) (limit.getMaxOutputTokens() * 0.75)))
                 .collect(Collectors.toList())));
   }
 
@@ -206,14 +205,13 @@ public class SegmentNarrationController {
       List<Map<String, Object>> alternativeProviders =
           serviceFactory.getAvailableServices().stream()
               .filter(p -> !p.providerName().equals(e.getProvider()))
-              .map(
-                  p -> {
-                    Map<String, Object> providerMap = new HashMap<>();
-                    providerMap.put("provider", p.providerName());
-                    providerMap.put(
-                        "estimatedCost", serviceFactory.getEstimatedSegmentCost(p.providerName()));
-                    return providerMap;
-                  })
+              .map(p -> {
+                Map<String, Object> providerMap = new HashMap<>();
+                providerMap.put("provider", p.providerName());
+                providerMap.put(
+                    "estimatedCost", serviceFactory.getEstimatedSegmentCost(p.providerName()));
+                return providerMap;
+              })
               .collect(Collectors.toList());
       if (!alternativeProviders.isEmpty()) {
         errorResponse.put("alternativeProviders", alternativeProviders);
@@ -264,14 +262,13 @@ public class SegmentNarrationController {
       List<Map<String, Object>> alternativeProviders =
           serviceFactory.getAvailableServices().stream()
               .filter(p -> !p.providerName().equals(e.getProvider()))
-              .map(
-                  p -> {
-                    Map<String, Object> providerMap = new HashMap<>();
-                    providerMap.put("provider", p.providerName());
-                    providerMap.put(
-                        "estimatedCost", serviceFactory.getEstimatedSegmentCost(p.providerName()));
-                    return providerMap;
-                  })
+              .map(p -> {
+                Map<String, Object> providerMap = new HashMap<>();
+                providerMap.put("provider", p.providerName());
+                providerMap.put(
+                    "estimatedCost", serviceFactory.getEstimatedSegmentCost(p.providerName()));
+                return providerMap;
+              })
               .collect(Collectors.toList());
       if (!alternativeProviders.isEmpty()) {
         errorResponse.put("alternativeProviders", alternativeProviders);

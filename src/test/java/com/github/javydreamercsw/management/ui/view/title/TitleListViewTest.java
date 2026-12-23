@@ -129,17 +129,16 @@ class TitleListViewTest extends AbstractViewTest {
     when(titleService.findByName("Test Title")).thenReturn(Optional.of(testTitle));
     when(titleService.deleteTitle(anyLong())).thenReturn(true);
     when(titleService.isWrestlerEligible(any(Wrestler.class), any(Title.class)))
-        .thenAnswer(
-            invocation -> {
-              Wrestler w = invocation.getArgument(0);
-              Title t = invocation.getArgument(1);
-              if (t.getTier() == null) {
-                return false;
-              }
-              WrestlerTier wTier =
-                  w.getDefaultState().map(WrestlerState::getTier).orElse(WrestlerTier.ROOKIE);
-              return wTier.ordinal() >= t.getTier().ordinal();
-            });
+        .thenAnswer(invocation -> {
+          Wrestler w = invocation.getArgument(0);
+          Title t = invocation.getArgument(1);
+          if (t.getTier() == null) {
+            return false;
+          }
+          WrestlerTier wTier =
+              w.getDefaultState().map(WrestlerState::getTier).orElse(WrestlerTier.ROOKIE);
+          return wTier.ordinal() >= t.getTier().ordinal();
+        });
 
     // Mock SecurityUtils
     when(securityUtils.canCreate()).thenReturn(true);
@@ -309,6 +308,35 @@ class TitleListViewTest extends AbstractViewTest {
   }
 
   @Test
+  void challengerDropdown_includesEarnedBelowTierChallenger() {
+    // ATW-9ub4: a designated (earned) challenger below the title tier must appear in the
+    // dropdown — the tier-filtered eligible list alone would hide them, and the removal diff
+    // would never detect deselecting them.
+    testTitle.addChallenger(otherWrestler); // MIDCARDER vs MAIN_EVENTER title
+
+    Grid.Column<Title> challengerColumn =
+        titleListView.grid.getColumns().stream()
+            .filter(col -> "Challengers".equals(col.getHeaderText()))
+            .findFirst()
+            .orElse(null);
+    assertNotNull(challengerColumn);
+
+    ComponentRenderer<MultiSelectComboBox<Wrestler>, Title> renderer =
+        (ComponentRenderer<MultiSelectComboBox<Wrestler>, Title>) challengerColumn.getRenderer();
+    MultiSelectComboBox<Wrestler> challengerComboBox = renderer.createComponent(testTitle);
+
+    List<Wrestler> items =
+        challengerComboBox.getDataProvider().fetch(new Query<>()).collect(Collectors.toList());
+    assertTrue(
+        items.contains(otherWrestler),
+        "An earned below-tier challenger must stay visible in the Challengers dropdown");
+    // Their preselection also survives: the initial value comes from the same union list.
+    assertTrue(
+        challengerComboBox.getValue().contains(otherWrestler),
+        "The earned challenger must be preselected as a current challenger");
+  }
+
+  @Test
   void gridShouldShowRankingsAndDefenseFreqColumns() {
     List<String> headers =
         titleListView.grid.getColumns().stream()
@@ -322,36 +350,34 @@ class TitleListViewTest extends AbstractViewTest {
   @Test
   void testChampionDropdownIsPopulatedBasedOnTier() {
     UI.getCurrent()
-        .access(
-            () -> {
-              TitleFormDialog dialog = titleListView.openCreateDialog();
-              dialog.open();
+        .access(() -> {
+          TitleFormDialog dialog = titleListView.openCreateDialog();
+          dialog.open();
 
-              // Get components from dialog
-              ComboBox<WrestlerTier> tierComboBox =
-                  (ComboBox<WrestlerTier>) ReflectionTestUtils.getField(dialog, "tier");
-              assertNotNull(tierComboBox);
-              MultiSelectComboBox<Wrestler> championComboBox =
-                  (MultiSelectComboBox<Wrestler>) ReflectionTestUtils.getField(dialog, "champion");
-              assertNotNull(championComboBox);
+          // Get components from dialog
+          ComboBox<WrestlerTier> tierComboBox =
+              (ComboBox<WrestlerTier>) ReflectionTestUtils.getField(dialog, "tier");
+          assertNotNull(tierComboBox);
+          MultiSelectComboBox<Wrestler> championComboBox =
+              (MultiSelectComboBox<Wrestler>) ReflectionTestUtils.getField(dialog, "champion");
+          assertNotNull(championComboBox);
 
-              // Simulate selecting a tier
-              tierComboBox.setValue(WrestlerTier.MIDCARDER);
+          // Simulate selecting a tier
+          tierComboBox.setValue(WrestlerTier.MIDCARDER);
 
-              // Verify the champion dropdown is populated correctly
-              List<Wrestler> championItems =
-                  new ArrayList<>(championComboBox.getDataProvider().fetch(new Query<>()).toList());
-              assertEquals(2, championItems.size()); // Main Eventer and Midcarder
-              assertTrue(championItems.contains(testWrestler));
-              assertTrue(championItems.contains(otherWrestler));
+          // Verify the champion dropdown is populated correctly
+          List<Wrestler> championItems =
+              new ArrayList<>(championComboBox.getDataProvider().fetch(new Query<>()).toList());
+          assertEquals(2, championItems.size()); // Main Eventer and Midcarder
+          assertTrue(championItems.contains(testWrestler));
+          assertTrue(championItems.contains(otherWrestler));
 
-              // Simulate selecting a lower tier
-              tierComboBox.setValue(WrestlerTier.ROOKIE);
-              championItems =
-                  new ArrayList<>(championComboBox.getDataProvider().fetch(new Query<>()).toList());
-              assertEquals(
-                  2, championItems.size()); // All wrestlers are eligible for a rookie title
-            });
+          // Simulate selecting a lower tier
+          tierComboBox.setValue(WrestlerTier.ROOKIE);
+          championItems =
+              new ArrayList<>(championComboBox.getDataProvider().fetch(new Query<>()).toList());
+          assertEquals(2, championItems.size()); // All wrestlers are eligible for a rookie title
+        });
   }
 
   @Test

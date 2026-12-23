@@ -114,12 +114,11 @@ public class WrestlerStatusService {
 
     wrestlerStatusRepository
         .findByWrestlerAndStatusCard(wrestler, card)
-        .ifPresent(
-            status -> {
-              log.info("Removing status {} from wrestler {}", statusKey, wrestler.getName());
-              wrestlerStatusRepository.delete(status);
-              logHistory(wrestler, card, WrestlerStatusAction.LOSS, status.getLevel(), null);
-            });
+        .ifPresent(status -> {
+          log.info("Removing status {} from wrestler {}", statusKey, wrestler.getName());
+          wrestlerStatusRepository.delete(status);
+          logHistory(wrestler, card, WrestlerStatusAction.LOSS, status.getLevel(), null);
+        });
   }
 
   /**

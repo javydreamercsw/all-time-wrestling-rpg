@@ -112,12 +112,11 @@ public class TournamentEntityAdapter implements TournamentBracketModel {
     // 2 rounds when present, else the persisted rounds' max.
     return getProjection()
             .map(p -> p.roundNames().size())
-            .orElseGet(
-                () ->
-                    tournament.getRounds().stream()
-                        .mapToInt(TournamentRound::getRoundNumber)
-                        .max()
-                        .orElse(0))
+            .orElseGet(() ->
+                tournament.getRounds().stream()
+                    .mapToInt(TournamentRound::getRoundNumber)
+                    .max()
+                    .orElse(0))
         == round;
   }
 
@@ -131,17 +130,15 @@ public class TournamentEntityAdapter implements TournamentBracketModel {
         tournament.getRounds().stream()
             .filter(r -> r.getRoundNumber() == round)
             .findFirst()
-            .map(
-                r ->
-                    r.getMatches().stream()
-                        .map(
-                            m ->
-                                m.getSegment() != null
-                                        && m.getSegment().getSegmentRules() != null
-                                        && !m.getSegment().getSegmentRules().isEmpty()
-                                    ? m.getSegment().getSegmentRules().iterator().next().getName()
-                                    : null)
-                        .toList())
+            .map(r ->
+                r.getMatches().stream()
+                    .map(m ->
+                        m.getSegment() != null
+                                && m.getSegment().getSegmentRules() != null
+                                && !m.getSegment().getSegmentRules().isEmpty()
+                            ? m.getSegment().getSegmentRules().iterator().next().getName()
+                            : null)
+                    .toList())
             .orElse(List.of());
     boolean anyBooked = rules.stream().anyMatch(r -> r != null && !r.isBlank());
     if (!anyBooked) {
@@ -164,33 +161,30 @@ public class TournamentEntityAdapter implements TournamentBracketModel {
             .filter(r -> r.getStatus() == TournamentRoundStatus.IN_PROGRESS)
             .map(r -> r.getRoundNumber())
             .findFirst();
-    return inProgress.orElseGet(
-        () ->
-            tournament.getRounds().stream()
-                .filter(r -> r.getStatus() == TournamentRoundStatus.COMPLETE)
-                .mapToInt(r -> r.getRoundNumber())
-                .max()
-                .orElse(1));
+    return inProgress.orElseGet(() ->
+        tournament.getRounds().stream()
+            .filter(r -> r.getStatus() == TournamentRoundStatus.COMPLETE)
+            .mapToInt(r -> r.getRoundNumber())
+            .max()
+            .orElse(1));
   }
 
   @Override
   public List<MatchModel> getMatches() {
     return tournament.getRounds().stream()
-        .flatMap(
-            round ->
-                round.getMatches().stream()
-                    .map(
-                        m ->
-                            new EntityMatchModel(
-                                round.getRoundNumber(),
-                                m,
-                                typeNameOf(),
-                                // The pool case is decided at booking time — no label until then.
-                                round.getFixedRule() != null
-                                        || isFinalRound(round.getRoundNumber())
-                                        || tournament.getAllowedRules().isEmpty()
-                                    ? effectiveDefaultRule(round)
-                                    : null)))
+        .flatMap(round ->
+            round.getMatches().stream()
+                .map(m ->
+                    new EntityMatchModel(
+                        round.getRoundNumber(),
+                        m,
+                        typeNameOf(),
+                        // The pool case is decided at booking time — no label until then.
+                        round.getFixedRule() != null
+                                || isFinalRound(round.getRoundNumber())
+                                || tournament.getAllowedRules().isEmpty()
+                            ? effectiveDefaultRule(round)
+                            : null)))
         .map(m -> (MatchModel) m)
         .toList();
   }

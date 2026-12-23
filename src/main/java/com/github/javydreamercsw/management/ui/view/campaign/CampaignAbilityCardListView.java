@@ -73,13 +73,12 @@ public class CampaignAbilityCardListView extends Main {
     Editor<CampaignAbilityCard> editor = cardGrid.getEditor();
     editor.setBuffered(true);
 
-    editor.addSaveListener(
-        event -> {
-          cardService.save(event.getItem());
-          cardGrid.getDataProvider().refreshAll();
-          Notification.show("Card updated", 3_000, Notification.Position.BOTTOM_END)
-              .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-        });
+    editor.addSaveListener(event -> {
+      cardService.save(event.getItem());
+      cardGrid.getDataProvider().refreshAll();
+      Notification.show("Card updated", 3_000, Notification.Position.BOTTOM_END)
+          .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+    });
 
     // Create and set the binder
     Binder<CampaignAbilityCard> binder = new Binder<>(CampaignAbilityCard.class);
@@ -127,14 +126,13 @@ public class CampaignAbilityCardListView extends Main {
         .setSortable(true);
 
     cardGrid
-        .addComponentColumn(
-            card -> {
-              Button editButton = new Button("Edit");
-              editButton.addClickListener(e -> cardGrid.getEditor().editItem(card));
-              Button deleteButton = new Button("Delete");
-              deleteButton.addClickListener(e -> deleteCard(card));
-              return new HorizontalLayout(editButton, deleteButton);
-            })
+        .addComponentColumn(card -> {
+          Button editButton = new Button("Edit");
+          editButton.addClickListener(e -> cardGrid.getEditor().editItem(card));
+          Button deleteButton = new Button("Delete");
+          deleteButton.addClickListener(e -> deleteCard(card));
+          return new HorizontalLayout(editButton, deleteButton);
+        })
         .setHeader("Actions");
 
     // Bind editor fields

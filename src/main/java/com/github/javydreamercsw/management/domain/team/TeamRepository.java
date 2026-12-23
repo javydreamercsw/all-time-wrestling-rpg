@@ -35,6 +35,14 @@ public interface TeamRepository extends JpaRepository<Team, Long>, JpaSpecificat
   /** Find team by name. */
   Optional<Team> findByName(String name);
 
+  /**
+   * Find team by name with members eagerly loaded — the startup sync iterates members on the
+   * returned entity after its transaction has closed (detached), so a lazy collection here would
+   * throw LazyInitializationException.
+   */
+  @Query("SELECT DISTINCT t FROM Team t LEFT JOIN FETCH t.members WHERE t.name = :name")
+  Optional<Team> findByNameWithMembers(@Param("name") String name);
+
   /** Check if team name exists. */
   boolean existsByName(String name);
 

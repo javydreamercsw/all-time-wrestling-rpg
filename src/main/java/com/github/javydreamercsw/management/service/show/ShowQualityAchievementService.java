@@ -91,11 +91,10 @@ public class ShowQualityAchievementService
         .getAuthenticatedUser()
         .filter(details -> details.getId() != null && details.getId() > 0)
         .map(CustomUserDetails::getAccount)
-        .ifPresent(
-            account -> {
-              unlockShowAchievements(account, qualityScore);
-              checkStreakAchievements(account, show, qualityScore);
-            });
+        .ifPresent(account -> {
+          unlockShowAchievements(account, qualityScore);
+          checkStreakAchievements(account, show, qualityScore);
+        });
   }
 
   private void unlockSegmentAchievements(

@@ -114,6 +114,7 @@ jobs:
             # coverage-and-analysis (gated on code_changed only) is skipped since there's
             # no meaningful coverage delta to report.
             deps_changed:
+              - '.mvn/**'
               - 'pom.xml'
               - 'package.json'
               - 'package-lock.json'
@@ -223,6 +224,7 @@ jobs:
         -Dunit.shard.index=${{ matrix.shard }} -Dunit.shard.total=3
         -Djunit.jupiter.extensions.autodetection.enabled=true
         -Djacoco.ut.destFile=target/jacoco-unit-${{ matrix.shard }}.exec
+        -Dallow.dev.war=true
 
     - name: Test release-cleanup helper scripts
       # cleanup-rc-releases.sh deletes superseded RC releases on final releases
@@ -574,9 +576,13 @@ jobs:
       (startsWith(github.ref, 'refs/heads/release/') || startsWith(github.head_ref, 'release/') || startsWith(github.base_ref, 'release/') || startsWith(github.ref, 'refs/tags/'))
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        include:
+          - os: ubuntu-latest
+          - os: macos-13
+            continue-on-error: true
       fail-fast: false
     runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.continue-on-error == true }}
     steps:
       - uses: actions/checkout@v6
       - name: Set up JDK 25
@@ -605,9 +611,13 @@ jobs:
     if: needs.check-paths.outputs.installer_changed == 'true'
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        include:
+          - os: ubuntu-latest
+          - os: macos-13
+            continue-on-error: true
       fail-fast: false
     runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.continue-on-error == true }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6

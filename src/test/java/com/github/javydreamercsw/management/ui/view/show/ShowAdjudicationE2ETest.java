@@ -71,15 +71,14 @@ class ShowAdjudicationE2ETest extends AbstractE2ETest {
     ShowType showType =
         showTypeRepository
             .findByName("Weekly")
-            .orElseGet(
-                () -> {
-                  ShowType st = new ShowType();
-                  st.setName("Weekly");
-                  st.setDescription("Weekly Show E2E");
-                  st.setExpectedMatches(2);
-                  st.setExpectedPromos(1);
-                  return showTypeRepository.saveAndFlush(st);
-                });
+            .orElseGet(() -> {
+              ShowType st = new ShowType();
+              st.setName("Weekly");
+              st.setDescription("Weekly Show E2E");
+              st.setExpectedMatches(2);
+              st.setExpectedPromos(1);
+              return showTypeRepository.saveAndFlush(st);
+            });
 
     Universe universe =
         universeRepository
@@ -160,27 +159,26 @@ class ShowAdjudicationE2ETest extends AbstractE2ETest {
     // disables (no pending segments left).
     Awaitility.await()
         .atMost(Duration.ofSeconds(90))
-        .untilAsserted(
-            () -> {
-              List<Segment> segments = segmentRepository.findByShow(testShow);
-              assertNotNull(segments);
-              assertTrue(segments.size() >= 2);
-              assertTrue(
-                  segments.stream()
-                      .allMatch(s -> s.getAdjudicationStatus() == AdjudicationStatus.ADJUDICATED),
-                  "all segments should be adjudicated after confirming");
-              Segment drawSegment =
-                  segments.stream()
-                      .filter(s -> s.getResult() == SegmentResult.DRAW)
-                      .findFirst()
-                      .orElseThrow();
-              // Mock provider generated a real narration.
-              assertTrue(
-                  drawSegment.getNarration() != null && !drawSegment.getNarration().isBlank(),
-                  "booked draw must be narrated by the adjudication flow");
-              assertTrue(drawSegment.isNarrationGenerated());
-              assertTrue(drawSegment.getWinners().isEmpty());
-            });
+        .untilAsserted(() -> {
+          List<Segment> segments = segmentRepository.findByShow(testShow);
+          assertNotNull(segments);
+          assertTrue(segments.size() >= 2);
+          assertTrue(
+              segments.stream()
+                  .allMatch(s -> s.getAdjudicationStatus() == AdjudicationStatus.ADJUDICATED),
+              "all segments should be adjudicated after confirming");
+          Segment drawSegment =
+              segments.stream()
+                  .filter(s -> s.getResult() == SegmentResult.DRAW)
+                  .findFirst()
+                  .orElseThrow();
+          // Mock provider generated a real narration.
+          assertTrue(
+              drawSegment.getNarration() != null && !drawSegment.getNarration().isBlank(),
+              "booked draw must be narrated by the adjudication flow");
+          assertTrue(drawSegment.isNarrationGenerated());
+          assertTrue(drawSegment.getWinners().isEmpty());
+        });
 
     // Refresh the page: the booked draw shows a Draw badge in the grid's Winner(s)
     // column (the booker's view — the viewer feed card renders the same badge).
@@ -191,12 +189,11 @@ class ShowAdjudicationE2ETest extends AbstractE2ETest {
     // Grid cells live inside vaadin-grid's shadow DOM; getPageSource() includes it.
     Awaitility.await()
         .atMost(Duration.ofSeconds(30))
-        .untilAsserted(
-            () -> {
-              String pageSource = driver.getPageSource();
-              assertTrue(
-                  pageSource.contains("🤝 Draw"),
-                  "the booked draw segment should show a Draw badge in the Winner(s) column");
-            });
+        .untilAsserted(() -> {
+          String pageSource = driver.getPageSource();
+          assertTrue(
+              pageSource.contains("🤝 Draw"),
+              "the booked draw segment should show a Draw badge in the Winner(s) column");
+        });
   }
 }

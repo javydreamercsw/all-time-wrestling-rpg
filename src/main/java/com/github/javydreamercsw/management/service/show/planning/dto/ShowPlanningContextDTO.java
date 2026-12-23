@@ -37,6 +37,9 @@ public class ShowPlanningContextDTO {
   private boolean intergenderAllowed;
   private List<String> recentDramaEvents = new ArrayList<>();
 
+  /** Bookable wrestlers with minor injuries. Local planning prefers healthy alternatives first. */
+  private List<String> minorInjuredWrestlerNames = new ArrayList<>();
+
   /** Currently held Money in the Bank-style briefcases ("holder — name" lines, ATW-brrz). */
   private List<String> heldBriefcases = new ArrayList<>();
 
@@ -70,9 +73,9 @@ public class ShowPlanningContextDTO {
   private List<String> excludedBeatWarnings = new ArrayList<>();
 
   /**
-   * Wrestlers excluded from the bookable roster for this show (active injury or condition below the
-   * rest threshold — ATW-1nyv). Every context channel has been scrubbed of them; UIs surface the
-   * list so a missing wrestler is visible instead of silent.
+   * Wrestlers excluded from the bookable roster for this show (active moderate or worse injury, or
+   * condition below the rest threshold — ATW-1nyv). Every context channel has been scrubbed of
+   * them; UIs surface the list so a missing wrestler is visible instead of silent.
    */
   private List<String> unavailableWrestlerNames = new ArrayList<>();
 }

@@ -85,11 +85,10 @@ class SeedUpdateReviewServiceTest extends AbstractJpaTest {
     // boot's version). flush() pushes the DELETE through before the context is cleared.
     gameSettingRepository
         .findGlobal(SeedUpdateReviewService.DETECTED_VERSION_KEY)
-        .ifPresent(
-            s -> {
-              gameSettingRepository.delete(s);
-              gameSettingRepository.flush();
-            });
+        .ifPresent(s -> {
+          gameSettingRepository.delete(s);
+          gameSettingRepository.flush();
+        });
     entityManager.clear();
     gate = null;
     buildProperties = mock(BuildProperties.class);

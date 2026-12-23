@@ -18,6 +18,7 @@ package com.github.javydreamercsw.management.ui.view.match;
 
 import static com.github.mvysny.kaributesting.v10.LocatorJ._assertOne;
 import static com.github.mvysny.kaributesting.v10.LocatorJ._get;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.lenient;
@@ -39,6 +40,7 @@ import com.github.javydreamercsw.management.domain.show.segment.Segment;
 import com.github.javydreamercsw.management.domain.show.segment.type.SegmentType;
 import com.github.javydreamercsw.management.domain.show.segment.type.WellKnownSegmentType;
 import com.github.javydreamercsw.management.domain.universe.Universe;
+import com.github.javydreamercsw.management.domain.wrestler.StartingStats;
 import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerAbilityRepository;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerState;
@@ -61,6 +63,8 @@ import com.github.javydreamercsw.management.service.team.TeamService;
 import com.github.javydreamercsw.management.service.title.TitleScriptService;
 import com.github.javydreamercsw.management.service.universe.UniverseContextService;
 import com.github.javydreamercsw.management.service.wrestler.AbilityReminderTextService;
+import com.github.javydreamercsw.management.service.wrestler.StartingStatsService;
+import com.github.javydreamercsw.management.service.wrestler.WrestlerFacade;
 import com.github.javydreamercsw.management.service.wrestler.WrestlerService;
 import com.github.javydreamercsw.management.service.wrestler.WrestlerStatsService;
 import com.github.javydreamercsw.management.ui.ViewContext;
@@ -109,6 +113,8 @@ class MatchPromoUITest extends AbstractViewTest {
   @Mock private NotificationService notificationService;
 
   @Mock private TitleScriptService titleScriptService;
+  @Mock private StartingStatsService startingStatsService;
+  @Mock private WrestlerFacade wrestlerFacade;
   @Mock private WrestlerAbilityRepository wrestlerAbilityRepository;
   @Mock private AbilityReminderTextService abilityReminderTextService;
 
@@ -116,6 +122,14 @@ class MatchPromoUITest extends AbstractViewTest {
 
   @BeforeEach
   public void setup() {
+    lenient().when(wrestlerFacade.getStartingStatsService()).thenReturn(startingStatsService);
+    lenient()
+        .when(startingStatsService.resolve(any()))
+        .thenAnswer(inv -> {
+          Wrestler w = inv.getArgument(0);
+          return new StartingStats(
+              w.getStartingHealth() == null ? 0 : w.getStartingHealth(), 0, 0, 0);
+        });
     lenient().when(universeContextService.getCurrentUniverseId()).thenReturn(1L);
 
     matchView =
@@ -140,6 +154,7 @@ class MatchPromoUITest extends AbstractViewTest {
             ringsideAiService,
             ringsideActionDataService,
             titleScriptService,
+            wrestlerFacade,
             notificationService,
             new ViewContext(
                 notificationService,
@@ -212,17 +227,16 @@ class MatchPromoUITest extends AbstractViewTest {
     when(segmentService.findByIdWithDetails(1L)).thenReturn(Optional.of(segment));
     when(wrestlerService.findByIdWithDetails(1L)).thenReturn(Optional.of(playerWrestler));
     when(wrestlerService.getOrCreateState(anyLong(), eq(1L)))
-        .thenAnswer(
-            invocation -> {
-              Long wrestlerId = invocation.getArgument(0);
-              if (wrestlerId == 1L) {
-                return playerWrestler.getState(1L).orElseThrow();
-              }
-              if (wrestlerId == 2L) {
-                return opponent.getState(1L).orElseThrow();
-              }
-              throw new RuntimeException("Unexpected wrestler ID: " + wrestlerId);
-            });
+        .thenAnswer(invocation -> {
+          Long wrestlerId = invocation.getArgument(0);
+          if (wrestlerId == 1L) {
+            return playerWrestler.getState(1L).orElseThrow();
+          }
+          if (wrestlerId == 2L) {
+            return opponent.getState(1L).orElseThrow();
+          }
+          throw new RuntimeException("Unexpected wrestler ID: " + wrestlerId);
+        });
     when(campaignRepository.findActiveByWrestler(playerWrestler)).thenReturn(Optional.of(campaign));
     when(matchFulfillmentRepository.findBySegment(segment)).thenReturn(Optional.empty());
     // 5. Navigate to View
@@ -280,14 +294,13 @@ class MatchPromoUITest extends AbstractViewTest {
     when(segmentService.findByIdWithDetails(2L)).thenReturn(Optional.of(segment));
     when(wrestlerService.findByIdWithDetails(3L)).thenReturn(Optional.of(playerWrestler));
     when(wrestlerService.getOrCreateState(anyLong(), eq(1L)))
-        .thenAnswer(
-            invocation -> {
-              Long wrestlerId = invocation.getArgument(0);
-              if (wrestlerId == 3L) {
-                return playerWrestler.getState(1L).orElseThrow();
-              }
-              throw new RuntimeException("Unexpected wrestler ID: " + wrestlerId);
-            });
+        .thenAnswer(invocation -> {
+          Long wrestlerId = invocation.getArgument(0);
+          if (wrestlerId == 3L) {
+            return playerWrestler.getState(1L).orElseThrow();
+          }
+          throw new RuntimeException("Unexpected wrestler ID: " + wrestlerId);
+        });
     // No campaign
     lenient()
         .when(campaignRepository.findActiveByWrestler(playerWrestler))

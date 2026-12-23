@@ -82,13 +82,12 @@ public class CardListView extends Main {
     Editor<Card> editor = cardGrid.getEditor();
     editor.setBuffered(true);
 
-    editor.addSaveListener(
-        event -> {
-          cardService.save(event.getItem());
-          cardGrid.getDataProvider().refreshAll();
-          Notification.show("Card updated", 3_000, Notification.Position.BOTTOM_END)
-              .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-        });
+    editor.addSaveListener(event -> {
+      cardService.save(event.getItem());
+      cardGrid.getDataProvider().refreshAll();
+      Notification.show("Card updated", 3_000, Notification.Position.BOTTOM_END)
+          .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+    });
 
     // Create and set the binder
     Binder<Card> binder = new Binder<>(Card.class);
@@ -196,20 +195,18 @@ public class CardListView extends Main {
         .setSortProperty("pin");
     cardGrid.addColumn(Card::getCreationDate).setHeader("Creation Date");
     cardGrid
-        .addComponentColumn(
-            card -> {
-              Button editButton = new Button("Edit");
-              editButton.addClickListener(
-                  e -> {
-                    cardGrid.getEditor().editItem(card);
-                  });
-              editButton.setVisible(securityUtils.canEdit());
-              Button deleteButton = new Button("Delete");
-              deleteButton.getElement().setAttribute("data-testid", "delete-button");
-              deleteButton.addClickListener(e -> deleteCard(card));
-              deleteButton.setVisible(securityUtils.canDelete());
-              return new HorizontalLayout(editButton, deleteButton);
-            })
+        .addComponentColumn(card -> {
+          Button editButton = new Button("Edit");
+          editButton.addClickListener(e -> {
+            cardGrid.getEditor().editItem(card);
+          });
+          editButton.setVisible(securityUtils.canEdit());
+          Button deleteButton = new Button("Delete");
+          deleteButton.getElement().setAttribute("data-testid", "delete-button");
+          deleteButton.addClickListener(e -> deleteCard(card));
+          deleteButton.setVisible(securityUtils.canDelete());
+          return new HorizontalLayout(editButton, deleteButton);
+        })
         .setHeader("Actions");
     cardGrid.setSizeFull();
     cardGrid.setMinWidth("1100px");

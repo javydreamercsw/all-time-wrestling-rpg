@@ -61,9 +61,11 @@ import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerRepository;
 import com.github.javydreamercsw.management.service.show.ShowBookingService;
 import com.github.javydreamercsw.management.service.show.ShowSegmentReservationService;
+import com.github.javydreamercsw.management.service.title.ContenderSelectionService;
 import com.github.javydreamercsw.management.service.title.TitleOpportunityService;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -101,6 +103,7 @@ class TournamentServiceTest {
   @Mock private TrophyReignRepository trophyReignRepository;
   @Mock private TrophyReignService trophyReignService;
   @Mock private TournamentFormat format;
+  @Mock private ContenderSelectionService contenderSelectionService;
 
   private TournamentService service;
 
@@ -129,7 +132,8 @@ class TournamentServiceTest {
             titleOpportunityService,
             trophyReignRepository,
             trophyReignService,
-            List.of(format));
+            List.of(format),
+            contenderSelectionService);
   }
 
   @Test
@@ -161,6 +165,124 @@ class TournamentServiceTest {
     assertThatThrownBy(() -> service.addEntry(tournament, duo, 1))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("singles");
+  }
+
+  // ── Contender-deciding entry gate (ATW-9ub4) ──────────────────────────────
+
+  @Test
+  @DisplayName("An unranked wrestler cannot enter a contender-deciding tournament")
+  void rejectsUnrankedEntryInContenderDecidingTournament() {
+    Tournament tournament = tournament(null);
+    tournament.setContenderDeciding(true);
+    Title title = new Title();
+    title.setId(7L);
+    title.setName("ATW World");
+    title.setChampionshipType(ChampionshipType.SINGLE);
+    tournament.setLinkedTitle(title);
+    Wrestler entrant = wrestler("Curt Hennig", 5L);
+
+    when(contenderSelectionService.contendersMissingRankingCriteria(eq(title), any()))
+        .thenReturn(List.of(entrant));
+
+    assertThatThrownBy(() -> service.addEntry(tournament, entrant, 1))
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("ranking criteria");
+  }
+
+  @Test
+  @DisplayName("A ranked wrestler can enter a contender-deciding tournament")
+  void acceptsRankedEntryInContenderDecidingTournament() {
+    Tournament tournament = tournament(null);
+    tournament.setContenderDeciding(true);
+    Title title = new Title();
+    title.setId(7L);
+    title.setName("ATW World");
+    title.setChampionshipType(ChampionshipType.SINGLE);
+    tournament.setLinkedTitle(title);
+    Wrestler entrant = wrestler("Curt Hennig", 5L);
+    when(entryRepository.existsByTournamentIdAndWrestlerId(1L, 5L)).thenReturn(false);
+    when(entryRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+    when(contenderSelectionService.contendersMissingRankingCriteria(eq(title), any()))
+        .thenReturn(List.of());
+
+    TournamentEntry entry = service.addEntry(tournament, entrant, 1);
+
+    assertThat(entry.getWrestler()).isSameAs(entrant);
+  }
+
+  @Test
+  @DisplayName("A non-contender-deciding tournament entry is not ranking-gated")
+  void regularTournamentEntrySkipsRankingGate() {
+    Tournament tournament = tournament(null);
+    Wrestler entrant = wrestler("Curt Hennig", 5L);
+    when(entryRepository.existsByTournamentIdAndWrestlerId(1L, 5L)).thenReturn(false);
+    when(entryRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+    TournamentEntry entry = service.addEntry(tournament, entrant, 1);
+
+    assertThat(entry.getWrestler()).isSameAs(entrant);
+    verify(contenderSelectionService, never()).contendersMissingRankingCriteria(any(), any());
+  }
+
+  @Test
+  @DisplayName(
+      "Auto-seeding a contender-deciding tournament skips unranked wrestlers instead of"
+          + " failing mid-loop")
+  void seedsContenderDecidingTournamentWithRankedWrestlersOnly() {
+    Tournament tournament = tournament(null);
+    tournament.setContenderDeciding(true);
+    Title title = new Title();
+    title.setId(7L);
+    title.setName("ATW World");
+    title.setChampionshipType(ChampionshipType.SINGLE);
+    tournament.setLinkedTitle(title);
+    Wrestler ranked = wrestler("Ranked Star", 1L);
+    Wrestler rankedSecond = wrestler("Second Star", 3L);
+    Wrestler unranked = wrestler("Unranked Jobber", 2L);
+    when(wrestlerRepository.findAllByActiveTrue())
+        .thenReturn(List.of(ranked, unranked, rankedSecond));
+    when(entryRepository.findByTournamentIdOrderBySeedAsc(1L)).thenReturn(List.of());
+    when(entryRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+    // The gate: the unranked high-fan wrestler fails ranking criteria.
+    when(contenderSelectionService.contendersMissingRankingCriteria(eq(title), any()))
+        .thenAnswer(inv -> {
+          @SuppressWarnings("unchecked")
+          Collection<Wrestler> candidates = (Collection<Wrestler>) inv.getArgument(1);
+          return candidates.stream().filter(w -> w.getId() == 2L).toList();
+        });
+
+    List<TournamentEntry> entries = service.seedAuto(tournament, 2, null);
+
+    // The unranked wrestler is filtered from the pool before seeding, not rejected mid-loop.
+    assertThat(entries)
+        .extracting(TournamentEntry::getWrestler)
+        .containsExactly(ranked, rankedSecond);
+  }
+
+  @Test
+  @DisplayName("A replacement entrant in a contender-deciding tournament is ranking-gated")
+  void rejectsUnrankedReplacementInContenderDecidingTournament() {
+    Tournament tournament = tournament(null);
+    tournament.setContenderDeciding(true);
+    Title title = new Title();
+    title.setId(7L);
+    title.setName("ATW World");
+    title.setChampionshipType(ChampionshipType.SINGLE);
+    tournament.setLinkedTitle(title);
+    Wrestler outgoing = wrestler("Outgoing", 1L);
+    Wrestler unranked = wrestler("Unranked Jobber", 2L);
+    TournamentEntry entry =
+        TournamentEntry.builder().tournament(tournament).wrestler(outgoing).seed(1).build();
+    entry.setId(11L);
+    when(entryRepository.findById(11L)).thenReturn(Optional.of(entry));
+    when(tournamentRepository.findById(1L)).thenReturn(Optional.of(tournament));
+    when(wrestlerRepository.findById(2L)).thenReturn(Optional.of(unranked));
+    when(contenderSelectionService.contendersMissingRankingCriteria(eq(title), any()))
+        .thenReturn(List.of(unranked));
+
+    assertThatThrownBy(() -> service.replaceEntrant(1L, 11L, 2L))
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("ranking criteria");
   }
 
   @Test
@@ -329,42 +451,40 @@ class TournamentServiceTest {
   @Test
   @DisplayName("Contender-deciding and briefcase-deciding tournaments stay singles-only")
   void rejectsContenderDecidingTeamTournament() {
-    assertThatThrownBy(
-            () ->
-                service.createTournament(
-                    "Contender Cup",
-                    "SINGLE_ELIMINATION",
-                    null,
-                    null,
-                    null,
-                    List.of(),
-                    null,
-                    null,
-                    null,
-                    null,
-                    true,
-                    false,
-                    TeamSize.DUO,
-                    null))
+    assertThatThrownBy(() ->
+            service.createTournament(
+                "Contender Cup",
+                "SINGLE_ELIMINATION",
+                null,
+                null,
+                null,
+                List.of(),
+                null,
+                null,
+                null,
+                null,
+                true,
+                false,
+                TeamSize.DUO,
+                null))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("singles");
-    assertThatThrownBy(
-            () ->
-                service.createTournament(
-                    "Briefcase Cup",
-                    "SINGLE_ELIMINATION",
-                    null,
-                    null,
-                    null,
-                    List.of(),
-                    null,
-                    null,
-                    null,
-                    null,
-                    false,
-                    true,
-                    TeamSize.DUO,
-                    null))
+    assertThatThrownBy(() ->
+            service.createTournament(
+                "Briefcase Cup",
+                "SINGLE_ELIMINATION",
+                null,
+                null,
+                null,
+                List.of(),
+                null,
+                null,
+                null,
+                null,
+                false,
+                true,
+                TeamSize.DUO,
+                null))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("singles");
     verify(tournamentRepository, never()).save(any(Tournament.class));
@@ -380,23 +500,22 @@ class TournamentServiceTest {
     when(tournamentRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
     // TRIO tournament linked to a DUO title — rejected.
-    assertThatThrownBy(
-            () ->
-                service.createTournament(
-                    "Mismatched Cup",
-                    "SINGLE_ELIMINATION",
-                    null,
-                    tagTitles,
-                    null,
-                    List.of(),
-                    null,
-                    null,
-                    null,
-                    null,
-                    false,
-                    false,
-                    TeamSize.TRIO,
-                    null))
+    assertThatThrownBy(() ->
+            service.createTournament(
+                "Mismatched Cup",
+                "SINGLE_ELIMINATION",
+                null,
+                tagTitles,
+                null,
+                List.of(),
+                null,
+                null,
+                null,
+                null,
+                false,
+                false,
+                TeamSize.TRIO,
+                null))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("team size");
 
@@ -404,23 +523,22 @@ class TournamentServiceTest {
     Title singlesTitle = new Title();
     singlesTitle.setName("World Championship");
     singlesTitle.setChampionshipType(ChampionshipType.SINGLE);
-    assertThatThrownBy(
-            () ->
-                service.createTournament(
-                    "Wrong Title Cup",
-                    "SINGLE_ELIMINATION",
-                    null,
-                    singlesTitle,
-                    null,
-                    List.of(),
-                    null,
-                    null,
-                    null,
-                    null,
-                    false,
-                    false,
-                    TeamSize.DUO,
-                    null))
+    assertThatThrownBy(() ->
+            service.createTournament(
+                "Wrong Title Cup",
+                "SINGLE_ELIMINATION",
+                null,
+                singlesTitle,
+                null,
+                List.of(),
+                null,
+                null,
+                null,
+                null,
+                false,
+                false,
+                TeamSize.DUO,
+                null))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("TEAM");
 
@@ -731,23 +849,22 @@ class TournamentServiceTest {
   @Test
   @DisplayName("A blank trophy name is rejected — a UI slip is not a trophy tournament")
   void createTournament_blankTrophyName_rejected() {
-    assertThatThrownBy(
-            () ->
-                service.createTournament(
-                    "Blank Trophy Cup",
-                    "SINGLE_ELIMINATION",
-                    null,
-                    null,
-                    null,
-                    List.of(),
-                    null,
-                    null,
-                    null,
-                    null,
-                    false,
-                    false,
-                    null,
-                    "   "))
+    assertThatThrownBy(() ->
+            service.createTournament(
+                "Blank Trophy Cup",
+                "SINGLE_ELIMINATION",
+                null,
+                null,
+                null,
+                List.of(),
+                null,
+                null,
+                null,
+                null,
+                false,
+                false,
+                null,
+                "   "))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("Trophy name is required");
     verify(tournamentRepository, never()).save(any(Tournament.class));
@@ -761,66 +878,63 @@ class TournamentServiceTest {
     title.setChampionshipType(ChampionshipType.SINGLE);
 
     // Trophy + linked title.
-    assertThatThrownBy(
-            () ->
-                service.createTournament(
-                    "Both Cup",
-                    "SINGLE_ELIMINATION",
-                    null,
-                    title,
-                    null,
-                    List.of(),
-                    null,
-                    null,
-                    null,
-                    null,
-                    false,
-                    false,
-                    null,
-                    "Dusty Cup"))
+    assertThatThrownBy(() ->
+            service.createTournament(
+                "Both Cup",
+                "SINGLE_ELIMINATION",
+                null,
+                title,
+                null,
+                List.of(),
+                null,
+                null,
+                null,
+                null,
+                false,
+                false,
+                null,
+                "Dusty Cup"))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("Choose one payoff mode");
 
     // Trophy + contender-deciding (with the title a contender tournament needs — the trophy
     // check fires after the contender preconditions are satisfied).
-    assertThatThrownBy(
-            () ->
-                service.createTournament(
-                    "Both Cup",
-                    "SINGLE_ELIMINATION",
-                    null,
-                    title,
-                    null,
-                    List.of(),
-                    null,
-                    null,
-                    null,
-                    null,
-                    true,
-                    false,
-                    null,
-                    "Dusty Cup"))
+    assertThatThrownBy(() ->
+            service.createTournament(
+                "Both Cup",
+                "SINGLE_ELIMINATION",
+                null,
+                title,
+                null,
+                List.of(),
+                null,
+                null,
+                null,
+                null,
+                true,
+                false,
+                null,
+                "Dusty Cup"))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("Choose one payoff mode");
 
     // Trophy + briefcase-deciding.
-    assertThatThrownBy(
-            () ->
-                service.createTournament(
-                    "Both Cup",
-                    "SINGLE_ELIMINATION",
-                    null,
-                    null,
-                    null,
-                    List.of(),
-                    null,
-                    null,
-                    null,
-                    null,
-                    false,
-                    true,
-                    null,
-                    "Dusty Cup"))
+    assertThatThrownBy(() ->
+            service.createTournament(
+                "Both Cup",
+                "SINGLE_ELIMINATION",
+                null,
+                null,
+                null,
+                List.of(),
+                null,
+                null,
+                null,
+                null,
+                false,
+                true,
+                null,
+                "Dusty Cup"))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("Choose one payoff mode");
     verify(tournamentRepository, never()).save(any(Tournament.class));
@@ -862,22 +976,21 @@ class TournamentServiceTest {
     existing.setLinkedTitle(tagTitles);
     when(tournamentRepository.findById(1L)).thenReturn(Optional.of(existing));
 
-    assertThatThrownBy(
-            () ->
-                service.updateTournament(
-                    1L,
-                    "Cup",
-                    null,
-                    tagTitles,
-                    null,
-                    List.of(),
-                    null,
-                    null,
-                    null,
-                    false,
-                    null,
-                    null,
-                    "Dusty Cup"))
+    assertThatThrownBy(() ->
+            service.updateTournament(
+                1L,
+                "Cup",
+                null,
+                tagTitles,
+                null,
+                List.of(),
+                null,
+                null,
+                null,
+                false,
+                null,
+                null,
+                "Dusty Cup"))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("Choose one payoff mode");
   }
@@ -902,12 +1015,11 @@ class TournamentServiceTest {
     assertThat(trophyCup.getStatus()).isEqualTo(TournamentStatus.COMPLETE);
     verify(trophyReignRepository)
         .save(
-            argThat(
-                reign ->
-                    "Dusty Cup".equals(reign.getTrophyName())
-                        && reign.getYearWon() == LocalDate.now().getYear()
-                        && reign.getWinnerWrestler() == ace
-                        && reign.getWinnerTeam() == null));
+            argThat(reign ->
+                "Dusty Cup".equals(reign.getTrophyName())
+                    && reign.getYearWon() == LocalDate.now().getYear()
+                    && reign.getWinnerWrestler() == ace
+                    && reign.getWinnerTeam() == null));
   }
 
   @Test
@@ -929,11 +1041,10 @@ class TournamentServiceTest {
 
     verify(trophyReignRepository)
         .save(
-            argThat(
-                reign ->
-                    "Dusty Cup".equals(reign.getTrophyName())
-                        && reign.getWinnerTeam() == duo
-                        && reign.getWinnerWrestler() == null));
+            argThat(reign ->
+                "Dusty Cup".equals(reign.getTrophyName())
+                    && reign.getWinnerTeam() == duo
+                    && reign.getWinnerWrestler() == null));
   }
 
   @Test
@@ -1098,21 +1209,20 @@ class TournamentServiceTest {
 
     when(tournamentRepository.findById(1L)).thenReturn(Optional.of(managed));
     when(format.generateBracket(eq(managed), any()))
-        .thenAnswer(
-            inv -> {
-              TournamentRound round =
-                  TournamentRound.builder()
-                      .tournament(managed)
-                      .roundNumber(1)
-                      .roundName("Quarter-Final")
-                      .status(TournamentRoundStatus.PENDING)
-                      .build();
-              TournamentMatch match =
-                  TournamentMatch.builder().entrant1(managed.getEntries().getFirst()).build();
-              match.setRound(round);
-              round.setMatches(new ArrayList<>(List.of(match)));
-              return new ArrayList<>(List.of(round));
-            });
+        .thenAnswer(inv -> {
+          TournamentRound round =
+              TournamentRound.builder()
+                  .tournament(managed)
+                  .roundNumber(1)
+                  .roundName("Quarter-Final")
+                  .status(TournamentRoundStatus.PENDING)
+                  .build();
+          TournamentMatch match =
+              TournamentMatch.builder().entrant1(managed.getEntries().getFirst()).build();
+          match.setRound(round);
+          round.setMatches(new ArrayList<>(List.of(match)));
+          return new ArrayList<>(List.of(round));
+        });
     when(tournamentRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
     Tournament started = service.startTournament(stale);
@@ -1148,17 +1258,16 @@ class TournamentServiceTest {
                 .build());
     when(tournamentRepository.findById(1L)).thenReturn(Optional.of(managed));
     when(format.generateBracket(eq(managed), any()))
-        .thenAnswer(
-            inv -> {
-              TournamentRound round =
-                  TournamentRound.builder()
-                      .tournament(managed)
-                      .roundNumber(1)
-                      .roundName("Quarter-Final")
-                      .status(TournamentRoundStatus.PENDING)
-                      .build();
-              return new ArrayList<>(List.of(round));
-            });
+        .thenAnswer(inv -> {
+          TournamentRound round =
+              TournamentRound.builder()
+                  .tournament(managed)
+                  .roundNumber(1)
+                  .roundName("Quarter-Final")
+                  .status(TournamentRoundStatus.PENDING)
+                  .build();
+          return new ArrayList<>(List.of(round));
+        });
     when(tournamentRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
     Tournament started = service.startTournament(managed);
@@ -1227,10 +1336,9 @@ class TournamentServiceTest {
     assertThat(rr.getStatus()).isEqualTo(TournamentStatus.COMPLETE);
     verify(entryRepository)
         .save(
-            argThat(
-                e ->
-                    e.getStatus() == TournamentEntryStatus.WINNER
-                        && e.getId().equals(2L))); // B — the format's pick, NOT the first ACTIVE
+            argThat(e ->
+                e.getStatus() == TournamentEntryStatus.WINNER
+                    && e.getId().equals(2L))); // B — the format's pick, NOT the first ACTIVE
   }
 
   @Test

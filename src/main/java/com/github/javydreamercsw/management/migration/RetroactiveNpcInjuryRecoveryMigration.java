@@ -121,10 +121,9 @@ public class RetroactiveNpcInjuryRecoveryMigration implements DataMigration {
               // whenever scheduled shows sit ahead of the game date.
               .filter(show -> !show.getShowDate().isAfter(gameClock.gameToday()))
               .filter(show -> workedShowIds.stream().noneMatch(id -> id.equals(show.getId())))
-              .filter(
-                  show ->
-                      show.getUniverse() == null
-                          || !campaignRepository.existsByUniverse(show.getUniverse()))
+              .filter(show ->
+                  show.getUniverse() == null
+                      || !campaignRepository.existsByUniverse(show.getUniverse()))
               .toList();
 
       for (Show missed : missedShows) {

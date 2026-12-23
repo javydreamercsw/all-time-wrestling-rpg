@@ -38,6 +38,7 @@ import com.github.javydreamercsw.management.domain.title.TitleReignRepository;
 import com.github.javydreamercsw.management.domain.title.TitleRepository;
 import com.github.javydreamercsw.management.domain.universe.Universe;
 import com.github.javydreamercsw.management.domain.universe.UniverseRepository;
+import com.github.javydreamercsw.management.domain.wrestler.StartingStats;
 import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerRepository;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerState;
@@ -258,10 +259,9 @@ class TitleServiceTest {
   void createTitle_universeNotFound_throwsException() {
     when(universeRepository.findById(99L)).thenReturn(Optional.empty());
 
-    Assertions.assertThatThrownBy(
-            () ->
-                titleService.createTitle(
-                    "Title", "Desc", WrestlerTier.ROOKIE, ChampionshipType.SINGLE, 99L))
+    Assertions.assertThatThrownBy(() ->
+            titleService.createTitle(
+                "Title", "Desc", WrestlerTier.ROOKIE, ChampionshipType.SINGLE, 99L))
         .isInstanceOf(NoSuchElementException.class);
   }
 
@@ -508,6 +508,88 @@ class TitleServiceTest {
 
     assertThat(result.success()).isFalse();
     assertThat(title.getChallengers()).containsExactly(previous);
+  }
+
+  // =====================================================================
+  // grantEarnedChallengerStatus (ATW-9ub4) — earned shots bypass the tier gate
+  // =====================================================================
+
+  @Test
+  void grantEarnedChallengerStatus_belowTierWrestler_succeedsAsSoleContender() {
+    // The Rumble winner is a MIDCARDER; the title is MAIN_EVENTER. The normal tier gate would
+    // reject them — the earned path exists precisely for this.
+    title.setGender(null);
+    wrestlerState.setTier(WrestlerTier.MIDCARDER);
+    Wrestler previous = new Wrestler();
+    previous.setId(2L);
+    previous.setName("Previous Contender");
+    title.addChallenger(previous);
+
+    when(titleRepository.findById(100L)).thenReturn(Optional.of(title));
+    when(wrestlerRepository.findById(1L)).thenReturn(Optional.of(wrestler));
+
+    TitleService.ChallengeResult result = titleService.grantEarnedChallengerStatus(100L, 1L, true);
+
+    assertThat(result.success()).isTrue();
+    assertThat(title.getChallengers()).containsExactly(wrestler);
+    verify(titleRepository).save(title);
+  }
+
+  @Test
+  void grantEarnedChallengerStatus_appendMode_keepsExistingContender() {
+    Wrestler previous = new Wrestler();
+    previous.setId(2L);
+    previous.setName("Previous Contender");
+    title.addChallenger(previous);
+    title.setGender(null);
+
+    when(titleRepository.findById(100L)).thenReturn(Optional.of(title));
+    when(wrestlerRepository.findById(1L)).thenReturn(Optional.of(wrestler));
+
+    TitleService.ChallengeResult result = titleService.grantEarnedChallengerStatus(100L, 1L, false);
+
+    assertThat(result.success()).isTrue();
+    assertThat(title.getChallengers()).containsExactlyInAnyOrder(previous, wrestler);
+  }
+
+  @Test
+  void grantEarnedChallengerStatus_genderMismatch_stillRejected() {
+    title.setGender(Gender.FEMALE); // fixture wrestler is MALE
+
+    when(titleRepository.findById(100L)).thenReturn(Optional.of(title));
+    when(wrestlerRepository.findById(1L)).thenReturn(Optional.of(wrestler));
+
+    TitleService.ChallengeResult result = titleService.grantEarnedChallengerStatus(100L, 1L, true);
+
+    assertThat(result.success()).isFalse();
+    assertThat(title.getChallengers()).isEmpty();
+  }
+
+  @Test
+  void grantEarnedChallengerStatus_currentChampion_rejected() {
+    title.setGender(null);
+    title.awardTitleTo(List.of(wrestler), Instant.now(clock));
+
+    when(titleRepository.findById(100L)).thenReturn(Optional.of(title));
+    when(wrestlerRepository.findById(1L)).thenReturn(Optional.of(wrestler));
+
+    TitleService.ChallengeResult result = titleService.grantEarnedChallengerStatus(100L, 1L, true);
+
+    assertThat(result.success()).isFalse();
+  }
+
+  @Test
+  void grantEarnedChallengerStatus_inactiveWrestler_rejected() {
+    title.setGender(null);
+    wrestler.setActive(false);
+
+    when(titleRepository.findById(100L)).thenReturn(Optional.of(title));
+    when(wrestlerRepository.findById(1L)).thenReturn(Optional.of(wrestler));
+
+    TitleService.ChallengeResult result = titleService.grantEarnedChallengerStatus(100L, 1L, true);
+
+    assertThat(result.success()).isFalse();
+    assertThat(title.getChallengers()).isEmpty();
   }
 
   // =====================================================================
@@ -1239,5 +1321,30 @@ class TitleServiceTest {
     } catch (NoSuchMethodException e) {
       throw new AssertionError("findAllUnfiltered method not found", e);
     }
+  }
+
+  @Test
+  void passiveTitleEffectsApplyHeldTitleScriptsToStartingStats() {
+    Title wow = new Title();
+    wow.setEffectScript("gainHitPoints(2)");
+    Title extreme = new Title();
+    extreme.setEffectScript("addMatchRule('No DQ')");
+    when(titleRepository.findTitlesHeldByWrestler(wrestler)).thenReturn(List.of(wow, extreme));
+    StartingStats stats = new StartingStats(13, 10, 0, 5);
+
+    titleService.applyPassiveTitleEffects(wrestler, stats);
+
+    assertEquals(15, stats.getHealth());
+  }
+
+  @Test
+  void passiveTitleEffectsLeaveStatsAloneWhenNoTitleHeld() {
+    when(titleRepository.findTitlesHeldByWrestler(wrestler)).thenReturn(List.of());
+    StartingStats stats = new StartingStats(13, 10, 0, 5);
+
+    titleService.applyPassiveTitleEffects(wrestler, stats);
+    titleService.applyPassiveTitleEffects(null, stats);
+
+    assertEquals(13, stats.getHealth());
   }
 }

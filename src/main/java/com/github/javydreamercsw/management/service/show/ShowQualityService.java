@@ -17,6 +17,7 @@
 package com.github.javydreamercsw.management.service.show;
 
 import com.github.javydreamercsw.management.domain.deck.DeckCard;
+import com.github.javydreamercsw.management.domain.deck.DeckRepository;
 import com.github.javydreamercsw.management.domain.show.Show;
 import com.github.javydreamercsw.management.domain.show.segment.Segment;
 import com.github.javydreamercsw.management.domain.show.segment.SegmentParticipant;
@@ -81,6 +82,7 @@ public class ShowQualityService {
 
   private final SegmentRepository segmentRepository;
   private final WrestlerStateRepository wrestlerStateRepository;
+  private final DeckRepository deckRepository;
   private final WrestlerService wrestlerService;
   private final RivalryService rivalryService;
   private final PromoBookingService promoBookingService;
@@ -146,21 +148,20 @@ public class ShowQualityService {
         .filter(s -> !promoBookingService.isPromoSegment(s))
         .flatMap(s -> s.getWrestlers().stream())
         .filter(w -> w.getId() != null && seen.add(w.getId()))
-        .forEach(
-            w -> {
-              long currentFans =
-                  wrestlerStateRepository
-                      .findByWrestlerIdAndUniverseId(w.getId(), universeId)
-                      .map(state -> state.getFans() != null ? state.getFans() : 0L)
-                      .orElse(0L);
-              long bonus = computeFanBonus(currentFans);
-              wrestlerService.awardFans(w.getId(), universeId, bonus);
-              log.debug(
-                  "Fan bonus awarded to '{}': +{} fans (show quality {}★)",
-                  w.getName(),
-                  bonus,
-                  String.format("%.1f", qualityScore));
-            });
+        .forEach(w -> {
+          long currentFans =
+              wrestlerStateRepository
+                  .findByWrestlerIdAndUniverseId(w.getId(), universeId)
+                  .map(state -> state.getFans() != null ? state.getFans() : 0L)
+                  .orElse(0L);
+          long bonus = computeFanBonus(currentFans);
+          wrestlerService.awardFans(w.getId(), universeId, bonus);
+          log.debug(
+              "Fan bonus awarded to '{}': +{} fans (show quality {}★)",
+              w.getName(),
+              bonus,
+              String.format("%.1f", qualityScore));
+        });
   }
 
   /** Returns true when a show's quality warrants the fan bonus. */
@@ -222,8 +223,7 @@ public class ShowQualityService {
     }
 
     // --- Player-match bonus factors ---
-    boolean hasPlayer =
-        segment.getWrestlers().stream().anyMatch(w -> Boolean.TRUE.equals(w.getIsPlayer()));
+    boolean hasPlayer = segment.getWrestlers().stream().anyMatch(Wrestler::isPlayerControlled);
     if (hasPlayer) {
       score += scorePlayerFactors(segment);
     }
@@ -265,11 +265,9 @@ public class ShowQualityService {
     // --- Finisher used (+10) ---
     boolean finisherUsed =
         participants.stream()
-            .anyMatch(
-                p ->
-                    p.getWinningCardName() != null
-                        && signatureCardNames(p.getWrestler(), true)
-                            .contains(p.getWinningCardName()));
+            .anyMatch(p ->
+                p.getWinningCardName() != null
+                    && signatureCardNames(p.getWrestler(), true).contains(p.getWinningCardName()));
     if (finisherUsed) {
       bonus += 10;
     }
@@ -314,16 +312,22 @@ public class ShowQualityService {
     return (int) (minBurnPct * 10);
   }
 
-  /** Returns card names in the wrestler's deck(s) that are signatures (or finishers if true). */
+  /**
+   * Returns card names in the wrestler's deck(s) that are signatures (or finishers if true).
+   *
+   * <p>Fetches through {@link DeckRepository} rather than the entity graph: callers may pass
+   * wrestlers whose lazy {@code decks} collection is uninitialized (detached input from boot-time
+   * syncs), and touching it outside the loading session throws. A fetch-join repository lookup
+   * needs only the wrestler's identity — no session on the entity itself.
+   */
   private Set<String> signatureCardNames(final Wrestler wrestler, final boolean finisherOnly) {
-    return wrestler.getDecks().stream()
+    return deckRepository.findByWrestlerWithCards(wrestler).stream()
         .flatMap(deck -> deck.getCards().stream())
         .map(DeckCard::getCard)
-        .filter(
-            card ->
-                finisherOnly
-                    ? Boolean.TRUE.equals(card.getFinisher())
-                    : Boolean.TRUE.equals(card.getSignature()))
+        .filter(card ->
+            finisherOnly
+                ? Boolean.TRUE.equals(card.getFinisher())
+                : Boolean.TRUE.equals(card.getSignature()))
         .map(card -> card.getName())
         .collect(Collectors.toSet());
   }

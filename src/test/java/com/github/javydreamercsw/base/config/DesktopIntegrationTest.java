@@ -40,10 +40,9 @@ class DesktopIntegrationTest {
 
   @Test
   void testComponentDisabledByDefault() {
-    contextRunner.run(
-        context -> {
-          assertThat(context).doesNotHaveBean(DesktopIntegration.class);
-        });
+    contextRunner.run(context -> {
+      assertThat(context).doesNotHaveBean(DesktopIntegration.class);
+    });
   }
 
   @Test
@@ -51,10 +50,9 @@ class DesktopIntegrationTest {
     contextRunner
         .withPropertyValues("atw.desktop.enabled=true")
         .withBean(ResourceLoader.class, () -> mock(ResourceLoader.class))
-        .run(
-            context -> {
-              assertThat(context).hasSingleBean(DesktopIntegration.class);
-            });
+        .run(context -> {
+          assertThat(context).hasSingleBean(DesktopIntegration.class);
+        });
   }
 
   @Test
@@ -62,15 +60,14 @@ class DesktopIntegrationTest {
     contextRunner
         .withPropertyValues("atw.desktop.enabled=true")
         .withBean(ResourceLoader.class, () -> mock(ResourceLoader.class))
-        .run(
-            context -> {
-              DesktopIntegration integration = context.getBean(DesktopIntegration.class);
-              // trayIcon is null because onApplicationEvent was never invoked successfully;
-              // onUpdateAvailable must return early without throwing.
-              UpdateAvailableEvent event =
-                  new UpdateAvailableEvent(this, "2.7.0", "https://example.com/releases/v2.7.0");
-              assertThatCode(() -> integration.onUpdateAvailable(event)).doesNotThrowAnyException();
-            });
+        .run(context -> {
+          DesktopIntegration integration = context.getBean(DesktopIntegration.class);
+          // trayIcon is null because onApplicationEvent was never invoked successfully;
+          // onUpdateAvailable must return early without throwing.
+          UpdateAvailableEvent event =
+              new UpdateAvailableEvent(this, "2.7.0", "https://example.com/releases/v2.7.0");
+          assertThatCode(() -> integration.onUpdateAvailable(event)).doesNotThrowAnyException();
+        });
   }
 
   @Test
@@ -92,17 +89,16 @@ class DesktopIntegrationTest {
               when(loader.getResource(anyString())).thenReturn(resource);
               return loader;
             })
-        .run(
-            context -> {
-              DesktopIntegration integration = context.getBean(DesktopIntegration.class);
-              ApplicationReadyEvent event = mock(ApplicationReadyEvent.class);
-              when(event.getApplicationContext()).thenReturn(context);
+        .run(context -> {
+          DesktopIntegration integration = context.getBean(DesktopIntegration.class);
+          ApplicationReadyEvent event = mock(ApplicationReadyEvent.class);
+          when(event.getApplicationContext()).thenReturn(context);
 
-              // This should run without throwing any AWT related HeadlessExceptions
-              // because of the internal checks.
-              integration.onApplicationEvent(event);
+          // This should run without throwing any AWT related HeadlessExceptions
+          // because of the internal checks.
+          integration.onApplicationEvent(event);
 
-              assertThat(integration).isNotNull();
-            });
+          assertThat(integration).isNotNull();
+        });
   }
 }

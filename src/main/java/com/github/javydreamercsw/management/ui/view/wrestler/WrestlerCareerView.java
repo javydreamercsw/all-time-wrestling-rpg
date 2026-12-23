@@ -284,15 +284,14 @@ public class WrestlerCareerView extends Main implements BeforeEnterObserver {
     // any transaction and the reign's lazy title proxy would throw LazyInitializationException
     // (seen on prod-shaped data, ATW-8p72 sandbox verification).
     Map<Long, String> titleNames = new HashMap<>();
-    reigns.forEach(
-        r ->
-            titleNames.put(
-                r.getId(),
-                wrestlerFacade
-                    .getTitleService()
-                    .getTitleById(r.getTitle().getId())
-                    .map(Title::getName)
-                    .orElse("?")));
+    reigns.forEach(r ->
+        titleNames.put(
+            r.getId(),
+            wrestlerFacade
+                .getTitleService()
+                .getTitleById(r.getTitle().getId())
+                .map(Title::getName)
+                .orElse("?")));
 
     Grid<TitleReign> grid = new Grid<>();
     grid.addColumn(r -> titleNames.getOrDefault(r.getId(), "?"))

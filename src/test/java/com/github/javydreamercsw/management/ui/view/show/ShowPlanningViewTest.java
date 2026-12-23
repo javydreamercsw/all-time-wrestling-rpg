@@ -61,6 +61,7 @@ import com.github.javydreamercsw.management.service.show.planning.dto.ShowPlanni
 import com.github.javydreamercsw.management.service.show.template.ShowTemplateService;
 import com.github.javydreamercsw.management.service.show.type.ShowTypeService;
 import com.github.javydreamercsw.management.service.team.TeamService;
+import com.github.javydreamercsw.management.service.title.ContenderSelectionService;
 import com.github.javydreamercsw.management.service.title.TitleOpportunityService;
 import com.github.javydreamercsw.management.service.title.TitleService;
 import com.github.javydreamercsw.management.service.tournament.TournamentService;
@@ -69,6 +70,7 @@ import com.github.javydreamercsw.management.service.tournament.TrophyReignServic
 import com.github.javydreamercsw.management.service.universe.UniverseContextService;
 import com.github.javydreamercsw.management.service.world.ArenaService;
 import com.github.javydreamercsw.management.service.wrestler.AbilityReminderTextService;
+import com.github.javydreamercsw.management.service.wrestler.StartingStatsService;
 import com.github.javydreamercsw.management.service.wrestler.WrestlerFacade;
 import com.github.javydreamercsw.management.service.wrestler.WrestlerService;
 import com.github.javydreamercsw.management.service.wrestler.WrestlerStateHistoryService;
@@ -131,7 +133,8 @@ class ShowPlanningViewTest extends AbstractViewTest {
             mock(NarrationParserService.class),
             npcService,
             mock(DramaEventService.class),
-            mock(FeudScriptService.class));
+            mock(FeudScriptService.class),
+            mock(ContenderSelectionService.class));
     ShowContextFacade showContextFacade =
         new ShowContextFacade(
             mock(ShowTypeService.class),
@@ -154,7 +157,8 @@ class ShowPlanningViewTest extends AbstractViewTest {
             mock(TitleService.class),
             mock(TitleOpportunityService.class),
             mock(WrestlerStateHistoryService.class),
-            mock(AbilityReminderTextService.class));
+            mock(AbilityReminderTextService.class),
+            mock(StartingStatsService.class));
     SecurityUtils securityUtilsMock = mock(SecurityUtils.class);
     Mockito.when(securityUtilsMock.isAdmin()).thenReturn(true);
     AiOnboardingService aiOnboardingServiceMock = mock(AiOnboardingService.class);

@@ -101,19 +101,16 @@ public class FactionService {
   public List<Faction> findAll() {
     Set<String> enabledExpansions = enabledExpansionCodes();
     return factionRepository.findAll().stream()
-        .filter(
-            faction ->
-                faction.getMembers().stream()
-                    .allMatch(
-                        member ->
-                            enabledExpansions.contains(member.getWrestler().getExpansionCode())))
-        .peek(
-            faction -> {
-              if (faction.getManager() != null
-                  && !enabledExpansions.contains(faction.getManager().getExpansionCode())) {
-                faction.setManager(null);
-              }
-            })
+        .filter(faction ->
+            faction.getMembers().stream()
+                .allMatch(
+                    member -> enabledExpansions.contains(member.getWrestler().getExpansionCode())))
+        .peek(faction -> {
+          if (faction.getManager() != null
+              && !enabledExpansions.contains(faction.getManager().getExpansionCode())) {
+            faction.setManager(null);
+          }
+        })
         .collect(Collectors.toList());
   }
 
@@ -122,11 +119,10 @@ public class FactionService {
   public void setActive(final Long id, final boolean active) {
     factionRepository
         .findById(id)
-        .ifPresent(
-            faction -> {
-              faction.setActive(active);
-              factionRepository.save(faction);
-            });
+        .ifPresent(faction -> {
+          faction.setActive(active);
+          factionRepository.save(faction);
+        });
   }
 
   /** Get all factions for a specific universe. */
@@ -137,12 +133,10 @@ public class FactionService {
     Set<String> enabledExpansions =
         universeSettingsService.getEnabledExpansionCodesForUniverse(universe);
     return factionRepository.findByUniverseWithLeaderAndManager(universe).stream()
-        .filter(
-            faction ->
-                faction.getMembers().stream()
-                    .allMatch(
-                        member ->
-                            enabledExpansions.contains(member.getWrestler().getExpansionCode())))
+        .filter(faction ->
+            faction.getMembers().stream()
+                .allMatch(
+                    member -> enabledExpansions.contains(member.getWrestler().getExpansionCode())))
         .collect(Collectors.toList());
   }
 
@@ -161,13 +155,10 @@ public class FactionService {
 
     List<Faction> allFiltered =
         factionRepository.findAll().stream()
-            .filter(
-                faction ->
-                    faction.getMembers().stream()
-                        .allMatch(
-                            member ->
-                                enabledExpansions.contains(
-                                    member.getWrestler().getExpansionCode())))
+            .filter(faction ->
+                faction.getMembers().stream()
+                    .allMatch(member ->
+                        enabledExpansions.contains(member.getWrestler().getExpansionCode())))
             .collect(Collectors.toList());
 
     if (pageable.isUnpaged()) {
@@ -220,12 +211,10 @@ public class FactionService {
   public List<Faction> getActiveFactions() {
     Set<String> enabledExpansions = enabledExpansionCodes();
     return factionRepository.findByIsActiveTrue().stream()
-        .filter(
-            faction ->
-                faction.getMembers().stream()
-                    .allMatch(
-                        member ->
-                            enabledExpansions.contains(member.getWrestler().getExpansionCode())))
+        .filter(faction ->
+            faction.getMembers().stream()
+                .allMatch(
+                    member -> enabledExpansions.contains(member.getWrestler().getExpansionCode())))
         .collect(Collectors.toList());
   }
 
@@ -259,14 +248,13 @@ public class FactionService {
       WrestlerState state =
           wrestlerStateRepository
               .findByWrestlerIdAndUniverseId(leader.getId(), universeId)
-              .orElseGet(
-                  () ->
-                      wrestlerStateRepository.save(
-                          WrestlerState.builder()
-                              .wrestler(leader)
-                              .universe(universe)
-                              .tier(WrestlerTier.ROOKIE)
-                              .build()));
+              .orElseGet(() ->
+                  wrestlerStateRepository.save(
+                      WrestlerState.builder()
+                          .wrestler(leader)
+                          .universe(universe)
+                          .tier(WrestlerTier.ROOKIE)
+                          .build()));
       faction.addMember(state);
     }
 
@@ -469,13 +457,12 @@ public class FactionService {
   public void addAffinity(@NonNull final Long factionId, final int points) {
     factionRepository
         .findById(factionId)
-        .ifPresent(
-            faction -> {
-              int oldAffinity = faction.getAffinity();
-              int newAffinity = Math.min(100, oldAffinity + points);
-              faction.setAffinity(newAffinity);
-              factionRepository.saveAndFlush(faction);
-            });
+        .ifPresent(faction -> {
+          int oldAffinity = faction.getAffinity();
+          int newAffinity = Math.min(100, oldAffinity + points);
+          faction.setAffinity(newAffinity);
+          factionRepository.saveAndFlush(faction);
+        });
   }
 
   /** Gets the shared faction affinity between two wrestlers. */

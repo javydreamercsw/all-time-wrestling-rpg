@@ -74,51 +74,50 @@ public class JoinRequestInboxListener implements ApplicationListener<JoinRequest
 
     // Notifications require auth (getMembersForUniverse, createInboxItem); the caller may be an
     // anonymous registrant who has not yet established a SecurityContext, so elevate to system.
-    GeneralSecurityUtils.runAsAdmin(
-        () -> {
-          List<TargetInfo> targets =
-              membershipService.getMembersForUniverse(request.getUniverse()).stream()
-                  .map(m -> m.getAccount())
-                  .filter(a -> a.hasRole(RoleName.ADMIN))
-                  .map(Account::getId)
-                  .filter(id -> id != null)
-                  .map(id -> new TargetInfo(id.toString(), InboxItemTarget.TargetType.ACCOUNT))
-                  .toList();
+    GeneralSecurityUtils.runAsAdmin(() -> {
+      List<TargetInfo> targets =
+          membershipService.getMembersForUniverse(request.getUniverse()).stream()
+              .map(m -> m.getAccount())
+              .filter(a -> a.hasRole(RoleName.ADMIN))
+              .map(Account::getId)
+              .filter(id -> id != null)
+              .map(id -> new TargetInfo(id.toString(), InboxItemTarget.TargetType.ACCOUNT))
+              .toList();
 
-          if (targets.isEmpty()) {
-            log.debug(
-                "No ADMIN members found for universe {} to notify of join request {}",
-                universeName,
-                request.getId());
-            return;
-          }
+      if (targets.isEmpty()) {
+        log.debug(
+            "No ADMIN members found for universe {} to notify of join request {}",
+            universeName,
+            request.getId());
+        return;
+      }
 
-          try {
-            InboxItem inboxItem =
-                inboxService.createInboxItem(
-                    joinRequestEventType,
-                    "Join Request: " + request.getRequesterName(),
-                    message,
-                    InboxItem.Urgency.INFO,
-                    targets);
-            inboxItem.setActionType("NAVIGATE");
-            inboxItem.setActionPayload("{\"route\":\"universe-list\"}");
-            inboxService.save(inboxItem);
-            InboxUpdateEvent updateEvent = new InboxUpdateEvent(this);
-            eventPublisher.publishEvent(updateEvent);
-            inboxUpdateBroadcaster.broadcast(updateEvent);
-            log.debug(
-                "Notified {} admin(s) of join request {} for universe {}",
-                targets.size(),
-                request.getId(),
-                universeName);
-          } catch (Exception ex) {
-            // Notifications are best-effort — don't fail the join request if inbox write fails
-            log.warn(
-                "Failed to create inbox notification for join request {}: {}",
-                request.getId(),
-                ex.getMessage());
-          }
-        });
+      try {
+        InboxItem inboxItem =
+            inboxService.createInboxItem(
+                joinRequestEventType,
+                "Join Request: " + request.getRequesterName(),
+                message,
+                InboxItem.Urgency.INFO,
+                targets);
+        inboxItem.setActionType("NAVIGATE");
+        inboxItem.setActionPayload("{\"route\":\"universe-list\"}");
+        inboxService.save(inboxItem);
+        InboxUpdateEvent updateEvent = new InboxUpdateEvent(this);
+        eventPublisher.publishEvent(updateEvent);
+        inboxUpdateBroadcaster.broadcast(updateEvent);
+        log.debug(
+            "Notified {} admin(s) of join request {} for universe {}",
+            targets.size(),
+            request.getId(),
+            universeName);
+      } catch (Exception ex) {
+        // Notifications are best-effort — don't fail the join request if inbox write fails
+        log.warn(
+            "Failed to create inbox notification for join request {}: {}",
+            request.getId(),
+            ex.getMessage());
+      }
+    });
   }
 }

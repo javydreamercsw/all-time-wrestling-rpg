@@ -102,13 +102,12 @@ public class RingsideAiService {
     // Filter by alignment: Heels can do anything, Faces prefer non-Heel actions
     List<RingsideAction> suitableActions =
         allActions.stream()
-            .filter(
-                a -> {
-                  if (alignment == AlignmentType.HEEL) {
-                    return true;
-                  }
-                  return a.getAlignment() != AlignmentType.HEEL;
-                })
+            .filter(a -> {
+              if (alignment == AlignmentType.HEEL) {
+                return true;
+              }
+              return a.getAlignment() != AlignmentType.HEEL;
+            })
             .toList();
 
     if (suitableActions.isEmpty()) {

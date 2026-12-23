@@ -78,10 +78,8 @@ public class DramaEventController {
 
     return event
         .<ResponseEntity<Object>>map(dramaEvent -> ResponseEntity.status(201).body(dramaEvent))
-        .orElseGet(
-            () ->
-                ResponseEntity.badRequest()
-                    .body("Failed to create drama event - wrestler not found"));
+        .orElseGet(() ->
+            ResponseEntity.badRequest().body("Failed to create drama event - wrestler not found"));
   }
 
   @Operation(

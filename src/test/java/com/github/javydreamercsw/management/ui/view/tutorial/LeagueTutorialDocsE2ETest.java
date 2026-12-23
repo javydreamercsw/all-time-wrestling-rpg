@@ -43,9 +43,8 @@ class LeagueTutorialDocsE2ETest extends AbstractDocsE2ETest {
   void resetTutorialState() {
     accountRepository
         .findByUsername("player")
-        .ifPresent(
-            account ->
-                tutorialService.markIncomplete(account.getId(), Universe.UniverseType.LEAGUE));
+        .ifPresent(account ->
+            tutorialService.markIncomplete(account.getId(), Universe.UniverseType.LEAGUE));
   }
 
   @Test
@@ -66,9 +65,8 @@ class LeagueTutorialDocsE2ETest extends AbstractDocsE2ETest {
   void leagueTutorialStep2() {
     accountRepository
         .findByUsername("player")
-        .ifPresent(
-            account ->
-                tutorialService.advanceStep(account.getId(), Universe.UniverseType.LEAGUE, 1, 4));
+        .ifPresent(account ->
+            tutorialService.advanceStep(account.getId(), Universe.UniverseType.LEAGUE, 1, 4));
 
     login("player", "player123");
     navigateTo("tutorial");
@@ -86,9 +84,8 @@ class LeagueTutorialDocsE2ETest extends AbstractDocsE2ETest {
   void leagueTutorialStep3() {
     accountRepository
         .findByUsername("player")
-        .ifPresent(
-            account ->
-                tutorialService.advanceStep(account.getId(), Universe.UniverseType.LEAGUE, 2, 4));
+        .ifPresent(account ->
+            tutorialService.advanceStep(account.getId(), Universe.UniverseType.LEAGUE, 2, 4));
 
     login("player", "player123");
     navigateTo("tutorial");
@@ -105,9 +102,8 @@ class LeagueTutorialDocsE2ETest extends AbstractDocsE2ETest {
   void leagueTutorialStep4() {
     accountRepository
         .findByUsername("player")
-        .ifPresent(
-            account ->
-                tutorialService.advanceStep(account.getId(), Universe.UniverseType.LEAGUE, 3, 4));
+        .ifPresent(account ->
+            tutorialService.advanceStep(account.getId(), Universe.UniverseType.LEAGUE, 3, 4));
 
     login("player", "player123");
     navigateTo("tutorial");

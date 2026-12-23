@@ -112,16 +112,15 @@ public class GenderFilteringE2ETest extends AbstractE2ETest {
     womensTitle =
         titleRepository
             .findByName("Women World Championship")
-            .orElseGet(
-                () -> {
-                  Title t = new Title();
-                  t.setName("Women World Championship");
-                  t.setGender(Gender.FEMALE);
-                  t.setTier(WrestlerTier.ROOKIE);
-                  t.setChampionshipType(ChampionshipType.SINGLE);
-                  t.setUniverse(defaultUniverse);
-                  return titleRepository.save(t);
-                });
+            .orElseGet(() -> {
+              Title t = new Title();
+              t.setName("Women World Championship");
+              t.setGender(Gender.FEMALE);
+              t.setTier(WrestlerTier.ROOKIE);
+              t.setChampionshipType(ChampionshipType.SINGLE);
+              t.setUniverse(defaultUniverse);
+              return titleRepository.save(t);
+            });
 
     tierRecalculationService.recalculateRanking(
         new ArrayList<>(wrestlerStateRepository.findAllWithWrestler()));
@@ -159,11 +158,10 @@ public class GenderFilteringE2ETest extends AbstractE2ETest {
       waitForGridToPopulate("wrestler-rankings-grid");
       assertGridContains("wrestler-rankings-grid", femaleWrestler.getName());
 
-      wait.until(
-          d -> {
-            List<WebElement> rows = getGridRows("wrestler-rankings-grid");
-            return rows.stream().noneMatch(row -> row.getText().contains(maleWrestler.getName()));
-          });
+      wait.until(d -> {
+        List<WebElement> rows = getGridRows("wrestler-rankings-grid");
+        return rows.stream().noneMatch(row -> row.getText().contains(maleWrestler.getName()));
+      });
       captureCaption(
           "Selecting FEMALE in the gender filter narrows the rankings to women's division"
               + " wrestlers only. This also controls which names appear in the championship"
@@ -197,11 +195,10 @@ public class GenderFilteringE2ETest extends AbstractE2ETest {
       waitForGridToPopulate("wrestler-rankings-grid");
       assertGridContains("wrestler-rankings-grid", maleWrestler.getName());
 
-      wait.until(
-          d -> {
-            List<WebElement> rows = getGridRows("wrestler-rankings-grid");
-            return rows.stream().noneMatch(row -> row.getText().contains(femaleWrestler.getName()));
-          });
+      wait.until(d -> {
+        List<WebElement> rows = getGridRows("wrestler-rankings-grid");
+        return rows.stream().noneMatch(row -> row.getText().contains(femaleWrestler.getName()));
+      });
     } catch (Exception e) {
       log.error("Error during E2E test", e);
       Assertions.fail(e);

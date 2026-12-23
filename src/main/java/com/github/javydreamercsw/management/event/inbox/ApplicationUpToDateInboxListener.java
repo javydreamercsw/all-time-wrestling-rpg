@@ -52,13 +52,12 @@ public class ApplicationUpToDateInboxListener
 
   @Override
   public void onApplicationEvent(@NonNull final ApplicationUpToDateEvent event) {
-    GeneralSecurityUtils.runAsAdmin(
-        () -> {
-          int cleared = inboxService.markUnreadInboxItemsAsRead(updateAvailableEventType);
-          if (cleared > 0) {
-            log.info("Marked {} stale update-available inbox item(s) as read.", cleared);
-            inboxUpdateBroadcaster.broadcast(new InboxUpdateEvent(this));
-          }
-        });
+    GeneralSecurityUtils.runAsAdmin(() -> {
+      int cleared = inboxService.markUnreadInboxItemsAsRead(updateAvailableEventType);
+      if (cleared > 0) {
+        log.info("Marked {} stale update-available inbox item(s) as read.", cleared);
+        inboxUpdateBroadcaster.broadcast(new InboxUpdateEvent(this));
+      }
+    });
   }
 }

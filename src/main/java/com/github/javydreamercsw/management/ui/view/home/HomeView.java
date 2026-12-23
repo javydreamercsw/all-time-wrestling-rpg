@@ -169,22 +169,19 @@ public class HomeView extends VerticalLayout {
         providers.stream()
             .filter(p -> isApplicable(p, userRoles))
             .sorted((a, b) -> Integer.compare(a.getOrder(), b.getOrder()))
-            .map(
-                p -> {
-                  try {
-                    Component card = p.buildSummaryCard(account.getPreviousLastLogin(), account);
-                    if (card != null) {
-                      section.add(buildProviderCard(p.getTitle(), card));
-                      return true;
-                    }
-                  } catch (Exception e) {
-                    log.warn(
-                        "Summary provider {} failed: {}",
-                        p.getClass().getSimpleName(),
-                        e.getMessage());
-                  }
-                  return false;
-                })
+            .map(p -> {
+              try {
+                Component card = p.buildSummaryCard(account.getPreviousLastLogin(), account);
+                if (card != null) {
+                  section.add(buildProviderCard(p.getTitle(), card));
+                  return true;
+                }
+              } catch (Exception e) {
+                log.warn(
+                    "Summary provider {} failed: {}", p.getClass().getSimpleName(), e.getMessage());
+              }
+              return false;
+            })
             .reduce(false, Boolean::logicalOr);
 
     if (!anyCard) {

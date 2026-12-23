@@ -125,17 +125,14 @@ public class CampaignProgressionService {
       chapterService
           .getChapter(oldId)
           .flatMap(oldChapter -> chapterService.getActivePoint(oldChapter.getExitPoints(), state))
-          .ifPresent(
-              point -> {
-                if (point.getStatusCardRewards() != null) {
-                  point
-                      .getStatusCardRewards()
-                      .forEach(
-                          key ->
-                              wrestlerStatusService.assignStatus(
-                                  campaign.getWrestler().getId(), key));
-                }
-              });
+          .ifPresent(point -> {
+            if (point.getStatusCardRewards() != null) {
+              point
+                  .getStatusCardRewards()
+                  .forEach(key ->
+                      wrestlerStatusService.assignStatus(campaign.getWrestler().getId(), key));
+            }
+          });
     }
 
     state.setCurrentChapterId(nextChapter.getId());
@@ -148,17 +145,14 @@ public class CampaignProgressionService {
 
     chapterService
         .getActivePoint(nextChapter.getEntryPoints(), state)
-        .ifPresent(
-            point -> {
-              if (point.getStatusCardRewards() != null) {
-                point
-                    .getStatusCardRewards()
-                    .forEach(
-                        key ->
-                            wrestlerStatusService.assignStatus(
-                                campaign.getWrestler().getId(), key));
-              }
-            });
+        .ifPresent(point -> {
+          if (point.getStatusCardRewards() != null) {
+            point
+                .getStatusCardRewards()
+                .forEach(
+                    key -> wrestlerStatusService.assignStatus(campaign.getWrestler().getId(), key));
+          }
+        });
 
     if (nextChapter.isTournament()) {
       featureDataService.setFeatureValue(state, KEY_FINALS_PHASE, true);
@@ -196,17 +190,14 @@ public class CampaignProgressionService {
         chapterService
             .getChapter(oldId)
             .flatMap(oldChapter -> chapterService.getActivePoint(oldChapter.getExitPoints(), state))
-            .ifPresent(
-                point -> {
-                  if (point.getStatusCardRewards() != null) {
-                    point
-                        .getStatusCardRewards()
-                        .forEach(
-                            key ->
-                                wrestlerStatusService.assignStatus(
-                                    campaign.getWrestler().getId(), key));
-                  }
-                });
+            .ifPresent(point -> {
+              if (point.getStatusCardRewards() != null) {
+                point
+                    .getStatusCardRewards()
+                    .forEach(key ->
+                        wrestlerStatusService.assignStatus(campaign.getWrestler().getId(), key));
+              }
+            });
       }
       log.info("No predefined next chapter found. Initializing AI-driven storyline.");
       if (state.getActiveStoryline() != null) {
@@ -246,25 +237,21 @@ public class CampaignProgressionService {
   void initializeTagTeamChapter(@NonNull Campaign campaign) {
     titleRepository
         .findByName("ATW Tag Team")
-        .ifPresent(
-            title -> {
-              if (title.isVacant()) {
-                List<Team> teams = teamRepository.findAll();
-                teams.removeIf(
-                    t ->
-                        t.getWrestler1().equals(campaign.getWrestler())
-                            || t.getWrestler2().equals(campaign.getWrestler()));
-                if (!teams.isEmpty()) {
-                  Team newChamps = teams.get(random.nextInt(teams.size()));
-                  List<Wrestler> champs =
-                      List.of(newChamps.getWrestler1(), newChamps.getWrestler2());
-                  GeneralSecurityUtils.runAsAdmin(() -> titleService.awardTitleTo(title, champs));
-                  log.debug(
-                      "Initialized Tag Team Chapter: Awarded vacant title to {}",
-                      newChamps.getName());
-                }
-              }
-            });
+        .ifPresent(title -> {
+          if (title.isVacant()) {
+            List<Team> teams = teamRepository.findAll();
+            teams.removeIf(t ->
+                t.getWrestler1().equals(campaign.getWrestler())
+                    || t.getWrestler2().equals(campaign.getWrestler()));
+            if (!teams.isEmpty()) {
+              Team newChamps = teams.get(random.nextInt(teams.size()));
+              List<Wrestler> champs = List.of(newChamps.getWrestler1(), newChamps.getWrestler2());
+              GeneralSecurityUtils.runAsAdmin(() -> titleService.awardTitleTo(title, champs));
+              log.debug(
+                  "Initialized Tag Team Chapter: Awarded vacant title to {}", newChamps.getName());
+            }
+          }
+        });
 
     featureDataService.setFeatureValue(campaign.getState(), KEY_PARTNER_ID, null);
     featureDataService.setFeatureValue(campaign.getState(), KEY_RECRUITING_PARTNER, true);
@@ -285,29 +272,25 @@ public class CampaignProgressionService {
     }
     chapter
         .getInitialChampions()
-        .forEach(
-            (titleName, wrestlerName) ->
-                titleRepository
-                    .findByName(titleName)
-                    .ifPresent(
-                        title -> {
-                          boolean vacant = title.isVacant();
-                          if (!vacant && !chapter.isOverrideExistingChampion()) {
-                            return;
-                          }
-                          wrestlerRepository
-                              .findByName(wrestlerName)
-                              .ifPresentOrElse(
-                                  wrestler ->
-                                      GeneralSecurityUtils.runAsAdmin(
-                                          () ->
-                                              titleService.awardTitleTo(title, List.of(wrestler))),
-                                  () ->
-                                      log.warn(
-                                          "initialChampions: wrestler '{}' not found for title"
-                                              + " '{}'",
-                                          wrestlerName,
-                                          titleName));
-                        }));
+        .forEach((titleName, wrestlerName) ->
+            titleRepository
+                .findByName(titleName)
+                .ifPresent(title -> {
+                  boolean vacant = title.isVacant();
+                  if (!vacant && !chapter.isOverrideExistingChampion()) {
+                    return;
+                  }
+                  wrestlerRepository
+                      .findByName(wrestlerName)
+                      .ifPresentOrElse(
+                          wrestler ->
+                              GeneralSecurityUtils.runAsAdmin(
+                                  () -> titleService.awardTitleTo(title, List.of(wrestler))),
+                          () ->
+                              log.warn(
+                                  "initialChampions: wrestler '{}' not found for title" + " '{}'",
+                                  wrestlerName,
+                                  titleName));
+                }));
   }
 }

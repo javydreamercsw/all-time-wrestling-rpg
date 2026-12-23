@@ -73,13 +73,11 @@ public class UniverseService {
     }
     universeRepository
         .findByName(name)
-        .ifPresent(
-            existing -> {
-              if (!existing.getId().equals(universe.getId())) {
-                throw new IllegalArgumentException(
-                    "A universe named '" + name + "' already exists.");
-              }
-            });
+        .ifPresent(existing -> {
+          if (!existing.getId().equals(universe.getId())) {
+            throw new IllegalArgumentException("A universe named '" + name + "' already exists.");
+          }
+        });
     return universeRepository.save(universe);
   }
 

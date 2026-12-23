@@ -83,14 +83,13 @@ class DataExportControllerIT extends AbstractControllerTest {
       if (Files.exists(exportsDir)) {
         Files.walk(exportsDir)
             .sorted(Comparator.reverseOrder())
-            .forEach(
-                path -> {
-                  try {
-                    Files.deleteIfExists(path);
-                  } catch (IOException e) {
-                    // Ignore
-                  }
-                });
+            .forEach(path -> {
+              try {
+                Files.deleteIfExists(path);
+              } catch (IOException e) {
+                // Ignore
+              }
+            });
       }
       Files.createDirectories(exportsDir);
     } catch (IOException e) {
@@ -292,14 +291,13 @@ class DataExportControllerIT extends AbstractControllerTest {
     if (Files.exists(exportsDir)) {
       Files.walk(exportsDir)
           .sorted(Comparator.reverseOrder())
-          .forEach(
-              path -> {
-                try {
-                  Files.deleteIfExists(path);
-                } catch (IOException e) {
-                  // Ignore
-                }
-              });
+          .forEach(path -> {
+            try {
+              Files.deleteIfExists(path);
+            } catch (IOException e) {
+              // Ignore
+            }
+          });
     }
     assertFalse(Files.exists(exportsDir), "Exports directory should not exist initially");
 

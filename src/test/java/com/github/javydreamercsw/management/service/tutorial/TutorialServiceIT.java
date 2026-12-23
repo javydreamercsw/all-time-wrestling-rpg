@@ -76,17 +76,16 @@ class TutorialServiceIT extends ManagementIntegrationTest {
     // this exploded because getAllWrestlers() had no @Transactional and the session closed
     // before the caller touched the lazy alignments collection.
     assertThatNoException()
-        .isThrownBy(
-            () -> {
-              for (Wrestler w : wrestlers) {
-                // Accessing getAlignment() traverses the lazy Set<WrestlerAlignment>
-                var alignment = w.getAlignment();
-                if (alignment != null) {
-                  // Accessing getAlignmentType() must not throw — proof the collection loaded
-                  alignment.getAlignmentType();
-                }
-              }
-            });
+        .isThrownBy(() -> {
+          for (Wrestler w : wrestlers) {
+            // Accessing getAlignment() traverses the lazy Set<WrestlerAlignment>
+            var alignment = w.getAlignment();
+            if (alignment != null) {
+              // Accessing getAlignmentType() must not throw — proof the collection loaded
+              alignment.getAlignmentType();
+            }
+          }
+        });
   }
 
   @Test

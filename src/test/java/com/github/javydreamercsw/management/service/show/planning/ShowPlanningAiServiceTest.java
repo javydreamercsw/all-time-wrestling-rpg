@@ -98,6 +98,7 @@ class ShowPlanningAiServiceTest {
             segmentRuleService,
             holidayService,
             localShowPlanner,
+            mock(LocalPlannerFormatAssistService.class),
             gameSettingService);
   }
 

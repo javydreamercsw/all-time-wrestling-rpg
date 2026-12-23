@@ -97,12 +97,11 @@ public class RetirementService {
     // If they have an active campaign, end it
     campaignRepository
         .findActiveByWrestler(wrestler)
-        .ifPresent(
-            campaign -> {
-              CampaignState state = campaign.getState();
-              state.setFeatureData(addRetirementFlag(state.getFeatureData()));
-              campaignRepository.save(campaign);
-            });
+        .ifPresent(campaign -> {
+          CampaignState state = campaign.getState();
+          state.setFeatureData(addRetirementFlag(state.getFeatureData()));
+          campaignRepository.save(campaign);
+        });
 
     eventPublisher.publishEvent(new WrestlerRetiredEvent(this, wrestler, reason));
   }
