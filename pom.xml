@@ -56,7 +56,7 @@
     <!-- npm packages for @vaadin/* components lag behind Maven releases. Set this to the latest
          version actually published to npm. Update when npm catches up to vaadin.version. -->
     <vaadin.npm.version>25.3.5</vaadin.npm.version>
-    <vaadin.version>25.3.5</vaadin.version>
+    <vaadin.version>25.3.11</vaadin.version>
     <webdriver.chrome.driver/>
     <webdriver.chrome.whitelistedIps/>
   </properties>
