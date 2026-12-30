@@ -1,7 +1,7 @@
 -- H2 2.5.252; 
 SET DB_CLOSE_DELAY -1;         
 ;              
-CREATE USER IF NOT EXISTS "SA" SALT 'c0121b968edbc6d8' HASH '946c9d5fce820424ae19a074b0789b9e25c26bff097e2a657afbba06831d0019' ADMIN;          
+CREATE USER IF NOT EXISTS "SA" SALT '8d1e574338acbf3d' HASH '8a70e5bd7fc32d7e0bd561e57963cf51ad259be6fd219dedbcaedb8afdbd8ecd' ADMIN;          
 CREATE SEQUENCE "PUBLIC"."PASSWORD_RESET_TOKEN_SEQ" START WITH 1 INCREMENT BY 50;              
 CREATE CACHED TABLE "PUBLIC"."flyway_schema_history"(
     "installed_rank" INTEGER NOT NULL,
@@ -18,189 +18,189 @@ CREATE CACHED TABLE "PUBLIC"."flyway_schema_history"(
 ALTER TABLE "PUBLIC"."flyway_schema_history" ADD CONSTRAINT "PUBLIC"."flyway_schema_history_pk" PRIMARY KEY("installed_rank"); 
 -- 177 +/- SELECT COUNT(*) FROM PUBLIC.flyway_schema_history;  
 INSERT INTO "PUBLIC"."flyway_schema_history" VALUES
-(-1, NULL, '<< Flyway Schema History table created >>', 'TABLE', '', NULL, 'SA', TIMESTAMP '2026-12-30 21:29:00.396588', 0, TRUE),
-(1, '1', 'Initial Schema', 'SQL', 'V1__Initial_Schema.sql', 1115964703, 'SA', TIMESTAMP '2026-12-30 21:29:00.547469', 92, TRUE),
-(2, '2', 'DeckCard SetId', 'SQL', 'V2__DeckCard_SetId.sql', -788503740, 'SA', TIMESTAMP '2026-12-30 21:29:00.574517', 16, TRUE),
-(3, '3', 'Add CardSet Name Column', 'SQL', 'V3__Add_CardSet_Name_Column.sql', 118948041, 'SA', TIMESTAMP '2026-12-30 21:29:00.587737', 6, TRUE),
-(4, '4', 'Update Card Unique Constraint', 'SQL', 'V4__Update_Card_Unique_Constraint.sql', 659202034, 'SA', TIMESTAMP '2026-12-30 21:29:00.594706', 1, TRUE),
-(5, '5', 'Add Adjudication Status To Segment', 'SQL', 'V5__Add_Adjudication_Status_To_Segment.sql', 2134148974, 'SA', TIMESTAMP '2026-12-30 21:29:00.607098', 7, TRUE),
-(6, '6', 'Add Segment Order And Main Event', 'SQL', 'V6__Add_Segment_Order_And_Main_Event.sql', 619297846, 'SA', TIMESTAMP '2026-12-30 21:29:00.625712', 13, TRUE),
-(7, '7', 'Add Inbox Item Table', 'SQL', 'V7__Add_Inbox_Item_Table.sql', 968071477, 'SA', TIMESTAMP '2026-12-30 21:29:00.632419', 1, TRUE),
-(8, '8', 'Add Reference Id To Inbox Item', 'SQL', 'V8__Add_Reference_Id_To_Inbox_Item.sql', 989049951, 'SA', TIMESTAMP '2026-12-30 21:29:00.639705', 2, TRUE),
-(9, '9', 'Add Bump Addition To Segment Rule', 'SQL', 'V9__Add_Bump_Addition_To_Segment_Rule.sql', 1037211787, 'SA', TIMESTAMP '2026-12-30 21:29:00.648519', 4, TRUE),
-(10, '10', 'Add Image Url To Wrestler', 'SQL', 'V10__Add_Image_Url_To_Wrestler.sql', -1445120071, 'SA', TIMESTAMP '2026-12-30 21:29:00.663394', 10, TRUE),
-(11, '11', 'Add Expected Matches And Promos To ShowType', 'SQL', 'V11__Add_Expected_Matches_And_Promos_To_ShowType.sql', -1728232004, 'SA', TIMESTAMP '2026-12-30 21:29:00.675827', 7, TRUE),
-(12, '12', 'Add Last Sync To Entities', 'SQL', 'V12__Add_Last_Sync_To_Entities.sql', 1145996377, 'SA', TIMESTAMP '2026-12-30 21:29:00.714667', 34, TRUE),
-(13, '13', 'Add External Id And Last Sync To SegmentRule', 'SQL', 'V13__Add_External_Id_And_Last_Sync_To_SegmentRule.sql', -566008599, 'SA', TIMESTAMP '2026-12-30 21:29:00.768225', 48, TRUE),
-(14, '14', 'Add External Id And Last Sync To Show Template', 'SQL', 'V14__Add_External_Id_And_Last_Sync_To_Show_Template.sql', -1336096513, 'SA', TIMESTAMP '2026-12-30 21:29:00.781302', 8, TRUE),
-(15, '15', 'Add Missing Sync Fields', 'SQL', 'V15__Add_Missing_Sync_Fields.sql', 1365334389, 'SA', TIMESTAMP '2026-12-30 21:29:00.826897', 40, TRUE),
-(16, '16', 'Create Tier Boundary Table', 'SQL', 'V16__Create_Tier_Boundary_Table.sql', -1179887120, 'SA', TIMESTAMP '2026-12-30 21:29:00.832266', 1, TRUE),
-(17, '18', 'Add Inbox Item Target', 'SQL', 'V18__Add_Inbox_Item_Target.sql', -1149624846, 'SA', TIMESTAMP '2026-12-30 21:29:00.8373', 2, TRUE),
-(18, '19', 'Remove Reference Id From Inbox Item', 'SQL', 'V19__Remove_Reference_Id_From_Inbox_Item.sql', -1540103389, 'SA', TIMESTAMP '2026-12-30 21:29:00.843147', 2, TRUE),
-(19, '20', 'Create Account Tables', 'SQL', 'V20__Create_Account_Tables.sql', 1011977414, 'SA', TIMESTAMP '2026-12-30 21:29:00.852531', 4, TRUE),
-(20, '21', 'Insert Default Accounts', 'SQL', 'V21__Insert_Default_Accounts.sql', -1923279678, 'SA', TIMESTAMP '2026-12-30 21:29:00.86498', 6, TRUE),
-(21, '22', 'Add Account To Wrestler', 'SQL', 'V22__Add_Account_To_Wrestler.sql', 76510181, 'SA', TIMESTAMP '2026-12-30 21:29:00.874839', 6, TRUE),
-(22, '23', 'Rename feud heat event column', 'SQL', 'V23__Rename_feud_heat_event_column.sql', -497843593, 'SA', TIMESTAMP '2026-12-30 21:29:00.879794', 1, TRUE),
-(23, '24', 'Create Game Setting Table', 'SQL', 'V24__Create_Game_Setting_Table.sql', 795307327, 'SA', TIMESTAMP '2026-12-30 21:29:00.884519', 1, TRUE),
-(24, '25', 'Create Password Reset Token Table', 'SQL', 'V25__Create_Password_Reset_Token_Table.sql', -332824989, 'SA', TIMESTAMP '2026-12-30 21:29:00.889251', 1, TRUE),
-(25, '26', 'Add Championship Type To Title', 'SQL', 'V26__Add_Championship_Type_To_Title.sql', -96901047, 'SA', TIMESTAMP '2026-12-30 21:29:00.896726', 3, TRUE);         
+(-1, NULL, '<< Flyway Schema History table created >>', 'TABLE', '', NULL, 'SA', TIMESTAMP '2026-12-30 23:07:18.879355', 0, TRUE),
+(1, '1', 'Initial Schema', 'SQL', 'V1__Initial_Schema.sql', 1115964703, 'SA', TIMESTAMP '2026-12-30 23:07:19.034512', 98, TRUE),
+(2, '2', 'DeckCard SetId', 'SQL', 'V2__DeckCard_SetId.sql', -788503740, 'SA', TIMESTAMP '2026-12-30 23:07:19.058297', 14, TRUE),
+(3, '3', 'Add CardSet Name Column', 'SQL', 'V3__Add_CardSet_Name_Column.sql', 118948041, 'SA', TIMESTAMP '2026-12-30 23:07:19.069816', 5, TRUE),
+(4, '4', 'Update Card Unique Constraint', 'SQL', 'V4__Update_Card_Unique_Constraint.sql', 659202034, 'SA', TIMESTAMP '2026-12-30 23:07:19.07616', 1, TRUE),
+(5, '5', 'Add Adjudication Status To Segment', 'SQL', 'V5__Add_Adjudication_Status_To_Segment.sql', 2134148974, 'SA', TIMESTAMP '2026-12-30 23:07:19.087979', 7, TRUE),
+(6, '6', 'Add Segment Order And Main Event', 'SQL', 'V6__Add_Segment_Order_And_Main_Event.sql', 619297846, 'SA', TIMESTAMP '2026-12-30 23:07:19.105017', 12, TRUE),
+(7, '7', 'Add Inbox Item Table', 'SQL', 'V7__Add_Inbox_Item_Table.sql', 968071477, 'SA', TIMESTAMP '2026-12-30 23:07:19.110833', 1, TRUE),
+(8, '8', 'Add Reference Id To Inbox Item', 'SQL', 'V8__Add_Reference_Id_To_Inbox_Item.sql', 989049951, 'SA', TIMESTAMP '2026-12-30 23:07:19.117889', 2, TRUE),
+(9, '9', 'Add Bump Addition To Segment Rule', 'SQL', 'V9__Add_Bump_Addition_To_Segment_Rule.sql', 1037211787, 'SA', TIMESTAMP '2026-12-30 23:07:19.125472', 3, TRUE),
+(10, '10', 'Add Image Url To Wrestler', 'SQL', 'V10__Add_Image_Url_To_Wrestler.sql', -1445120071, 'SA', TIMESTAMP '2026-12-30 23:07:19.137032', 7, TRUE),
+(11, '11', 'Add Expected Matches And Promos To ShowType', 'SQL', 'V11__Add_Expected_Matches_And_Promos_To_ShowType.sql', -1728232004, 'SA', TIMESTAMP '2026-12-30 23:07:19.14747', 6, TRUE),
+(12, '12', 'Add Last Sync To Entities', 'SQL', 'V12__Add_Last_Sync_To_Entities.sql', 1145996377, 'SA', TIMESTAMP '2026-12-30 23:07:19.189603', 38, TRUE),
+(13, '13', 'Add External Id And Last Sync To SegmentRule', 'SQL', 'V13__Add_External_Id_And_Last_Sync_To_SegmentRule.sql', -566008599, 'SA', TIMESTAMP '2026-12-30 23:07:19.265573', 71, TRUE),
+(14, '14', 'Add External Id And Last Sync To Show Template', 'SQL', 'V14__Add_External_Id_And_Last_Sync_To_Show_Template.sql', -1336096513, 'SA', TIMESTAMP '2026-12-30 23:07:19.273271', 3, TRUE),
+(15, '15', 'Add Missing Sync Fields', 'SQL', 'V15__Add_Missing_Sync_Fields.sql', 1365334389, 'SA', TIMESTAMP '2026-12-30 23:07:19.324118', 44, TRUE),
+(16, '16', 'Create Tier Boundary Table', 'SQL', 'V16__Create_Tier_Boundary_Table.sql', -1179887120, 'SA', TIMESTAMP '2026-12-30 23:07:19.329408', 1, TRUE),
+(17, '18', 'Add Inbox Item Target', 'SQL', 'V18__Add_Inbox_Item_Target.sql', -1149624846, 'SA', TIMESTAMP '2026-12-30 23:07:19.334858', 2, TRUE),
+(18, '19', 'Remove Reference Id From Inbox Item', 'SQL', 'V19__Remove_Reference_Id_From_Inbox_Item.sql', -1540103389, 'SA', TIMESTAMP '2026-12-30 23:07:19.34037', 2, TRUE),
+(19, '20', 'Create Account Tables', 'SQL', 'V20__Create_Account_Tables.sql', 1011977414, 'SA', TIMESTAMP '2026-12-30 23:07:19.347902', 3, TRUE),
+(20, '21', 'Insert Default Accounts', 'SQL', 'V21__Insert_Default_Accounts.sql', -1923279678, 'SA', TIMESTAMP '2026-12-30 23:07:19.360194', 6, TRUE),
+(21, '22', 'Add Account To Wrestler', 'SQL', 'V22__Add_Account_To_Wrestler.sql', 76510181, 'SA', TIMESTAMP '2026-12-30 23:07:19.370084', 6, TRUE),
+(22, '23', 'Rename feud heat event column', 'SQL', 'V23__Rename_feud_heat_event_column.sql', -497843593, 'SA', TIMESTAMP '2026-12-30 23:07:19.374182', 0, TRUE),
+(23, '24', 'Create Game Setting Table', 'SQL', 'V24__Create_Game_Setting_Table.sql', 795307327, 'SA', TIMESTAMP '2026-12-30 23:07:19.377883', 0, TRUE),
+(24, '25', 'Create Password Reset Token Table', 'SQL', 'V25__Create_Password_Reset_Token_Table.sql', -332824989, 'SA', TIMESTAMP '2026-12-30 23:07:19.382445', 1, TRUE),
+(25, '26', 'Add Championship Type To Title', 'SQL', 'V26__Add_Championship_Type_To_Title.sql', -96901047, 'SA', TIMESTAMP '2026-12-30 23:07:19.389056', 3, TRUE);          
 INSERT INTO "PUBLIC"."flyway_schema_history" VALUES
-(26, '27', 'Add AI Settings', 'SQL', 'V27__Add_AI_Settings.sql', 1962182044, 'SA', TIMESTAMP '2026-12-30 21:29:00.901776', 1, TRUE),
-(27, '28', 'Add Active To Wrestler', 'SQL', 'V28__Add_Active_To_Wrestler.sql', -338805172, 'SA', TIMESTAMP '2026-12-30 21:29:00.910508', 5, TRUE),
-(28, '29', 'Create Holiday Table', 'SQL', 'V29__Create_Holiday_Table.sql', 599478441, 'SA', TIMESTAMP '2026-12-30 21:29:00.915462', 1, TRUE),
-(29, '30', 'Populate Holiday Table', 'SQL', 'V30__Populate_Holiday_Table.sql', -1793461912, 'SA', TIMESTAMP '2026-12-30 21:29:00.927058', 3, TRUE),
-(30, '31', 'Add Manager To Wrestler And Faction And Team', 'SQL', 'V31__Add_Manager_To_Wrestler_And_Faction_And_Team.sql', 378765621, 'SA', TIMESTAMP '2026-12-30 21:29:00.944866', 13, TRUE),
-(31, '32', 'Add Description To Npc', 'SQL', 'V32__Add_Description_To_Npc.sql', 630994349, 'SA', TIMESTAMP '2026-12-30 21:29:00.951236', 2, TRUE),
-(32, '33', 'Add Include In Rankings To Title', 'SQL', 'V33__Add_Include_In_Rankings_To_Title.sql', -647497361, 'SA', TIMESTAMP '2026-12-30 21:29:00.958496', 3, TRUE),
-(33, '34', 'Add Won At Segment To Title Reign', 'SQL', 'V34__Add_Won_At_Segment_To_Title_Reign.sql', -332785961, 'SA', TIMESTAMP '2026-12-30 21:29:00.965084', 3, TRUE),
-(34, '35', 'Rename Show Table', 'SQL', 'V35__Rename_Show_Table.sql', -888951185, 'SA', TIMESTAMP '2026-12-30 21:29:00.969736', 1, TRUE),
-(35, '36', 'Add Unique Constraint To Wrestler Account', 'SQL', 'V36__Add_Unique_Constraint_To_Wrestler_Account.sql', -1288629724, 'SA', TIMESTAMP '2026-12-30 21:29:00.973973', 0, TRUE),
-(36, '37', 'Create Campaign System', 'SQL', 'V37__Create_Campaign_System.sql', 1504350749, 'SA', TIMESTAMP '2026-12-30 21:29:01.016762', 35, TRUE),
-(37, '38', 'Add Theme Preference And Default Setting', 'SQL', 'V38__Add_Theme_Preference_And_Default_Setting.sql', -913225845, 'SA', TIMESTAMP '2026-12-30 21:29:01.024246', 3, TRUE),
-(38, '39', 'Add League System', 'SQL', 'V39__Add_League_System.sql', 602764493, 'SA', TIMESTAMP '2026-12-30 21:29:01.046842', 17, TRUE),
-(39, '41', 'Add Image Url To Npc', 'SQL', 'V41__Add_Image_Url_To_Npc.sql', -1391881153, 'SA', TIMESTAMP '2026-12-30 21:29:01.057628', 3, TRUE),
-(40, '42', 'Add Image Url To Show Template', 'SQL', 'V42__Add_Image_Url_To_Show_Template.sql', 2091528606, 'SA', TIMESTAMP '2026-12-30 21:29:01.063022', 2, TRUE),
-(41, '43', 'Add Expected Matches And Promos To ShowTemplate', 'SQL', 'V43__Add_Expected_Matches_And_Promos_To_ShowTemplate.sql', -1363888031, 'SA', TIMESTAMP '2026-12-30 21:29:01.068568', 3, TRUE),
-(42, '44', 'Add Recurrence And Defense Frequency', 'SQL', 'V44__Add_Recurrence_And_Defense_Frequency.sql', -33215304, 'SA', TIMESTAMP '2026-12-30 21:29:01.084472', 12, TRUE),
-(43, '45', 'Remove LocalAI Settings', 'SQL', 'V45__Remove_LocalAI_Settings.sql', -2084740732, 'SA', TIMESTAMP '2026-12-30 21:29:01.091405', 3, TRUE),
-(44, '46', 'Create Commentary Tables', 'SQL', 'V46__Create_Commentary_Tables.sql', 1578209880, 'SA', TIMESTAMP '2026-12-30 21:29:01.105217', 10, TRUE),
-(45, '47', 'Create News Tables', 'SQL', 'V47__Create_News_Tables.sql', -2003982983, 'SA', TIMESTAMP '2026-12-30 21:29:01.109544', 0, TRUE),
-(46, '48', 'Add Gender Constraint To ShowTemplate', 'SQL', 'V48__Add_Gender_Constraint_To_ShowTemplate.sql', -1162501534, 'SA', TIMESTAMP '2026-12-30 21:29:01.115632', 2, TRUE),
-(47, '49', 'Add Legacy Fields To Account', 'SQL', 'V49__Add_Legacy_Fields_To_Account.sql', -508336936, 'SA', TIMESTAMP '2026-12-30 21:29:01.128329', 9, TRUE),
-(48, '50', 'Create Achievement Tables', 'SQL', 'V50__Create_Achievement_Tables.sql', 533959700, 'SA', TIMESTAMP '2026-12-30 21:29:01.133394', 1, TRUE),
-(49, '51', 'Add Affinity To Faction', 'SQL', 'V51__Add_Affinity_To_Faction.sql', 1676214726, 'SA', TIMESTAMP '2026-12-30 21:29:01.138751', 2, TRUE),
-(50, '52', 'Remove Rivalry Unique Constraint', 'SQL', 'V52__Remove_Rivalry_Unique_Constraint.sql', 858104277, 'SA', TIMESTAMP '2026-12-30 21:29:02.11568', 972, TRUE),
-(51, '53', 'Create Storyline Tables', 'SQL', 'V53__Create_Storyline_Tables.sql', 1034900586, 'SA', TIMESTAMP '2026-12-30 21:29:02.130187', 9, TRUE);              
+(26, '27', 'Add AI Settings', 'SQL', 'V27__Add_AI_Settings.sql', 1962182044, 'SA', TIMESTAMP '2026-12-30 23:07:19.394051', 1, TRUE),
+(27, '28', 'Add Active To Wrestler', 'SQL', 'V28__Add_Active_To_Wrestler.sql', -338805172, 'SA', TIMESTAMP '2026-12-30 23:07:19.403911', 6, TRUE),
+(28, '29', 'Create Holiday Table', 'SQL', 'V29__Create_Holiday_Table.sql', 599478441, 'SA', TIMESTAMP '2026-12-30 23:07:19.408273', 1, TRUE),
+(29, '30', 'Populate Holiday Table', 'SQL', 'V30__Populate_Holiday_Table.sql', -1793461912, 'SA', TIMESTAMP '2026-12-30 23:07:19.418667', 3, TRUE),
+(30, '31', 'Add Manager To Wrestler And Faction And Team', 'SQL', 'V31__Add_Manager_To_Wrestler_And_Faction_And_Team.sql', 378765621, 'SA', TIMESTAMP '2026-12-30 23:07:19.435849', 13, TRUE),
+(31, '32', 'Add Description To Npc', 'SQL', 'V32__Add_Description_To_Npc.sql', 630994349, 'SA', TIMESTAMP '2026-12-30 23:07:19.441799', 2, TRUE),
+(32, '33', 'Add Include In Rankings To Title', 'SQL', 'V33__Add_Include_In_Rankings_To_Title.sql', -647497361, 'SA', TIMESTAMP '2026-12-30 23:07:19.447667', 2, TRUE),
+(33, '34', 'Add Won At Segment To Title Reign', 'SQL', 'V34__Add_Won_At_Segment_To_Title_Reign.sql', -332785961, 'SA', TIMESTAMP '2026-12-30 23:07:19.453336', 2, TRUE),
+(34, '35', 'Rename Show Table', 'SQL', 'V35__Rename_Show_Table.sql', -888951185, 'SA', TIMESTAMP '2026-12-30 23:07:19.457558', 0, TRUE),
+(35, '36', 'Add Unique Constraint To Wrestler Account', 'SQL', 'V36__Add_Unique_Constraint_To_Wrestler_Account.sql', -1288629724, 'SA', TIMESTAMP '2026-12-30 23:07:19.461039', 0, TRUE),
+(36, '37', 'Create Campaign System', 'SQL', 'V37__Create_Campaign_System.sql', 1504350749, 'SA', TIMESTAMP '2026-12-30 23:07:19.505216', 38, TRUE),
+(37, '38', 'Add Theme Preference And Default Setting', 'SQL', 'V38__Add_Theme_Preference_And_Default_Setting.sql', -913225845, 'SA', TIMESTAMP '2026-12-30 23:07:19.512934', 4, TRUE),
+(38, '39', 'Add League System', 'SQL', 'V39__Add_League_System.sql', 602764493, 'SA', TIMESTAMP '2026-12-30 23:07:19.535826', 18, TRUE),
+(39, '41', 'Add Image Url To Npc', 'SQL', 'V41__Add_Image_Url_To_Npc.sql', -1391881153, 'SA', TIMESTAMP '2026-12-30 23:07:19.541651', 1, TRUE),
+(40, '42', 'Add Image Url To Show Template', 'SQL', 'V42__Add_Image_Url_To_Show_Template.sql', 2091528606, 'SA', TIMESTAMP '2026-12-30 23:07:19.546639', 2, TRUE),
+(41, '43', 'Add Expected Matches And Promos To ShowTemplate', 'SQL', 'V43__Add_Expected_Matches_And_Promos_To_ShowTemplate.sql', -1363888031, 'SA', TIMESTAMP '2026-12-30 23:07:19.553438', 4, TRUE),
+(42, '44', 'Add Recurrence And Defense Frequency', 'SQL', 'V44__Add_Recurrence_And_Defense_Frequency.sql', -33215304, 'SA', TIMESTAMP '2026-12-30 23:07:19.571614', 14, TRUE),
+(43, '45', 'Remove LocalAI Settings', 'SQL', 'V45__Remove_LocalAI_Settings.sql', -2084740732, 'SA', TIMESTAMP '2026-12-30 23:07:19.578355', 3, TRUE),
+(44, '46', 'Create Commentary Tables', 'SQL', 'V46__Create_Commentary_Tables.sql', 1578209880, 'SA', TIMESTAMP '2026-12-30 23:07:19.593344', 10, TRUE),
+(45, '47', 'Create News Tables', 'SQL', 'V47__Create_News_Tables.sql', -2003982983, 'SA', TIMESTAMP '2026-12-30 23:07:19.59719', 0, TRUE),
+(46, '48', 'Add Gender Constraint To ShowTemplate', 'SQL', 'V48__Add_Gender_Constraint_To_ShowTemplate.sql', -1162501534, 'SA', TIMESTAMP '2026-12-30 23:07:19.602618', 2, TRUE),
+(47, '49', 'Add Legacy Fields To Account', 'SQL', 'V49__Add_Legacy_Fields_To_Account.sql', -508336936, 'SA', TIMESTAMP '2026-12-30 23:07:19.616192', 10, TRUE),
+(48, '50', 'Create Achievement Tables', 'SQL', 'V50__Create_Achievement_Tables.sql', 533959700, 'SA', TIMESTAMP '2026-12-30 23:07:19.628447', 2, TRUE),
+(49, '51', 'Add Affinity To Faction', 'SQL', 'V51__Add_Affinity_To_Faction.sql', 1676214726, 'SA', TIMESTAMP '2026-12-30 23:07:19.634308', 2, TRUE),
+(50, '52', 'Remove Rivalry Unique Constraint', 'SQL', 'V52__Remove_Rivalry_Unique_Constraint.sql', 858104277, 'SA', TIMESTAMP '2026-12-30 23:07:20.644664', 1006, TRUE),
+(51, '53', 'Create Storyline Tables', 'SQL', 'V53__Create_Storyline_Tables.sql', 1034900586, 'SA', TIMESTAMP '2026-12-30 23:07:20.657425', 7, TRUE);            
 INSERT INTO "PUBLIC"."flyway_schema_history" VALUES
-(52, '54', 'Add Npc Attributes', 'SQL', 'V54__Add_Npc_Attributes.sql', 1944315555, 'SA', TIMESTAMP '2026-12-30 21:29:02.13595', 2, TRUE),
-(53, '55', 'Add Referee To Segment', 'SQL', 'V55__Add_Referee_To_Segment.sql', -14042474, 'SA', TIMESTAMP '2026-12-30 21:29:02.145573', 6, TRUE),
-(54, '56', 'Add No Dq To Segment Rule', 'SQL', 'V56__Add_No_Dq_To_Segment_Rule.sql', 621834710, 'SA', TIMESTAMP '2026-12-30 21:29:02.150882', 2, TRUE),
-(55, '57', 'Add Ringside Actions', 'SQL', 'V57__Add_Ringside_Actions.sql', 551019052, 'SA', TIMESTAMP '2026-12-30 21:29:02.156685', 2, TRUE),
-(56, '58', 'Add Physical Condition To Wrestler', 'SQL', 'V58__Add_Physical_Condition_To_Wrestler.sql', -2031017789, 'SA', TIMESTAMP '2026-12-30 21:29:02.18017', 19, TRUE),
-(57, '59', 'Create Location Arena Tables And Link Show', 'SQL', 'V59__Create_Location_Arena_Tables_And_Link_Show.sql', -777877363, 'SA', TIMESTAMP '2026-12-30 21:29:02.213313', 27, TRUE),
-(58, '60', 'Remove Wrestler Account Unique Constraint', 'SQL', 'V60__Remove_Wrestler_Account_Unique_Constraint.sql', -1366350250, 'SA', TIMESTAMP '2026-12-30 21:29:02.218548', 0, TRUE),
-(59, '61', 'Add Faction Alignment And Team Fields', 'SQL', 'V61__Add_Faction_Alignment_And_Team_Fields.sql', -393460592, 'SA', TIMESTAMP '2026-12-30 21:29:02.231532', 10, TRUE),
-(60, '62', 'Add Updated At To Entities', 'SQL', 'V62__Add_Updated_At_To_Entities.sql', 588199953, 'SA', TIMESTAMP '2026-12-30 21:29:02.295831', 58, TRUE),
-(61, '63', 'Initialize Set Enablement Settings', 'SQL', 'V63__Initialize_Set_Enablement_Settings.sql', 727117897, 'SA', TIMESTAMP '2026-12-30 21:29:02.300101', 1, TRUE),
-(62, '64', 'Add Expansion Code To Wrestler', 'SQL', 'V64__Add_Expansion_Code_To_Wrestler.sql', -911082154, 'SA', TIMESTAMP '2026-12-30 21:29:02.307017', 4, TRUE),
-(63, '65', 'Add Expansion Code To Npc', 'SQL', 'V65__Add_Expansion_Code_To_Npc.sql', 1736603957, 'SA', TIMESTAMP '2026-12-30 21:29:02.311541', 1, TRUE),
-(64, '66', 'Add Image Url To Various Entities', 'SQL', 'V66__Add_Image_Url_To_Various_Entities.sql', 1061733307, 'SA', TIMESTAMP '2026-12-30 21:29:02.320473', 5, TRUE),
-(65, '67', 'Create Wrestler Relationship Table', 'SQL', 'V67__Create_Wrestler_Relationship_Table.sql', -401169771, 'SA', TIMESTAMP '2026-12-30 21:29:02.325286', 2, TRUE),
-(66, '68', 'Add GM Mode Financials And Logistics', 'SQL', 'V68__Add_GM_Mode_Financials_And_Logistics.sql', 1914270991, 'SA', TIMESTAMP '2026-12-30 21:29:02.348222', 19, TRUE),
-(67, '69', 'Add Effect Script To Title', 'SQL', 'V69__Add_Effect_Script_To_Title.sql', 1842801306, 'SA', TIMESTAMP '2026-12-30 21:29:02.3548', 2, TRUE),
-(68, '70', 'Add Show Attendance And Revenue', 'SQL', 'V70__Add_Show_Attendance_And_Revenue.sql', 1941232678, 'SA', TIMESTAMP '2026-12-30 21:29:02.364269', 6, TRUE),
-(69, '71', 'Add Notes To Segment', 'SQL', 'V71__Add_Notes_To_Segment.sql', 1957484762, 'SA', TIMESTAMP '2026-12-30 21:29:02.370242', 3, TRUE),
-(70, '72', 'Create Status Card Tables', 'SQL', 'V72__Create_Status_Card_Tables.sql', -1660610380, 'SA', TIMESTAMP '2026-12-30 21:29:02.377952', 4, TRUE),
-(71, '73', 'add campaign ability card constraint', 'SQL', 'V73__add_campaign_ability_card_constraint.sql', 215371348, 'SA', TIMESTAMP '2026-12-30 21:29:02.380827', 0, TRUE),
-(72, '74', 'Add Team Number To Segment Participant', 'SQL', 'V74__Add_Team_Number_To_Segment_Participant.sql', -1799038452, 'SA', TIMESTAMP '2026-12-30 21:29:02.385194', 2, TRUE),
-(73, '75', 'Create Universe Table', 'SQL', 'V75__Create_Universe_Table.sql', 360951789, 'SA', TIMESTAMP '2026-12-30 21:29:02.389138', 1, TRUE),
-(74, '76', 'Create Wrestler State Table', 'SQL', 'V76__Create_Wrestler_State_Table.sql', -2083864010, 'SA', TIMESTAMP '2026-12-30 21:29:02.394262', 2, TRUE),
-(75, '77', 'Add Universe Membership', 'SQL', 'V77__Add_Universe_Membership.sql', -834416382, 'SA', TIMESTAMP '2026-12-30 21:29:02.398446', 1, TRUE),
-(76, '78', 'Add Universe Settings Tables', 'SQL', 'V78__Add_Universe_Settings_Tables.sql', 1718709860, 'SA', TIMESTAMP '2026-12-30 21:29:02.403082', 1, TRUE),
-(77, '79', 'Deactivate Same Faction Rivalries', 'SQL', 'V79__Deactivate_Same_Faction_Rivalries.sql', -869186165, 'SA', TIMESTAMP '2026-12-30 21:29:02.409498', 3, TRUE);             
+(52, '54', 'Add Npc Attributes', 'SQL', 'V54__Add_Npc_Attributes.sql', 1944315555, 'SA', TIMESTAMP '2026-12-30 23:07:20.662512', 2, TRUE),
+(53, '55', 'Add Referee To Segment', 'SQL', 'V55__Add_Referee_To_Segment.sql', -14042474, 'SA', TIMESTAMP '2026-12-30 23:07:20.682578', 15, TRUE),
+(54, '56', 'Add No Dq To Segment Rule', 'SQL', 'V56__Add_No_Dq_To_Segment_Rule.sql', 621834710, 'SA', TIMESTAMP '2026-12-30 23:07:20.690049', 3, TRUE),
+(55, '57', 'Add Ringside Actions', 'SQL', 'V57__Add_Ringside_Actions.sql', 551019052, 'SA', TIMESTAMP '2026-12-30 23:07:20.695842', 2, TRUE),
+(56, '58', 'Add Physical Condition To Wrestler', 'SQL', 'V58__Add_Physical_Condition_To_Wrestler.sql', -2031017789, 'SA', TIMESTAMP '2026-12-30 23:07:20.704423', 5, TRUE),
+(57, '59', 'Create Location Arena Tables And Link Show', 'SQL', 'V59__Create_Location_Arena_Tables_And_Link_Show.sql', -777877363, 'SA', TIMESTAMP '2026-12-30 23:07:20.731896', 22, TRUE),
+(58, '60', 'Remove Wrestler Account Unique Constraint', 'SQL', 'V60__Remove_Wrestler_Account_Unique_Constraint.sql', -1366350250, 'SA', TIMESTAMP '2026-12-30 23:07:20.736923', 0, TRUE),
+(59, '61', 'Add Faction Alignment And Team Fields', 'SQL', 'V61__Add_Faction_Alignment_And_Team_Fields.sql', -393460592, 'SA', TIMESTAMP '2026-12-30 23:07:20.75002', 10, TRUE),
+(60, '62', 'Add Updated At To Entities', 'SQL', 'V62__Add_Updated_At_To_Entities.sql', 588199953, 'SA', TIMESTAMP '2026-12-30 23:07:20.826046', 70, TRUE),
+(61, '63', 'Initialize Set Enablement Settings', 'SQL', 'V63__Initialize_Set_Enablement_Settings.sql', 727117897, 'SA', TIMESTAMP '2026-12-30 23:07:20.830749', 1, TRUE),
+(62, '64', 'Add Expansion Code To Wrestler', 'SQL', 'V64__Add_Expansion_Code_To_Wrestler.sql', -911082154, 'SA', TIMESTAMP '2026-12-30 23:07:20.83796', 4, TRUE),
+(63, '65', 'Add Expansion Code To Npc', 'SQL', 'V65__Add_Expansion_Code_To_Npc.sql', 1736603957, 'SA', TIMESTAMP '2026-12-30 23:07:20.843145', 2, TRUE),
+(64, '66', 'Add Image Url To Various Entities', 'SQL', 'V66__Add_Image_Url_To_Various_Entities.sql', 1061733307, 'SA', TIMESTAMP '2026-12-30 23:07:20.857629', 7, TRUE),
+(65, '67', 'Create Wrestler Relationship Table', 'SQL', 'V67__Create_Wrestler_Relationship_Table.sql', -401169771, 'SA', TIMESTAMP '2026-12-30 23:07:20.862692', 1, TRUE),
+(66, '68', 'Add GM Mode Financials And Logistics', 'SQL', 'V68__Add_GM_Mode_Financials_And_Logistics.sql', 1914270991, 'SA', TIMESTAMP '2026-12-30 23:07:20.890963', 24, TRUE),
+(67, '69', 'Add Effect Script To Title', 'SQL', 'V69__Add_Effect_Script_To_Title.sql', 1842801306, 'SA', TIMESTAMP '2026-12-30 23:07:20.896264', 2, TRUE),
+(68, '70', 'Add Show Attendance And Revenue', 'SQL', 'V70__Add_Show_Attendance_And_Revenue.sql', 1941232678, 'SA', TIMESTAMP '2026-12-30 23:07:20.904852', 5, TRUE),
+(69, '71', 'Add Notes To Segment', 'SQL', 'V71__Add_Notes_To_Segment.sql', 1957484762, 'SA', TIMESTAMP '2026-12-30 23:07:20.911339', 3, TRUE),
+(70, '72', 'Create Status Card Tables', 'SQL', 'V72__Create_Status_Card_Tables.sql', -1660610380, 'SA', TIMESTAMP '2026-12-30 23:07:20.91891', 3, TRUE),
+(71, '73', 'add campaign ability card constraint', 'SQL', 'V73__add_campaign_ability_card_constraint.sql', 215371348, 'SA', TIMESTAMP '2026-12-30 23:07:20.921795', 0, TRUE),
+(72, '74', 'Add Team Number To Segment Participant', 'SQL', 'V74__Add_Team_Number_To_Segment_Participant.sql', -1799038452, 'SA', TIMESTAMP '2026-12-30 23:07:20.926167', 1, TRUE),
+(73, '75', 'Create Universe Table', 'SQL', 'V75__Create_Universe_Table.sql', 360951789, 'SA', TIMESTAMP '2026-12-30 23:07:20.930149', 1, TRUE),
+(74, '76', 'Create Wrestler State Table', 'SQL', 'V76__Create_Wrestler_State_Table.sql', -2083864010, 'SA', TIMESTAMP '2026-12-30 23:07:20.935987', 2, TRUE),
+(75, '77', 'Add Universe Membership', 'SQL', 'V77__Add_Universe_Membership.sql', -834416382, 'SA', TIMESTAMP '2026-12-30 23:07:20.940292', 1, TRUE),
+(76, '78', 'Add Universe Settings Tables', 'SQL', 'V78__Add_Universe_Settings_Tables.sql', 1718709860, 'SA', TIMESTAMP '2026-12-30 23:07:20.945347', 1, TRUE),
+(77, '79', 'Deactivate Same Faction Rivalries', 'SQL', 'V79__Deactivate_Same_Faction_Rivalries.sql', -869186165, 'SA', TIMESTAMP '2026-12-30 23:07:20.951976', 3, TRUE);            
 INSERT INTO "PUBLIC"."flyway_schema_history" VALUES
-(78, '80', 'Add RivalryId To Segment', 'SQL', 'V80__Add_RivalryId_To_Segment.sql', 1611206126, 'SA', TIMESTAMP '2026-12-30 21:29:02.414906', 2, TRUE),
-(79, '81', 'Decouple Wrestler State', 'SQL', 'V81__Decouple_Wrestler_State.sql', 699881626, 'SA', TIMESTAMP '2026-12-30 21:29:02.43653', 17, TRUE),
-(80, '82', 'Drop Deprecated Wrestler Columns', 'SQL', 'V82__Drop_Deprecated_Wrestler_Columns.sql', -479567210, 'SA', TIMESTAMP '2026-12-30 21:29:02.472875', 32, TRUE),
-(81, '83', 'Backfill Universe Id', 'SQL', 'V83__Backfill_Universe_Id.sql', -1009108233, 'SA', TIMESTAMP '2026-12-30 21:29:02.478359', 1, TRUE),
-(82, '84', 'Add Universe Alignment', 'SQL', 'V84__Add_Universe_Alignment.sql', -1733031706, 'SA', TIMESTAMP '2026-12-30 21:29:02.485376', 3, TRUE),
-(83, '85', 'Seed Rivalry Lifecycle Settings', 'SQL', 'V85__Seed_Rivalry_Lifecycle_Settings.sql', 246113347, 'SA', TIMESTAMP '2026-12-30 21:29:02.489186', 0, TRUE),
-(84, '86', 'Replace Defense Frequency With Type', 'SQL', 'V86__Replace_Defense_Frequency_With_Type.sql', 2101993557, 'SA', TIMESTAMP '2026-12-30 21:29:02.4978', 5, TRUE),
-(85, '87', 'Add Outcome Matrix', 'SQL', 'V87__Add_Outcome_Matrix.sql', 1095930633, 'SA', TIMESTAMP '2026-12-30 21:29:02.50372', 2, TRUE),
-(86, '88', 'Add DramaEvent Cleanup Index', 'SQL', 'V88__Add_DramaEvent_Cleanup_Index.sql', 1867476901, 'SA', TIMESTAMP '2026-12-30 21:29:02.507133', 0, TRUE),
-(87, '89', 'Link Injury To InjuryType', 'SQL', 'V89__Link_Injury_To_InjuryType.sql', 1285009657, 'SA', TIMESTAMP '2026-12-30 21:29:02.515212', 4, TRUE),
-(88, '90', 'Add Wrestler Season Snapshot', 'SQL', 'V90__Add_Wrestler_Season_Snapshot.sql', 710643383, 'SA', TIMESTAMP '2026-12-30 21:29:02.519498', 1, TRUE),
-(89, '91', 'Add Universe To Rivalry', 'SQL', 'V91__Add_Universe_To_Rivalry.sql', -1401405617, 'SA', TIMESTAMP '2026-12-30 21:29:02.526262', 4, TRUE),
-(90, '92', 'Add Universe Scoped Game Settings', 'SQL', 'V92__Add_Universe_Scoped_Game_Settings.sql', 865269514, 'SA', TIMESTAMP '2026-12-30 21:29:02.533061', 4, TRUE),
-(91, '93', 'Migrate Credentials To Default Universe', 'SQL', 'V93__Migrate_Credentials_To_Default_Universe.sql', -1857336965, 'SA', TIMESTAMP '2026-12-30 21:29:02.536558', 1, TRUE),
-(92, '94', 'Fix Universe Sequence', 'SQL', 'V94__Fix_Universe_Sequence.sql', -1386687509, 'SA', TIMESTAMP '2026-12-30 21:29:02.542567', 3, TRUE),
-(93, '95', 'Create Universe Invite And Join Request Tables', 'SQL', 'V95__Create_Universe_Invite_And_Join_Request_Tables.sql', -1494912489, 'SA', TIMESTAMP '2026-12-30 21:29:02.547795', 1, TRUE),
-(94, '96', 'Fix Account FK On Delete Rules', 'SQL', 'V96__Fix_Account_FK_On_Delete_Rules.sql', 1147779210, 'SA', TIMESTAMP '2026-12-30 21:29:02.556845', 5, TRUE),
-(95, '97', 'Create Account Tutorial Completion', 'SQL', 'V97__Create_Account_Tutorial_Completion.sql', -558961027, 'SA', TIMESTAMP '2026-12-30 21:29:02.561029', 1, TRUE),
-(96, '98', 'Add Current Encounter Id To Campaign State', 'SQL', 'V98__Add_Current_Encounter_Id_To_Campaign_State.sql', 746933968, 'SA', TIMESTAMP '2026-12-30 21:29:02.566645', 2, TRUE),
-(97, '99', 'Add Subject To Inbox Item', 'SQL', 'V99__Add_Subject_To_Inbox_Item.sql', 1565727751, 'SA', TIMESTAMP '2026-12-30 21:29:02.570048', 1, TRUE),
-(98, '100', 'Add Urgency To Inbox Item', 'SQL', 'V100__Add_Urgency_To_Inbox_Item.sql', 1277308947, 'SA', TIMESTAMP '2026-12-30 21:29:02.573534', 1, TRUE),
-(99, '101', 'Add Action Fields To Inbox Item', 'SQL', 'V101__Add_Action_Fields_To_Inbox_Item.sql', 413950941, 'SA', TIMESTAMP '2026-12-30 21:29:02.577597', 1, TRUE),
-(100, '102', 'Remove Notion Sync Columns', 'SQL', 'V102__Remove_Notion_Sync_Columns.sql', -1701633824, 'SA', TIMESTAMP '2026-12-30 21:29:02.695896', 113, TRUE),
-(101, '103', 'Set Rivalry Resolution Defaults', 'SQL', 'V103__Set_Rivalry_Resolution_Defaults.sql', 182746202, 'SA', TIMESTAMP '2026-12-30 21:29:02.700171', 1, TRUE),
-(102, '104', 'Add Expansion Code To Feature Entities', 'SQL', 'V104__Add_Expansion_Code_To_Feature_Entities.sql', 1118552986, 'SA', TIMESTAMP '2026-12-30 21:29:02.709257', 6, TRUE);            
+(78, '80', 'Add RivalryId To Segment', 'SQL', 'V80__Add_RivalryId_To_Segment.sql', 1611206126, 'SA', TIMESTAMP '2026-12-30 23:07:20.958324', 3, TRUE),
+(79, '81', 'Decouple Wrestler State', 'SQL', 'V81__Decouple_Wrestler_State.sql', 699881626, 'SA', TIMESTAMP '2026-12-30 23:07:20.984633', 20, TRUE),
+(80, '82', 'Drop Deprecated Wrestler Columns', 'SQL', 'V82__Drop_Deprecated_Wrestler_Columns.sql', -479567210, 'SA', TIMESTAMP '2026-12-30 23:07:21.033979', 45, TRUE),
+(81, '83', 'Backfill Universe Id', 'SQL', 'V83__Backfill_Universe_Id.sql', -1009108233, 'SA', TIMESTAMP '2026-12-30 23:07:21.040153', 1, TRUE),
+(82, '84', 'Add Universe Alignment', 'SQL', 'V84__Add_Universe_Alignment.sql', -1733031706, 'SA', TIMESTAMP '2026-12-30 23:07:21.045238', 2, TRUE),
+(83, '85', 'Seed Rivalry Lifecycle Settings', 'SQL', 'V85__Seed_Rivalry_Lifecycle_Settings.sql', 246113347, 'SA', TIMESTAMP '2026-12-30 23:07:21.048754', 0, TRUE),
+(84, '86', 'Replace Defense Frequency With Type', 'SQL', 'V86__Replace_Defense_Frequency_With_Type.sql', 2101993557, 'SA', TIMESTAMP '2026-12-30 23:07:21.05646', 4, TRUE),
+(85, '87', 'Add Outcome Matrix', 'SQL', 'V87__Add_Outcome_Matrix.sql', 1095930633, 'SA', TIMESTAMP '2026-12-30 23:07:21.061165', 1, TRUE),
+(86, '88', 'Add DramaEvent Cleanup Index', 'SQL', 'V88__Add_DramaEvent_Cleanup_Index.sql', 1867476901, 'SA', TIMESTAMP '2026-12-30 23:07:21.064186', 0, TRUE),
+(87, '89', 'Link Injury To InjuryType', 'SQL', 'V89__Link_Injury_To_InjuryType.sql', 1285009657, 'SA', TIMESTAMP '2026-12-30 23:07:21.070974', 3, TRUE),
+(88, '90', 'Add Wrestler Season Snapshot', 'SQL', 'V90__Add_Wrestler_Season_Snapshot.sql', 710643383, 'SA', TIMESTAMP '2026-12-30 23:07:21.075035', 1, TRUE),
+(89, '91', 'Add Universe To Rivalry', 'SQL', 'V91__Add_Universe_To_Rivalry.sql', -1401405617, 'SA', TIMESTAMP '2026-12-30 23:07:21.082926', 5, TRUE),
+(90, '92', 'Add Universe Scoped Game Settings', 'SQL', 'V92__Add_Universe_Scoped_Game_Settings.sql', 865269514, 'SA', TIMESTAMP '2026-12-30 23:07:21.090513', 4, TRUE),
+(91, '93', 'Migrate Credentials To Default Universe', 'SQL', 'V93__Migrate_Credentials_To_Default_Universe.sql', -1857336965, 'SA', TIMESTAMP '2026-12-30 23:07:21.0947', 1, TRUE),
+(92, '94', 'Fix Universe Sequence', 'SQL', 'V94__Fix_Universe_Sequence.sql', -1386687509, 'SA', TIMESTAMP '2026-12-30 23:07:21.101725', 4, TRUE),
+(93, '95', 'Create Universe Invite And Join Request Tables', 'SQL', 'V95__Create_Universe_Invite_And_Join_Request_Tables.sql', -1494912489, 'SA', TIMESTAMP '2026-12-30 23:07:21.107234', 1, TRUE),
+(94, '96', 'Fix Account FK On Delete Rules', 'SQL', 'V96__Fix_Account_FK_On_Delete_Rules.sql', 1147779210, 'SA', TIMESTAMP '2026-12-30 23:07:21.116245', 5, TRUE),
+(95, '97', 'Create Account Tutorial Completion', 'SQL', 'V97__Create_Account_Tutorial_Completion.sql', -558961027, 'SA', TIMESTAMP '2026-12-30 23:07:21.120246', 1, TRUE),
+(96, '98', 'Add Current Encounter Id To Campaign State', 'SQL', 'V98__Add_Current_Encounter_Id_To_Campaign_State.sql', 746933968, 'SA', TIMESTAMP '2026-12-30 23:07:21.125947', 3, TRUE),
+(97, '99', 'Add Subject To Inbox Item', 'SQL', 'V99__Add_Subject_To_Inbox_Item.sql', 1565727751, 'SA', TIMESTAMP '2026-12-30 23:07:21.130014', 1, TRUE),
+(98, '100', 'Add Urgency To Inbox Item', 'SQL', 'V100__Add_Urgency_To_Inbox_Item.sql', 1277308947, 'SA', TIMESTAMP '2026-12-30 23:07:21.133952', 1, TRUE),
+(99, '101', 'Add Action Fields To Inbox Item', 'SQL', 'V101__Add_Action_Fields_To_Inbox_Item.sql', 413950941, 'SA', TIMESTAMP '2026-12-30 23:07:21.138618', 2, TRUE),
+(100, '102', 'Remove Notion Sync Columns', 'SQL', 'V102__Remove_Notion_Sync_Columns.sql', -1701633824, 'SA', TIMESTAMP '2026-12-30 23:07:21.279349', 134, TRUE),
+(101, '103', 'Set Rivalry Resolution Defaults', 'SQL', 'V103__Set_Rivalry_Resolution_Defaults.sql', 182746202, 'SA', TIMESTAMP '2026-12-30 23:07:21.283746', 1, TRUE),
+(102, '104', 'Add Expansion Code To Feature Entities', 'SQL', 'V104__Add_Expansion_Code_To_Feature_Entities.sql', 1118552986, 'SA', TIMESTAMP '2026-12-30 23:07:21.292706', 6, TRUE);           
 INSERT INTO "PUBLIC"."flyway_schema_history" VALUES
-(103, '105', 'Upgrade Gemini Model Name', 'SQL', 'V105__Upgrade_Gemini_Model_Name.sql', -886320525, 'SA', TIMESTAMP '2026-12-30 21:29:02.712022', 0, TRUE),
-(104, '106', 'Add Segment Rule Rules Json', 'SQL', 'V106__Add_Segment_Rule_Rules_Json.sql', 176422839, 'SA', TIMESTAMP '2026-12-30 21:29:02.716593', 2, TRUE),
-(105, '107', 'cleanup bogus best friend relationships', 'SQL', 'V107__cleanup_bogus_best_friend_relationships.sql', 1211165419, 'SA', TIMESTAMP '2026-12-30 21:29:02.719578', 0, TRUE),
-(106, '108', 'Add Final Momentum To Segment Participant', 'SQL', 'V108__Add_Final_Momentum_To_Segment_Participant.sql', 1898633987, 'SA', TIMESTAMP '2026-12-30 21:29:02.723267', 1, TRUE),
-(107, '109', 'Merge Extreme Into No DQ', 'SQL', 'V109__Merge_Extreme_Into_No_DQ.sql', -145341122, 'SA', TIMESTAMP '2026-12-30 21:29:02.726043', 0, TRUE),
-(108, '110', 'Add Final Health To Segment Participant', 'SQL', 'V110__Add_Final_Health_To_Segment_Participant.sql', 1552910985, 'SA', TIMESTAMP '2026-12-30 21:29:02.729367', 1, TRUE),
-(109, '111', 'Add Guide Json To Segment Type', 'SQL', 'V111__Add_Guide_Json_To_Segment_Type.sql', -1293634829, 'SA', TIMESTAMP '2026-12-30 21:29:02.732986', 1, TRUE),
-(110, '112', 'Migrate Campaign Promo Segment Types', 'SQL', 'V112__Migrate_Campaign_Promo_Segment_Types.sql', -23986808, 'SA', TIMESTAMP '2026-12-30 21:29:02.742971', 2, TRUE),
-(111, '113', 'Add Is Active To Catalog Entities', 'SQL', 'V113__Add_Is_Active_To_Catalog_Entities.sql', -544962412, 'SA', TIMESTAMP '2026-12-30 21:29:02.751183', 5, TRUE),
-(112, '114', 'Drop Injury Is Active Column', 'SQL', 'V114__Drop_Injury_Is_Active_Column.sql', 1001499177, 'SA', TIMESTAMP '2026-12-30 21:29:02.75643', 2, TRUE),
-(113, '115', 'Rename Final Momentum To Final Stamina', 'SQL', 'V115__Rename_Final_Momentum_To_Final_Stamina.sql', -335109439, 'SA', TIMESTAMP '2026-12-30 21:29:02.760469', 1, TRUE),
-(114, '116', 'Add Title Skill Used To Segment', 'SQL', 'V116__Add_Title_Skill_Used_To_Segment.sql', 1167289880, 'SA', TIMESTAMP '2026-12-30 21:29:02.764895', 2, TRUE),
-(115, '117', 'Add Bonus Match Fields To Segment Participant', 'SQL', 'V117__Add_Bonus_Match_Fields_To_Segment_Participant.sql', 2040188674, 'SA', TIMESTAMP '2026-12-30 21:29:02.770922', 3, TRUE),
-(116, '118', 'add allows referee stoppage to segment rule', 'SQL', 'V118__add_allows_referee_stoppage_to_segment_rule.sql', -1550473733, 'SA', TIMESTAMP '2026-12-30 21:29:02.775182', 1, TRUE),
-(117, '119', 'create account challenge completion', 'SQL', 'V119__create_account_challenge_completion.sql', 114465303, 'SA', TIMESTAMP '2026-12-30 21:29:02.77868', 1, TRUE),
-(118, '120', 'add previous last login to account', 'SQL', 'V120__add_previous_last_login_to_account.sql', 1625928857, 'SA', TIMESTAMP '2026-12-30 21:29:02.785137', 3, TRUE),
-(119, '121', 'add sender to inbox item', 'SQL', 'V121__add_sender_to_inbox_item.sql', -391355427, 'SA', TIMESTAMP '2026-12-30 21:29:02.789181', 1, TRUE),
-(120, '122', 'Add Inbox Retention Setting', 'SQL', 'V122__Add_Inbox_Retention_Setting.sql', -1529445334, 'SA', TIMESTAMP '2026-12-30 21:29:02.79224', 0, TRUE),
-(121, '123', 'add quality score to show', 'SQL', 'V123__add_quality_score_to_show.sql', 1409447342, 'SA', TIMESTAMP '2026-12-30 21:29:02.797078', 2, TRUE),
-(122, '124', 'add wrestler state history', 'SQL', 'V124__add_wrestler_state_history.sql', 259569851, 'SA', TIMESTAMP '2026-12-30 21:29:02.800558', 1, TRUE),
-(123, '125', 'add season award', 'SQL', 'V125__add_season_award.sql', -1782654489, 'SA', TIMESTAMP '2026-12-30 21:29:02.80441', 1, TRUE),
-(124, '126', 'add show segment reservation', 'SQL', 'V126__add_show_segment_reservation.sql', 2074824173, 'SA', TIMESTAMP '2026-12-30 21:29:02.807975', 1, TRUE),
-(125, '127', 'add tournament', 'SQL', 'V127__add_tournament.sql', 1225194235, 'SA', TIMESTAMP '2026-12-30 21:29:02.81519', 4, TRUE),
-(126, '128', 'add booking mode to show', 'SQL', 'V128__add_booking_mode_to_show.sql', 814809843, 'SA', TIMESTAMP '2026-12-30 21:29:02.820386', 2, TRUE),
-(127, '129', 'Add Category To ShowType', 'SQL', 'V129__Add_Category_To_ShowType.sql', 1959489143, 'SA', TIMESTAMP '2026-12-30 21:29:02.826266', 3, TRUE);
+(103, '105', 'Upgrade Gemini Model Name', 'SQL', 'V105__Upgrade_Gemini_Model_Name.sql', -886320525, 'SA', TIMESTAMP '2026-12-30 23:07:21.295366', 0, TRUE),
+(104, '106', 'Add Segment Rule Rules Json', 'SQL', 'V106__Add_Segment_Rule_Rules_Json.sql', 176422839, 'SA', TIMESTAMP '2026-12-30 23:07:21.299113', 1, TRUE),
+(105, '107', 'cleanup bogus best friend relationships', 'SQL', 'V107__cleanup_bogus_best_friend_relationships.sql', 1211165419, 'SA', TIMESTAMP '2026-12-30 23:07:21.301644', 0, TRUE),
+(106, '108', 'Add Final Momentum To Segment Participant', 'SQL', 'V108__Add_Final_Momentum_To_Segment_Participant.sql', 1898633987, 'SA', TIMESTAMP '2026-12-30 23:07:21.304886', 1, TRUE),
+(107, '109', 'Merge Extreme Into No DQ', 'SQL', 'V109__Merge_Extreme_Into_No_DQ.sql', -145341122, 'SA', TIMESTAMP '2026-12-30 23:07:21.307287', 0, TRUE),
+(108, '110', 'Add Final Health To Segment Participant', 'SQL', 'V110__Add_Final_Health_To_Segment_Participant.sql', 1552910985, 'SA', TIMESTAMP '2026-12-30 23:07:21.310448', 1, TRUE),
+(109, '111', 'Add Guide Json To Segment Type', 'SQL', 'V111__Add_Guide_Json_To_Segment_Type.sql', -1293634829, 'SA', TIMESTAMP '2026-12-30 23:07:21.314178', 1, TRUE),
+(110, '112', 'Migrate Campaign Promo Segment Types', 'SQL', 'V112__Migrate_Campaign_Promo_Segment_Types.sql', -23986808, 'SA', TIMESTAMP '2026-12-30 23:07:21.318455', 2, TRUE),
+(111, '113', 'Add Is Active To Catalog Entities', 'SQL', 'V113__Add_Is_Active_To_Catalog_Entities.sql', -544962412, 'SA', TIMESTAMP '2026-12-30 23:07:21.327872', 7, TRUE),
+(112, '114', 'Drop Injury Is Active Column', 'SQL', 'V114__Drop_Injury_Is_Active_Column.sql', 1001499177, 'SA', TIMESTAMP '2026-12-30 23:07:21.33181', 1, TRUE),
+(113, '115', 'Rename Final Momentum To Final Stamina', 'SQL', 'V115__Rename_Final_Momentum_To_Final_Stamina.sql', -335109439, 'SA', TIMESTAMP '2026-12-30 23:07:21.33467', 1, TRUE),
+(114, '116', 'Add Title Skill Used To Segment', 'SQL', 'V116__Add_Title_Skill_Used_To_Segment.sql', 1167289880, 'SA', TIMESTAMP '2026-12-30 23:07:21.338076', 1, TRUE),
+(115, '117', 'Add Bonus Match Fields To Segment Participant', 'SQL', 'V117__Add_Bonus_Match_Fields_To_Segment_Participant.sql', 2040188674, 'SA', TIMESTAMP '2026-12-30 23:07:21.342614', 2, TRUE),
+(116, '118', 'add allows referee stoppage to segment rule', 'SQL', 'V118__add_allows_referee_stoppage_to_segment_rule.sql', -1550473733, 'SA', TIMESTAMP '2026-12-30 23:07:21.345434', 1, TRUE),
+(117, '119', 'create account challenge completion', 'SQL', 'V119__create_account_challenge_completion.sql', 114465303, 'SA', TIMESTAMP '2026-12-30 23:07:21.348073', 0, TRUE),
+(118, '120', 'add previous last login to account', 'SQL', 'V120__add_previous_last_login_to_account.sql', 1625928857, 'SA', TIMESTAMP '2026-12-30 23:07:21.352873', 2, TRUE),
+(119, '121', 'add sender to inbox item', 'SQL', 'V121__add_sender_to_inbox_item.sql', -391355427, 'SA', TIMESTAMP '2026-12-30 23:07:21.355798', 1, TRUE),
+(120, '122', 'Add Inbox Retention Setting', 'SQL', 'V122__Add_Inbox_Retention_Setting.sql', -1529445334, 'SA', TIMESTAMP '2026-12-30 23:07:21.358085', 0, TRUE),
+(121, '123', 'add quality score to show', 'SQL', 'V123__add_quality_score_to_show.sql', 1409447342, 'SA', TIMESTAMP '2026-12-30 23:07:21.361828', 2, TRUE),
+(122, '124', 'add wrestler state history', 'SQL', 'V124__add_wrestler_state_history.sql', 259569851, 'SA', TIMESTAMP '2026-12-30 23:07:21.36473', 1, TRUE),
+(123, '125', 'add season award', 'SQL', 'V125__add_season_award.sql', -1782654489, 'SA', TIMESTAMP '2026-12-30 23:07:21.367555', 0, TRUE),
+(124, '126', 'add show segment reservation', 'SQL', 'V126__add_show_segment_reservation.sql', 2074824173, 'SA', TIMESTAMP '2026-12-30 23:07:21.370597', 1, TRUE),
+(125, '127', 'add tournament', 'SQL', 'V127__add_tournament.sql', 1225194235, 'SA', TIMESTAMP '2026-12-30 23:07:21.376515', 3, TRUE),
+(126, '128', 'add booking mode to show', 'SQL', 'V128__add_booking_mode_to_show.sql', 814809843, 'SA', TIMESTAMP '2026-12-30 23:07:21.380445', 2, TRUE),
+(127, '129', 'Add Category To ShowType', 'SQL', 'V129__Add_Category_To_ShowType.sql', 1959489143, 'SA', TIMESTAMP '2026-12-30 23:07:21.385214', 2, TRUE);              
 INSERT INTO "PUBLIC"."flyway_schema_history" VALUES
-(128, '130', 'Add Unlock Condition To Achievement', 'SQL', 'V130__Add_Unlock_Condition_To_Achievement.sql', 451036812, 'SA', TIMESTAMP '2026-12-30 21:29:02.830474', 1, TRUE),
-(129, '131', 'Add Consecutive Weekly Defenses To Title Reign', 'SQL', 'V131__Add_Consecutive_Weekly_Defenses_To_Title_Reign.sql', 62083626, 'SA', TIMESTAMP '2026-12-30 21:29:02.834608', 1, TRUE),
-(130, '132', 'Add Consecutive Wins To Wrestler', 'SQL', 'V132__Add_Consecutive_Wins_To_Wrestler.sql', -450298830, 'SA', TIMESTAMP '2026-12-30 21:29:02.840596', 3, TRUE),
-(131, '133', 'Add Tournament Segment Rules', 'SQL', 'V133__Add_Tournament_Segment_Rules.sql', -1162541012, 'SA', TIMESTAMP '2026-12-30 21:29:02.845841', 3, TRUE),
-(132, '134', 'Add Wrestler Ability', 'SQL', 'V134__Add_Wrestler_Ability.sql', -2005289511, 'SA', TIMESTAMP '2026-12-30 21:29:02.8506', 2, TRUE),
-(133, '135', 'Add Unlock Date To Account Achievement', 'SQL', 'V135__Add_Unlock_Date_To_Account_Achievement.sql', -1577363430, 'SA', TIMESTAMP '2026-12-30 21:29:02.853769', 1, TRUE),
-(134, '136', 'Add PLE Resolution Attempts To Rivalry', 'SQL', 'V136__Add_PLE_Resolution_Attempts_To_Rivalry.sql', -1976850971, 'SA', TIMESTAMP '2026-12-30 21:29:02.857533', 1, TRUE),
-(135, '137', 'Track Last PLE Resolution Show', 'SQL', 'V137__Track_Last_PLE_Resolution_Show.sql', 1288503085, 'SA', TIMESTAMP '2026-12-30 21:29:02.861448', 1, TRUE),
-(136, '138', 'Add Feud Script', 'SQL', 'V138__Add_Feud_Script.sql', 1394930702, 'SA', TIMESTAMP '2026-12-30 21:29:02.866554', 2, TRUE),
-(137, '139', 'Add Code To Segment Type', 'SQL', 'V139__Add_Code_To_Segment_Type.sql', 2111048012, 'SA', TIMESTAMP '2026-12-30 21:29:02.871171', 2, TRUE),
-(138, '140', 'Add Contender Match Flag To Segment', 'SQL', 'V140__Add_Contender_Match_Flag_To_Segment.sql', 1391670763, 'SA', TIMESTAMP '2026-12-30 21:29:02.876305', 2, TRUE),
-(139, '141', 'Add Contender Title To Feud Script Beat', 'SQL', 'V141__Add_Contender_Title_To_Feud_Script_Beat.sql', 1629128059, 'SA', TIMESTAMP '2026-12-30 21:29:02.880676', 2, TRUE),
-(140, '142', 'Add Wrestler Title Cooldown', 'SQL', 'V142__Add_Wrestler_Title_Cooldown.sql', -1705483603, 'SA', TIMESTAMP '2026-12-30 21:29:02.885169', 2, TRUE),
-(141, '143', 'Add Feud Script Beat Participant', 'SQL', 'V143__Add_Feud_Script_Beat_Participant.sql', 107360656, 'SA', TIMESTAMP '2026-12-30 21:29:02.888784', 1, TRUE),
-(142, '144', 'Add Teams And Titles To Feud Script Beat', 'SQL', 'V144__Add_Teams_And_Titles_To_Feud_Script_Beat.sql', -1371251633, 'SA', TIMESTAMP '2026-12-30 21:29:02.895207', 4, TRUE),
-(143, '145', 'Upgrade Gemini Model To 3 5 Flash Lite', 'SQL', 'V145__Upgrade_Gemini_Model_To_3_5_Flash_Lite.sql', 628397376, 'SA', TIMESTAMP '2026-12-30 21:29:02.897904', 0, TRUE),
-(144, '146', 'Add Data Migration History', 'SQL', 'V146__Add_Data_Migration_History.sql', 1757052181, 'SA', TIMESTAMP '2026-12-30 21:29:02.901052', 0, TRUE),
-(145, '147', 'Add Event Only To Segment Type', 'SQL', 'V147__Add_Event_Only_To_Segment_Type.sql', 1424543377, 'SA', TIMESTAMP '2026-12-30 21:29:02.904512', 1, TRUE),
-(146, '148', 'Add Template Segment Assignments', 'SQL', 'V148__Add_Template_Segment_Assignments.sql', -733164088, 'SA', TIMESTAMP '2026-12-30 21:29:02.908202', 1, TRUE),
-(147, '149', 'Add Tournament To Template Assignments', 'SQL', 'V149__Add_Tournament_To_Template_Assignments.sql', 1251207041, 'SA', TIMESTAMP '2026-12-30 21:29:02.911904', 1, TRUE),
-(148, '150', 'Add Payoff Show To Tournament', 'SQL', 'V150__Add_Payoff_Show_To_Tournament.sql', 945366640, 'SA', TIMESTAMP '2026-12-30 21:29:02.920738', 6, TRUE),
-(149, '151', 'Tournament Match Participants', 'SQL', 'V151__Tournament_Match_Participants.sql', -149407848, 'SA', TIMESTAMP '2026-12-30 21:29:02.926916', 2, TRUE),
-(150, '152', 'Tournament Code And Default Entrants', 'SQL', 'V152__Tournament_Code_And_Default_Entrants.sql', 1756557350, 'SA', TIMESTAMP '2026-12-30 21:29:02.933792', 4, TRUE),
-(151, '153', 'Add Tournament Spec To Template Assignments', 'SQL', 'V153__Add_Tournament_Spec_To_Template_Assignments.sql', 1369117733, 'SA', TIMESTAMP '2026-12-30 21:29:02.944601', 8, TRUE);      
+(128, '130', 'Add Unlock Condition To Achievement', 'SQL', 'V130__Add_Unlock_Condition_To_Achievement.sql', 451036812, 'SA', TIMESTAMP '2026-12-30 23:07:21.388191', 1, TRUE),
+(129, '131', 'Add Consecutive Weekly Defenses To Title Reign', 'SQL', 'V131__Add_Consecutive_Weekly_Defenses_To_Title_Reign.sql', 62083626, 'SA', TIMESTAMP '2026-12-30 23:07:21.391154', 1, TRUE),
+(130, '132', 'Add Consecutive Wins To Wrestler', 'SQL', 'V132__Add_Consecutive_Wins_To_Wrestler.sql', -450298830, 'SA', TIMESTAMP '2026-12-30 23:07:21.396387', 3, TRUE),
+(131, '133', 'Add Tournament Segment Rules', 'SQL', 'V133__Add_Tournament_Segment_Rules.sql', -1162541012, 'SA', TIMESTAMP '2026-12-30 23:07:21.400489', 2, TRUE),
+(132, '134', 'Add Wrestler Ability', 'SQL', 'V134__Add_Wrestler_Ability.sql', -2005289511, 'SA', TIMESTAMP '2026-12-30 23:07:21.404768', 2, TRUE),
+(133, '135', 'Add Unlock Date To Account Achievement', 'SQL', 'V135__Add_Unlock_Date_To_Account_Achievement.sql', -1577363430, 'SA', TIMESTAMP '2026-12-30 23:07:21.407436', 1, TRUE),
+(134, '136', 'Add PLE Resolution Attempts To Rivalry', 'SQL', 'V136__Add_PLE_Resolution_Attempts_To_Rivalry.sql', -1976850971, 'SA', TIMESTAMP '2026-12-30 23:07:21.411068', 1, TRUE),
+(135, '137', 'Track Last PLE Resolution Show', 'SQL', 'V137__Track_Last_PLE_Resolution_Show.sql', 1288503085, 'SA', TIMESTAMP '2026-12-30 23:07:21.414603', 1, TRUE),
+(136, '138', 'Add Feud Script', 'SQL', 'V138__Add_Feud_Script.sql', 1394930702, 'SA', TIMESTAMP '2026-12-30 23:07:21.419303', 2, TRUE),
+(137, '139', 'Add Code To Segment Type', 'SQL', 'V139__Add_Code_To_Segment_Type.sql', 2111048012, 'SA', TIMESTAMP '2026-12-30 23:07:21.422553', 1, TRUE),
+(138, '140', 'Add Contender Match Flag To Segment', 'SQL', 'V140__Add_Contender_Match_Flag_To_Segment.sql', 1391670763, 'SA', TIMESTAMP '2026-12-30 23:07:21.426065', 1, TRUE),
+(139, '141', 'Add Contender Title To Feud Script Beat', 'SQL', 'V141__Add_Contender_Title_To_Feud_Script_Beat.sql', 1629128059, 'SA', TIMESTAMP '2026-12-30 23:07:21.429472', 1, TRUE),
+(140, '142', 'Add Wrestler Title Cooldown', 'SQL', 'V142__Add_Wrestler_Title_Cooldown.sql', -1705483603, 'SA', TIMESTAMP '2026-12-30 23:07:21.433732', 2, TRUE),
+(141, '143', 'Add Feud Script Beat Participant', 'SQL', 'V143__Add_Feud_Script_Beat_Participant.sql', 107360656, 'SA', TIMESTAMP '2026-12-30 23:07:21.436565', 0, TRUE),
+(142, '144', 'Add Teams And Titles To Feud Script Beat', 'SQL', 'V144__Add_Teams_And_Titles_To_Feud_Script_Beat.sql', -1371251633, 'SA', TIMESTAMP '2026-12-30 23:07:21.442113', 3, TRUE),
+(143, '145', 'Upgrade Gemini Model To 3 5 Flash Lite', 'SQL', 'V145__Upgrade_Gemini_Model_To_3_5_Flash_Lite.sql', 628397376, 'SA', TIMESTAMP '2026-12-30 23:07:21.444118', 0, TRUE),
+(144, '146', 'Add Data Migration History', 'SQL', 'V146__Add_Data_Migration_History.sql', 1757052181, 'SA', TIMESTAMP '2026-12-30 23:07:21.446629', 0, TRUE),
+(145, '147', 'Add Event Only To Segment Type', 'SQL', 'V147__Add_Event_Only_To_Segment_Type.sql', 1424543377, 'SA', TIMESTAMP '2026-12-30 23:07:21.449755', 1, TRUE),
+(146, '148', 'Add Template Segment Assignments', 'SQL', 'V148__Add_Template_Segment_Assignments.sql', -733164088, 'SA', TIMESTAMP '2026-12-30 23:07:21.452661', 1, TRUE),
+(147, '149', 'Add Tournament To Template Assignments', 'SQL', 'V149__Add_Tournament_To_Template_Assignments.sql', 1251207041, 'SA', TIMESTAMP '2026-12-30 23:07:21.45598', 1, TRUE),
+(148, '150', 'Add Payoff Show To Tournament', 'SQL', 'V150__Add_Payoff_Show_To_Tournament.sql', 945366640, 'SA', TIMESTAMP '2026-12-30 23:07:21.462518', 4, TRUE),
+(149, '151', 'Tournament Match Participants', 'SQL', 'V151__Tournament_Match_Participants.sql', -149407848, 'SA', TIMESTAMP '2026-12-30 23:07:21.466168', 1, TRUE),
+(150, '152', 'Tournament Code And Default Entrants', 'SQL', 'V152__Tournament_Code_And_Default_Entrants.sql', 1756557350, 'SA', TIMESTAMP '2026-12-30 23:07:21.471129', 3, TRUE),
+(151, '153', 'Add Tournament Spec To Template Assignments', 'SQL', 'V153__Add_Tournament_Spec_To_Template_Assignments.sql', 1369117733, 'SA', TIMESTAMP '2026-12-30 23:07:21.479795', 6, TRUE);     
 INSERT INTO "PUBLIC"."flyway_schema_history" VALUES
-(152, '154', 'Add Required Expansions To Show Template', 'SQL', 'V154__Add_Required_Expansions_To_Show_Template.sql', -236189420, 'SA', TIMESTAMP '2026-12-30 21:29:02.948406', 0, TRUE),
-(153, '155', 'Tournament Editions', 'SQL', 'V155__Tournament_Editions.sql', 1135675760, 'SA', TIMESTAMP '2026-12-30 21:29:02.956746', 6, TRUE),
-(154, '156', 'Tournament Qualifier Group Size', 'SQL', 'V156__Tournament_Qualifier_Group_Size.sql', -1694866026, 'SA', TIMESTAMP '2026-12-30 21:29:02.961348', 2, TRUE),
-(155, '157', 'Tournament Gender', 'SQL', 'V157__Tournament_Gender.sql', 1986746500, 'SA', TIMESTAMP '2026-12-30 21:29:02.966731', 2, TRUE),
-(156, '158', 'Tournament Contender Deciding', 'SQL', 'V158__Tournament_Contender_Deciding.sql', 651448961, 'SA', TIMESTAMP '2026-12-30 21:29:02.971796', 2, TRUE),
-(157, '159', 'Title Opportunity', 'SQL', 'V159__Title_Opportunity.sql', 1631895349, 'SA', TIMESTAMP '2026-12-30 21:29:02.977766', 3, TRUE),
-(158, '160', 'Title Opportunity Gender', 'SQL', 'V160__Title_Opportunity_Gender.sql', 2009028651, 'SA', TIMESTAMP '2026-12-30 21:29:02.982873', 2, TRUE),
-(159, '161', 'Title Opportunity Image', 'SQL', 'V161__Title_Opportunity_Image.sql', -1904596051, 'SA', TIMESTAMP '2026-12-30 21:29:02.987398', 2, TRUE),
-(160, '162', 'Briefcase Npc Cash In', 'SQL', 'V162__Briefcase_Npc_Cash_In.sql', -928779478, 'SA', TIMESTAMP '2026-12-30 21:29:02.994037', 4, TRUE),
-(161, '163', 'Add Rivalry Retention Setting', 'SQL', 'V163__Add_Rivalry_Retention_Setting.sql', 475126140, 'SA', TIMESTAMP '2026-12-30 21:29:02.996822', 0, TRUE),
-(162, '164', 'Team Members And Team Tournaments', 'SQL', 'V164__Team_Members_And_Team_Tournaments.sql', 642988297, 'SA', TIMESTAMP '2026-12-30 21:29:03.022123', 21, TRUE),
-(163, '165', 'Trophy Tournaments', 'SQL', 'V165__Trophy_Tournaments.sql', -1694189550, 'SA', TIMESTAMP '2026-12-30 21:29:03.029949', 4, TRUE),
-(164, '166', 'Add Seed Fingerprint', 'SQL', 'V166__Add_Seed_Fingerprint.sql', -657251215, 'SA', TIMESTAMP '2026-12-30 21:29:03.048112', 15, TRUE),
-(165, '167', 'Segment Result And Narration Flag', 'SQL', 'V167__Segment_Result_And_Narration_Flag.sql', 1617002229, 'SA', TIMESTAMP '2026-12-30 21:29:03.057009', 6, TRUE),
-(166, '168', 'Tighten Segment Result Columns', 'SQL', 'V168__Tighten_Segment_Result_Columns.sql', 493409010, 'SA', TIMESTAMP '2026-12-30 21:29:03.061284', 0, TRUE),
-(167, '169', 'Seed Update Review', 'SQL', 'V169__Seed_Update_Review.sql', 870129237, 'SA', TIMESTAMP '2026-12-30 21:29:03.067207', 1, TRUE),
-(168, '170', 'Add Seed Fingerprint Content Domains', 'SQL', 'V170__Add_Seed_Fingerprint_Content_Domains.sql', -694548508, 'SA', TIMESTAMP '2026-12-30 21:29:03.076977', 6, TRUE),
-(169, '171', 'Add Seed Fingerprint Slice C Domains', 'SQL', 'V171__Add_Seed_Fingerprint_Slice_C_Domains.sql', 888060500, 'SA', TIMESTAMP '2026-12-30 21:29:03.08583', 6, TRUE),
-(170, '172', 'Add Seed Fingerprint Slice D Domains', 'SQL', 'V172__Add_Seed_Fingerprint_Slice_D_Domains.sql', -1665562831, 'SA', TIMESTAMP '2026-12-30 21:29:03.09516', 5, TRUE),
-(171, '173', 'Segment Narration Last Error', 'SQL', 'V173__Segment_Narration_Last_Error.sql', -1569718910, 'SA', TIMESTAMP '2026-12-30 21:29:03.100218', 2, TRUE),
-(172, '174', 'Segment Rule Intensity Rating', 'SQL', 'V174__Segment_Rule_Intensity_Rating.sql', -1608685984, 'SA', TIMESTAMP '2026-12-30 21:29:03.107573', 4, TRUE),
-(173, '175', 'Heat Scale Rescale', 'SQL', 'V175__Heat_Scale_Rescale.sql', -845752225, 'SA', TIMESTAMP '2026-12-30 21:29:03.112148', 1, TRUE),
-(174, '176', 'Assignment Contender Title', 'SQL', 'V176__Assignment_Contender_Title.sql', -741534315, 'SA', TIMESTAMP '2026-12-30 21:29:03.116879', 2, TRUE),
-(175, '177', 'Normalize Legacy Wrestler Tiers', 'SQL', 'V177__Normalize_Legacy_Wrestler_Tiers.sql', -1423135094, 'SA', TIMESTAMP '2026-12-30 21:29:03.11952', 0, TRUE),
-(176, '178', 'Add Oauth Identity To Account', 'SQL', 'V178__Add_Oauth_Identity_To_Account.sql', 2052128988, 'SA', TIMESTAMP '2026-12-30 21:29:03.128545', 6, TRUE);    
+(152, '154', 'Add Required Expansions To Show Template', 'SQL', 'V154__Add_Required_Expansions_To_Show_Template.sql', -236189420, 'SA', TIMESTAMP '2026-12-30 23:07:21.48226', 0, TRUE),
+(153, '155', 'Tournament Editions', 'SQL', 'V155__Tournament_Editions.sql', 1135675760, 'SA', TIMESTAMP '2026-12-30 23:07:21.489175', 5, TRUE),
+(154, '156', 'Tournament Qualifier Group Size', 'SQL', 'V156__Tournament_Qualifier_Group_Size.sql', -1694866026, 'SA', TIMESTAMP '2026-12-30 23:07:21.492598', 1, TRUE),
+(155, '157', 'Tournament Gender', 'SQL', 'V157__Tournament_Gender.sql', 1986746500, 'SA', TIMESTAMP '2026-12-30 23:07:21.496666', 2, TRUE),
+(156, '158', 'Tournament Contender Deciding', 'SQL', 'V158__Tournament_Contender_Deciding.sql', 651448961, 'SA', TIMESTAMP '2026-12-30 23:07:21.500156', 1, TRUE),
+(157, '159', 'Title Opportunity', 'SQL', 'V159__Title_Opportunity.sql', 1631895349, 'SA', TIMESTAMP '2026-12-30 23:07:21.504462', 2, TRUE),
+(158, '160', 'Title Opportunity Gender', 'SQL', 'V160__Title_Opportunity_Gender.sql', 2009028651, 'SA', TIMESTAMP '2026-12-30 23:07:21.508007', 1, TRUE),
+(159, '161', 'Title Opportunity Image', 'SQL', 'V161__Title_Opportunity_Image.sql', -1904596051, 'SA', TIMESTAMP '2026-12-30 23:07:21.511506', 1, TRUE),
+(160, '162', 'Briefcase Npc Cash In', 'SQL', 'V162__Briefcase_Npc_Cash_In.sql', -928779478, 'SA', TIMESTAMP '2026-12-30 23:07:21.516571', 3, TRUE),
+(161, '163', 'Add Rivalry Retention Setting', 'SQL', 'V163__Add_Rivalry_Retention_Setting.sql', 475126140, 'SA', TIMESTAMP '2026-12-30 23:07:21.518555', 0, TRUE),
+(162, '164', 'Team Members And Team Tournaments', 'SQL', 'V164__Team_Members_And_Team_Tournaments.sql', 642988297, 'SA', TIMESTAMP '2026-12-30 23:07:21.541174', 19, TRUE),
+(163, '165', 'Trophy Tournaments', 'SQL', 'V165__Trophy_Tournaments.sql', -1694189550, 'SA', TIMESTAMP '2026-12-30 23:07:21.54774', 3, TRUE),
+(164, '166', 'Add Seed Fingerprint', 'SQL', 'V166__Add_Seed_Fingerprint.sql', -657251215, 'SA', TIMESTAMP '2026-12-30 23:07:21.565305', 15, TRUE),
+(165, '167', 'Segment Result And Narration Flag', 'SQL', 'V167__Segment_Result_And_Narration_Flag.sql', 1617002229, 'SA', TIMESTAMP '2026-12-30 23:07:21.5743', 6, TRUE),
+(166, '168', 'Tighten Segment Result Columns', 'SQL', 'V168__Tighten_Segment_Result_Columns.sql', 493409010, 'SA', TIMESTAMP '2026-12-30 23:07:21.578366', 0, TRUE),
+(167, '169', 'Seed Update Review', 'SQL', 'V169__Seed_Update_Review.sql', 870129237, 'SA', TIMESTAMP '2026-12-30 23:07:21.581459', 0, TRUE),
+(168, '170', 'Add Seed Fingerprint Content Domains', 'SQL', 'V170__Add_Seed_Fingerprint_Content_Domains.sql', -694548508, 'SA', TIMESTAMP '2026-12-30 23:07:21.594193', 10, TRUE),
+(169, '171', 'Add Seed Fingerprint Slice C Domains', 'SQL', 'V171__Add_Seed_Fingerprint_Slice_C_Domains.sql', 888060500, 'SA', TIMESTAMP '2026-12-30 23:07:21.603006', 6, TRUE),
+(170, '172', 'Add Seed Fingerprint Slice D Domains', 'SQL', 'V172__Add_Seed_Fingerprint_Slice_D_Domains.sql', -1665562831, 'SA', TIMESTAMP '2026-12-30 23:07:21.610236', 4, TRUE),
+(171, '173', 'Segment Narration Last Error', 'SQL', 'V173__Segment_Narration_Last_Error.sql', -1569718910, 'SA', TIMESTAMP '2026-12-30 23:07:21.615222', 2, TRUE),
+(172, '174', 'Segment Rule Intensity Rating', 'SQL', 'V174__Segment_Rule_Intensity_Rating.sql', -1608685984, 'SA', TIMESTAMP '2026-12-30 23:07:21.622193', 4, TRUE),
+(173, '175', 'Heat Scale Rescale', 'SQL', 'V175__Heat_Scale_Rescale.sql', -845752225, 'SA', TIMESTAMP '2026-12-30 23:07:21.626397', 1, TRUE),
+(174, '176', 'Assignment Contender Title', 'SQL', 'V176__Assignment_Contender_Title.sql', -741534315, 'SA', TIMESTAMP '2026-12-30 23:07:21.630217', 2, TRUE),
+(175, '177', 'Normalize Legacy Wrestler Tiers', 'SQL', 'V177__Normalize_Legacy_Wrestler_Tiers.sql', -1423135094, 'SA', TIMESTAMP '2026-12-30 23:07:21.632371', 0, TRUE),
+(176, '178', 'Add Oauth Identity To Account', 'SQL', 'V178__Add_Oauth_Identity_To_Account.sql', 2052128988, 'SA', TIMESTAMP '2026-12-30 23:07:21.640373', 6, TRUE);    
 CREATE INDEX "PUBLIC"."flyway_schema_history_s_idx" ON "PUBLIC"."flyway_schema_history"("success" NULLS FIRST);
 CREATE CACHED TABLE "PUBLIC"."STATUS_CARD"(
     "ID" BIGINT GENERATED BY DEFAULT AS IDENTITY(START WITH 1) NOT NULL,
@@ -357,7 +357,7 @@ CREATE CACHED TABLE "PUBLIC"."SHOW_TEMPLATE"(
 ALTER TABLE "PUBLIC"."SHOW_TEMPLATE" ADD CONSTRAINT "PUBLIC"."CONSTRAINT_5" PRIMARY KEY("TEMPLATE_ID");        
 -- 1 +/- SELECT COUNT(*) FROM PUBLIC.SHOW_TEMPLATE;            
 INSERT INTO "PUBLIC"."SHOW_TEMPLATE" VALUES
-(1, 'Reference Template', NULL, 1, NULL, TIMESTAMP '2026-12-30 21:29:03.200864', NULL, NULL, NULL, 1, 'NONE', NULL, NULL, NULL, NULL, NULL, NULL, TRUE, NULL);     
+(1, 'Reference Template', NULL, 1, NULL, TIMESTAMP '2026-12-30 23:07:21.722374', NULL, NULL, NULL, 1, 'NONE', NULL, NULL, NULL, NULL, NULL, NULL, TRUE, NULL);     
 CREATE CACHED TABLE "PUBLIC"."TIER_BOUNDARY"(
     "ID" BIGINT GENERATED BY DEFAULT AS IDENTITY(START WITH 1) NOT NULL,
     "TIER" CHARACTER VARYING(255) NOT NULL,
@@ -399,16 +399,16 @@ CREATE CACHED TABLE "PUBLIC"."HOLIDAY"(
 ALTER TABLE "PUBLIC"."HOLIDAY" ADD CONSTRAINT "PUBLIC"."CONSTRAINT_6B" PRIMARY KEY("ID");      
 -- 9 +/- SELECT COUNT(*) FROM PUBLIC.HOLIDAY;  
 INSERT INTO "PUBLIC"."HOLIDAY" VALUES
-(1, 'New Year''s Day', 'New Year''s Day', U&'New Year\2019s Day decorations are typically clean, festive, and hopeful in tone. They often feature metallic accents like gold, silver, and champagne, paired with white or soft neutrals to suggest a fresh start. Banners and signage display the new year, while streamers, balloons, and confetti add energy without feeling heavy. Clocks, stars, and fireworks motifs symbolize time, renewal, and celebration. Table settings may include sparkling centerpieces, candles, and subtle glitter, creating a bright, optimistic atmosphere that feels celebratory but calm\2014marking both reflection and new beginnings.', 1, 'JANUARY', NULL, NULL, 'FIXED', TIMESTAMP '2026-12-30 21:29:00.924338', NULL, NULL),
-(2, 'Valentine''s Day', 'Valentine''s Day', U&'Valentine\2019s Day decorations create a warm, romantic atmosphere centered on **reds, pinks, and soft whites**. Common elements include **hearts, roses, and love-themed banners**, often accented with **lace, ribbons, and soft lighting** like candles or string lights. **Floral arrangements, plush accents, and subtle metallic touches** add elegance, while table settings may feature **romantic centerpieces and themed place cards**, setting a cozy, intimate mood focused on love and affection.\000a', 14, 'FEBRUARY', NULL, NULL, 'FIXED', TIMESTAMP '2026-12-30 21:29:00.924338', NULL, NULL),
-(3, 'St. Patrick''s Day', 'St. Patrick''s Day', U&'St. Patrick\2019s Day decorations are bright and festive, dominated by **shades of green** with accents of **gold and white**. Common elements include **shamrocks, leprechauns, rainbows, and pots of gold**, often paired with **Irish flags or Celtic patterns**. **Banners, garlands, and themed table d\00e9cor** add a playful touch, while touches of **gold foil or glitter** bring a sense of luck and celebration, creating a cheerful, lively atmosphere rooted in Irish tradition.\000a', 17, 'MARCH', NULL, NULL, 'FIXED', TIMESTAMP '2026-12-30 21:29:00.924338', NULL, NULL),
-(4, 'Independence Day', 'Independence Day', U&'USA Independence Day decorations are bold and patriotic, featuring **red, white, and blue** throughout. Common elements include **American flags, stars, stripes, and bunting**, often paired with **fireworks imagery**. **Banners, balloons, and table d\00e9cor** showcase patriotic patterns, while **rustic or outdoor accents** like lanterns and string lights enhance the celebratory feel. The overall atmosphere is energetic and proud, reflecting national unity and summer celebration.\000a', 4, 'JULY', NULL, NULL, 'FIXED', TIMESTAMP '2026-12-30 21:29:00.924338', NULL, NULL),
-(5, 'Halloween', 'Halloween', U&'Halloween decorations create a spooky yet playful atmosphere using **black, orange, and purple** as the primary colors. Common elements include **pumpkins, jack-o\2019-lanterns, ghosts, bats, spiders, and cobwebs**, often paired with **dim lighting, candles, or colored lights**. **Haunted house props, eerie silhouettes, and fog effects** add drama, while whimsical touches keep the mood fun and festive rather than frightening.\000a', 31, 'OCTOBER', NULL, NULL, 'FIXED', TIMESTAMP '2026-12-30 21:29:00.924338', NULL, NULL),
-(6, 'Christmas Day', 'Christmas Day', U&'Christmas Day decorations create a warm, joyful atmosphere centered on **reds, greens, golds, and whites**. Common elements include **Christmas trees adorned with ornaments, lights, and garlands**, along with **wreaths, stockings, and nativity scenes**. **Twinkling lights, candles, and festive table settings** add warmth and sparkle, while touches of **pine, holly, and ribbon** evoke tradition, togetherness, and holiday cheer.\000a', 25, 'DECEMBER', NULL, NULL, 'FIXED', TIMESTAMP '2026-12-30 21:29:00.924338', NULL, NULL),
-(7, 'Memorial Day', 'Memorial Day', U&'Memorial Day decorations are respectful and patriotic, featuring **red, white, and blue** with a more subdued tone than other holidays. Common elements include **American flags, banners, and bunting**, often paired with **stars, ribbons, and wreaths**. **Floral arrangements**, especially red and white flowers, and **simple table d\00e9cor** reflect remembrance and honor, creating an atmosphere that balances national pride with solemn respect.\000a', NULL, 'MAY', 'MONDAY', -1, 'FLOATING', TIMESTAMP '2026-12-30 21:29:00.924338', NULL, NULL);   
+(1, 'New Year''s Day', 'New Year''s Day', U&'New Year\2019s Day decorations are typically clean, festive, and hopeful in tone. They often feature metallic accents like gold, silver, and champagne, paired with white or soft neutrals to suggest a fresh start. Banners and signage display the new year, while streamers, balloons, and confetti add energy without feeling heavy. Clocks, stars, and fireworks motifs symbolize time, renewal, and celebration. Table settings may include sparkling centerpieces, candles, and subtle glitter, creating a bright, optimistic atmosphere that feels celebratory but calm\2014marking both reflection and new beginnings.', 1, 'JANUARY', NULL, NULL, 'FIXED', TIMESTAMP '2026-12-30 23:07:19.416291', NULL, NULL),
+(2, 'Valentine''s Day', 'Valentine''s Day', U&'Valentine\2019s Day decorations create a warm, romantic atmosphere centered on **reds, pinks, and soft whites**. Common elements include **hearts, roses, and love-themed banners**, often accented with **lace, ribbons, and soft lighting** like candles or string lights. **Floral arrangements, plush accents, and subtle metallic touches** add elegance, while table settings may feature **romantic centerpieces and themed place cards**, setting a cozy, intimate mood focused on love and affection.\000a', 14, 'FEBRUARY', NULL, NULL, 'FIXED', TIMESTAMP '2026-12-30 23:07:19.416291', NULL, NULL),
+(3, 'St. Patrick''s Day', 'St. Patrick''s Day', U&'St. Patrick\2019s Day decorations are bright and festive, dominated by **shades of green** with accents of **gold and white**. Common elements include **shamrocks, leprechauns, rainbows, and pots of gold**, often paired with **Irish flags or Celtic patterns**. **Banners, garlands, and themed table d\00e9cor** add a playful touch, while touches of **gold foil or glitter** bring a sense of luck and celebration, creating a cheerful, lively atmosphere rooted in Irish tradition.\000a', 17, 'MARCH', NULL, NULL, 'FIXED', TIMESTAMP '2026-12-30 23:07:19.416291', NULL, NULL),
+(4, 'Independence Day', 'Independence Day', U&'USA Independence Day decorations are bold and patriotic, featuring **red, white, and blue** throughout. Common elements include **American flags, stars, stripes, and bunting**, often paired with **fireworks imagery**. **Banners, balloons, and table d\00e9cor** showcase patriotic patterns, while **rustic or outdoor accents** like lanterns and string lights enhance the celebratory feel. The overall atmosphere is energetic and proud, reflecting national unity and summer celebration.\000a', 4, 'JULY', NULL, NULL, 'FIXED', TIMESTAMP '2026-12-30 23:07:19.416291', NULL, NULL),
+(5, 'Halloween', 'Halloween', U&'Halloween decorations create a spooky yet playful atmosphere using **black, orange, and purple** as the primary colors. Common elements include **pumpkins, jack-o\2019-lanterns, ghosts, bats, spiders, and cobwebs**, often paired with **dim lighting, candles, or colored lights**. **Haunted house props, eerie silhouettes, and fog effects** add drama, while whimsical touches keep the mood fun and festive rather than frightening.\000a', 31, 'OCTOBER', NULL, NULL, 'FIXED', TIMESTAMP '2026-12-30 23:07:19.416291', NULL, NULL),
+(6, 'Christmas Day', 'Christmas Day', U&'Christmas Day decorations create a warm, joyful atmosphere centered on **reds, greens, golds, and whites**. Common elements include **Christmas trees adorned with ornaments, lights, and garlands**, along with **wreaths, stockings, and nativity scenes**. **Twinkling lights, candles, and festive table settings** add warmth and sparkle, while touches of **pine, holly, and ribbon** evoke tradition, togetherness, and holiday cheer.\000a', 25, 'DECEMBER', NULL, NULL, 'FIXED', TIMESTAMP '2026-12-30 23:07:19.416291', NULL, NULL),
+(7, 'Memorial Day', 'Memorial Day', U&'Memorial Day decorations are respectful and patriotic, featuring **red, white, and blue** with a more subdued tone than other holidays. Common elements include **American flags, banners, and bunting**, often paired with **stars, ribbons, and wreaths**. **Floral arrangements**, especially red and white flowers, and **simple table d\00e9cor** reflect remembrance and honor, creating an atmosphere that balances national pride with solemn respect.\000a', NULL, 'MAY', 'MONDAY', -1, 'FLOATING', TIMESTAMP '2026-12-30 23:07:19.416291', NULL, NULL);   
 INSERT INTO "PUBLIC"."HOLIDAY" VALUES
-(8, 'Labor Day', 'Labor Day', U&'Labor Day decorations are casual and patriotic, reflecting both national pride and the spirit of the working community. They often feature **red, white, and blue** with simple, relaxed elements like **flags, banners, and bunting**. **Outdoor-friendly d\00e9cor**, such as table coverings, string lights, and picnic accents, is common, creating a laid-back, celebratory atmosphere that marks the end of summer and honors workers\2019 contributions.\000a', NULL, 'SEPTEMBER', 'MONDAY', 1, 'FLOATING', TIMESTAMP '2026-12-30 21:29:00.924338', NULL, NULL),
-(9, 'Thanksgiving', 'Thanksgiving', U&'Thanksgiving decorations create a warm, welcoming atmosphere inspired by the **fall harvest**. They feature **earthy tones** like orange, brown, gold, and deep red, with elements such as **pumpkins, gourds, autumn leaves, and cornucopias**. **Rustic table settings, candles, and natural textures** like wood and burlap add coziness, emphasizing gratitude, abundance, and togetherness.\000a', NULL, 'NOVEMBER', 'THURSDAY', 4, 'FLOATING', TIMESTAMP '2026-12-30 21:29:00.924338', NULL, NULL);
+(8, 'Labor Day', 'Labor Day', U&'Labor Day decorations are casual and patriotic, reflecting both national pride and the spirit of the working community. They often feature **red, white, and blue** with simple, relaxed elements like **flags, banners, and bunting**. **Outdoor-friendly d\00e9cor**, such as table coverings, string lights, and picnic accents, is common, creating a laid-back, celebratory atmosphere that marks the end of summer and honors workers\2019 contributions.\000a', NULL, 'SEPTEMBER', 'MONDAY', 1, 'FLOATING', TIMESTAMP '2026-12-30 23:07:19.416291', NULL, NULL),
+(9, 'Thanksgiving', 'Thanksgiving', U&'Thanksgiving decorations create a warm, welcoming atmosphere inspired by the **fall harvest**. They feature **earthy tones** like orange, brown, gold, and deep red, with elements such as **pumpkins, gourds, autumn leaves, and cornucopias**. **Rustic table settings, candles, and natural textures** like wood and burlap add coziness, emphasizing gratitude, abundance, and togetherness.\000a', NULL, 'NOVEMBER', 'THURSDAY', 4, 'FLOATING', TIMESTAMP '2026-12-30 23:07:19.416291', NULL, NULL);
 CREATE CACHED TABLE "PUBLIC"."CARD_SET"(
     "SET_ID" BIGINT GENERATED BY DEFAULT AS IDENTITY(START WITH 1) NOT NULL,
     "SET_CODE" CHARACTER VARYING(255) NOT NULL,
@@ -458,10 +458,10 @@ CREATE CACHED TABLE "PUBLIC"."ACCOUNT"(
 ALTER TABLE "PUBLIC"."ACCOUNT" ADD CONSTRAINT "PUBLIC"."CONSTRAINT_E4" PRIMARY KEY("ID");      
 -- 4 +/- SELECT COUNT(*) FROM PUBLIC.ACCOUNT;  
 INSERT INTO "PUBLIC"."ACCOUNT" VALUES
-(1, 'admin', '$2a$10$wKGJ2IuP7HwMP66VaqSdYuqo3S1lcXpl9oqQkTGuLaDYHfbH57hD6', 'admin@atwrpg.local', TRUE, TRUE, TRUE, TRUE, 0, NULL, NULL, TIMESTAMP '2026-12-30 21:29:00.860517', TIMESTAMP '2026-12-30 21:29:00.860517', NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(2, 'booker', '$2a$10$OrFNvKFkH5s/DvDzd301Me4v9bpIulbPNasymqmaxCqaUM.kVXHEi', 'booker@atwrpg.local', TRUE, TRUE, TRUE, TRUE, 0, NULL, NULL, TIMESTAMP '2026-12-30 21:29:00.860517', TIMESTAMP '2026-12-30 21:29:00.860517', NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(3, 'player', '$2a$10$oHciydemMfshOLiGK7g4KO.Epu07svrzinu7PFvdJws5PYK3pIKx.', 'player@atwrpg.local', TRUE, TRUE, TRUE, TRUE, 0, NULL, NULL, TIMESTAMP '2026-12-30 21:29:00.860517', TIMESTAMP '2026-12-30 21:29:00.860517', NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(4, 'viewer', '$2a$10$no8XHshPMFd14eBxIs9e2uYW8bXm/pT6MOZsXnw.RHyhmRWgvok06', 'viewer@atwrpg.local', TRUE, TRUE, TRUE, TRUE, 0, NULL, NULL, TIMESTAMP '2026-12-30 21:29:00.860517', TIMESTAMP '2026-12-30 21:29:00.860517', NULL, NULL, 0, 0, 0, NULL, NULL, NULL);            
+(1, 'admin', '$2a$10$wKGJ2IuP7HwMP66VaqSdYuqo3S1lcXpl9oqQkTGuLaDYHfbH57hD6', 'admin@atwrpg.local', TRUE, TRUE, TRUE, TRUE, 0, NULL, NULL, TIMESTAMP '2026-12-30 23:07:19.35547', TIMESTAMP '2026-12-30 23:07:19.35547', NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
+(2, 'booker', '$2a$10$OrFNvKFkH5s/DvDzd301Me4v9bpIulbPNasymqmaxCqaUM.kVXHEi', 'booker@atwrpg.local', TRUE, TRUE, TRUE, TRUE, 0, NULL, NULL, TIMESTAMP '2026-12-30 23:07:19.35547', TIMESTAMP '2026-12-30 23:07:19.35547', NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
+(3, 'player', '$2a$10$oHciydemMfshOLiGK7g4KO.Epu07svrzinu7PFvdJws5PYK3pIKx.', 'player@atwrpg.local', TRUE, TRUE, TRUE, TRUE, 0, NULL, NULL, TIMESTAMP '2026-12-30 23:07:19.35547', TIMESTAMP '2026-12-30 23:07:19.35547', NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
+(4, 'viewer', '$2a$10$no8XHshPMFd14eBxIs9e2uYW8bXm/pT6MOZsXnw.RHyhmRWgvok06', 'viewer@atwrpg.local', TRUE, TRUE, TRUE, TRUE, 0, NULL, NULL, TIMESTAMP '2026-12-30 23:07:19.35547', TIMESTAMP '2026-12-30 23:07:19.35547', NULL, NULL, 0, 0, 0, NULL, NULL, NULL);    
 CREATE INDEX "PUBLIC"."IDX_ACCOUNT_USERNAME" ON "PUBLIC"."ACCOUNT"("USERNAME" NULLS FIRST);    
 CREATE INDEX "PUBLIC"."IDX_ACCOUNT_EMAIL" ON "PUBLIC"."ACCOUNT"("EMAIL" NULLS FIRST);          
 CREATE INDEX "PUBLIC"."IDX_ACCOUNT_ENABLED" ON "PUBLIC"."ACCOUNT"("ENABLED" NULLS FIRST);      
@@ -592,7 +592,7 @@ CREATE CACHED TABLE "PUBLIC"."UNIVERSE"(
 ALTER TABLE "PUBLIC"."UNIVERSE" ADD CONSTRAINT "PUBLIC"."CONSTRAINT_1D" PRIMARY KEY("ID");     
 -- 1 +/- SELECT COUNT(*) FROM PUBLIC.UNIVERSE; 
 INSERT INTO "PUBLIC"."UNIVERSE" VALUES
-(1, 'Default Universe', 'GLOBAL', TIMESTAMP '2026-12-30 21:29:02.388551');              
+(1, 'Default Universe', 'GLOBAL', TIMESTAMP '2026-12-30 23:07:20.92933');               
 CREATE CACHED TABLE "PUBLIC"."WRESTLER_TITLE_COOLDOWN"(
     "ID" BIGINT GENERATED BY DEFAULT AS IDENTITY(START WITH 1) NOT NULL,
     "WRESTLER_STATE_ID" BIGINT NOT NULL,
@@ -656,7 +656,7 @@ CREATE CACHED TABLE "PUBLIC"."CAMPAIGN"(
 ALTER TABLE "PUBLIC"."CAMPAIGN" ADD CONSTRAINT "PUBLIC"."CONSTRAINT_264" PRIMARY KEY("ID");    
 -- 1 +/- SELECT COUNT(*) FROM PUBLIC.CAMPAIGN; 
 INSERT INTO "PUBLIC"."CAMPAIGN" VALUES
-(1, 1, 'ACTIVE', TIMESTAMP '2026-12-30 21:29:03.201431', NULL, NULL);   
+(1, 1, 'ACTIVE', TIMESTAMP '2026-12-30 23:07:21.723039', NULL, NULL);   
 CREATE INDEX "PUBLIC"."IDX_CAMPAIGN_WRESTLER" ON "PUBLIC"."CAMPAIGN"("WRESTLER_ID" NULLS FIRST);               
 CREATE CACHED TABLE "PUBLIC"."WRESTLER_ALIGNMENT"(
     "ID" BIGINT GENERATED BY DEFAULT AS IDENTITY(START WITH 1) NOT NULL,
@@ -838,7 +838,7 @@ CREATE CACHED TABLE "PUBLIC"."SEGMENT_TYPE"(
 ALTER TABLE "PUBLIC"."SEGMENT_TYPE" ADD CONSTRAINT "PUBLIC"."CONSTRAINT_A" PRIMARY KEY("SEGMENT_TYPE_ID");     
 -- 1 +/- SELECT COUNT(*) FROM PUBLIC.SEGMENT_TYPE;             
 INSERT INTO "PUBLIC"."SEGMENT_TYPE" VALUES
-(1, 'Match', NULL, TIMESTAMP '2026-12-30 21:29:03.201666', 'BASE_GAME', NULL, NULL, TRUE, NULL, FALSE, NULL);       
+(1, 'Match', NULL, TIMESTAMP '2026-12-30 23:07:21.723328', 'BASE_GAME', NULL, NULL, TRUE, NULL, FALSE, NULL);       
 CREATE CACHED TABLE "PUBLIC"."ACCOUNT_ACHIEVEMENT"(
     "ACCOUNT_ID" BIGINT NOT NULL,
     "ACHIEVEMENT_ID" BIGINT NOT NULL,
@@ -875,7 +875,7 @@ CREATE CACHED TABLE "PUBLIC"."DRAMA_EVENT"(
 ALTER TABLE "PUBLIC"."DRAMA_EVENT" ADD CONSTRAINT "PUBLIC"."CONSTRAINT_C4" PRIMARY KEY("DRAMA_EVENT_ID");      
 -- 1 +/- SELECT COUNT(*) FROM PUBLIC.DRAMA_EVENT;              
 INSERT INTO "PUBLIC"."DRAMA_EVENT" VALUES
-(1, 'Reference Event', 'Test drama event', 'BACKSTAGE_INCIDENT', 'NEUTRAL', TIMESTAMP '2026-12-30 21:29:03.201262', TIMESTAMP '2026-12-30 21:29:03.201262', NULL, NULL, FALSE, FALSE, FALSE, FALSE, NULL, NULL, NULL, NULL, NULL);   
+(1, 'Reference Event', 'Test drama event', 'BACKSTAGE_INCIDENT', 'NEUTRAL', TIMESTAMP '2026-12-30 23:07:21.722886', TIMESTAMP '2026-12-30 23:07:21.722886', NULL, NULL, FALSE, FALSE, FALSE, FALSE, NULL, NULL, NULL, NULL, NULL);   
 CREATE INDEX "PUBLIC"."IDX_DRAMA_EVENT_PROCESSED_DATE" ON "PUBLIC"."DRAMA_EVENT"("IS_PROCESSED" NULLS FIRST, "EVENT_DATE" NULLS FIRST);        
 CREATE CACHED TABLE "PUBLIC"."TITLE_CHAMPION"(
     "TITLE_ID" BIGINT NOT NULL,
@@ -943,8 +943,8 @@ CREATE CACHED TABLE "PUBLIC"."WRESTLER_STATE"(
 ALTER TABLE "PUBLIC"."WRESTLER_STATE" ADD CONSTRAINT "PUBLIC"."CONSTRAINT_46" PRIMARY KEY("ID");               
 -- 2 +/- SELECT COUNT(*) FROM PUBLIC.WRESTLER_STATE;           
 INSERT INTO "PUBLIC"."WRESTLER_STATE" VALUES
-(1, 1, 1, 1000, 'ROOKIE', 0, 12, 100, 100, 100, NULL, NULL, TIMESTAMP '2026-12-30 21:29:03.200364'),
-(2, 2, 1, 500, 'VETERAN', 2, 14, 100, 100, 100, NULL, NULL, TIMESTAMP '2026-12-30 21:29:03.200545');         
+(1, 1, 1, 1000, 'ROOKIE', 0, 12, 100, 100, 100, NULL, NULL, TIMESTAMP '2026-12-30 23:07:21.721533'),
+(2, 2, 1, 500, 'VETERAN', 2, 14, 100, 100, 100, NULL, NULL, TIMESTAMP '2026-12-30 23:07:21.721904');         
 CREATE CACHED TABLE "PUBLIC"."LEAGUE"(
     "ID" BIGINT GENERATED BY DEFAULT AS IDENTITY(START WITH 1) NOT NULL,
     "NAME" CHARACTER VARYING(255) NOT NULL,
@@ -1180,9 +1180,9 @@ CREATE CACHED TABLE "PUBLIC"."SEGMENT_RULE"(
 ALTER TABLE "PUBLIC"."SEGMENT_RULE" ADD CONSTRAINT "PUBLIC"."CONSTRAINT_ABC" PRIMARY KEY("SEGMENT_RULE_ID");   
 -- 3 +/- SELECT COUNT(*) FROM PUBLIC.SEGMENT_RULE;             
 INSERT INTO "PUBLIC"."SEGMENT_RULE" VALUES
-(1, 'Faction Beatdown', 'A non-match segment where one or more wrestlers are attacked by a group', TIMESTAMP '2026-12-30 21:29:02.735422', 'NONE', FALSE, 'CUSTOM', NULL, NULL, TRUE, TRUE, NULL, 10),
-(2, 'GM Office Confrontation', 'A backstage segment where the player confronts management', TIMESTAMP '2026-12-30 21:29:02.735422', 'NONE', FALSE, 'CUSTOM', NULL, NULL, TRUE, TRUE, NULL, 10),
-(3, 'Performance Review', 'A segment where management evaluates the player''s status and results', TIMESTAMP '2026-12-30 21:29:02.735422', 'NONE', FALSE, 'CUSTOM', NULL, NULL, TRUE, TRUE, NULL, 10);       
+(1, 'Faction Beatdown', 'A non-match segment where one or more wrestlers are attacked by a group', TIMESTAMP '2026-12-30 23:07:21.316345', 'NONE', FALSE, 'CUSTOM', NULL, NULL, TRUE, TRUE, NULL, 10),
+(2, 'GM Office Confrontation', 'A backstage segment where the player confronts management', TIMESTAMP '2026-12-30 23:07:21.316345', 'NONE', FALSE, 'CUSTOM', NULL, NULL, TRUE, TRUE, NULL, 10),
+(3, 'Performance Review', 'A segment where management evaluates the player''s status and results', TIMESTAMP '2026-12-30 23:07:21.316345', 'NONE', FALSE, 'CUSTOM', NULL, NULL, TRUE, TRUE, NULL, 10);       
 CREATE CACHED TABLE "PUBLIC"."CAMPAIGN_STATE_CARDS"(
     "CAMPAIGN_STATE_ID" BIGINT NOT NULL,
     "CARD_ID" BIGINT NOT NULL
@@ -1262,7 +1262,7 @@ CREATE CACHED TABLE "PUBLIC"."SHOW_TYPE"(
 ALTER TABLE "PUBLIC"."SHOW_TYPE" ADD CONSTRAINT "PUBLIC"."CONSTRAINT_3" PRIMARY KEY("SHOW_TYPE_ID");           
 -- 1 +/- SELECT COUNT(*) FROM PUBLIC.SHOW_TYPE;
 INSERT INTO "PUBLIC"."SHOW_TYPE" VALUES
-(1, 'Weekly Show', NULL, TIMESTAMP '2026-12-30 21:29:03.200772', 0, 0, TRUE, 'OTHER', NULL);           
+(1, 'Weekly Show', NULL, TIMESTAMP '2026-12-30 23:07:21.722204', 0, 0, TRUE, 'OTHER', NULL);           
 CREATE CACHED TABLE "PUBLIC"."DRAFT"(
     "ID" BIGINT GENERATED BY DEFAULT AS IDENTITY(START WITH 1) NOT NULL,
     "LEAGUE_ID" BIGINT NOT NULL,
@@ -1367,7 +1367,7 @@ CREATE CACHED TABLE "PUBLIC"."FACTION"(
 ALTER TABLE "PUBLIC"."FACTION" ADD CONSTRAINT "PUBLIC"."CONSTRAINT_E" PRIMARY KEY("FACTION_ID");               
 -- 1 +/- SELECT COUNT(*) FROM PUBLIC.FACTION;  
 INSERT INTO "PUBLIC"."FACTION" VALUES
-(1, 'Test Faction', 'Reference snapshot faction', TRUE, NULL, NULL, NULL, TIMESTAMP '2026-12-30 21:29:03.199782', NULL, 0, NULL, NULL, NULL, NULL);      
+(1, 'Test Faction', 'Reference snapshot faction', TRUE, NULL, NULL, NULL, TIMESTAMP '2026-12-30 23:07:21.720989', NULL, 0, NULL, NULL, NULL, NULL);      
 CREATE CACHED TABLE "PUBLIC"."FACTION_RIVALRY"(
     "FACTION_RIVALRY_ID" BIGINT GENERATED BY DEFAULT AS IDENTITY(START WITH 1) NOT NULL,
     "FACTION1_ID" BIGINT NOT NULL,
@@ -1490,7 +1490,7 @@ CREATE CACHED TABLE "PUBLIC"."TITLE"(
 ALTER TABLE "PUBLIC"."TITLE" ADD CONSTRAINT "PUBLIC"."CONSTRAINT_4" PRIMARY KEY("TITLE_ID");   
 -- 1 +/- SELECT COUNT(*) FROM PUBLIC.TITLE;    
 INSERT INTO "PUBLIC"."TITLE" VALUES
-(1, 'Reference Championship', NULL, NULL, NULL, TRUE, TIMESTAMP '2026-12-30 21:29:03.200682', 'SINGLE', TRUE, NULL, NULL, NULL, NULL, 'BASE_GAME', 0, NULL, NULL);         
+(1, 'Reference Championship', NULL, NULL, NULL, TRUE, TIMESTAMP '2026-12-30 23:07:21.722087', 'SINGLE', TRUE, NULL, NULL, NULL, NULL, 'BASE_GAME', 0, NULL, NULL);         
 CREATE CACHED TABLE "PUBLIC"."SHOW_SEGMENT_RESERVATION"(
     "ID" BIGINT GENERATED BY DEFAULT AS IDENTITY(START WITH 1) NOT NULL,
     "SHOW_ID" BIGINT NOT NULL,
@@ -1512,10 +1512,10 @@ CREATE CACHED TABLE "PUBLIC"."UNIVERSE_MEMBERS"(
 ALTER TABLE "PUBLIC"."UNIVERSE_MEMBERS" ADD CONSTRAINT "PUBLIC"."CONSTRAINT_AC" PRIMARY KEY("ID");             
 -- 4 +/- SELECT COUNT(*) FROM PUBLIC.UNIVERSE_MEMBERS;         
 INSERT INTO "PUBLIC"."UNIVERSE_MEMBERS" VALUES
-(1, 1, 1, 'MEMBER', TIMESTAMP '2026-12-30 21:29:02.397341'),
-(2, 1, 2, 'MEMBER', TIMESTAMP '2026-12-30 21:29:02.397341'),
-(3, 1, 3, 'MEMBER', TIMESTAMP '2026-12-30 21:29:02.397341'),
-(4, 1, 4, 'MEMBER', TIMESTAMP '2026-12-30 21:29:02.397341');             
+(1, 1, 1, 'MEMBER', TIMESTAMP '2026-12-30 23:07:20.939405'),
+(2, 1, 2, 'MEMBER', TIMESTAMP '2026-12-30 23:07:20.939405'),
+(3, 1, 3, 'MEMBER', TIMESTAMP '2026-12-30 23:07:20.939405'),
+(4, 1, 4, 'MEMBER', TIMESTAMP '2026-12-30 23:07:20.939405');             
 CREATE CACHED TABLE "PUBLIC"."UNIVERSE_EXPANSION_SETTINGS"(
     "ID" BIGINT GENERATED BY DEFAULT AS IDENTITY(START WITH 1) NOT NULL,
     "UNIVERSE_ID" BIGINT NOT NULL,
@@ -1689,7 +1689,7 @@ CREATE CACHED TABLE "PUBLIC"."WRESTLING_SHOW"(
 ALTER TABLE "PUBLIC"."WRESTLING_SHOW" ADD CONSTRAINT "PUBLIC"."CONSTRAINT_26" PRIMARY KEY("SHOW_ID");          
 -- 1 +/- SELECT COUNT(*) FROM PUBLIC.WRESTLING_SHOW;           
 INSERT INTO "PUBLIC"."WRESTLING_SHOW" VALUES
-(1, 'Reference Show', NULL, NULL, 1, NULL, NULL, TIMESTAMP '2026-12-30 21:29:03.201049', NULL, NULL, NULL, 0, 0.00, NULL, NULL, 'STANDARD');      
+(1, 'Reference Show', NULL, NULL, 1, NULL, NULL, TIMESTAMP '2026-12-30 23:07:21.722601', NULL, NULL, NULL, 0, 0.00, NULL, NULL, 'STANDARD');      
 CREATE CACHED TABLE "PUBLIC"."FEUD_SCRIPT_BEAT_PARTICIPANT"(
     "FEUD_SCRIPT_BEAT_PARTICIPANT_ID" BIGINT GENERATED BY DEFAULT AS IDENTITY(START WITH 1) NOT NULL,
     "BEAT_ID" BIGINT NOT NULL,
@@ -1740,8 +1740,8 @@ CREATE CACHED TABLE "PUBLIC"."WRESTLER"(
 ALTER TABLE "PUBLIC"."WRESTLER" ADD CONSTRAINT "PUBLIC"."CONSTRAINT_B" PRIMARY KEY("WRESTLER_ID");             
 -- 2 +/- SELECT COUNT(*) FROM PUBLIC.WRESTLER; 
 INSERT INTO "PUBLIC"."WRESTLER" VALUES
-(1, 'Reference Wrestler', 12, 2, 12, 2, 12, TIMESTAMP '2026-12-30 21:29:03.200059', FALSE, 'MALE', NULL, NULL, NULL, TRUE, 1, 1, 1, 1, NULL, 'BASE_GAME', 0, NULL),
-(2, 'Reference Wrestler 2', 14, 3, 14, 3, 14, TIMESTAMP '2026-12-30 21:29:03.200159', FALSE, 'FEMALE', NULL, NULL, NULL, TRUE, 1, 1, 1, 1, NULL, 'BASE_GAME', 0, NULL);             
+(1, 'Reference Wrestler', 12, 2, 12, 2, 12, TIMESTAMP '2026-12-30 23:07:21.721241', FALSE, 'MALE', NULL, NULL, NULL, TRUE, 1, 1, 1, 1, NULL, 'BASE_GAME', 0, NULL),
+(2, 'Reference Wrestler 2', 14, 3, 14, 3, 14, TIMESTAMP '2026-12-30 23:07:21.721345', FALSE, 'FEMALE', NULL, NULL, NULL, TRUE, 1, 1, 1, 1, NULL, 'BASE_GAME', 0, NULL);             
 ALTER TABLE "PUBLIC"."FACTION_RIVALRY" ADD CONSTRAINT "PUBLIC"."CONSTRAINT_E259E9" CHECK("FACTION1_ID" <> "FACTION2_ID") NOCHECK;              
 ALTER TABLE "PUBLIC"."RIVALRY" ADD CONSTRAINT "PUBLIC"."CONSTRAINT_732B5" CHECK("WRESTLER1_ID" <> "WRESTLER2_ID") NOCHECK;     
 ALTER TABLE "PUBLIC"."TROPHY_REIGN" ADD CONSTRAINT "PUBLIC"."CHK_TR_WINNER" CHECK((("WINNER_WRESTLER_ID" IS NOT NULL)

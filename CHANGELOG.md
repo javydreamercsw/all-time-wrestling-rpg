@@ -1,6 +1,41 @@
 ## [v2.14.0](https://github.com/javydreamercsw/all-time-wrestling-rpg/tree/v2.14.0) (2026-12-30)
 ### Dependencies
 
+- **deps-dev:** Bump org.apache.maven.plugins:maven-wrapper-plugin (#802)
+- **deps:** Bump @vaadin/vaadin-lumo-styles from 25.3.5 to 25.4.0 (#795)
+- **deps:** Bump ch.qos.logback:logback-classic from 1.6.8 to 1.6.9 (#798)
+- **deps:** Bump com.vaadin:flow-server from 25.3.5 to 25.3.11 in the maven group across 1 directory (#801)
+- **deps:** Bump com.google.zxing:javase from 3.5.4 to 3.6.0 (#804)
+- **deps-dev:** Bump vite from 8.3.4 to 8.4.4 in the npm_and_yarn group across 1 directory (#790)
+- **deps:** Bump @vaadin/item from 25.3.5 to 25.4.0 (#792)
+- **deps:** Bump @vaadin/multi-select-combo-box from 25.3.9 to 25.4.0 (#793)
+- **deps:** Bump @vaadin/markdown from 25.3.5 to 25.4.0 (#794)
+- **deps:** Bump @vaadin/accordion from 25.3.5 to 25.4.0 (#796)
+- **deps:** Bump com.h2database:h2 from 2.5.252 to 2.6.260 (#803)
+- **deps:** Bump org.apache.maven.wrapper:maven-wrapper (#805)
+- **deps:** Bump ch.qos.logback:logback-core from 1.6.8 to 1.6.9 (#791)
+- **deps-dev:** Bump org.apache.maven.plugins:maven-surefire-plugin (#797)
+- **deps-dev:** Bump org.codehaus.mojo:build-helper-maven-plugin (#799)
+- **deps:** Bump com.github.oshi:oshi-core from 7.8.2 to 7.9.0 (#800)
+- **deps:** Bump selenium.version from 4.54.0 to 4.55.0 (#784)
+- **deps:** Bump @vaadin/form-layout from 25.3.5 to 25.3.9 (#785)
+- **deps:** Bump @vaadin/select from 25.3.5 to 25.3.9 (#782)
+- **deps:** Bump @vaadin/side-nav from 25.3.5 to 25.3.9 (#783)
+- **deps:** Bump @vaadin/button from 25.3.5 to 25.3.9 (#781)
+- **deps:** Bump @vaadin/multi-select-combo-box from 25.3.5 to 25.3.9 (#780)
+- **deps-dev:** Bump com.google.cloud.tools:jib-maven-plugin (#786)
+- **deps-dev:** Bump org.codehaus.mojo:versions-maven-plugin (#787)
+- **deps-dev:** Bump org.panteleyev:jpackage-maven-plugin (#788)
+- **deps-dev:** Bump io.github.bonigarcia:webdrivermanager (#789)
+### Fixed bugs
+
+- **ci:** replace unzip with jar xf in app JAR verification step
+- **ci:** replace unzip with jar xf in app JAR verification step
+- **ui:** fix AdjudicationPreFlightDialog UX contradictions for player segments (#778) (#779)
+[Full Changelog](https://github.com/javydreamercsw/all-time-wrestling-rpg/compare/v2.13.0...v2.14.0)
+## [v2.14.0](https://github.com/javydreamercsw/all-time-wrestling-rpg/tree/v2.14.0) (2026-12-30)
+### Dependencies
+
 - **deps:** Bump @vaadin/vertical-layout from 25.3.5 to 25.3.9 (#759) ([#759](https://github.com/javydreamercsw/all-time-wrestling-rpg/pull/759))
 - **deps:** Bump @vaadin/tooltip from 25.3.5 to 25.3.9 (#762) ([#762](https://github.com/javydreamercsw/all-time-wrestling-rpg/pull/762))
 - **deps:** Bump org.apache.maven:apache-maven from 3.10.2 to 3.10.3 (#755) ([#755](https://github.com/javydreamercsw/all-time-wrestling-rpg/pull/755))
