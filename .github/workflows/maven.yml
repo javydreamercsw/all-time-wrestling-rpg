@@ -578,7 +578,8 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-          - os: macos-13
+          - os: macos-latest
+          - os: windows-latest
             continue-on-error: true
       fail-fast: false
     runs-on: ${{ matrix.os }}
