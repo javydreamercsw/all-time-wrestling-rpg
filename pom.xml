@@ -447,7 +447,7 @@
     <dependency>
       <groupId>org.mapstruct</groupId>
       <artifactId>mapstruct</artifactId>
-      <version>1.7.0.Beta2</version>
+      <version>1.7.0</version>
     </dependency>
     <!-- Testing -->
     <dependency>
