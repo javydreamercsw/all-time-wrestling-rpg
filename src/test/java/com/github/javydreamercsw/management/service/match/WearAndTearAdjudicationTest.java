@@ -18,17 +18,20 @@ package com.github.javydreamercsw.management.service.match;
 
 import static org.mockito.Mockito.*;
 
+import com.github.javydreamercsw.base.domain.account.Account;
 import com.github.javydreamercsw.management.domain.league.LeagueRepository;
 import com.github.javydreamercsw.management.domain.league.LeagueRosterRepository;
 import com.github.javydreamercsw.management.domain.league.MatchFulfillmentRepository;
 import com.github.javydreamercsw.management.domain.show.Show;
 import com.github.javydreamercsw.management.domain.show.segment.Segment;
+import com.github.javydreamercsw.management.domain.show.segment.SegmentParticipant;
 import com.github.javydreamercsw.management.domain.show.segment.rule.BumpAddition;
 import com.github.javydreamercsw.management.domain.show.segment.rule.BumpSource;
 import com.github.javydreamercsw.management.domain.show.segment.rule.SegmentRule;
 import com.github.javydreamercsw.management.domain.show.segment.type.SegmentType;
 import com.github.javydreamercsw.management.domain.show.segment.type.WellKnownSegmentType;
 import com.github.javydreamercsw.management.domain.universe.Universe;
+import com.github.javydreamercsw.management.domain.wrestler.StartingStats;
 import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerState;
 import com.github.javydreamercsw.management.service.GameSettingService;
@@ -46,6 +49,7 @@ import com.github.javydreamercsw.management.service.universe.UniverseContextServ
 import com.github.javydreamercsw.management.service.world.ArenaService;
 import com.github.javydreamercsw.management.service.world.LocationService;
 import com.github.javydreamercsw.management.service.wrestler.RetirementService;
+import com.github.javydreamercsw.management.service.wrestler.StartingStatsService;
 import com.github.javydreamercsw.management.service.wrestler.WrestlerService;
 import java.util.List;
 import java.util.Optional;
@@ -206,5 +210,24 @@ class WearAndTearAdjudicationTest {
     segmentAdjudicationService.adjudicateMatch(segment);
 
     verify(wrestlerService, never()).addBump(anyLong(), anyLong(), any());
+  }
+
+  @Test
+  void testReportedHealthLossUsesResolvedStartingHealth() {
+    // A champion with a +2 title bonus starts at 15; ending at 10 is a 33% loss (-> 3 points),
+    // where the raw 13 would have given 23% (-> 2 points).
+    StartingStatsService startingStatsService = mock(StartingStatsService.class);
+    when(startingStatsService.resolve(wrestler)).thenReturn(new StartingStats(15, 10, 0, 5));
+    segmentAdjudicationService.setStartingStatsService(startingStatsService);
+    when(wrestler.getAccount()).thenReturn(mock(Account.class));
+    SegmentParticipant participant = mock(SegmentParticipant.class);
+    when(participant.getWrestler()).thenReturn(wrestler);
+    when(participant.getFinalHealth()).thenReturn(10);
+    when(segment.getParticipants()).thenReturn(Set.of(participant));
+    when(segment.isMainEvent()).thenReturn(false);
+
+    segmentAdjudicationService.adjudicateMatch(segment);
+
+    verify(wrestlerState).setPhysicalCondition(97);
   }
 }

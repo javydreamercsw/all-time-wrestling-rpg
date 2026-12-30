@@ -44,24 +44,22 @@ class ShowRepositoryTest extends AbstractJpaTest {
     ShowType weeklyType =
         showTypeRepository
             .findByName("Weekly")
-            .orElseGet(
-                () -> {
-                  ShowType st = new ShowType();
-                  st.setName("Weekly");
-                  st.setDescription("A weekly wrestling show.");
-                  return showTypeRepository.save(st);
-                });
+            .orElseGet(() -> {
+              ShowType st = new ShowType();
+              st.setName("Weekly");
+              st.setDescription("A weekly wrestling show.");
+              return showTypeRepository.save(st);
+            });
 
     ShowType pleType =
         showTypeRepository
             .findByName("Premium Live Event (PLE)")
-            .orElseGet(
-                () -> {
-                  ShowType st = new ShowType();
-                  st.setName("Premium Live Event (PLE)");
-                  st.setDescription("A major event.");
-                  return showTypeRepository.save(st);
-                });
+            .orElseGet(() -> {
+              ShowType st = new ShowType();
+              st.setName("Premium Live Event (PLE)");
+              st.setDescription("A major event.");
+              return showTypeRepository.save(st);
+            });
 
     Season season = new Season();
     season.setName("Season 1");

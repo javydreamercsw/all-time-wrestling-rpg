@@ -118,14 +118,13 @@ public class LeagueDashboardView extends Main implements HasUrlParameter<Long> {
     tabComponents.put(rosterTab, createRosterTab());
     tabComponents.put(historyTab, createHistoryTab());
 
-    tabs.addSelectedChangeListener(
-        event -> {
-          tabsContent.removeAll();
-          Component selectedContent = tabComponents.get(tabs.getSelectedTab());
-          if (selectedContent != null) {
-            tabsContent.add(selectedContent);
-          }
-        });
+    tabs.addSelectedChangeListener(event -> {
+      tabsContent.removeAll();
+      Component selectedContent = tabComponents.get(tabs.getSelectedTab());
+      if (selectedContent != null) {
+        tabsContent.add(selectedContent);
+      }
+    });
 
     // Select first tab initially
     tabs.setSelectedTab(standingsTab);
@@ -206,23 +205,21 @@ public class LeagueDashboardView extends Main implements HasUrlParameter<Long> {
     Grid<Show> showGrid = new Grid<>(Show.class, false);
     showGrid.addColumn(Show::getName).setHeader("Show Name").setSortable(true);
     showGrid
-        .addColumn(
-            s ->
-                s.getShowDate() != null
-                    ? s.getShowDate().format(DateTimeFormatter.ISO_LOCAL_DATE)
-                    : "Unscheduled")
+        .addColumn(s ->
+            s.getShowDate() != null
+                ? s.getShowDate().format(DateTimeFormatter.ISO_LOCAL_DATE)
+                : "Unscheduled")
         .setHeader("Date")
         .setSortable(true);
     showGrid
-        .addComponentColumn(
-            show -> {
-              Button viewBtn = new Button(new Icon(VaadinIcon.EYE));
-              viewBtn.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY);
-              viewBtn.setTooltipText("View Show Details");
-              viewBtn.addClickListener(
-                  e -> getUI().ifPresent(ui -> ui.navigate(ShowDetailView.class, show.getId())));
-              return viewBtn;
-            })
+        .addComponentColumn(show -> {
+          Button viewBtn = new Button(new Icon(VaadinIcon.EYE));
+          viewBtn.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY);
+          viewBtn.setTooltipText("View Show Details");
+          viewBtn.addClickListener(
+              e -> getUI().ifPresent(ui -> ui.navigate(ShowDetailView.class, show.getId())));
+          return viewBtn;
+        })
         .setHeader("Actions");
 
     // Fetch shows associated with this league directly, then supplement with universe shows

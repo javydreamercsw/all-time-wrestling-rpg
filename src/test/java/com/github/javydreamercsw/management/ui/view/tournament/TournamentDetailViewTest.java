@@ -156,11 +156,10 @@ class TournamentDetailViewTest extends AbstractViewTest {
     // refresh path used by the view after each seeding edit).
     lenient()
         .when(tournamentService.findByIdWithDetails(1L))
-        .thenAnswer(
-            inv -> {
-              tournament.setEntries(new ArrayList<>(entries));
-              return Optional.of(tournament);
-            });
+        .thenAnswer(inv -> {
+          tournament.setEntries(new ArrayList<>(entries));
+          return Optional.of(tournament);
+        });
 
     buildView();
   }
@@ -205,10 +204,9 @@ class TournamentDetailViewTest extends AbstractViewTest {
             view,
             Span.class,
             spec ->
-                spec.withPredicate(
-                    span ->
-                        span.getText() != null
-                            && span.getText().startsWith("Host Show: Crown Cup Final")));
+                spec.withPredicate(span ->
+                    span.getText() != null
+                        && span.getText().startsWith("Host Show: Crown Cup Final")));
     assertEquals(
         1, hostSpans.size(), "The host show (with its date) must render in the info section");
     assertTrue(hostSpans.getFirst().getText().contains("2026-06-22"));
@@ -301,10 +299,9 @@ class TournamentDetailViewTest extends AbstractViewTest {
                 view,
                 Span.class,
                 spec ->
-                    spec.withPredicate(
-                        span ->
-                            span.getText() != null
-                                && span.getText().contains("Qualifier group size: 6")))
+                    spec.withPredicate(span ->
+                        span.getText() != null
+                            && span.getText().contains("Qualifier group size: 6")))
             .size());
   }
 
@@ -321,10 +318,9 @@ class TournamentDetailViewTest extends AbstractViewTest {
                 view,
                 Span.class,
                 spec ->
-                    spec.withPredicate(
-                        span ->
-                            span.getText() != null
-                                && span.getText().contains("Qualifier group size: auto")))
+                    spec.withPredicate(span ->
+                        span.getText() != null
+                            && span.getText().contains("Qualifier group size: auto")))
             .size());
   }
 
@@ -339,10 +335,8 @@ class TournamentDetailViewTest extends AbstractViewTest {
                 view,
                 Span.class,
                 spec ->
-                    spec.withPredicate(
-                        span ->
-                            span.getText() != null
-                                && span.getText().contains("Qualifier group size")))
+                    spec.withPredicate(span ->
+                        span.getText() != null && span.getText().contains("Qualifier group size")))
             .size(),
         "SINGLE_ELIMINATION must not render the group-size row");
   }
@@ -543,11 +537,10 @@ class TournamentDetailViewTest extends AbstractViewTest {
         root,
         Button.class,
         spec ->
-            spec.withPredicate(
-                btn ->
-                    btn.getTooltip() != null
-                        && btn.getTooltip().getText() != null
-                        && btn.getTooltip().getText().contains(tooltipSubstring)));
+            spec.withPredicate(btn ->
+                btn.getTooltip() != null
+                    && btn.getTooltip().getText() != null
+                    && btn.getTooltip().getText().contains(tooltipSubstring)));
   }
 
   @Test

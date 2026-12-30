@@ -123,20 +123,19 @@ public class CampaignNarrativeView extends VerticalLayout {
   private void loadCampaign() {
     securityUtils
         .getAuthenticatedUser()
-        .ifPresent(
-            user -> {
-              Account account = user.getAccount();
-              List<Wrestler> wrestlers = wrestlerRepository.findByAccount(account);
-              Wrestler active =
-                  wrestlers.stream()
-                      .filter(w -> w.getId().equals(account.getActiveWrestlerId()))
-                      .findFirst()
-                      .orElse(wrestlers.isEmpty() ? null : wrestlers.getFirst());
+        .ifPresent(user -> {
+          Account account = user.getAccount();
+          List<Wrestler> wrestlers = wrestlerRepository.findByAccount(account);
+          Wrestler active =
+              wrestlers.stream()
+                  .filter(w -> w.getId().equals(account.getActiveWrestlerId()))
+                  .findFirst()
+                  .orElse(wrestlers.isEmpty() ? null : wrestlers.getFirst());
 
-              if (active != null) {
-                campaignService.getCampaignForWrestler(active).ifPresent(c -> currentCampaign = c);
-              }
-            });
+          if (active != null) {
+            campaignService.getCampaignForWrestler(active).ifPresent(c -> currentCampaign = c);
+          }
+        });
   }
 
   private void initUI() {
@@ -248,21 +247,20 @@ public class CampaignNarrativeView extends VerticalLayout {
     narrativeContainer.removeAll();
     choicesContainer.removeAll();
 
-    GeneralSecurityUtils.runAsAdmin(
-        () -> {
-          try {
-            log.debug("Generating encounter synchronously");
-            CampaignEncounterResponseDTO encounter =
-                encounterService.generateEncounter(currentCampaign);
-            displayEncounter(encounter);
-          } catch (Exception e) {
-            log.error("Failed to generate encounter", e);
-            notificationService.showAIServiceError(e);
-            addRetryButton();
-          } finally {
-            showLoading(false);
-          }
-        });
+    GeneralSecurityUtils.runAsAdmin(() -> {
+      try {
+        log.debug("Generating encounter synchronously");
+        CampaignEncounterResponseDTO encounter =
+            encounterService.generateEncounter(currentCampaign);
+        displayEncounter(encounter);
+      } catch (Exception e) {
+        log.error("Failed to generate encounter", e);
+        notificationService.showAIServiceError(e);
+        addRetryButton();
+      } finally {
+        showLoading(false);
+      }
+    });
   }
 
   private void displayEncounter(@NonNull final CampaignEncounterResponseDTO encounter) {
@@ -295,22 +293,21 @@ public class CampaignNarrativeView extends VerticalLayout {
     campaignService
         .getCurrentChapter(currentCampaign)
         .filter(ch -> ch.getMode() != CampaignChapterMode.AI_ONLY)
-        .ifPresent(
-            ch -> {
-              CampaignState state = currentCampaign.getState();
-              if (choice.isUnlockPromo()) {
-                state.setPromoUnlocked(true);
-              }
-              if (choice.isUnlockAttack()) {
-                state.setAttackUnlocked(true);
-              }
-              if (choice.getFeatureFlags() != null) {
-                choice
-                    .getFeatureFlags()
-                    .forEach((k, v) -> featureDataService.setFeatureValue(state, k, v));
-              }
-              campaignStateRepository.save(state);
-            });
+        .ifPresent(ch -> {
+          CampaignState state = currentCampaign.getState();
+          if (choice.isUnlockPromo()) {
+            state.setPromoUnlocked(true);
+          }
+          if (choice.isUnlockAttack()) {
+            state.setAttackUnlocked(true);
+          }
+          if (choice.getFeatureFlags() != null) {
+            choice
+                .getFeatureFlags()
+                .forEach((k, v) -> featureDataService.setFeatureValue(state, k, v));
+          }
+          campaignStateRepository.save(state);
+        });
 
     narrativeContainer.removeAll();
     choicesContainer.removeAll();
@@ -358,17 +355,15 @@ public class CampaignNarrativeView extends VerticalLayout {
         if (choice.isSetRivalFromMatchOpponent()) {
           wrestlerRepository
               .findByName(opponentName)
-              .ifPresent(
-                  rival -> {
-                    campaignStateRepository
-                        .findById(currentCampaign.getState().getId())
-                        .ifPresent(
-                            freshState -> {
-                              freshState.setRival(rival);
-                              campaignStateRepository.save(freshState);
-                              log.info("Set rival to match opponent: {}", rival.getName());
-                            });
-                  });
+              .ifPresent(rival -> {
+                campaignStateRepository
+                    .findById(currentCampaign.getState().getId())
+                    .ifPresent(freshState -> {
+                      freshState.setRival(rival);
+                      campaignStateRepository.save(freshState);
+                      log.info("Set rival to match opponent: {}", rival.getName());
+                    });
+              });
         }
 
         Button startMatchBtn =

@@ -69,12 +69,11 @@ class AiOnboardingDocsE2ETest extends AbstractDocsE2ETest {
     Wrestler wrestler =
         wrestlerRepository
             .findByName("Apollo Vega")
-            .orElseGet(
-                () -> {
-                  Wrestler w = new Wrestler();
-                  w.setName("Apollo Vega");
-                  return wrestlerRepository.saveAndFlush(w);
-                });
+            .orElseGet(() -> {
+              Wrestler w = new Wrestler();
+              w.setName("Apollo Vega");
+              return wrestlerRepository.saveAndFlush(w);
+            });
 
     Show show = new Show();
     show.setName("AI Onboarding Screenshot Show");

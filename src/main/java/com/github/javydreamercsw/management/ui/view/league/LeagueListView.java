@@ -113,84 +113,73 @@ public class LeagueListView extends Main {
         .setSortable(true);
 
     leagueGrid
-        .addComponentColumn(
-            league -> {
-              HorizontalLayout actions = new HorizontalLayout();
-              actions.setSpacing(true);
+        .addComponentColumn(league -> {
+          HorizontalLayout actions = new HorizontalLayout();
+          actions.setSpacing(true);
 
-              Button actionButton = new Button();
-              if (league.getStatus() == League.LeagueStatus.DRAFTING
-                  || league.getStatus() == League.LeagueStatus.PRE_DRAFT) {
-                actionButton.setText("Draft Room");
-                actionButton.setIcon(VaadinIcon.LIST.create());
-                actionButton.addClassName("league-draft-room-btn");
-                actionButton.setId("league-draft-room-btn-" + league.getId());
-                actionButton.addClickListener(
-                    e -> getUI().ifPresent(ui -> ui.navigate(DraftView.class, league.getId())));
-              } else {
-                actionButton.setText("Dashboard");
-                actionButton.setIcon(VaadinIcon.DASHBOARD.create());
-                actionButton.setId("league-dashboard-btn-" + league.getId());
-                actionButton.addClickListener(
-                    e ->
-                        getUI()
-                            .ifPresent(
-                                ui -> ui.navigate(LeagueDashboardView.class, league.getId())));
-              }
-              actionButton.addThemeVariants(ButtonVariant.LUMO_SMALL);
-              actions.add(actionButton);
+          Button actionButton = new Button();
+          if (league.getStatus() == League.LeagueStatus.DRAFTING
+              || league.getStatus() == League.LeagueStatus.PRE_DRAFT) {
+            actionButton.setText("Draft Room");
+            actionButton.setIcon(VaadinIcon.LIST.create());
+            actionButton.addClassName("league-draft-room-btn");
+            actionButton.setId("league-draft-room-btn-" + league.getId());
+            actionButton.addClickListener(
+                e -> getUI().ifPresent(ui -> ui.navigate(DraftView.class, league.getId())));
+          } else {
+            actionButton.setText("Dashboard");
+            actionButton.setIcon(VaadinIcon.DASHBOARD.create());
+            actionButton.setId("league-dashboard-btn-" + league.getId());
+            actionButton.addClickListener(e ->
+                getUI().ifPresent(ui -> ui.navigate(LeagueDashboardView.class, league.getId())));
+          }
+          actionButton.addThemeVariants(ButtonVariant.LUMO_SMALL);
+          actions.add(actionButton);
 
-              // Commissioner actions
-              boolean isComm =
+          // Commissioner actions
+          boolean isComm =
+              securityUtils
+                  .getAuthenticatedUser()
+                  .map(u -> u.getAccount().equals(league.getCommissioner()))
+                  .orElse(false);
+
+          if (isComm || securityUtils.isAdmin()) {
+            if (league.getUniverse() != null) {
+              Button inviteBtn = new Button(new Icon(VaadinIcon.LINK));
+              inviteBtn.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY);
+              inviteBtn.setTooltipText("Invite Players");
+              inviteBtn.setId("invite-league-" + league.getId());
+              inviteBtn.addClickListener(e ->
                   securityUtils
                       .getAuthenticatedUser()
-                      .map(u -> u.getAccount().equals(league.getCommissioner()))
-                      .orElse(false);
+                      .ifPresent(u ->
+                          universeRepository
+                              .findById(league.getUniverse().getId())
+                              .ifPresent(fullUniverse ->
+                                  new InviteManagementDialog(
+                                          fullUniverse, inviteService, u.getAccount())
+                                      .open())));
+              actions.add(inviteBtn);
+            }
 
-              if (isComm || securityUtils.isAdmin()) {
-                if (league.getUniverse() != null) {
-                  Button inviteBtn = new Button(new Icon(VaadinIcon.LINK));
-                  inviteBtn.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY);
-                  inviteBtn.setTooltipText("Invite Players");
-                  inviteBtn.setId("invite-league-" + league.getId());
-                  inviteBtn.addClickListener(
-                      e ->
-                          securityUtils
-                              .getAuthenticatedUser()
-                              .ifPresent(
-                                  u ->
-                                      universeRepository
-                                          .findById(league.getUniverse().getId())
-                                          .ifPresent(
-                                              fullUniverse ->
-                                                  new InviteManagementDialog(
-                                                          fullUniverse,
-                                                          inviteService,
-                                                          u.getAccount())
-                                                      .open())));
-                  actions.add(inviteBtn);
-                }
+            Button editBtn = new Button(new Icon(VaadinIcon.EDIT));
+            editBtn.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY);
+            editBtn.setTooltipText("Edit League");
+            editBtn.setId("edit-league-" + league.getId());
+            editBtn.addClickListener(e -> openEditDialog(league));
 
-                Button editBtn = new Button(new Icon(VaadinIcon.EDIT));
-                editBtn.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY);
-                editBtn.setTooltipText("Edit League");
-                editBtn.setId("edit-league-" + league.getId());
-                editBtn.addClickListener(e -> openEditDialog(league));
+            Button deleteBtn = new Button(new Icon(VaadinIcon.TRASH));
+            deleteBtn.addThemeVariants(
+                ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ERROR);
+            deleteBtn.setTooltipText("Delete League");
+            deleteBtn.setId("delete-league-" + league.getId());
+            deleteBtn.addClickListener(e -> openDeleteDialog(league));
 
-                Button deleteBtn = new Button(new Icon(VaadinIcon.TRASH));
-                deleteBtn.addThemeVariants(
-                    ButtonVariant.LUMO_SMALL,
-                    ButtonVariant.LUMO_TERTIARY,
-                    ButtonVariant.LUMO_ERROR);
-                deleteBtn.setTooltipText("Delete League");
-                deleteBtn.setId("delete-league-" + league.getId());
-                deleteBtn.addClickListener(e -> openDeleteDialog(league));
+            actions.add(editBtn, deleteBtn);
+          }
 
-                actions.add(editBtn, deleteBtn);
-              }
-
-              return actions;
-            })
+          return actions;
+        })
         .setHeader("Actions")
         .setKey("actions")
         .setFlexGrow(1);
@@ -201,19 +190,18 @@ public class LeagueListView extends Main {
   private void openEditDialog(@NonNull final League league) {
     leagueService
         .getLeagueWithExcludedWrestlers(league.getId())
-        .ifPresent(
-            fullyLoaded -> {
-              new LeagueDialog(
-                      leagueService,
-                      accountService,
-                      securityUtils,
-                      wrestlerRepository,
-                      leagueMembershipRepository,
-                      universeRepository,
-                      fullyLoaded,
-                      this::reloadGrid)
-                  .open();
-            });
+        .ifPresent(fullyLoaded -> {
+          new LeagueDialog(
+                  leagueService,
+                  accountService,
+                  securityUtils,
+                  wrestlerRepository,
+                  leagueMembershipRepository,
+                  universeRepository,
+                  fullyLoaded,
+                  this::reloadGrid)
+              .open();
+        });
   }
 
   private void openDeleteDialog(@NonNull final League league) {
@@ -248,30 +236,28 @@ public class LeagueListView extends Main {
     button.setId("create-league-btn");
     button.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
     button.setVisible(securityUtils.isBooker() || securityUtils.isAdmin());
-    button.addClickListener(
-        e -> {
-          new LeagueDialog(
-                  leagueService,
-                  accountService,
-                  securityUtils,
-                  wrestlerRepository,
-                  leagueMembershipRepository,
-                  this::reloadGrid)
-              .open();
-        });
+    button.addClickListener(e -> {
+      new LeagueDialog(
+              leagueService,
+              accountService,
+              securityUtils,
+              wrestlerRepository,
+              leagueMembershipRepository,
+              this::reloadGrid)
+          .open();
+    });
     return button;
   }
 
   private void reloadGrid() {
     securityUtils
         .getAuthenticatedUser()
-        .ifPresent(
-            user -> {
-              Long universeId = universeContextService.getCurrentUniverseId();
-              List<League> leagues = leagueService.getLeaguesForUser(user.getAccount());
-              leagues.removeIf(
-                  l -> l.getUniverse() == null || !universeId.equals(l.getUniverse().getId()));
-              leagueGrid.setItems(leagues);
-            });
+        .ifPresent(user -> {
+          Long universeId = universeContextService.getCurrentUniverseId();
+          List<League> leagues = leagueService.getLeaguesForUser(user.getAccount());
+          leagues.removeIf(
+              l -> l.getUniverse() == null || !universeId.equals(l.getUniverse().getId()));
+          leagueGrid.setItems(leagues);
+        });
   }
 }

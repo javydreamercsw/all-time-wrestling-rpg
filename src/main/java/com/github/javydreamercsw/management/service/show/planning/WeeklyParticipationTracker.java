@@ -106,23 +106,21 @@ public class WeeklyParticipationTracker {
       Map<String, Participation> tally, List<String> availableNames) {
     record Entry(String name, int matchCount, int promoCount) {}
     return availableNames.stream()
-        .map(
-            name -> {
-              Participation p = tally.getOrDefault(normalize(name), idle());
-              return new Entry(name, p.matchCount(), p.promoCount());
-            })
-        .sorted(
-            (a, b) -> {
-              int byMatch = Integer.compare(a.matchCount, b.matchCount);
-              if (byMatch != 0) {
-                return byMatch;
-              }
-              int byPromo = Integer.compare(a.promoCount, b.promoCount);
-              if (byPromo != 0) {
-                return byPromo;
-              }
-              return a.name.compareTo(b.name); // deterministic tiebreak
-            })
+        .map(name -> {
+          Participation p = tally.getOrDefault(normalize(name), idle());
+          return new Entry(name, p.matchCount(), p.promoCount());
+        })
+        .sorted((a, b) -> {
+          int byMatch = Integer.compare(a.matchCount, b.matchCount);
+          if (byMatch != 0) {
+            return byMatch;
+          }
+          int byPromo = Integer.compare(a.promoCount, b.promoCount);
+          if (byPromo != 0) {
+            return byPromo;
+          }
+          return a.name.compareTo(b.name); // deterministic tiebreak
+        })
         .map(Entry::name)
         .toList();
   }

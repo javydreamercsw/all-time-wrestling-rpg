@@ -203,14 +203,13 @@ public class FactionListView extends VerticalLayout {
 
   private void configureGrid() {
     factionGrid
-        .addComponentColumn(
-            faction -> {
-              Image image = new Image(factionService.resolveFactionImage(faction), "Faction Image");
-              image.setHeight("50px");
-              image.setWidth("50px");
-              image.addClassName(LumoUtility.BorderRadius.SMALL);
-              return image;
-            })
+        .addComponentColumn(faction -> {
+          Image image = new Image(factionService.resolveFactionImage(faction), "Faction Image");
+          image.setHeight("50px");
+          image.setWidth("50px");
+          image.addClassName(LumoUtility.BorderRadius.SMALL);
+          return image;
+        })
         .setHeader("Art")
         .setFlexGrow(0)
         .setWidth("70px");
@@ -233,101 +232,93 @@ public class FactionListView extends VerticalLayout {
         .setTooltipGenerator(f -> "Faction affinity/synergy score built through shared victories");
 
     factionGrid
-        .addComponentColumn(
-            faction -> {
-              HorizontalLayout actions = new HorizontalLayout();
-              actions.setSpacing(true);
+        .addComponentColumn(faction -> {
+          HorizontalLayout actions = new HorizontalLayout();
+          actions.setSpacing(true);
 
-              Button editButton = new Button(new Icon(VaadinIcon.EDIT), e -> editFaction(faction));
-              editButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
-              editButton.setTooltipText("Edit Faction");
-              editButton.setVisible(securityUtils.canEdit());
-              editButton.setId("edit-" + faction.getId());
+          Button editButton = new Button(new Icon(VaadinIcon.EDIT), e -> editFaction(faction));
+          editButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+          editButton.setTooltipText("Edit Faction");
+          editButton.setVisible(securityUtils.canEdit());
+          editButton.setId("edit-" + faction.getId());
 
-              Button membersButton =
-                  new Button(new Icon(VaadinIcon.USERS), e -> openMembersDialog(faction));
-              membersButton.addThemeVariants(
-                  ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_SUCCESS);
-              membersButton.setTooltipText("Manage Members");
-              membersButton.setVisible(securityUtils.canEdit());
-              membersButton.setId("members-" + faction.getId());
+          Button membersButton =
+              new Button(new Icon(VaadinIcon.USERS), e -> openMembersDialog(faction));
+          membersButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_SUCCESS);
+          membersButton.setTooltipText("Manage Members");
+          membersButton.setVisible(securityUtils.canEdit());
+          membersButton.setId("members-" + faction.getId());
 
-              Button deleteButton =
-                  new Button(
-                      new Icon(VaadinIcon.TRASH),
-                      e -> {
-                        ConfirmDialog confirm = new ConfirmDialog();
-                        confirm.setHeader("Delete Faction");
-                        confirm.setText(
-                            "Are you sure you want to delete \"" + faction.getName() + "\"?");
-                        confirm.setConfirmText("Delete");
-                        confirm.setConfirmButtonTheme("error primary");
-                        confirm.setCancelable(true);
-                        confirm.addConfirmListener(
-                            ev -> {
-                              factionService.deleteById(faction.getId());
-                              refreshGrid();
-                              Notification.show(
-                                      "Faction deleted.", 3000, Notification.Position.BOTTOM_END)
-                                  .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-                            });
-                        confirm.open();
-                      });
-              deleteButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ERROR);
-              deleteButton.setTooltipText("Delete Faction");
-              deleteButton.setVisible(securityUtils.canDelete());
-              deleteButton.setId("delete-" + faction.getId());
-
-              Icon toggleIcon =
-                  faction.isActive() ? new Icon(VaadinIcon.EYE) : new Icon(VaadinIcon.EYE_SLASH);
-              toggleIcon.setColor(
-                  faction.isActive()
-                      ? "var(--lumo-success-color)"
-                      : "var(--lumo-disabled-text-color)");
-              Button toggleButton = new Button(toggleIcon);
-              toggleButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
-              toggleButton.setTooltipText(faction.isActive() ? "Deactivate" : "Activate");
-              toggleButton.setVisible(securityUtils.canEdit());
-              toggleButton.setId("toggle-" + faction.getId());
-              toggleButton.addClickListener(
-                  ev -> {
-                    factionService.setActive(faction.getId(), !faction.isActive());
-                    refreshGrid();
+          Button deleteButton =
+              new Button(
+                  new Icon(VaadinIcon.TRASH),
+                  e -> {
+                    ConfirmDialog confirm = new ConfirmDialog();
+                    confirm.setHeader("Delete Faction");
+                    confirm.setText(
+                        "Are you sure you want to delete \"" + faction.getName() + "\"?");
+                    confirm.setConfirmText("Delete");
+                    confirm.setConfirmButtonTheme("error primary");
+                    confirm.setCancelable(true);
+                    confirm.addConfirmListener(ev -> {
+                      factionService.deleteById(faction.getId());
+                      refreshGrid();
+                      Notification.show("Faction deleted.", 3000, Notification.Position.BOTTOM_END)
+                          .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                    });
+                    confirm.open();
                   });
+          deleteButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ERROR);
+          deleteButton.setTooltipText("Delete Faction");
+          deleteButton.setVisible(securityUtils.canDelete());
+          deleteButton.setId("delete-" + faction.getId());
 
-              actions.add(editButton, membersButton, toggleButton, deleteButton);
-              return actions;
-            })
+          Icon toggleIcon =
+              faction.isActive() ? new Icon(VaadinIcon.EYE) : new Icon(VaadinIcon.EYE_SLASH);
+          toggleIcon.setColor(
+              faction.isActive() ? "var(--lumo-success-color)" : "var(--lumo-disabled-text-color)");
+          Button toggleButton = new Button(toggleIcon);
+          toggleButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+          toggleButton.setTooltipText(faction.isActive() ? "Deactivate" : "Activate");
+          toggleButton.setVisible(securityUtils.canEdit());
+          toggleButton.setId("toggle-" + faction.getId());
+          toggleButton.addClickListener(ev -> {
+            factionService.setActive(faction.getId(), !faction.isActive());
+            refreshGrid();
+          });
+
+          actions.add(editButton, membersButton, toggleButton, deleteButton);
+          return actions;
+        })
         .setKey("actions");
 
     factionGrid.setItemDetailsRenderer(
-        new ComponentRenderer<>(
-            faction -> {
-              VerticalLayout details = new VerticalLayout();
-              details.setPadding(true);
-              details.setSpacing(false);
+        new ComponentRenderer<>(faction -> {
+          VerticalLayout details = new VerticalLayout();
+          details.setPadding(true);
+          details.setSpacing(false);
 
-              details.add(new H3("Faction Details"));
-              details.add(new Span(faction.getDescription()));
+          details.add(new H3("Faction Details"));
+          details.add(new Span(faction.getDescription()));
 
-              if (faction.getMemberCount() > 0) {
-                details.add(new H3("Members"));
-                Grid<WrestlerState> membersGrid = new Grid<>(WrestlerState.class, false);
-                membersGrid
-                    .addColumn(s -> s.getWrestler().getName())
-                    .setHeader("Name")
-                    .setSortable(true);
-                membersGrid
-                    .addColumn(s -> s.getTier().getDisplayWithEmoji())
-                    .setHeader("Tier")
-                    .setSortable(true);
-                membersGrid.setItems(faction.getMembers());
-                membersGrid.setHeight("200px");
-                details.add(membersGrid);
-              }
+          if (faction.getMemberCount() > 0) {
+            details.add(new H3("Members"));
+            Grid<WrestlerState> membersGrid = new Grid<>(WrestlerState.class, false);
+            membersGrid
+                .addColumn(s -> s.getWrestler().getName())
+                .setHeader("Name")
+                .setSortable(true);
+            membersGrid
+                .addColumn(s -> s.getTier().getDisplayWithEmoji())
+                .setHeader("Tier")
+                .setSortable(true);
+            membersGrid.setItems(faction.getMembers());
+            membersGrid.setHeight("200px");
+            details.add(membersGrid);
+          }
 
-              return details;
-            }));
+          return details;
+        }));
 
     factionGrid.setSizeFull();
     factionGrid.setMinWidth("1100px");
@@ -461,33 +452,30 @@ public class FactionListView extends VerticalLayout {
     currentMembersGrid.setId("members-grid");
     currentMembersGrid.setItems(loadedFaction.getMembers());
 
-    currentMembersGrid.addComponentColumn(
-        memberState -> {
-          Button removeBtn = new Button(new Icon(VaadinIcon.MINUS));
-          removeBtn.addClickListener(
-              e -> {
-                factionService.removeMemberFromFaction(
-                    loadedFaction.getId(), memberState.getWrestler().getId(), "Removed via UI");
-                dialog.close();
-                openMembersDialog(loadedFaction);
-                refreshGrid();
-              });
-          removeBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ERROR);
-          removeBtn.setTooltipText("Remove from Faction");
-          removeBtn.setId("remove-member-" + memberState.getWrestler().getId());
-          return removeBtn;
-        });
+    currentMembersGrid.addComponentColumn(memberState -> {
+      Button removeBtn = new Button(new Icon(VaadinIcon.MINUS));
+      removeBtn.addClickListener(e -> {
+        factionService.removeMemberFromFaction(
+            loadedFaction.getId(), memberState.getWrestler().getId(), "Removed via UI");
+        dialog.close();
+        openMembersDialog(loadedFaction);
+        refreshGrid();
+      });
+      removeBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ERROR);
+      removeBtn.setTooltipText("Remove from Faction");
+      removeBtn.setId("remove-member-" + memberState.getWrestler().getId());
+      return removeBtn;
+    });
 
     // Add wrestler section — ComboBox + button so tests can select by name
     H3 addWrestlerTitle = new H3("Add Wrestler");
     Long universeId = universeContextService.getCurrentUniverseId();
     List<Wrestler> available =
         wrestlerService.findAllIncludingInactive().stream()
-            .filter(
-                w -> {
-                  WrestlerState state = wrestlerService.getOrCreateState(w.getId(), universeId);
-                  return state.getFaction() == null;
-                })
+            .filter(w -> {
+              WrestlerState state = wrestlerService.getOrCreateState(w.getId(), universeId);
+              return state.getFaction() == null;
+            })
             .toList();
 
     ComboBox<Wrestler> wrestlerCombo = new ComboBox<>("Wrestler");
@@ -498,16 +486,15 @@ public class FactionListView extends VerticalLayout {
     Button addMemberButton = new Button("Add Member");
     addMemberButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SUCCESS);
     addMemberButton.setId("add-member-button");
-    addMemberButton.addClickListener(
-        e -> {
-          Wrestler selected = wrestlerCombo.getValue();
-          if (selected != null) {
-            factionService.addMemberToFaction(loadedFaction.getId(), selected.getId());
-            dialog.close();
-            openMembersDialog(loadedFaction);
-            refreshGrid();
-          }
-        });
+    addMemberButton.addClickListener(e -> {
+      Wrestler selected = wrestlerCombo.getValue();
+      if (selected != null) {
+        factionService.addMemberToFaction(loadedFaction.getId(), selected.getId());
+        dialog.close();
+        openMembersDialog(loadedFaction);
+        refreshGrid();
+      }
+    });
 
     HorizontalLayout addRow = new HorizontalLayout(wrestlerCombo, addMemberButton);
     addRow.setAlignItems(Alignment.BASELINE);

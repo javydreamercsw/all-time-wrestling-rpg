@@ -94,15 +94,14 @@ public class RouteRoleResolver {
         if (rolesAllowed != null) {
           Set<RoleName> roles =
               Arrays.stream(rolesAllowed.value())
-                  .map(
-                      r -> {
-                        try {
-                          return RoleName.valueOf(r);
-                        } catch (IllegalArgumentException e) {
-                          log.warn("Unknown role '{}' on route '{}', skipping", r, path);
-                          return null;
-                        }
-                      })
+                  .map(r -> {
+                    try {
+                      return RoleName.valueOf(r);
+                    } catch (IllegalArgumentException e) {
+                      log.warn("Unknown role '{}' on route '{}', skipping", r, path);
+                      return null;
+                    }
+                  })
                   .filter(Objects::nonNull)
                   .collect(Collectors.toUnmodifiableSet());
           roleMap.put(path, roles);

@@ -161,18 +161,15 @@ public class CampaignChapterService {
         .filter(c -> !state.getCompletedChapterIds().contains(c.getId())) // Not already completed
         // Exclude "beginning" chapter if any other chapter has been completed.
         // This prevents re-entering the tutorial chapter after progression.
-        .filter(
-            c ->
-                !"beginning".equals(c.getId())
-                    || !state.getCompletedChapterIds().stream()
-                        .anyMatch(id -> !"beginning".equals(id)))
+        .filter(c ->
+            !"beginning".equals(c.getId())
+                || !state.getCompletedChapterIds().stream().anyMatch(id -> !"beginning".equals(id)))
         .filter(c -> isAnyPointActive(c.getEntryPoints(), state, true))
         .filter(c -> allExpansionsEnabled(c.getRequiredExpansions()))
-        .filter(
-            c ->
-                c.getAllowedWrestlerNames().isEmpty()
-                    || wrestlerName == null
-                    || c.getAllowedWrestlerNames().contains(wrestlerName))
+        .filter(c ->
+            c.getAllowedWrestlerNames().isEmpty()
+                || wrestlerName == null
+                || c.getAllowedWrestlerNames().contains(wrestlerName))
         .toList();
   }
 

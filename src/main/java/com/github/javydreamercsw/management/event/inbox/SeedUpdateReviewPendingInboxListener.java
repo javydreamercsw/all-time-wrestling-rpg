@@ -60,15 +60,13 @@ public class SeedUpdateReviewPendingInboxListener
   @Override
   public void onApplicationEvent(@NonNull final SeedUpdateReviewPendingEvent event) {
     List<InboxService.TargetInfo> adminTargets =
-        GeneralSecurityUtils.runAsAdmin(
-            () ->
-                accountRepository.findAllByRoles_Name(RoleName.ADMIN).stream()
-                    .filter(a -> a.getId() != null)
-                    .map(
-                        a ->
-                            new InboxService.TargetInfo(
-                                a.getId().toString(), InboxItemTarget.TargetType.ACCOUNT))
-                    .toList());
+        GeneralSecurityUtils.runAsAdmin(() ->
+            accountRepository.findAllByRoles_Name(RoleName.ADMIN).stream()
+                .filter(a -> a.getId() != null)
+                .map(a ->
+                    new InboxService.TargetInfo(
+                        a.getId().toString(), InboxItemTarget.TargetType.ACCOUNT))
+                .toList());
 
     if (adminTargets.isEmpty()) {
       log.warn("No ADMIN accounts found to notify about pending seed decisions.");
@@ -79,14 +77,13 @@ public class SeedUpdateReviewPendingInboxListener
         "%d seed data decisions pending from v%s update."
             .formatted(event.getPendingCount(), event.getAppVersion());
 
-    GeneralSecurityUtils.runAsAdmin(
-        () ->
-            inboxService.createInboxItem(
-                seedUpdateReviewPending,
-                "Seed Update Review",
-                message,
-                InboxItem.Urgency.ACTION_REQUIRED,
-                adminTargets));
+    GeneralSecurityUtils.runAsAdmin(() ->
+        inboxService.createInboxItem(
+            seedUpdateReviewPending,
+            "Seed Update Review",
+            message,
+            InboxItem.Urgency.ACTION_REQUIRED,
+            adminTargets));
     inboxUpdateBroadcaster.broadcast(new InboxUpdateEvent(this));
     log.info(
         "Seed-review inbox notification sent to {} admin(s): {}", adminTargets.size(), message);

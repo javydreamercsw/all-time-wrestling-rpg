@@ -73,16 +73,15 @@ public interface ShowCardFormatter {
       return "";
     }
     return byTeam.values().stream()
-        .map(
-            wrestlers -> {
-              if (wrestlers.size() == 1) {
-                return wrestlers.get(0).getName();
-              }
-              String joined =
-                  wrestlers.stream().map(Wrestler::getName).collect(Collectors.joining(", "));
-              int lastComma = joined.lastIndexOf(", ");
-              return joined.substring(0, lastComma) + " & " + joined.substring(lastComma + 2);
-            })
+        .map(wrestlers -> {
+          if (wrestlers.size() == 1) {
+            return wrestlers.get(0).getName();
+          }
+          String joined =
+              wrestlers.stream().map(Wrestler::getName).collect(Collectors.joining(", "));
+          int lastComma = joined.lastIndexOf(", ");
+          return joined.substring(0, lastComma) + " & " + joined.substring(lastComma + 2);
+        })
         .collect(Collectors.joining(" vs. "));
   }
 }

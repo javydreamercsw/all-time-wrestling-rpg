@@ -99,46 +99,42 @@ public class NpcProfileView extends Main implements BeforeEnterObserver {
     biographyEditor.setVisible(false);
 
     editBiographyButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
-    editBiographyButton.addClickListener(
-        e -> {
-          biographyEditor.setValue(npc.getDescription() != null ? npc.getDescription() : "");
-          biographyEditor.setVisible(true);
-          saveBiographyButton.setVisible(true);
-          editBiographyButton.setVisible(false);
-          // Hide existing text
-          biographyLayout
-              .getChildren()
-              .filter(c -> c instanceof Paragraph)
-              .forEach(c -> c.setVisible(false));
-        });
+    editBiographyButton.addClickListener(e -> {
+      biographyEditor.setValue(npc.getDescription() != null ? npc.getDescription() : "");
+      biographyEditor.setVisible(true);
+      saveBiographyButton.setVisible(true);
+      editBiographyButton.setVisible(false);
+      // Hide existing text
+      biographyLayout
+          .getChildren()
+          .filter(c -> c instanceof Paragraph)
+          .forEach(c -> c.setVisible(false));
+    });
 
     saveBiographyButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SUCCESS);
     saveBiographyButton.setVisible(false);
-    saveBiographyButton.addClickListener(
-        e -> {
-          npc.setDescription(biographyEditor.getValue());
-          npcService.save(npc);
-          biographyEditor.setVisible(false);
-          saveBiographyButton.setVisible(false);
-          editBiographyButton.setVisible(true);
-          updateView();
-          Notification.show("Biography updated!")
-              .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-        });
+    saveBiographyButton.addClickListener(e -> {
+      npc.setDescription(biographyEditor.getValue());
+      npcService.save(npc);
+      biographyEditor.setVisible(false);
+      saveBiographyButton.setVisible(false);
+      editBiographyButton.setVisible(true);
+      updateView();
+      Notification.show("Biography updated!").addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+    });
 
     generateImageButton.setId("generate-image-button");
     generateImageButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-    generateImageButton.addClickListener(
-        e -> {
-          new NpcImageGenerationDialog(
-                  npc,
-                  npcService,
-                  imageGenerationServiceFactory,
-                  imageStorageService,
-                  aiSettingsService,
-                  this::updateView)
-              .open();
-        });
+    generateImageButton.addClickListener(e -> {
+      new NpcImageGenerationDialog(
+              npc,
+              npcService,
+              imageGenerationServiceFactory,
+              imageStorageService,
+              aiSettingsService,
+              this::updateView)
+          .open();
+    });
 
     uploadComponent =
         new ImageUploadComponent(

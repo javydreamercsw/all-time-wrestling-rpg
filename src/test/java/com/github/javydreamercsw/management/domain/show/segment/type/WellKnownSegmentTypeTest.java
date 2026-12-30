@@ -77,11 +77,10 @@ class WellKnownSegmentTypeTest {
         mapper.readValue(
             new ClassPathResource("segment_types.json").getInputStream(), new TypeReference<>() {});
     assertThat(dtos)
-        .anySatisfy(
-            dto -> {
-              assertThat(dto.get("code")).isEqualTo("trios");
-              assertThat(dto.get("name")).isEqualTo("Trios");
-            });
+        .anySatisfy(dto -> {
+          assertThat(dto.get("code")).isEqualTo("trios");
+          assertThat(dto.get("name")).isEqualTo("Trios");
+        });
   }
 
   @Test

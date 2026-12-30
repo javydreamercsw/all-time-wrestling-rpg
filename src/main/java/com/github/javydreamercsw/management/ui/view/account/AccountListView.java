@@ -60,17 +60,15 @@ public class AccountListView extends Main {
 
     Button createButton = new Button("New Account", VaadinIcon.PLUS.create());
     createButton.setId("new-account-button");
-    createButton.addClickListener(
-        e -> {
-          AccountFormDialog dialog = new AccountFormDialog(accountService, new Account());
-          dialog.addOpenedChangeListener(
-              event -> {
-                if (!event.isOpened()) {
-                  refreshGrid();
-                }
-              });
-          dialog.open();
-        });
+    createButton.addClickListener(e -> {
+      AccountFormDialog dialog = new AccountFormDialog(accountService, new Account());
+      dialog.addOpenedChangeListener(event -> {
+        if (!event.isOpened()) {
+          refreshGrid();
+        }
+      });
+      dialog.open();
+    });
     createButton.setId("new-account-button");
 
     add(new ViewToolbar("Account List", ViewToolbar.group(createButton)));
@@ -88,12 +86,11 @@ public class AccountListView extends Main {
     grid.addColumn(a -> wrestlerNamesById.getOrDefault(a.getActiveWrestlerId(), "—"))
         .setHeader("Wrestler")
         .setFlexGrow(2);
-    grid.addColumn(
-            account ->
-                account.getRoles().stream()
-                    .findFirst()
-                    .map(role -> role.getName().name())
-                    .orElse("N/A"))
+    grid.addColumn(account ->
+            account.getRoles().stream()
+                .findFirst()
+                .map(role -> role.getName().name())
+                .orElse("N/A"))
         .setHeader("Role")
         .setSortable(true)
         .setFlexGrow(0)
@@ -108,17 +105,15 @@ public class AccountListView extends Main {
               editButton.setTooltipText("Edit");
               editButton.setAriaLabel("Edit account");
               editButton.setId("edit-button-" + account.getId());
-              editButton.addClickListener(
-                  e -> {
-                    AccountFormDialog dialog = new AccountFormDialog(accountService, account);
-                    dialog.addOpenedChangeListener(
-                        event -> {
-                          if (!event.isOpened()) {
-                            refreshGrid();
-                          }
-                        });
-                    dialog.open();
-                  });
+              editButton.addClickListener(e -> {
+                AccountFormDialog dialog = new AccountFormDialog(accountService, account);
+                dialog.addOpenedChangeListener(event -> {
+                  if (!event.isOpened()) {
+                    refreshGrid();
+                  }
+                });
+                dialog.open();
+              });
 
               Button toggleButton;
               if (account.isEnabled()) {
@@ -130,23 +125,22 @@ public class AccountListView extends Main {
                 toggleButton.setTooltipText("Disable");
                 toggleButton.setAriaLabel("Disable account");
                 toggleButton.setId("disable-button-" + account.getId());
-                toggleButton.addClickListener(
-                    e -> {
-                      ConfirmDialog confirmDialog = new ConfirmDialog();
-                      confirmDialog.setHeader("Disable Account");
-                      confirmDialog.setText(
-                          "This account will be disabled and cannot log in."
-                              + " You can re-enable it later.");
-                      confirmDialog.setConfirmButton(
-                          "Disable",
-                          event -> {
-                            accountService.delete(account.getId());
-                            refreshGrid();
-                          });
-                      confirmDialog.setConfirmButtonTheme("error");
-                      confirmDialog.setCancelable(true);
-                      confirmDialog.open();
-                    });
+                toggleButton.addClickListener(e -> {
+                  ConfirmDialog confirmDialog = new ConfirmDialog();
+                  confirmDialog.setHeader("Disable Account");
+                  confirmDialog.setText(
+                      "This account will be disabled and cannot log in."
+                          + " You can re-enable it later.");
+                  confirmDialog.setConfirmButton(
+                      "Disable",
+                      event -> {
+                        accountService.delete(account.getId());
+                        refreshGrid();
+                      });
+                  confirmDialog.setConfirmButtonTheme("error");
+                  confirmDialog.setCancelable(true);
+                  confirmDialog.open();
+                });
               } else {
                 toggleButton = new Button(VaadinIcon.CHECK.create());
                 toggleButton.addThemeVariants(
@@ -156,11 +150,10 @@ public class AccountListView extends Main {
                 toggleButton.setTooltipText("Enable");
                 toggleButton.setAriaLabel("Enable account");
                 toggleButton.setId("enable-button-" + account.getId());
-                toggleButton.addClickListener(
-                    e -> {
-                      accountService.enable(account.getId());
-                      refreshGrid();
-                    });
+                toggleButton.addClickListener(e -> {
+                  accountService.enable(account.getId());
+                  refreshGrid();
+                });
               }
 
               HorizontalLayout actions = new HorizontalLayout(editButton, toggleButton);
@@ -173,22 +166,21 @@ public class AccountListView extends Main {
                 deleteButton.setTooltipText("Delete");
                 deleteButton.setAriaLabel("Delete account");
                 deleteButton.setId("delete-button-" + account.getId());
-                deleteButton.addClickListener(
-                    e -> {
-                      ConfirmDialog confirmDialog = new ConfirmDialog();
-                      confirmDialog.setHeader("Delete Account");
-                      confirmDialog.setText(
-                          "This will permanently delete the account. This cannot be undone.");
-                      confirmDialog.setConfirmButton(
-                          "Delete",
-                          event -> {
-                            accountService.hardDelete(account.getId());
-                            refreshGrid();
-                          });
-                      confirmDialog.setConfirmButtonTheme("error");
-                      confirmDialog.setCancelable(true);
-                      confirmDialog.open();
-                    });
+                deleteButton.addClickListener(e -> {
+                  ConfirmDialog confirmDialog = new ConfirmDialog();
+                  confirmDialog.setHeader("Delete Account");
+                  confirmDialog.setText(
+                      "This will permanently delete the account. This cannot be undone.");
+                  confirmDialog.setConfirmButton(
+                      "Delete",
+                      event -> {
+                        accountService.hardDelete(account.getId());
+                        refreshGrid();
+                      });
+                  confirmDialog.setConfirmButtonTheme("error");
+                  confirmDialog.setCancelable(true);
+                  confirmDialog.open();
+                });
                 actions.add(deleteButton);
               }
               actions.setSpacing(false);
@@ -201,8 +193,7 @@ public class AccountListView extends Main {
   }
 
   private void refreshGrid() {
-    grid.setItems(
-        query ->
-            accountService.list(PageRequest.of(query.getPage(), query.getPageSize())).stream());
+    grid.setItems(query ->
+        accountService.list(PageRequest.of(query.getPage(), query.getPageSize())).stream());
   }
 }

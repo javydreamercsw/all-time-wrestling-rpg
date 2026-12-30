@@ -159,33 +159,30 @@ public class ShowTemplate extends AbstractEntity<Long> {
   /** Rule-only assignments with AUTO_ATTACH mode: attach to every approved match segment. */
   public List<ShowTemplateSegmentAssignment> getRuleAutoAttachAssignments() {
     return segmentAssignments.stream()
-        .filter(
-            a ->
-                a.getSegmentRule() != null
-                    && a.getSegmentType() == null
-                    && a.getMode() == ShowTemplateSegmentAssignment.AssignmentMode.AUTO_ATTACH)
+        .filter(a ->
+            a.getSegmentRule() != null
+                && a.getSegmentType() == null
+                && a.getMode() == ShowTemplateSegmentAssignment.AssignmentMode.AUTO_ATTACH)
         .toList();
   }
 
   /** Type-paired AUTO_ATTACH assignments: attach the rule whenever its paired type is used. */
   public List<ShowTemplateSegmentAssignment> getTypePairedAutoAttachAssignments() {
     return segmentAssignments.stream()
-        .filter(
-            a ->
-                a.getSegmentType() != null
-                    && a.getSegmentRule() != null
-                    && a.getMode() == ShowTemplateSegmentAssignment.AssignmentMode.AUTO_ATTACH)
+        .filter(a ->
+            a.getSegmentType() != null
+                && a.getSegmentRule() != null
+                && a.getMode() == ShowTemplateSegmentAssignment.AssignmentMode.AUTO_ATTACH)
         .toList();
   }
 
   /** Rule-only assignments with ENCOURAGED mode: AI preference only. */
   public List<ShowTemplateSegmentAssignment> getEncouragedRuleAssignments() {
     return segmentAssignments.stream()
-        .filter(
-            a ->
-                a.getSegmentRule() != null
-                    && a.getSegmentType() == null
-                    && a.getMode() == ShowTemplateSegmentAssignment.AssignmentMode.ENCOURAGED)
+        .filter(a ->
+            a.getSegmentRule() != null
+                && a.getSegmentType() == null
+                && a.getMode() == ShowTemplateSegmentAssignment.AssignmentMode.ENCOURAGED)
         .toList();
   }
 
@@ -207,13 +204,12 @@ public class ShowTemplate extends AbstractEntity<Long> {
   public Optional<ShowTemplateSegmentAssignment> findTournamentForSegmentType(
       final SegmentType segmentType) {
     return segmentAssignments.stream()
-        .filter(
-            a ->
-                (a.getTournament() != null || a.hasTournamentSpec())
-                    && a.getSegmentType() != null
-                    && a.getSegmentType().getId().equals(segmentType.getId())
-                    && a.getMode() == ShowTemplateSegmentAssignment.AssignmentMode.AUTO_ATTACH
-                    && a.isValid())
+        .filter(a ->
+            (a.getTournament() != null || a.hasTournamentSpec())
+                && a.getSegmentType() != null
+                && a.getSegmentType().getId().equals(segmentType.getId())
+                && a.getMode() == ShowTemplateSegmentAssignment.AssignmentMode.AUTO_ATTACH
+                && a.isValid())
         .findFirst();
   }
 

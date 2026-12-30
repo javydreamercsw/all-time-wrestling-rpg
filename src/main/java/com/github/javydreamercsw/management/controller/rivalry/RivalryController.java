@@ -162,10 +162,9 @@ public class RivalryController {
     return rivalry
         .map(rivalryMapper::toRivalryDTO)
         .<ResponseEntity<Object>>map(ResponseEntity::ok)
-        .orElseGet(
-            () ->
-                ResponseEntity.badRequest()
-                    .body(new ErrorResponse("Cannot add heat - rivalry not found or inactive")));
+        .orElseGet(() ->
+            ResponseEntity.badRequest()
+                .body(new ErrorResponse("Cannot add heat - rivalry not found or inactive")));
   }
 
   @Operation(
@@ -182,10 +181,9 @@ public class RivalryController {
     return rivalry
         .map(rivalryMapper::toRivalryDTO)
         .<ResponseEntity<Object>>map(ResponseEntity::ok)
-        .orElseGet(
-            () ->
-                ResponseEntity.badRequest()
-                    .body(new ErrorResponse("Cannot add heat - wrestlers not found")));
+        .orElseGet(() ->
+            ResponseEntity.badRequest()
+                .body(new ErrorResponse("Cannot add heat - wrestlers not found")));
   }
 
   @Operation(
@@ -212,12 +210,10 @@ public class RivalryController {
     return rivalry
         .map(rivalryMapper::toRivalryDTO)
         .<ResponseEntity<Object>>map(ResponseEntity::ok)
-        .orElseGet(
-            () ->
-                ResponseEntity.badRequest()
-                    .body(
-                        new ErrorResponse(
-                            "Cannot end rivalry - rivalry not found or already ended")));
+        .orElseGet(() ->
+            ResponseEntity.badRequest()
+                .body(
+                    new ErrorResponse("Cannot end rivalry - rivalry not found or already ended")));
   }
 
   @Operation(

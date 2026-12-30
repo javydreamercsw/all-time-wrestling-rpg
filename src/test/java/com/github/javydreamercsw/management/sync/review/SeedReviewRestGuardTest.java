@@ -172,15 +172,14 @@ class SeedReviewRestGuardTest {
     mockMvc
         .perform(
             post("/api/probe")
-                .with(
-                    request -> {
-                      // Container view of POST /atw-rpg/%61pi/probe: raw URI undecoded, decoded
-                      // servletPath (DispatcherServlet on '/') carrying the actual route.
-                      request.setRequestURI("/%61pi/probe");
-                      request.setServletPath("/api/probe");
-                      request.setPathInfo(null);
-                      return request;
-                    }))
+                .with(request -> {
+                  // Container view of POST /atw-rpg/%61pi/probe: raw URI undecoded, decoded
+                  // servletPath (DispatcherServlet on '/') carrying the actual route.
+                  request.setRequestURI("/%61pi/probe");
+                  request.setServletPath("/api/probe");
+                  request.setPathInfo(null);
+                  return request;
+                }))
         .andExpect(status().isServiceUnavailable())
         .andExpect(content().string(EXPECTED_ERROR_BODY));
   }

@@ -139,15 +139,12 @@ class TournamentFedPleApprovalIT extends AbstractTournamentFedPleIT {
             .filter(m -> m.getSegment() != null)
             .toList();
     assertThat(reloaded).hasSize(2);
-    reloaded.forEach(
-        match -> {
-          assertThat(match.getWinner()).isNotNull();
-          TournamentEntry loser =
-              match.getWinner().equals(match.getEntrant1())
-                  ? match.getEntrant2()
-                  : match.getEntrant1();
-          assertThat(loser.getStatus()).isEqualTo(TournamentEntryStatus.ELIMINATED);
-        });
+    reloaded.forEach(match -> {
+      assertThat(match.getWinner()).isNotNull();
+      TournamentEntry loser =
+          match.getWinner().equals(match.getEntrant1()) ? match.getEntrant2() : match.getEntrant1();
+      assertThat(loser.getStatus()).isEqualTo(TournamentEntryStatus.ELIMINATED);
+    });
   }
 
   @Test

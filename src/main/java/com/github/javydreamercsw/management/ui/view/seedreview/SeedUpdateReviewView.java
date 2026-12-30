@@ -154,9 +154,8 @@ public class SeedUpdateReviewView extends VerticalLayout {
         pendingRows.stream().map(SeedUpdateDecision::getEntityKey).distinct().count();
     long fieldCount =
         pendingRows.stream()
-            .filter(
-                row ->
-                    SeedUpdateDecision.DECISION_TYPE_FIELD_CONFLICT.equals(row.getDecisionType()))
+            .filter(row ->
+                SeedUpdateDecision.DECISION_TYPE_FIELD_CONFLICT.equals(row.getDecisionType()))
             .count();
 
     H2 heading = new H2("Review seed updates");
@@ -187,16 +186,12 @@ public class SeedUpdateReviewView extends VerticalLayout {
         .collect(
             Collectors.groupingBy(
                 SeedUpdateDecision::getDomainKey, LinkedHashMap::new, Collectors.toList()))
-        .forEach(
-            (domainKey, rows) -> {
-              Map<String, List<SeedUpdateDecision>> byEntity = new TreeMap<>();
-              rows.forEach(
-                  row ->
-                      byEntity
-                          .computeIfAbsent(row.getEntityKey(), key -> new ArrayList<>())
-                          .add(row));
-              byDomain.put(domainKey, byEntity);
-            });
+        .forEach((domainKey, rows) -> {
+          Map<String, List<SeedUpdateDecision>> byEntity = new TreeMap<>();
+          rows.forEach(row ->
+              byEntity.computeIfAbsent(row.getEntityKey(), key -> new ArrayList<>()).add(row));
+          byDomain.put(domainKey, byEntity);
+        });
 
     byDomain.forEach(this::addDomainSection);
 
@@ -297,20 +292,19 @@ public class SeedUpdateReviewView extends VerticalLayout {
     RadioButtonGroup<SeedFieldDecision> radio = new RadioButtonGroup<>();
     radio.setItems(options);
     radio.setItemLabelGenerator(this::labelFor);
-    radio.addValueChangeListener(
-        e -> {
-          // A null value is a deselect: the choice must LEAVE the map, not sit in it as a null
-          // value (Map.copyOf in apply() rejects null values, and an entry here would let the
-          // Apply button enable while the batch is still incomplete).
-          if (e.getValue() == null) {
-            choices.remove(row.getId());
-          } else {
-            choices.put(row.getId(), e.getValue());
-          }
-          markRowDecided(row.getId(), e.getValue());
-          refreshRollupState();
-          refreshApplyState();
-        });
+    radio.addValueChangeListener(e -> {
+      // A null value is a deselect: the choice must LEAVE the map, not sit in it as a null
+      // value (Map.copyOf in apply() rejects null values, and an entry here would let the
+      // Apply button enable while the batch is still incomplete).
+      if (e.getValue() == null) {
+        choices.remove(row.getId());
+      } else {
+        choices.put(row.getId(), e.getValue());
+      }
+      markRowDecided(row.getId(), e.getValue());
+      refreshRollupState();
+      refreshApplyState();
+    });
     String radioId = radioIdFor(row);
     radio.setId(radioId);
     radiosByDecisionId.put(row.getId(), radio);
@@ -353,20 +347,18 @@ public class SeedUpdateReviewView extends VerticalLayout {
     dialog.setCancelable(true);
     dialog.setCancelText("Go Back");
     dialog.setConfirmText("Use All New Values");
-    dialog.addConfirmListener(
-        e -> {
-          Map<Long, SeedFieldDecision> approved = decisionService.approveEverythingExceptRemovals();
-          approved.forEach(
-              (id, decision) -> {
-                choices.put(id, decision);
-                RadioButtonGroup<SeedFieldDecision> radio = radiosByDecisionId.get(id);
-                if (radio != null) {
-                  radio.setValue(decision);
-                }
-              });
-          refreshRollupState();
-          refreshApplyState();
-        });
+    dialog.addConfirmListener(e -> {
+      Map<Long, SeedFieldDecision> approved = decisionService.approveEverythingExceptRemovals();
+      approved.forEach((id, decision) -> {
+        choices.put(id, decision);
+        RadioButtonGroup<SeedFieldDecision> radio = radiosByDecisionId.get(id);
+        if (radio != null) {
+          radio.setValue(decision);
+        }
+      });
+      refreshRollupState();
+      refreshApplyState();
+    });
     dialog.open();
   }
 
@@ -383,14 +375,13 @@ public class SeedUpdateReviewView extends VerticalLayout {
     rows.stream()
         .filter(
             row -> SeedUpdateDecision.DECISION_TYPE_FIELD_CONFLICT.equals(row.getDecisionType()))
-        .forEach(
-            row -> {
-              RadioButtonGroup<SeedFieldDecision> radio = radiosByDecisionId.get(row.getId());
-              if (radio != null) {
-                radio.setValue(decision);
-              }
-              choices.put(row.getId(), decision);
-            });
+        .forEach(row -> {
+          RadioButtonGroup<SeedFieldDecision> radio = radiosByDecisionId.get(row.getId());
+          if (radio != null) {
+            radio.setValue(decision);
+          }
+          choices.put(row.getId(), decision);
+        });
     refreshRollupState();
     refreshApplyState();
   }
@@ -465,12 +456,11 @@ public class SeedUpdateReviewView extends VerticalLayout {
   private void refreshRollupState() {
     entityTitlesByKey.forEach(
         (entityKey, title) -> paintRollup(title, rowsOfEntity(entityKey), entityKey));
-    domainTitlesByKey.forEach(
-        (domainKey, title) ->
-            paintRollup(
-                title,
-                pendingRows.stream().filter(row -> domainKey.equals(row.getDomainKey())).toList(),
-                null));
+    domainTitlesByKey.forEach((domainKey, title) ->
+        paintRollup(
+            title,
+            pendingRows.stream().filter(row -> domainKey.equals(row.getDomainKey())).toList(),
+            null));
   }
 
   /** Rows of one entity, looked up through the title maps' entity key. */

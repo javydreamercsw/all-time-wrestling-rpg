@@ -149,14 +149,13 @@ public class TournamentCreationWizardDialog extends Dialog {
     ComboBox<Show> hostShowCombo = new ComboBox<>("Host Show (optional)");
     hostShowCombo.setItems(
         showFacade.getShowService().getUpcomingShows(50).stream()
-            .filter(
-                s ->
-                    universeContextService.getCurrentUniverse().isEmpty()
-                        || s.getUniverse() == null
-                        || universeContextService
-                            .getCurrentUniverse()
-                            .map(u -> u.getId().equals(s.getUniverse().getId()))
-                            .orElse(false))
+            .filter(s ->
+                universeContextService.getCurrentUniverse().isEmpty()
+                    || s.getUniverse() == null
+                    || universeContextService
+                        .getCurrentUniverse()
+                        .map(u -> u.getId().equals(s.getUniverse().getId()))
+                        .orElse(false))
             .toList());
     hostShowCombo.setItemLabelGenerator(
         s -> s.getName() + (s.getShowDate() != null ? " — " + s.getShowDate() : ""));
@@ -182,28 +181,26 @@ public class TournamentCreationWizardDialog extends Dialog {
     // The payoff only exists on a show — keep the payoff pickers inert until a host is chosen.
     payoffTypeCombo.setEnabled(false);
     payoffRuleCombo.setEnabled(false);
-    hostShowCombo.addValueChangeListener(
-        e -> {
-          boolean hasHost = e.getValue() != null;
-          payoffTypeCombo.setEnabled(hasHost);
-          payoffRuleCombo.setEnabled(hasHost);
-          if (!hasHost) {
-            payoffTypeCombo.clear();
-            payoffRuleCombo.clear();
-          }
-        });
+    hostShowCombo.addValueChangeListener(e -> {
+      boolean hasHost = e.getValue() != null;
+      payoffTypeCombo.setEnabled(hasHost);
+      payoffRuleCombo.setEnabled(hasHost);
+      if (!hasHost) {
+        payoffTypeCombo.clear();
+        payoffRuleCombo.clear();
+      }
+    });
 
     // Edition cadence (ATW-o4ad): recurring editions re-arm the PLE template pairing each cycle
     // — the next edition auto-creates when the payoff books, instead of consuming the pairing.
     ComboBox<TournamentRecurrence> recurrenceCombo =
         new ComboBox<>("Edition Cadence (recurring tournaments)");
     recurrenceCombo.setItems(TournamentRecurrence.values());
-    recurrenceCombo.setItemLabelGenerator(
-        r ->
-            switch (r) {
-              case NONE -> "One-time";
-              case ANNUAL -> "Annual";
-            });
+    recurrenceCombo.setItemLabelGenerator(r ->
+        switch (r) {
+          case NONE -> "One-time";
+          case ANNUAL -> "Annual";
+        });
     recurrenceCombo.setValue(TournamentRecurrence.NONE);
     recurrenceCombo.setWidthFull();
     recurrenceCombo.setHelperText(
@@ -221,12 +218,11 @@ public class TournamentCreationWizardDialog extends Dialog {
 
     ComboBox<Gender> genderCombo = new ComboBox<>("Gender Filter (optional)");
     genderCombo.setItems(Gender.values());
-    genderCombo.setItemLabelGenerator(
-        g ->
-            switch (g) {
-              case MALE -> "Men's division";
-              case FEMALE -> "Women's division";
-            });
+    genderCombo.setItemLabelGenerator(g ->
+        switch (g) {
+          case MALE -> "Men's division";
+          case FEMALE -> "Women's division";
+        });
     genderCombo.setWidthFull();
     genderCombo.setClearButtonVisible(true);
     genderCombo.setHelperText(
@@ -260,38 +256,35 @@ public class TournamentCreationWizardDialog extends Dialog {
             + " references. Bragging rights: the win is all the prize."
             + " Team tournaments put a TEAM title on the line, take a trophy, or settle for"
             + " bragging rights.");
-    payoffMode.setItemEnabledProvider(
-        item ->
-            teamModeOf(entrantType.getValue())
-                ? !"Winner becomes #1 contender".equals(item)
-                    && !"Winner earns the briefcase".equals(item)
-                : true);
+    payoffMode.setItemEnabledProvider(item ->
+        teamModeOf(entrantType.getValue())
+            ? !"Winner becomes #1 contender".equals(item)
+                && !"Winner earns the briefcase".equals(item)
+            : true);
     TextField wizardTrophyNameField = new TextField("Trophy Name");
     wizardTrophyNameField.setId("wizard-trophy-name");
     wizardTrophyNameField.setPlaceholder("Dusty Cup");
     wizardTrophyNameField.setWidthFull();
     wizardTrophyNameField.setVisible(false);
-    titleCombo.addValueChangeListener(
-        e -> {
-          if (e.getValue() != null
-              && ("Winner earns the briefcase".equals(payoffMode.getValue())
-                  || "Winner earns a trophy".equals(payoffMode.getValue())
-                  || "No payoff — bragging rights".equals(payoffMode.getValue()))) {
-            payoffMode.setValue("Title on the line");
-          }
-        });
-    payoffMode.addValueChangeListener(
-        e -> {
-          boolean noTitle =
-              "Winner earns the briefcase".equals(e.getValue())
-                  || "Winner earns a trophy".equals(e.getValue())
-                  || "No payoff — bragging rights".equals(e.getValue());
-          if (noTitle) {
-            titleCombo.clear();
-          }
-          titleCombo.setEnabled(!noTitle);
-          wizardTrophyNameField.setVisible("Winner earns a trophy".equals(e.getValue()));
-        });
+    titleCombo.addValueChangeListener(e -> {
+      if (e.getValue() != null
+          && ("Winner earns the briefcase".equals(payoffMode.getValue())
+              || "Winner earns a trophy".equals(payoffMode.getValue())
+              || "No payoff — bragging rights".equals(payoffMode.getValue()))) {
+        payoffMode.setValue("Title on the line");
+      }
+    });
+    payoffMode.addValueChangeListener(e -> {
+      boolean noTitle =
+          "Winner earns the briefcase".equals(e.getValue())
+              || "Winner earns a trophy".equals(e.getValue())
+              || "No payoff — bragging rights".equals(e.getValue());
+      if (noTitle) {
+        titleCombo.clear();
+      }
+      titleCombo.setEnabled(!noTitle);
+      wizardTrophyNameField.setVisible("Winner earns a trophy".equals(e.getValue()));
+    });
 
     // ── Team entrants (ATW-01g2): registry picker + one-off assembly ──────────
     // Registry picker mirrors the singles flow's wrestlerPicker: a multi-select combo on the
@@ -413,16 +406,15 @@ public class TournamentCreationWizardDialog extends Dialog {
     groupSizeField.setWidthFull();
     groupSizeField.setVisible(false);
     groupSizeField.setHelperText("Leave empty for auto-sized groups (≈3 wrestlers each).");
-    formatCombo.addValueChangeListener(
-        e -> {
-          boolean qualifierGroups =
-              e.getValue() != null
-                  && QualifierGroupsFormat.FORMAT_ID.equals(e.getValue().getFormatId());
-          groupSizeField.setVisible(qualifierGroups);
-          if (!qualifierGroups) {
-            groupSizeField.clear();
-          }
-        });
+    formatCombo.addValueChangeListener(e -> {
+      boolean qualifierGroups =
+          e.getValue() != null
+              && QualifierGroupsFormat.FORMAT_ID.equals(e.getValue().getFormatId());
+      groupSizeField.setVisible(qualifierGroups);
+      if (!qualifierGroups) {
+        groupSizeField.clear();
+      }
+    });
 
     // Entrant-count validation across the pair: with a group size G the bracket needs at least
     // two groups (entrants ≥ 2G). Re-checks whenever either field changes.
@@ -488,11 +480,10 @@ public class TournamentCreationWizardDialog extends Dialog {
                 .forEach(committedMemberIds::add);
           }
           Gender gender = genderCombo.getValue();
-          oneOffEditorHolder[0].refreshRowItemsWithFilter(
-              w ->
-                  Boolean.TRUE.equals(w.getActive())
-                      && (gender == null || w.getGender() == gender)
-                      && !committedMemberIds.contains(w.getId()));
+          oneOffEditorHolder[0].refreshRowItemsWithFilter(w ->
+              Boolean.TRUE.equals(w.getActive())
+                  && (gender == null || w.getGender() == gender)
+                  && !committedMemberIds.contains(w.getId()));
         };
     // Payoff normalization across the entrant-type switch (ATW-01g2 review): team mode forces
     // Title-on-the-line only from the contender/briefcase modes that are illegal there — a
@@ -550,42 +541,62 @@ public class TournamentCreationWizardDialog extends Dialog {
             saveToRegistryCheckbox.setVisible(false);
           }
         };
-    entrantType.addValueChangeListener(
-        e -> {
-          // Leaving team mode normalizes the payoff BEFORE the pickers refresh (a briefcase
-          // selected in team mode is stale there — contender/briefcase are team-mode-disabled).
-          resetPayoffOnLeavingTeamMode.run();
-          refreshTeamPickers.run();
-        });
+    entrantType.addValueChangeListener(e -> {
+      // Leaving team mode normalizes the payoff BEFORE the pickers refresh (a briefcase
+      // selected in team mode is stale there — contender/briefcase are team-mode-disabled).
+      resetPayoffOnLeavingTeamMode.run();
+      refreshTeamPickers.run();
+    });
     genderCombo.addValueChangeListener(e -> refreshTeamPickers.run());
     titleCombo.addValueChangeListener(e -> refreshTeamPickers.run());
     teamRegistryPicker.addValueChangeListener(e -> refreshMemberPickerExclusions.run());
     refreshTeamPickers.run();
 
     MultiSelectComboBox<Wrestler> wrestlerPicker = new MultiSelectComboBox<>("Select Wrestlers");
-    wrestlerPicker.setItems(wrestlerFacade.getWrestlerService().getAllWrestlers());
     wrestlerPicker.setItemLabelGenerator(Wrestler::getName);
     wrestlerPicker.setWidthFull();
     wrestlerPicker.setVisible(false);
 
-    seedingMode.addValueChangeListener(
-        e -> {
-          boolean manual = "Manual (pick wrestlers)".equals(e.getValue());
-          boolean skip = "Don't seed now (seed later)".equals(e.getValue());
-          boolean teamMode = teamModeOf(entrantType.getValue());
-          countField.setVisible(!manual && !skip);
-          wrestlerPicker.setVisible(manual && !teamMode);
-          // Team mode mirrors the singles flow: the registry picker replaces the wrestler
-          // picker on the seeding tab; the one-off assembly panel rides along with it.
-          teamRegistryPicker.setVisible(manual && teamMode);
-          teamEntrantsPanel.setVisible(manual && teamMode);
-          // Pin the editor's own visibility — an explicitly-invisible child is not shown even
-          // when its parent panel becomes visible.
-          oneOffEditorHolder[0].setVisible(manual && teamMode);
-          boolean panelVisible = manual && teamMode;
-          saveToRegistryCheckbox.setVisible(
-              panelVisible && oneOffEditorHolder[0].hasAnySelection());
-        });
+    // Manual seeding offers the same pool seedAuto draws from — for a contender-deciding pick,
+    // that is the ranking-gated pool, so the entry path never rejects a wizard-picked wrestler.
+    // Rebuilt whenever the payoff-relevant fields change; a probe Tournament carries the
+    // in-progress configuration to the service overload.
+    Tournament seedingScope = new Tournament();
+    Runnable refreshWrestlerPicker =
+        () -> {
+          seedingScope.setLinkedTitle(titleCombo.getValue());
+          seedingScope.setGender(genderCombo.getValue());
+          seedingScope.setContenderDeciding(
+              "Winner becomes #1 contender".equals(payoffMode.getValue()));
+          wrestlerPicker.setItems(
+              tournamentService.findEligibleWrestlersSortedByFans(
+                  seedingScope,
+                  universeContextService.getCurrentUniverse().map(Universe::getId).orElse(1L)));
+        };
+    wrestlerPicker.setItems(
+        tournamentService.findEligibleWrestlersSortedByFans(
+            seedingScope,
+            universeContextService.getCurrentUniverse().map(Universe::getId).orElse(1L)));
+    payoffMode.addValueChangeListener(e -> refreshWrestlerPicker.run());
+    titleCombo.addValueChangeListener(e -> refreshWrestlerPicker.run());
+    genderCombo.addValueChangeListener(e -> refreshWrestlerPicker.run());
+
+    seedingMode.addValueChangeListener(e -> {
+      boolean manual = "Manual (pick wrestlers)".equals(e.getValue());
+      boolean skip = "Don't seed now (seed later)".equals(e.getValue());
+      boolean teamMode = teamModeOf(entrantType.getValue());
+      countField.setVisible(!manual && !skip);
+      wrestlerPicker.setVisible(manual && !teamMode);
+      // Team mode mirrors the singles flow: the registry picker replaces the wrestler
+      // picker on the seeding tab; the one-off assembly panel rides along with it.
+      teamRegistryPicker.setVisible(manual && teamMode);
+      teamEntrantsPanel.setVisible(manual && teamMode);
+      // Pin the editor's own visibility — an explicitly-invisible child is not shown even
+      // when its parent panel becomes visible.
+      oneOffEditorHolder[0].setVisible(manual && teamMode);
+      boolean panelVisible = manual && teamMode;
+      saveToRegistryCheckbox.setVisible(panelVisible && oneOffEditorHolder[0].hasAnySelection());
+    });
 
     // Match-up preview for Auto seeding: what Create will build, before it commits.
     Span matchupPreview = new Span();
@@ -600,12 +611,12 @@ public class TournamentCreationWizardDialog extends Dialog {
             return;
           }
           // Fans walk the lazy wrestlerStates collection — rank inside the service's
-          // transaction instead of touching detached entities here.
+          // transaction instead of touching detached entities here. Tournament-scoped overload:
+          // a contender-deciding preview shows only wrestlers the entry gate accepts.
           List<Wrestler> pool =
               new ArrayList<>(
                   tournamentService.findEligibleWrestlersSortedByFans(
-                      titleCombo.getValue(),
-                      genderCombo.getValue(),
+                      seedingScope,
                       universeContextService.getCurrentUniverse().map(Universe::getId).orElse(1L)));
           int take = Math.min(entrants, pool.size());
           StringBuilder sb = new StringBuilder();
@@ -697,115 +708,110 @@ public class TournamentCreationWizardDialog extends Dialog {
                 List<Tournament> createdHolder = new ArrayList<>();
                 // All wizard writes run through the host's runner — the tour elevates to admin so
                 // PLAYERs can complete step 1; the list view runs them as the logged-in booker.
-                writeRunner.accept(
-                    () -> {
-                      Tournament t =
-                          tournamentService.createTournament(
-                              nameField.getValue(),
-                              formatCombo.getValue().getFormatId(),
-                              universe.orElse(null),
-                              briefcaseSelected || trophySelected || noPayoff
-                                  ? null
-                                  : titleCombo.getValue(),
-                              LocalDate.now(),
-                              new ArrayList<>(rulesPicker.getSelectedItems()),
-                              hostShowCombo.getValue(),
-                              payoffTypeCombo.getValue(),
-                              payoffRuleCombo.getValue(),
-                              genderCombo.getValue(),
-                              contenderSelected,
-                              briefcaseSelected,
-                              teamSize,
-                              trophySelected ? wizardTrophyNameField.getValue() : null);
-                      t.setRecurrence(recurrenceCombo.getValue());
-                      t.setQualifierGroupSize(groupSizeField.getValue());
-                      tournamentService.save(t);
+                writeRunner.accept(() -> {
+                  Tournament t =
+                      tournamentService.createTournament(
+                          nameField.getValue(),
+                          formatCombo.getValue().getFormatId(),
+                          universe.orElse(null),
+                          briefcaseSelected || trophySelected || noPayoff
+                              ? null
+                              : titleCombo.getValue(),
+                          LocalDate.now(),
+                          new ArrayList<>(rulesPicker.getSelectedItems()),
+                          hostShowCombo.getValue(),
+                          payoffTypeCombo.getValue(),
+                          payoffRuleCombo.getValue(),
+                          genderCombo.getValue(),
+                          contenderSelected,
+                          briefcaseSelected,
+                          teamSize,
+                          trophySelected ? wizardTrophyNameField.getValue() : null);
+                  t.setRecurrence(recurrenceCombo.getValue());
+                  t.setQualifierGroupSize(groupSizeField.getValue());
+                  tournamentService.save(t);
 
-                      boolean auto = "Auto (by fan count)".equals(seedingMode.getValue());
-                      boolean manual = "Manual (pick wrestlers)".equals(seedingMode.getValue());
-                      if (teamSize != null) {
-                        // Team tournaments follow the same seeding tab: Auto seeds eligible
-                        // REGISTRY
-                        // teams by fans (the service validates the format range); Manual seeds the
-                        // wizard's explicit picks — the picked registry team(s) first, then a
-                        // one-off
-                        // assembled team when one was put together.
-                        if (auto) {
-                          tournamentService.seedAuto(
-                              t, countField.getValue(), universe.map(Universe::getId).orElse(1L));
-                        } else if (manual) {
-                          List<Team> picked =
-                              new ArrayList<>(teamRegistryPicker.getSelectedItems());
-                          int seed = 1;
+                  boolean auto = "Auto (by fan count)".equals(seedingMode.getValue());
+                  boolean manual = "Manual (pick wrestlers)".equals(seedingMode.getValue());
+                  if (teamSize != null) {
+                    // Team tournaments follow the same seeding tab: Auto seeds eligible
+                    // REGISTRY
+                    // teams by fans (the service validates the format range); Manual seeds the
+                    // wizard's explicit picks — the picked registry team(s) first, then a
+                    // one-off
+                    // assembled team when one was put together.
+                    if (auto) {
+                      tournamentService.seedAuto(
+                          t, countField.getValue(), universe.map(Universe::getId).orElse(1L));
+                    } else if (manual) {
+                      List<Team> picked = new ArrayList<>(teamRegistryPicker.getSelectedItems());
+                      int seed = 1;
+                      for (Team team : picked) {
+                        tournamentService.addEntry(t, team, seed++);
+                      }
+                      if (oneOffEditorHolder[0].hasAnySelection()) {
+                        Map<Integer, List<Wrestler>> rowTeams = oneOffEditorHolder[0].getTeams();
+                        // Rows hold exactly the declared size by construction; the re-check
+                        // keeps
+                        // a stale UI state (rows edited between validation and create) honest.
+                        int memberCount = teamSize.getMemberCount();
+                        for (List<Wrestler> members : rowTeams.values()) {
+                          if (members.size() != memberCount) {
+                            throw new IllegalStateException(
+                                "Every one-off team needs exactly %d wrestlers — one row holds %d."
+                                    .formatted(memberCount, members.size()));
+                          }
+                          // Re-check at create time: a registry team picked after assembly may
+                          // have claimed one of these members (a wrestler appears in one entry
+                          // only).
                           for (Team team : picked) {
-                            tournamentService.addEntry(t, team, seed++);
-                          }
-                          if (oneOffEditorHolder[0].hasAnySelection()) {
-                            Map<Integer, List<Wrestler>> rowTeams =
-                                oneOffEditorHolder[0].getTeams();
-                            // Rows hold exactly the declared size by construction; the re-check
-                            // keeps
-                            // a stale UI state (rows edited between validation and create) honest.
-                            int memberCount = teamSize.getMemberCount();
-                            for (List<Wrestler> members : rowTeams.values()) {
-                              if (members.size() != memberCount) {
-                                throw new IllegalStateException(
-                                    "Every one-off team needs exactly %d wrestlers — one row holds %d."
-                                        .formatted(memberCount, members.size()));
-                              }
-                              // Re-check at create time: a registry team picked after assembly may
-                              // have claimed one of these members (a wrestler appears in one entry
-                              // only).
-                              for (Team team : picked) {
-                                if (members.stream().anyMatch(team::hasMember)) {
-                                  throw new IllegalStateException(
-                                      "Wrestler '"
-                                          + members.stream()
-                                              .filter(team::hasMember)
-                                              .map(Wrestler::getName)
-                                              .findFirst()
-                                              .orElse("")
-                                          + "' is already in the picked registry team '"
-                                          + team.getName()
-                                          + "' — clear the one-off team or the registry pick.");
-                                }
-                              }
-                            }
-                            for (List<Wrestler> group : rowTeams.values()) {
-                              Team oneOff =
-                                  teamService
-                                      .createTeam(
-                                          teamService.generateUniqueName(group),
-                                          null,
-                                          group.stream().map(Wrestler::getId).toList(),
-                                          teamSize,
-                                          null,
-                                          null,
-                                          TeamOrigin.AD_HOC)
-                                      .orElseThrow(
-                                          () ->
-                                              new IllegalStateException(
-                                                  "Could not create the one-off team — check that"
-                                                      + " the members are still eligible"));
-                              if (saveToRegistryCheckbox.getValue()) {
-                                oneOff = teamService.saveToRegistry(oneOff);
-                              }
-                              tournamentService.addEntry(t, oneOff, seed++);
+                            if (members.stream().anyMatch(team::hasMember)) {
+                              throw new IllegalStateException(
+                                  "Wrestler '"
+                                      + members.stream()
+                                          .filter(team::hasMember)
+                                          .map(Wrestler::getName)
+                                          .findFirst()
+                                          .orElse("")
+                                      + "' is already in the picked registry team '"
+                                      + team.getName()
+                                      + "' — clear the one-off team or the registry pick.");
                             }
                           }
-                        } // "Don't seed now": seed later from the detail view or via a paired show.
-                      } else if (auto) {
-                        tournamentService.seedAuto(
-                            t, countField.getValue(), universe.map(Universe::getId).orElse(1L));
-                      } else if (manual) {
-                        List<Wrestler> selected =
-                            new ArrayList<>(wrestlerPicker.getSelectedItems());
-                        for (int i = 0; i < selected.size(); i++) {
-                          tournamentService.addEntry(t, selected.get(i), i + 1);
                         }
-                      } // "Don't seed now": seed later from the detail view or via a paired show.
-                      createdHolder.add(t);
-                    });
+                        for (List<Wrestler> group : rowTeams.values()) {
+                          Team oneOff =
+                              teamService
+                                  .createTeam(
+                                      teamService.generateUniqueName(group),
+                                      null,
+                                      group.stream().map(Wrestler::getId).toList(),
+                                      teamSize,
+                                      null,
+                                      null,
+                                      TeamOrigin.AD_HOC)
+                                  .orElseThrow(() ->
+                                      new IllegalStateException(
+                                          "Could not create the one-off team — check that"
+                                              + " the members are still eligible"));
+                          if (saveToRegistryCheckbox.getValue()) {
+                            oneOff = teamService.saveToRegistry(oneOff);
+                          }
+                          tournamentService.addEntry(t, oneOff, seed++);
+                        }
+                      }
+                    } // "Don't seed now": seed later from the detail view or via a paired show.
+                  } else if (auto) {
+                    tournamentService.seedAuto(
+                        t, countField.getValue(), universe.map(Universe::getId).orElse(1L));
+                  } else if (manual) {
+                    List<Wrestler> selected = new ArrayList<>(wrestlerPicker.getSelectedItems());
+                    for (int i = 0; i < selected.size(); i++) {
+                      tournamentService.addEntry(t, selected.get(i), i + 1);
+                    }
+                  } // "Don't seed now": seed later from the detail view or via a paired show.
+                  createdHolder.add(t);
+                });
                 if (createdHolder.isEmpty()) {
                   return; // defensive — the runner either wrote or threw
                 }

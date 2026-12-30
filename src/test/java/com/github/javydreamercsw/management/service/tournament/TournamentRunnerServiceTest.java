@@ -155,26 +155,24 @@ class TournamentRunnerServiceTest {
     // The stipulation hierarchy's fixedRule tier → fallback (mirrors TournamentService).
     lenient()
         .when(tournamentService.resolveRoundStipulation(any(), any(), any(), any()))
-        .thenAnswer(
-            inv -> {
-              TournamentRound r = inv.getArgument(1);
-              return r.getFixedRule() != null ? r.getFixedRule().getName() : inv.getArgument(3);
-            });
+        .thenAnswer(inv -> {
+          TournamentRound r = inv.getArgument(1);
+          return r.getFixedRule() != null ? r.getFixedRule().getName() : inv.getArgument(3);
+        });
     // recordMatchResult really mutates the bracket (eliminates losers, stamps the winner) so the
     // run loop's open-match scan observes progress.
     lenient()
-        .doAnswer(
-            inv -> {
-              TournamentMatch m = inv.getArgument(0);
-              TournamentEntry winner = inv.getArgument(1);
-              for (TournamentEntry entrant : m.entrants()) {
-                if (!entrant.equals(winner)) {
-                  entrant.setStatus(TournamentEntryStatus.ELIMINATED);
-                }
-              }
-              m.setWinner(winner);
-              return null;
-            })
+        .doAnswer(inv -> {
+          TournamentMatch m = inv.getArgument(0);
+          TournamentEntry winner = inv.getArgument(1);
+          for (TournamentEntry entrant : m.entrants()) {
+            if (!entrant.equals(winner)) {
+              entrant.setStatus(TournamentEntryStatus.ELIMINATED);
+            }
+          }
+          m.setWinner(winner);
+          return null;
+        })
         .when(tournamentService)
         .recordMatchResult(any(), any());
   }
@@ -393,15 +391,14 @@ class TournamentRunnerServiceTest {
     TournamentMatch finalMatch = match(2, aliceEntry, caraEntry);
     TournamentRound finalRound = round(2, finalMatch);
     when(tournamentService.advanceToNextRound(tournament))
-        .thenAnswer(
-            invocation -> {
-              if (!tournament.getRounds().contains(finalRound)) {
-                finalMatch.setRound(finalRound);
-                tournament.getRounds().add(finalRound);
-                aliceEntry.setStatus(TournamentEntryStatus.WINNER); // markWinner's stamp
-              }
-              return List.of(finalMatch);
-            });
+        .thenAnswer(invocation -> {
+          if (!tournament.getRounds().contains(finalRound)) {
+            finalMatch.setRound(finalRound);
+            tournament.getRounds().add(finalRound);
+            aliceEntry.setStatus(TournamentEntryStatus.WINNER); // markWinner's stamp
+          }
+          return List.of(finalMatch);
+        });
     stubFormat(new SingleElimFormatStub(3, () -> finalMatch.getWinner() != null));
     stubBookedSegment(singles(alice, bob, alice));
 

@@ -35,6 +35,7 @@ import com.github.javydreamercsw.management.domain.show.ShowRepository;
 import com.github.javydreamercsw.management.domain.show.segment.Segment;
 import com.github.javydreamercsw.management.domain.show.segment.SegmentParticipant;
 import com.github.javydreamercsw.management.domain.show.segment.SegmentRepository;
+import com.github.javydreamercsw.management.domain.show.segment.SegmentResult;
 import com.github.javydreamercsw.management.domain.show.segment.rule.SegmentRuleRepository;
 import com.github.javydreamercsw.management.domain.show.segment.type.SegmentType;
 import com.github.javydreamercsw.management.domain.show.segment.type.SegmentTypeRepository;
@@ -917,9 +918,12 @@ class TitleOpportunityServiceTest {
     when(showRepository.findById(5L)).thenReturn(Optional.of(matchShow));
     interrupted.setShow(matchShow);
     interrupted.setSegmentType(matchType);
+    interrupted.setAdjudicationStatus(AdjudicationStatus.PENDING);
     interrupted.setIsTitleSegment(true);
+    interrupted.getTitles().add(title);
     interrupted.addParticipant(champion, 1);
     interrupted.addParticipant(challenger, 2);
+    when(segmentRepository.findByIdWithDetails(77L)).thenReturn(Optional.of(interrupted));
     return interrupted;
   }
 
@@ -946,15 +950,21 @@ class TitleOpportunityServiceTest {
     when(segmentTypeRepository.findByCode(WellKnownSegmentType.FREE_FOR_ALL.getCode()))
         .thenReturn(Optional.of(ffaType));
     when(segmentResolutionService.resolveMultiTeamSegment(any(), any(), any(), any()))
-        .thenAnswer(
-            invocation -> {
-              Segment s = new Segment();
-              s.setShow(invocation.getArgument(2));
-              s.setSegmentType(invocation.getArgument(1));
-              return s;
-            });
+        .thenAnswer(invocation -> {
+          Segment s = new Segment();
+          s.setShow(invocation.getArgument(2));
+          s.setSegmentType(invocation.getArgument(1));
+          return s;
+        });
 
-    service.bookRunIn(10L, 2L, 5L, interruptedTitleMatch(champion, challenger));
+    Segment interrupted = interruptedTitleMatch(champion, challenger);
+    interrupted.setWinners(List.of(champion));
+    service.bookRunIn(10L, 2L, 5L, interrupted);
+
+    assertEquals(SegmentResult.NO_CONTEST, interrupted.getResult());
+    assertTrue(interrupted.getWinners().isEmpty());
+    assertEquals(AdjudicationStatus.ADJUDICATED, interrupted.getAdjudicationStatus());
+    verify(segmentRepository).save(interrupted);
 
     @SuppressWarnings("unchecked")
     ArgumentCaptor<List<SegmentTeam>> teamsCaptor = ArgumentCaptor.forClass(List.class);
@@ -995,11 +1005,10 @@ class TitleOpportunityServiceTest {
     when(segmentTypeRepository.findByCode(WellKnownSegmentType.FREE_FOR_ALL.getCode()))
         .thenReturn(Optional.of(ffaType));
     when(segmentResolutionService.resolveMultiTeamSegment(any(), any(), any(), any()))
-        .thenAnswer(
-            invocation -> {
-              Segment s = new Segment();
-              return s;
-            });
+        .thenAnswer(invocation -> {
+          Segment s = new Segment();
+          return s;
+        });
 
     Segment interrupted = interruptedTitleMatch(champion, challenger);
     // Champion recorded 10/20 (half — trigger fired), challenger 15/20.
@@ -1023,6 +1032,35 @@ class TitleOpportunityServiceTest {
     assertEquals(0, teams.get(1).getExtraWearPenalty());
     // The holder's team is fresh: no penalty.
     assertEquals(0, teams.get(2).getExtraWearPenalty());
+  }
+
+  @Test
+  void bookRunIn_rejectsMultiTitleMatch() {
+    Wrestler champion = new Wrestler();
+    champion.setId(101L);
+    Wrestler challenger = new Wrestler();
+    challenger.setId(102L);
+    Title secondTitle = new Title();
+    secondTitle.setId(3L);
+    secondTitle.setName("Second Title");
+
+    when(opportunityRepository.findById(10L)).thenReturn(Optional.of(heldOpportunity()));
+    when(titleRepository.findById(2L)).thenReturn(Optional.of(title));
+    when(titleReignRepository.findByTitleIdAndEndDateIsNull(2L))
+        .thenReturn(List.of(reignWith(champion)));
+    SegmentType freeForAll = new SegmentType();
+    freeForAll.setName("Free-for-All");
+    when(segmentTypeRepository.findByCode(WellKnownSegmentType.FREE_FOR_ALL.getCode()))
+        .thenReturn(Optional.of(freeForAll));
+    when(segmentResolutionService.resolveMultiTeamSegment(any(), any(), any(), any()))
+        .thenReturn(new Segment());
+
+    Segment interrupted = interruptedTitleMatch(champion, challenger);
+    interrupted.getTitles().add(secondTitle);
+
+    assertThrows(IllegalStateException.class, () -> service.bookRunIn(10L, 2L, 5L, interrupted));
+    verify(opportunityRepository, never()).save(any(TitleOpportunity.class));
+    verify(segmentResolutionService, never()).resolveMultiTeamSegment(any(), any(), any(), any());
   }
 
   @Test

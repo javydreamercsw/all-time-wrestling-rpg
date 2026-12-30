@@ -369,10 +369,9 @@ public class TournamentRunnerService {
     return tournament.getRounds().stream()
         .filter(r -> r.getMatches().stream().anyMatch(m -> m.getWinner() == null))
         .min(Comparator.comparingInt(TournamentRound::getRoundNumber))
-        .orElseThrow(
-            () ->
-                new IllegalStateException(
-                    "Tournament '" + tournament.getName() + "' has no open matches to run"));
+        .orElseThrow(() ->
+            new IllegalStateException(
+                "Tournament '" + tournament.getName() + "' has no open matches to run"));
   }
 
   /**
@@ -398,22 +397,20 @@ public class TournamentRunnerService {
     return match.entrants().stream()
         .filter(e -> winnerEntryId.equals(e.getId()))
         .findFirst()
-        .orElseThrow(
-            () ->
-                new IllegalArgumentException(
-                    "Entry " + winnerEntryId + " is not an entrant of match " + match.getId()));
+        .orElseThrow(() ->
+            new IllegalArgumentException(
+                "Entry " + winnerEntryId + " is not an entrant of match " + match.getId()));
   }
 
   /** The round's segment type — missing catalog rows fail the run with a clear message. */
   private SegmentType roundTypeOrThrow(Tournament tournament) {
     return resolver
         .roundSegmentTypeOf(tournament)
-        .orElseThrow(
-            () ->
-                new IllegalStateException(
-                    "Cannot run tournament '"
-                        + tournament.getName()
-                        + "': its round segment type is missing from the catalog"));
+        .orElseThrow(() ->
+            new IllegalStateException(
+                "Cannot run tournament '"
+                    + tournament.getName()
+                    + "': its round segment type is missing from the catalog"));
   }
 
   /** Resolve, record, and (first match only) activate every open match of the round. */

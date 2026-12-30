@@ -75,12 +75,11 @@ class RoundRobinFormatTest {
     Tournament t = tournamentWithEntries(4);
 
     when(roundRepo.save(any()))
-        .thenAnswer(
-            inv -> {
-              TournamentRound r = inv.getArgument(0);
-              r.setMatches(new ArrayList<>());
-              return r;
-            });
+        .thenAnswer(inv -> {
+          TournamentRound r = inv.getArgument(0);
+          r.setMatches(new ArrayList<>());
+          return r;
+        });
     when(matchRepo.saveAll(anyList())).thenAnswer(inv -> inv.getArgument(0));
 
     List<TournamentRound> rounds = format.generateBracket(t, ctx);

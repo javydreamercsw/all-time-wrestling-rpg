@@ -96,11 +96,10 @@ public class CommentatorSync implements DataSyncContributor {
           commentaryService
               .findCommentatorByNpcName(dto.getNpcName())
               .filter(c -> SeedSyncSupport.isBlankFingerprint(c.getSeedFingerprint()))
-              .ifPresent(
-                  c -> {
-                    c.setSeedFingerprint(commentatorFingerprint(c));
-                    commentatorRepository.save(c);
-                  });
+              .ifPresent(c -> {
+                c.setSeedFingerprint(commentatorFingerprint(c));
+                commentatorRepository.save(c);
+              });
           log.debug("Loaded commentator: {}", dto.getNpcName());
         }
         log.debug("Commentator loading completed - {} commentators loaded", dtos.size());

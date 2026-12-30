@@ -227,20 +227,19 @@ public class ShowListView extends Main {
     newArena.setPlaceholder("Select an arena (optional)");
     newArena.setId("new-arena");
 
-    newShowType.addValueChangeListener(
-        event -> {
-          ShowType selectedShowType = event.getValue();
-          if (selectedShowType != null) {
-            newTemplate.setItems(
-                showTemplateService.findByShowType(selectedShowType).stream()
-                    .sorted(Comparator.comparing(ShowTemplate::getName))
-                    .collect(Collectors.toList()));
-            newTemplate.setEnabled(true);
-          } else {
-            newTemplate.clear();
-            newTemplate.setEnabled(false);
-          }
-        });
+    newShowType.addValueChangeListener(event -> {
+      ShowType selectedShowType = event.getValue();
+      if (selectedShowType != null) {
+        newTemplate.setItems(
+            showTemplateService.findByShowType(selectedShowType).stream()
+                .sorted(Comparator.comparing(ShowTemplate::getName))
+                .collect(Collectors.toList()));
+        newTemplate.setEnabled(true);
+      } else {
+        newTemplate.clear();
+        newTemplate.setEnabled(false);
+      }
+    });
 
     newShowDate = new DatePicker("Show Date");
     newShowDate.setPlaceholder("Select date (optional)");
@@ -270,91 +269,84 @@ public class ShowListView extends Main {
     showGrid.addThemeVariants(GridVariant.LUMO_ROW_STRIPES);
     showGrid.setId("show-grid");
 
-    showGrid.setPartNameGenerator(
-        show -> {
-          if (show.isPremiumLiveEvent()) {
-            return "ple-show";
-          } else {
-            return null;
-          }
-        });
+    showGrid.setPartNameGenerator(show -> {
+      if (show.isPremiumLiveEvent()) {
+        return "ple-show";
+      } else {
+        return null;
+      }
+    });
 
     showGrid
-        .addComponentColumn(
-            show -> {
-              Image image = new Image();
-              if (show.getTemplate() != null) {
-                image.setSrc(showTemplateService.resolveShowTemplateImage(show.getTemplate()));
-              } else {
-                image.setSrc("images/generic-show.png");
-              }
-              image.setHeight("50px");
-              image.setWidth("50px");
-              image.addClassName(LumoUtility.BorderRadius.SMALL);
-              return image;
-            })
+        .addComponentColumn(show -> {
+          Image image = new Image();
+          if (show.getTemplate() != null) {
+            image.setSrc(showTemplateService.resolveShowTemplateImage(show.getTemplate()));
+          } else {
+            image.setSrc("images/generic-show.png");
+          }
+          image.setHeight("50px");
+          image.setWidth("50px");
+          image.addClassName(LumoUtility.BorderRadius.SMALL);
+          return image;
+        })
         .setHeader("Art")
         .setFlexGrow(0)
         .setWidth("70px");
 
     showGrid
-        .addComponentColumn(
-            show -> {
-              Button nameButton = new Button(show.getName());
-              nameButton.setId("show-name-button-" + show.getId());
-              nameButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
-              nameButton.addClickListener(
-                  e ->
-                      getUI()
-                          .ifPresent(
-                              ui ->
-                                  ui.navigate(
-                                      "show-detail/" + show.getId(),
-                                      new QueryParameters(Map.of("ref", List.of("shows"))))));
-              return nameButton;
-            })
+        .addComponentColumn(show -> {
+          Button nameButton = new Button(show.getName());
+          nameButton.setId("show-name-button-" + show.getId());
+          nameButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
+          nameButton.addClickListener(e ->
+              getUI()
+                  .ifPresent(ui ->
+                      ui.navigate(
+                          "show-detail/" + show.getId(),
+                          new QueryParameters(Map.of("ref", List.of("shows"))))));
+          return nameButton;
+        })
         .setHeader("Name")
         .setSortable(true)
         .setFlexGrow(2);
 
     showGrid
-        .addColumn(
-            show ->
-                show.getShowDate() != null
-                    ? show.getShowDate().format(DateTimeFormatter.ofPattern("MMM d, yyyy"))
-                    : "Not scheduled")
+        .addColumn(show ->
+            show.getShowDate() != null
+                ? show.getShowDate().format(DateTimeFormatter.ofPattern("MMM d, yyyy"))
+                : "Not scheduled")
         .setHeader("Date")
         .setSortable(true)
         .setFlexGrow(1);
 
     showGrid
-        .addComponentColumn(
-            show -> {
-              if (show.getType() == null) {
-                return new Span("No Type");
-              }
+        .addComponentColumn(show -> {
+          if (show.getType() == null) {
+            return new Span("No Type");
+          }
 
-              Span typeSpan = new Span(show.getType().getName());
-              typeSpan.addClassNames(
-                  LumoUtility.Padding.Horizontal.SMALL,
-                  LumoUtility.Padding.Vertical.XSMALL,
-                  LumoUtility.BorderRadius.SMALL,
-                  LumoUtility.FontSize.SMALL,
-                  LumoUtility.FontWeight.SEMIBOLD);
+          Span typeSpan = new Span(show.getType().getName());
+          typeSpan.addClassNames(
+              LumoUtility.Padding.Horizontal.SMALL,
+              LumoUtility.Padding.Vertical.XSMALL,
+              LumoUtility.BorderRadius.SMALL,
+              LumoUtility.FontSize.SMALL,
+              LumoUtility.FontWeight.SEMIBOLD);
 
-              if (show.isPremiumLiveEvent()) {
-                typeSpan.addClassNames(
-                    LumoUtility.Background.ERROR, LumoUtility.TextColor.ERROR_CONTRAST);
-              } else if (show.isWeeklyShow()) {
-                typeSpan.addClassNames(
-                    LumoUtility.Background.PRIMARY, LumoUtility.TextColor.PRIMARY_CONTRAST);
-              } else {
-                typeSpan.getStyle().set("background-color", "var(--lumo-primary-color)");
-                typeSpan.getStyle().set("color", "var(--lumo-primary-contrast-color)");
-              }
+          if (show.isPremiumLiveEvent()) {
+            typeSpan.addClassNames(
+                LumoUtility.Background.ERROR, LumoUtility.TextColor.ERROR_CONTRAST);
+          } else if (show.isWeeklyShow()) {
+            typeSpan.addClassNames(
+                LumoUtility.Background.PRIMARY, LumoUtility.TextColor.PRIMARY_CONTRAST);
+          } else {
+            typeSpan.getStyle().set("background-color", "var(--lumo-primary-color)");
+            typeSpan.getStyle().set("color", "var(--lumo-primary-contrast-color)");
+          }
 
-              return typeSpan;
-            })
+          return typeSpan;
+        })
         .setHeader("Type")
         .setSortable(true)
         .setFlexGrow(1);
@@ -384,83 +376,77 @@ public class ShowListView extends Main {
     showGrid.setMinWidth("1000px");
 
     showGrid
-        .addComponentColumn(
-            show -> {
-              HorizontalLayout actions = new HorizontalLayout();
-              actions.setSpacing(true);
+        .addComponentColumn(show -> {
+          HorizontalLayout actions = new HorizontalLayout();
+          actions.setSpacing(true);
 
-              Button viewBtn = new Button(new Icon(VaadinIcon.EYE));
-              viewBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
-              viewBtn.setTooltipText("View Details");
-              viewBtn.setAriaLabel("View details");
-              viewBtn.setId("view-details-button-" + show.getId());
-              viewBtn.addClickListener(
-                  e ->
-                      getUI()
-                          .ifPresent(
-                              ui ->
-                                  ui.navigate(
-                                      "show-detail/" + show.getId(),
-                                      new QueryParameters(Map.of("ref", List.of("shows"))))));
+          Button viewBtn = new Button(new Icon(VaadinIcon.EYE));
+          viewBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
+          viewBtn.setTooltipText("View Details");
+          viewBtn.setAriaLabel("View details");
+          viewBtn.setId("view-details-button-" + show.getId());
+          viewBtn.addClickListener(e ->
+              getUI()
+                  .ifPresent(ui ->
+                      ui.navigate(
+                          "show-detail/" + show.getId(),
+                          new QueryParameters(Map.of("ref", List.of("shows"))))));
 
-              Button editBtn = new Button(new Icon(VaadinIcon.EDIT));
-              editBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
-              editBtn.setTooltipText("Edit Show");
-              editBtn.setAriaLabel("Edit show");
-              editBtn.setId("edit-show-button-" + show.getId());
-              editBtn.addClickListener(e -> openEditDialog(show));
-              editBtn.setVisible(securityUtils.canEdit());
+          Button editBtn = new Button(new Icon(VaadinIcon.EDIT));
+          editBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
+          editBtn.setTooltipText("Edit Show");
+          editBtn.setAriaLabel("Edit show");
+          editBtn.setId("edit-show-button-" + show.getId());
+          editBtn.addClickListener(e -> openEditDialog(show));
+          editBtn.setVisible(securityUtils.canEdit());
 
-              Button generateArtBtn = new Button(new Icon(VaadinIcon.PICTURE));
-              generateArtBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
-              generateArtBtn.setTooltipText("Generate Template Art");
-              generateArtBtn.setAriaLabel("Generate template art");
-              generateArtBtn.setId("generate-template-art-button-" + show.getId());
-              generateArtBtn.addClickListener(e -> openGenerateArtDialog(show.getTemplate()));
-              generateArtBtn.setVisible(securityUtils.canEdit() && show.getTemplate() != null);
+          Button generateArtBtn = new Button(new Icon(VaadinIcon.PICTURE));
+          generateArtBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
+          generateArtBtn.setTooltipText("Generate Template Art");
+          generateArtBtn.setAriaLabel("Generate template art");
+          generateArtBtn.setId("generate-template-art-button-" + show.getId());
+          generateArtBtn.addClickListener(e -> openGenerateArtDialog(show.getTemplate()));
+          generateArtBtn.setVisible(securityUtils.canEdit() && show.getTemplate() != null);
 
-              Button deleteBtn = new Button(new Icon(VaadinIcon.TRASH));
-              deleteBtn.addThemeVariants(
-                  ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_TERTIARY_INLINE);
-              deleteBtn.setTooltipText("Delete Show");
-              deleteBtn.setAriaLabel("Delete show");
-              deleteBtn.setId("delete-show-button-" + show.getId());
-              deleteBtn.addClickListener(e -> openDeleteDialog(show));
-              deleteBtn.setVisible(securityUtils.canDelete());
+          Button deleteBtn = new Button(new Icon(VaadinIcon.TRASH));
+          deleteBtn.addThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_TERTIARY_INLINE);
+          deleteBtn.setTooltipText("Delete Show");
+          deleteBtn.setAriaLabel("Delete show");
+          deleteBtn.setId("delete-show-button-" + show.getId());
+          deleteBtn.addClickListener(e -> openDeleteDialog(show));
+          deleteBtn.setVisible(securityUtils.canDelete());
 
-              // Export button
-              Button exportBtn = new Button(new Icon(VaadinIcon.DOWNLOAD));
-              exportBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
-              exportBtn.setTooltipText("Export Show Card");
-              exportBtn.setAriaLabel("Export show card");
-              exportBtn.setId("export-show-button-" + show.getId());
-              exportBtn.addClickListener(
-                  e -> new ShowExportDialog(exportService, notificationService, show).open());
+          // Export button
+          Button exportBtn = new Button(new Icon(VaadinIcon.DOWNLOAD));
+          exportBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
+          exportBtn.setTooltipText("Export Show Card");
+          exportBtn.setAriaLabel("Export show card");
+          exportBtn.setId("export-show-button-" + show.getId());
+          exportBtn.addClickListener(
+              e -> new ShowExportDialog(exportService, notificationService, show).open());
 
-              // Calendar button (if show has date)
-              if (show.getShowDate() != null) {
-                Button calendarBtn = new Button(new Icon(VaadinIcon.CALENDAR));
-                calendarBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
-                calendarBtn.setTooltipText("View in Calendar");
-                calendarBtn.setAriaLabel("View in calendar");
-                calendarBtn.setId("view-in-calendar-button-" + show.getId());
-                calendarBtn.addClickListener(
-                    e -> {
-                      String dateParam =
-                          show.getShowDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
-                      getUI()
-                          .ifPresent(
-                              ui ->
-                                  ui.navigate(
-                                      "show-calendar",
-                                      new QueryParameters(Map.of("date", List.of(dateParam)))));
-                    });
-                actions.add(calendarBtn);
-              }
+          // Calendar button (if show has date)
+          if (show.getShowDate() != null) {
+            Button calendarBtn = new Button(new Icon(VaadinIcon.CALENDAR));
+            calendarBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
+            calendarBtn.setTooltipText("View in Calendar");
+            calendarBtn.setAriaLabel("View in calendar");
+            calendarBtn.setId("view-in-calendar-button-" + show.getId());
+            calendarBtn.addClickListener(e -> {
+              String dateParam =
+                  show.getShowDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+              getUI()
+                  .ifPresent(ui ->
+                      ui.navigate(
+                          "show-calendar",
+                          new QueryParameters(Map.of("date", List.of(dateParam)))));
+            });
+            actions.add(calendarBtn);
+          }
 
-              actions.add(viewBtn, editBtn, generateArtBtn, deleteBtn, exportBtn);
-              return actions;
-            })
+          actions.add(viewBtn, editBtn, generateArtBtn, deleteBtn, exportBtn);
+          return actions;
+        })
         .setHeader("Actions")
         .setFlexGrow(1);
 
@@ -646,24 +632,23 @@ public class ShowListView extends Main {
     editArena.setClearButtonVisible(true);
     editArena.setId("edit-arena");
 
-    editType.addValueChangeListener(
-        event -> {
-          ShowType selectedShowType = event.getValue();
-          ShowTemplate oldValue = editTemplate.getValue();
-          if (selectedShowType != null) {
-            editTemplate.setItems(
-                showTemplateService.findByShowType(selectedShowType).stream()
-                    .sorted(Comparator.comparing(ShowTemplate::getName))
-                    .collect(Collectors.toList()));
-            editTemplate.setEnabled(true);
-            if (oldValue != null && !selectedShowType.equals(oldValue.getShowType())) {
-              editTemplate.clear();
-            }
-          } else {
-            editTemplate.clear();
-            editTemplate.setEnabled(false);
-          }
-        });
+    editType.addValueChangeListener(event -> {
+      ShowType selectedShowType = event.getValue();
+      ShowTemplate oldValue = editTemplate.getValue();
+      if (selectedShowType != null) {
+        editTemplate.setItems(
+            showTemplateService.findByShowType(selectedShowType).stream()
+                .sorted(Comparator.comparing(ShowTemplate::getName))
+                .collect(Collectors.toList()));
+        editTemplate.setEnabled(true);
+        if (oldValue != null && !selectedShowType.equals(oldValue.getShowType())) {
+          editTemplate.clear();
+        }
+      } else {
+        editTemplate.clear();
+        editTemplate.setEnabled(false);
+      }
+    });
 
     editShowDate = new DatePicker("Show Date");
     editShowDate.setWidthFull();

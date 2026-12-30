@@ -128,11 +128,10 @@ public class CampaignTournamentE2ETest extends AbstractE2ETest {
       // Advance tournament state via service (debug panel is unavailable in production mode)
       Campaign campaign =
           campaignRepository.findAll().stream()
-              .filter(
-                  c ->
-                      c.getWrestler() != null
-                          && c.getWrestler().getAccount() != null
-                          && "tournamentuser".equals(c.getWrestler().getAccount().getUsername()))
+              .filter(c ->
+                  c.getWrestler() != null
+                      && c.getWrestler().getAccount() != null
+                      && "tournamentuser".equals(c.getWrestler().getAccount().getUsername()))
               .findFirst()
               .orElseThrow(() -> new IllegalStateException("Tournament campaign not found"));
 

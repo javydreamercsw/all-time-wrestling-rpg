@@ -184,11 +184,10 @@ class TournamentListViewTest extends AbstractViewTest {
                 anyBoolean(),
                 any(),
                 any()))
-        .thenAnswer(
-            inv -> {
-              Tournament t = tournament();
-              return t;
-            });
+        .thenAnswer(inv -> {
+          Tournament t = tournament();
+          return t;
+        });
     lenient()
         .when(tournamentService.countEligibleTeamEntrants(any(TeamSize.class), any(), any(), any()))
         .thenReturn(6);
@@ -984,14 +983,13 @@ class TournamentListViewTest extends AbstractViewTest {
     }
     component
         .getChildren()
-        .forEach(
-            child -> {
-              if (child instanceof Button button) {
-                sink.add(button);
-              } else {
-                flattenButtons(child, sink);
-              }
-            });
+        .forEach(child -> {
+          if (child instanceof Button button) {
+            sink.add(button);
+          } else {
+            flattenButtons(child, sink);
+          }
+        });
   }
 
   private static void flattenCombos(Component component, List<MultiSelectComboBox<Wrestler>> sink) {
@@ -1000,14 +998,13 @@ class TournamentListViewTest extends AbstractViewTest {
     }
     component
         .getChildren()
-        .forEach(
-            child -> {
-              if (child instanceof MultiSelectComboBox<?> combo) {
-                sink.add((MultiSelectComboBox<Wrestler>) combo);
-              } else {
-                flattenCombos(child, sink);
-              }
-            });
+        .forEach(child -> {
+          if (child instanceof MultiSelectComboBox<?> combo) {
+            sink.add((MultiSelectComboBox<Wrestler>) combo);
+          } else {
+            flattenCombos(child, sink);
+          }
+        });
   }
 
   @Test

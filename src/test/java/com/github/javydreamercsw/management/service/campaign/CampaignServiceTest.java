@@ -98,14 +98,13 @@ class CampaignServiceTest {
     when(universeRepository.findById(1L)).thenReturn(Optional.of(universe));
 
     when(campaignRepository.save(any(Campaign.class)))
-        .thenAnswer(
-            i -> {
-              Campaign c = i.getArgument(0);
-              if (c.getState() != null) {
-                c.getState().setFeatureData("{}"); // Mock empty JSON
-              }
-              return c;
-            });
+        .thenAnswer(i -> {
+          Campaign c = i.getArgument(0);
+          if (c.getState() != null) {
+            c.getState().setFeatureData("{}"); // Mock empty JSON
+          }
+          return c;
+        });
     lenient().when(campaignRepository.findActiveByWrestler(any())).thenReturn(Optional.empty());
 
     WrestlerAlignment alignment = new WrestlerAlignment();
@@ -174,14 +173,13 @@ class CampaignServiceTest {
     when(universeContextService.getCurrentUniverseId()).thenReturn(1L);
     when(universeRepository.findById(1L)).thenReturn(Optional.of(universe));
     when(campaignRepository.save(any(Campaign.class)))
-        .thenAnswer(
-            i -> {
-              Campaign c = i.getArgument(0);
-              if (c.getState() != null) {
-                c.getState().setFeatureData("{}");
-              }
-              return c;
-            });
+        .thenAnswer(i -> {
+          Campaign c = i.getArgument(0);
+          if (c.getState() != null) {
+            c.getState().setFeatureData("{}");
+          }
+          return c;
+        });
     lenient().when(campaignRepository.findActiveByWrestler(any())).thenReturn(Optional.empty());
     WrestlerAlignment alignment = new WrestlerAlignment();
     alignment.setAlignmentType(AlignmentType.NEUTRAL);
@@ -215,14 +213,13 @@ class CampaignServiceTest {
     when(universeContextService.getCurrentUniverseId()).thenReturn(1L);
     when(universeRepository.findById(1L)).thenReturn(Optional.of(universe));
     when(campaignRepository.save(any(Campaign.class)))
-        .thenAnswer(
-            i -> {
-              Campaign c = i.getArgument(0);
-              if (c.getState() != null) {
-                c.getState().setFeatureData("{}");
-              }
-              return c;
-            });
+        .thenAnswer(i -> {
+          Campaign c = i.getArgument(0);
+          if (c.getState() != null) {
+            c.getState().setFeatureData("{}");
+          }
+          return c;
+        });
     lenient().when(campaignRepository.findActiveByWrestler(any())).thenReturn(Optional.empty());
     WrestlerAlignment alignment = new WrestlerAlignment();
     alignment.setAlignmentType(AlignmentType.NEUTRAL);

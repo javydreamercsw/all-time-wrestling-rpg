@@ -191,13 +191,12 @@ class CardSetSyncTest {
     when(cardSetService.findBySetCode("ATW")).thenReturn(Optional.of(clean));
     List<CardSet> lastBatch = new ArrayList<>();
     when(cardSetService.saveAll(any()))
-        .thenAnswer(
-            inv -> {
-              // Reconcile runs after top-up; capture only the reconcile's batch.
-              lastBatch.clear();
-              lastBatch.addAll(inv.getArgument(0));
-              return inv.getArgument(0);
-            });
+        .thenAnswer(inv -> {
+          // Reconcile runs after top-up; capture only the reconcile's batch.
+          lastBatch.clear();
+          lastBatch.addAll(inv.getArgument(0));
+          return inv.getArgument(0);
+        });
 
     verifySync.sync();
 

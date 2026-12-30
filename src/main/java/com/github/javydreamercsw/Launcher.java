@@ -160,14 +160,13 @@ public final class Launcher {
         Files.list(appDir)
             .filter(p -> JAR_PATTERN.matcher(p.getFileName().toString()).matches())
             .filter(p -> !p.equals(candidate))
-            .filter(
-                p -> {
-                  try {
-                    return !isDevModeJar(p);
-                  } catch (IOException e) {
-                    return false;
-                  }
-                })
+            .filter(p -> {
+              try {
+                return !isDevModeJar(p);
+              } catch (IOException e) {
+                return false;
+              }
+            })
             .max(Comparator.comparing(Launcher::versionOrderKey));
     if (alternative.isPresent()) {
       log("Falling back to " + alternative.get().getFileName() + " instead.");
@@ -600,18 +599,17 @@ public final class Launcher {
           new BufferedReader(
               new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8));
       tee =
-          new Thread(
-              () -> {
-                try {
-                  String line;
-                  while ((line = reader.readLine()) != null) {
-                    System.out.println("[app] " + line);
-                    appendLog(logFile, "[app] " + line);
-                  }
-                } catch (IOException ignored) {
-                  // Log best-effort; never let log I/O affect the launch itself.
-                }
-              });
+          new Thread(() -> {
+            try {
+              String line;
+              while ((line = reader.readLine()) != null) {
+                System.out.println("[app] " + line);
+                appendLog(logFile, "[app] " + line);
+              }
+            } catch (IOException ignored) {
+              // Log best-effort; never let log I/O affect the launch itself.
+            }
+          });
       tee.setDaemon(true);
       tee.start();
     } else {
@@ -701,10 +699,9 @@ public final class Launcher {
       }
       try (var stream = Files.list(dir)) {
         return stream
-            .filter(
-                p ->
-                    p.getFileName().toString().startsWith("atw-app-")
-                        && p.getFileName().toString().endsWith(".jar"))
+            .filter(p ->
+                p.getFileName().toString().startsWith("atw-app-")
+                    && p.getFileName().toString().endsWith(".jar"))
             .findFirst()
             .orElse(null);
       }
@@ -746,22 +743,20 @@ public final class Launcher {
     Instant cutoff = Instant.now().minus(STALE_TMP_THRESHOLD);
     Files.list(dir)
         .filter(p -> p.getFileName().toString().endsWith(".tmp"))
-        .filter(
-            p -> {
-              try {
-                return Files.getLastModifiedTime(p).toInstant().isBefore(cutoff);
-              } catch (IOException e) {
-                return false;
-              }
-            })
-        .forEach(
-            p -> {
-              try {
-                Files.delete(p);
-              } catch (IOException e) {
-                /* ignore */
-              }
-            });
+        .filter(p -> {
+          try {
+            return Files.getLastModifiedTime(p).toInstant().isBefore(cutoff);
+          } catch (IOException e) {
+            return false;
+          }
+        })
+        .forEach(p -> {
+          try {
+            Files.delete(p);
+          } catch (IOException e) {
+            /* ignore */
+          }
+        });
   }
 
   static void restoreBackupIfNeeded(final Path dir) throws IOException {

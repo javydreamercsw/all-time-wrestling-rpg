@@ -210,17 +210,16 @@ public class CampaignTutorialDefinition implements TutorialDefinition {
         }
         wrestlerService
             .findByIdWithDetails(wrestlerId)
-            .ifPresent(
-                wrestler -> {
-                  if (wrestler.getAccount() == null) {
-                    wrestler.setAccount(account);
-                    wrestler.setIsPlayer(true);
-                    wrestlerService.save(wrestler);
-                  }
-                  if (!campaignService.hasActiveCampaign(wrestler)) {
-                    campaignService.startCampaign(wrestler);
-                  }
-                });
+            .ifPresent(wrestler -> {
+              if (wrestler.getAccount() == null) {
+                wrestler.setAccount(account);
+                wrestler.setIsPlayer(true);
+                wrestlerService.save(wrestler);
+              }
+              if (!campaignService.hasActiveCampaign(wrestler)) {
+                campaignService.startCampaign(wrestler);
+              }
+            });
       }
     };
   }

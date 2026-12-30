@@ -134,6 +134,62 @@ public class TitleOpportunity extends AbstractEntity<Long> {
   }
 
   /**
+   * Validates holder and championship compatibility independently of the current reign. Booking
+   * services remain responsible for verifying reigning champions and participants in the targeted
+   * segment.
+   */
+  public void validateChallengeEligibility(@NonNull Title title, @NonNull LocalDate gameDate) {
+    if (!isHeld()) {
+      throw new IllegalStateException(
+          "This briefcase is not cashable — its status is " + getStatus());
+    }
+    if (isExpired(gameDate)) {
+      throw new IllegalStateException(
+          "This briefcase expired on " + getExpiryDate() + " and can no longer be" + " cashed in");
+    }
+    Wrestler holder = getWrestler();
+    if (holder.getId() == null || !Boolean.TRUE.equals(holder.getActive())) {
+      throw new IllegalStateException(
+          holder.getName()
+              + " is no longer an active wrestler — the briefcase cannot be cashed"
+              + " in");
+    }
+    if (!Boolean.TRUE.equals(title.getIsActive())) {
+      throw new IllegalStateException(
+          "'" + title.getName() + "' is retired and cannot be challenged");
+    }
+    if (title.getUniverse() != null
+        && getUniverse() != null
+        && !title.getUniverse().getId().equals(getUniverse().getId())) {
+      throw new IllegalStateException(
+          "'" + title.getName() + "' belongs to a different universe than the briefcase");
+    }
+    if (title.getGender() != null
+        && holder.getGender() != null
+        && title.getGender() != holder.getGender()) {
+      throw new IllegalStateException(
+          holder.getName()
+              + " cannot cash in for '"
+              + title.getName()
+              + "' — it is a "
+              + title.getGender()
+              + " championship");
+    }
+    if (getGender() != null && title.getGender() != null && getGender() != title.getGender()) {
+      throw new IllegalStateException(
+          "'"
+              + getName()
+              + "' is a "
+              + getGender()
+              + " division briefcase and cannot be cashed in for '"
+              + title.getName()
+              + "' — it is a "
+              + title.getGender()
+              + " championship");
+    }
+  }
+
+  /**
    * Spends the case (WWE rule: consumed at booking — a failed cash-in still spends it). Only {@link
    * TitleOpportunityStatus#HELD} opportunities can be cashed in.
    */

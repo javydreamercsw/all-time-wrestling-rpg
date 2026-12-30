@@ -150,11 +150,10 @@ class ShowPlanningServiceIT extends ManagementIntegrationTest {
         .thenReturn(Arrays.asList(match, promo));
     when(segmentTypeRepository.findByName("Promo")).thenReturn(Optional.of(promoSegmentType));
     when(promoBookingService.isPromoSegment(any(Segment.class)))
-        .thenAnswer(
-            invocation -> {
-              Segment s = invocation.getArgument(0);
-              return s.getSegmentType() != null && "Promo".equals(s.getSegmentType().getName());
-            });
+        .thenAnswer(invocation -> {
+          Segment s = invocation.getArgument(0);
+          return s.getSegmentType() != null && "Promo".equals(s.getSegmentType().getName());
+        });
 
     when(segmentTypeRepository.findByName("Promo")).thenReturn(Optional.of(promoSegmentType));
     when(segmentTypeRepository.findByName("Promo")).thenReturn(Optional.of(promoSegmentType));
@@ -197,24 +196,23 @@ class ShowPlanningServiceIT extends ManagementIntegrationTest {
     when(showService.getUpcomingShows(anyInt())).thenReturn(Collections.singletonList(ple));
 
     when(segmentService.findById(anyLong()))
-        .thenAnswer(
-            invocation -> {
-              Long id = invocation.getArgument(0);
-              if (id == 1L) {
-                Segment s = new Segment();
-                s.setId(1L);
-                s.setNarration("Test narration");
-                s.setSummary("Test summary for match");
-                return Optional.of(s);
-              } else if (id == 2L) {
-                Segment s = new Segment();
-                s.setId(2L);
-                s.setNarration("Test promo narration");
-                s.setSummary("Test summary for promo");
-                return Optional.of(s);
-              }
-              return Optional.empty();
-            });
+        .thenAnswer(invocation -> {
+          Long id = invocation.getArgument(0);
+          if (id == 1L) {
+            Segment s = new Segment();
+            s.setId(1L);
+            s.setNarration("Test narration");
+            s.setSummary("Test summary for match");
+            return Optional.of(s);
+          } else if (id == 2L) {
+            Segment s = new Segment();
+            s.setId(2L);
+            s.setNarration("Test promo narration");
+            s.setSummary("Test summary for promo");
+            return Optional.of(s);
+          }
+          return Optional.empty();
+        });
   }
 
   @Test

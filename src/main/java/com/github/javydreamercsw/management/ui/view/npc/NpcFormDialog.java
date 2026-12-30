@@ -75,10 +75,9 @@ public class NpcFormDialog extends Dialog {
     awarenessField.setStepButtonsVisible(true);
     awarenessField.setVisible("Referee".equalsIgnoreCase(npc.getNpcType()));
 
-    npcTypeField.addValueChangeListener(
-        e -> {
-          awarenessField.setVisible("Referee".equalsIgnoreCase(e.getValue()));
-        });
+    npcTypeField.addValueChangeListener(e -> {
+      awarenessField.setVisible("Referee".equalsIgnoreCase(e.getValue()));
+    });
 
     descriptionField.setWidthFull();
     descriptionField.setMinHeight("150px");

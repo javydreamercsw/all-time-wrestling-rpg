@@ -96,21 +96,20 @@ public class SegmentRuleListView extends Main {
     segmentRuleGrid.setSizeFull();
 
     segmentRuleGrid
-        .addComponentColumn(
-            sr -> {
-              HorizontalLayout nameLayout = new HorizontalLayout();
-              nameLayout.setAlignItems(FlexComponent.Alignment.CENTER);
-              nameLayout.setSpacing(false);
-              nameLayout.setPadding(false);
-              if (!sr.isActive()) {
-                Icon inactiveIcon = VaadinIcon.EYE_SLASH.create();
-                inactiveIcon.setColor("var(--lumo-disabled-text-color)");
-                inactiveIcon.getStyle().set("margin-right", "6px");
-                nameLayout.add(inactiveIcon);
-              }
-              nameLayout.add(new Span(sr.getName()));
-              return nameLayout;
-            })
+        .addComponentColumn(sr -> {
+          HorizontalLayout nameLayout = new HorizontalLayout();
+          nameLayout.setAlignItems(FlexComponent.Alignment.CENTER);
+          nameLayout.setSpacing(false);
+          nameLayout.setPadding(false);
+          if (!sr.isActive()) {
+            Icon inactiveIcon = VaadinIcon.EYE_SLASH.create();
+            inactiveIcon.setColor("var(--lumo-disabled-text-color)");
+            inactiveIcon.getStyle().set("margin-right", "6px");
+            nameLayout.add(inactiveIcon);
+          }
+          nameLayout.add(new Span(sr.getName()));
+          return nameLayout;
+        })
         .setHeader("Name")
         .setComparator(Comparator.comparing(SegmentRule::getName))
         .setSortable(true);
@@ -119,29 +118,27 @@ public class SegmentRuleListView extends Main {
         .setHeader("Description")
         .setSortable(true);
     segmentRuleGrid
-        .addComponentColumn(
-            segmentRule -> {
-              Span badge =
-                  new Span(
-                      segmentRule.getMinimumIntensity().getDisplayWithEmoji()
-                          + " ("
-                          + segmentRule.getIntensityRating()
-                          + ")");
-              return badge;
-            })
+        .addComponentColumn(segmentRule -> {
+          Span badge =
+              new Span(
+                  segmentRule.getMinimumIntensity().getDisplayWithEmoji()
+                      + " ("
+                      + segmentRule.getIntensityRating()
+                      + ")");
+          return badge;
+        })
         .setHeader("Intensity")
         .setComparator(Comparator.comparingInt(SegmentRule::getIntensityRating))
         .setTooltipGenerator(segmentRule -> "Minimum rivalry heat required to book this rule")
         .setSortable(true);
 
     segmentRuleGrid
-        .addComponentColumn(
-            segmentRule -> {
-              Checkbox checkbox = new Checkbox();
-              checkbox.setValue(segmentRule.getNoDq());
-              checkbox.setReadOnly(true); // Make it read-only
-              return checkbox;
-            })
+        .addComponentColumn(segmentRule -> {
+          Checkbox checkbox = new Checkbox();
+          checkbox.setValue(segmentRule.getNoDq());
+          checkbox.setReadOnly(true); // Make it read-only
+          return checkbox;
+        })
         .setHeader("No DQ")
         .setSortable(true);
 
@@ -174,11 +171,10 @@ public class SegmentRuleListView extends Main {
     toggleButton.setTooltipText(segmentRule.isActive() ? "Deactivate" : "Activate");
     toggleButton.setAriaLabel(segmentRule.isActive() ? "Deactivate" : "Activate");
     toggleButton.setVisible(securityUtils.canEdit());
-    toggleButton.addClickListener(
-        e -> {
-          segmentRuleService.setActive(segmentRule.getId(), !segmentRule.isActive());
-          refreshGrid();
-        });
+    toggleButton.addClickListener(e -> {
+      segmentRuleService.setActive(segmentRule.getId(), !segmentRule.isActive());
+      refreshGrid();
+    });
 
     Button deleteButton = new Button(new Icon(VaadinIcon.TRASH));
     deleteButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE, ButtonVariant.LUMO_ERROR);

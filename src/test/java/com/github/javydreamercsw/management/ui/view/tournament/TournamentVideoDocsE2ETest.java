@@ -255,12 +255,11 @@ class TournamentVideoDocsE2ETest extends AbstractDocsE2ETest {
       Wrestler w =
           wrestlerRepository
               .findByName(name)
-              .orElseGet(
-                  () -> {
-                    Wrestler newW = new Wrestler();
-                    newW.setName(name);
-                    return wrestlerRepository.saveAndFlush(newW);
-                  });
+              .orElseGet(() -> {
+                Wrestler newW = new Wrestler();
+                newW.setName(name);
+                return wrestlerRepository.saveAndFlush(newW);
+              });
       result.add(w);
     }
     return result;

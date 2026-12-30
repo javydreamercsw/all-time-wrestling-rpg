@@ -435,23 +435,22 @@ public class NPCSegmentResolutionService {
     public int calculateTeamWeight(@NonNull final SegmentTeam team) {
       int baseWeight =
           team.getMembers().stream()
-              .mapToInt(
-                  wrestler -> {
-                    WrestlerState state =
-                        wrestlerService.getOrCreateState(wrestler.getId(), universeId);
-                    int fanWeight = Math.toIntExact(state.getFans() / 5);
-                    int tierBonus = getTierBonus(state.getTier());
-                    int healthPenalty = getHealthPenalty(wrestler, universeId);
-                    int campaignMod = getCampaignWeightModifier(wrestler);
-                    int weight = Math.max(1, fanWeight + tierBonus - healthPenalty + campaignMod);
-                    if (isHomeTerritory(wrestler)) {
-                      weight += (int) (weight * 0.10);
-                      log.debug(
-                          "Home field bonus (+10%) applied to {} weight: {}",
-                          wrestler.getName(), weight);
-                    }
-                    return weight;
-                  })
+              .mapToInt(wrestler -> {
+                WrestlerState state =
+                    wrestlerService.getOrCreateState(wrestler.getId(), universeId);
+                int fanWeight = Math.toIntExact(state.getFans() / 5);
+                int tierBonus = getTierBonus(state.getTier());
+                int healthPenalty = getHealthPenalty(wrestler, universeId);
+                int campaignMod = getCampaignWeightModifier(wrestler);
+                int weight = Math.max(1, fanWeight + tierBonus - healthPenalty + campaignMod);
+                if (isHomeTerritory(wrestler)) {
+                  weight += (int) (weight * 0.10);
+                  log.debug(
+                      "Home field bonus (+10%) applied to {} weight: {}",
+                      wrestler.getName(), weight);
+                }
+                return weight;
+              })
               .sum();
 
       // Add Faction Synergy Bonus
@@ -472,9 +471,8 @@ public class NPCSegmentResolutionService {
           int affinity =
               team.getMembers().stream()
                   .map(w -> wrestlerService.getOrCreateState(w.getId(), universeId))
-                  .filter(
-                      s ->
-                          s != null && s.getFaction() != null && s.getFaction().getId().equals(fid))
+                  .filter(s ->
+                      s != null && s.getFaction() != null && s.getFaction().getId().equals(fid))
                   .findFirst()
                   .map(s -> s.getFaction().getAffinity())
                   .orElse(0);
@@ -526,12 +524,10 @@ public class NPCSegmentResolutionService {
     /** Calculate average tier bonus for the team in the given universe. */
     public double calculateAverageTierBonus(@NonNull final SegmentTeam team) {
       return team.getMembers().stream()
-          .mapToInt(
-              wrestler -> {
-                WrestlerState state =
-                    wrestlerService.getOrCreateState(wrestler.getId(), universeId);
-                return getTierBonus(state.getTier());
-              })
+          .mapToInt(wrestler -> {
+            WrestlerState state = wrestlerService.getOrCreateState(wrestler.getId(), universeId);
+            return getTierBonus(state.getTier());
+          })
           .average()
           .orElse(0.0);
     }

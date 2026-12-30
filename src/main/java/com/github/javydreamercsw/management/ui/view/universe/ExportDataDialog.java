@@ -69,13 +69,12 @@ public class ExportDataDialog extends Dialog {
     RadioButtonGroup<WrestlerFilter.Scope> scopeGroup = new RadioButtonGroup<>();
     scopeGroup.setLabel("Wrestlers");
     scopeGroup.setItems(WrestlerFilter.Scope.values());
-    scopeGroup.setItemLabelGenerator(
-        s ->
-            switch (s) {
-              case ALL -> "All wrestlers";
-              case ACTIVE_ONLY -> "Active only";
-              case MANUAL -> "Select manually";
-            });
+    scopeGroup.setItemLabelGenerator(s ->
+        switch (s) {
+          case ALL -> "All wrestlers";
+          case ACTIVE_ONLY -> "Active only";
+          case MANUAL -> "Select manually";
+        });
     scopeGroup.setValue(WrestlerFilter.Scope.ALL);
 
     MultiSelectComboBox<Wrestler> wrestlerPicker = new MultiSelectComboBox<>();
@@ -84,18 +83,17 @@ public class ExportDataDialog extends Dialog {
     wrestlerPicker.setVisible(false);
     wrestlerPicker.setItemLabelGenerator(Wrestler::getName);
 
-    scopeGroup.addValueChangeListener(
-        e -> {
-          boolean manual = e.getValue() == WrestlerFilter.Scope.MANUAL;
-          wrestlerPicker.setVisible(manual);
-          if (manual && wrestlerPicker.getListDataView().getItemCount() == 0) {
-            wrestlerPicker.setItems(
-                wrestlerStateRepository.findByUniverseId(universe.getId()).stream()
-                    .map(WrestlerState::getWrestler)
-                    .sorted((a, b) -> a.getName().compareToIgnoreCase(b.getName()))
-                    .collect(Collectors.toList()));
-          }
-        });
+    scopeGroup.addValueChangeListener(e -> {
+      boolean manual = e.getValue() == WrestlerFilter.Scope.MANUAL;
+      wrestlerPicker.setVisible(manual);
+      if (manual && wrestlerPicker.getListDataView().getItemCount() == 0) {
+        wrestlerPicker.setItems(
+            wrestlerStateRepository.findByUniverseId(universe.getId()).stream()
+                .map(WrestlerState::getWrestler)
+                .sorted((a, b) -> a.getName().compareToIgnoreCase(b.getName()))
+                .collect(Collectors.toList()));
+      }
+    });
 
     // --- Format ---
     RadioButtonGroup<String> formatGroup = new RadioButtonGroup<>();
@@ -110,33 +108,32 @@ public class ExportDataDialog extends Dialog {
 
     Anchor downloadAnchor =
         new Anchor(
-            DownloadHandler.fromInputStream(
-                event -> {
-                  try {
-                    Set<ExportCategory> categories = categoryGroup.getSelectedItems();
-                    WrestlerFilter filter = buildFilter(scopeGroup.getValue(), wrestlerPicker);
-                    ExportPayload payload = exportService.collect(universe, categories, filter);
+            DownloadHandler.fromInputStream(event -> {
+              try {
+                Set<ExportCategory> categories = categoryGroup.getSelectedItems();
+                WrestlerFilter filter = buildFilter(scopeGroup.getValue(), wrestlerPicker);
+                ExportPayload payload = exportService.collect(universe, categories, filter);
 
-                    if (FORMAT_CSV.equals(formatGroup.getValue())) {
-                      byte[] data = csvWriter.write(payload, universe.getName());
-                      return new DownloadResponse(
-                          new ByteArrayInputStream(data),
-                          universe.getName() + "-export.zip",
-                          "application/zip",
-                          data.length);
-                    } else {
-                      byte[] data = jsonWriter.write(payload, universe.getName());
-                      return new DownloadResponse(
-                          new ByteArrayInputStream(data),
-                          universe.getName() + "-export.json",
-                          "application/json",
-                          data.length);
-                    }
-                  } catch (Exception ex) {
-                    log.error("Export failed for universe {}", universe.getId(), ex);
-                    return DownloadResponse.error(500);
-                  }
-                }),
+                if (FORMAT_CSV.equals(formatGroup.getValue())) {
+                  byte[] data = csvWriter.write(payload, universe.getName());
+                  return new DownloadResponse(
+                      new ByteArrayInputStream(data),
+                      universe.getName() + "-export.zip",
+                      "application/zip",
+                      data.length);
+                } else {
+                  byte[] data = jsonWriter.write(payload, universe.getName());
+                  return new DownloadResponse(
+                      new ByteArrayInputStream(data),
+                      universe.getName() + "-export.json",
+                      "application/json",
+                      data.length);
+                }
+              } catch (Exception ex) {
+                log.error("Export failed for universe {}", universe.getId(), ex);
+                return DownloadResponse.error(500);
+              }
+            }),
             "");
     downloadAnchor.add(downloadBtn);
 

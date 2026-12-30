@@ -246,18 +246,17 @@ public class SegmentNarrationServiceFactory {
    */
   public List<ServiceInfo> getAvailableServices() {
     return availableServices.stream()
-        .map(
-            service -> {
-              CostInfo costInfo = getCostInfo(service.getProviderName());
-              return new ServiceInfo(
-                  service.getProviderName(),
-                  service.isAvailable(),
-                  service.getClass().getSimpleName(),
-                  costInfo.priority(),
-                  costInfo.costPer1KTokens(),
-                  costInfo.tier(),
-                  costInfo.description());
-            })
+        .map(service -> {
+          CostInfo costInfo = getCostInfo(service.getProviderName());
+          return new ServiceInfo(
+              service.getProviderName(),
+              service.isAvailable(),
+              service.getClass().getSimpleName(),
+              costInfo.priority(),
+              costInfo.costPer1KTokens(),
+              costInfo.tier(),
+              costInfo.description());
+        })
         .toList();
   }
 

@@ -68,12 +68,11 @@ class FactionServiceIT extends ManagementIntegrationTest {
     universe =
         universeRepository
             .findById(1L)
-            .orElseGet(
-                () -> {
-                  Universe u = new Universe();
-                  u.setName("Test Universe");
-                  return universeRepository.save(u);
-                });
+            .orElseGet(() -> {
+              Universe u = new Universe();
+              u.setName("Test Universe");
+              return universeRepository.save(u);
+            });
 
     // Roles should be present in the DB from migrations or a general test data setup.
     Role bookerRole =

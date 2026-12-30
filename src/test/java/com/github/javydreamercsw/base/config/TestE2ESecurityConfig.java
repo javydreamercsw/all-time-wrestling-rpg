@@ -77,22 +77,21 @@ public class TestE2ESecurityConfig {
       final AuthenticationContext authenticationContext,
       final UserDetailsService userDetailsService)
       throws Exception {
-    http.authorizeHttpRequests(
-        auth ->
-            auth.requestMatchers(
-                    "/login",
-                    "/login/**",
-                    "/images/**",
-                    "/icons/**",
-                    "/public/**",
-                    "/api/**",
-                    "/docs/**",
-                    "/VAADIN/**",
-                    "/line-awesome/**",
-                    "/frontend/**")
-                .permitAll()
-                .anyRequest()
-                .permitAll());
+    http.authorizeHttpRequests(auth ->
+        auth.requestMatchers(
+                "/login",
+                "/login/**",
+                "/images/**",
+                "/icons/**",
+                "/public/**",
+                "/api/**",
+                "/docs/**",
+                "/VAADIN/**",
+                "/line-awesome/**",
+                "/frontend/**")
+            .permitAll()
+            .anyRequest()
+            .permitAll());
 
     http.csrf(AbstractHttpConfigurer::disable);
     http.headers(headers -> headers.frameOptions(HeadersConfigurer.FrameOptionsConfig::sameOrigin));
@@ -103,48 +102,43 @@ public class TestE2ESecurityConfig {
     http.securityContext(
         context -> context.securityContextRepository(new HttpSessionSecurityContextRepository()));
 
-    http.formLogin(
-        form ->
-            form.loginPage("/login")
-                .loginProcessingUrl("/login")
-                .successHandler(
-                    (req, res, auth) -> {
-                      log.debug(
-                          "[E2E] Login SUCCESS: user={}, authorities={}",
-                          auth.getName(),
-                          auth.getAuthorities());
-                      res.sendRedirect("/atw-rpg/");
-                    })
-                .failureHandler(
-                    (req, res, ex) -> {
-                      log.error(
-                          "[E2E] Login FAILED: user={}, reason={}",
-                          req.getParameter("username"),
-                          ex.getMessage());
-                      res.sendRedirect("/atw-rpg/login?error");
-                    })
-                .permitAll());
+    http.formLogin(form ->
+        form.loginPage("/login")
+            .loginProcessingUrl("/login")
+            .successHandler((req, res, auth) -> {
+              log.debug(
+                  "[E2E] Login SUCCESS: user={}, authorities={}",
+                  auth.getName(),
+                  auth.getAuthorities());
+              res.sendRedirect("/atw-rpg/");
+            })
+            .failureHandler((req, res, ex) -> {
+              log.error(
+                  "[E2E] Login FAILED: user={}, reason={}",
+                  req.getParameter("username"),
+                  ex.getMessage());
+              res.sendRedirect("/atw-rpg/login?error");
+            })
+            .permitAll());
 
     // Mirror the production chain's remember-me wiring (SecurityConfig#vaadinSecurityFilterChain):
     // without it the E2E profile cannot verify that the remember-me cookie is issued on login
     // and honored on later requests.
-    http.rememberMe(
-        rememberMe ->
-            rememberMe
-                .key(rememberMeKey)
-                .tokenValiditySeconds(rememberMeTokenValiditySeconds)
-                .userDetailsService(userDetailsService));
+    http.rememberMe(rememberMe ->
+        rememberMe
+            .key(rememberMeKey)
+            .tokenValiditySeconds(rememberMeTokenValiditySeconds)
+            .userDetailsService(userDetailsService));
 
-    http.logout(
-        logout ->
-            logout
-                .logoutUrl("/logout")
-                .logoutSuccessUrl("/login")
-                .invalidateHttpSession(true)
-                // Production deletes the remember-me cookie on logout too — logout must end
-                // the persisted login, not just the session.
-                .deleteCookies("JSESSIONID", "remember-me")
-                .permitAll());
+    http.logout(logout ->
+        logout
+            .logoutUrl("/logout")
+            .logoutSuccessUrl("/login")
+            .invalidateHttpSession(true)
+            // Production deletes the remember-me cookie on logout too — logout must end
+            // the persisted login, not just the session.
+            .deleteCookies("JSESSIONID", "remember-me")
+            .permitAll());
 
     // Build first, then wire AuthenticationContext — applySecurityConfiguration calls
     // http.getObject() which requires the chain to already be built.

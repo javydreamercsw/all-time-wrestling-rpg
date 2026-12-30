@@ -71,14 +71,13 @@ public class LocationService {
       final Set<String> culturalTags) {
     return repository
         .findById(id)
-        .map(
-            location -> {
-              location.setName(name);
-              location.setDescription(description);
-              location.setImageUrl(imageUrl);
-              location.setCulturalTags(culturalTags);
-              return repository.save(location);
-            });
+        .map(location -> {
+          location.setName(name);
+          location.setDescription(description);
+          location.setImageUrl(imageUrl);
+          location.setCulturalTags(culturalTags);
+          return repository.save(location);
+        });
   }
 
   @PreAuthorize("hasAuthority('ROLE_ADMIN') or hasAuthority('ROLE_BOOKER')")
@@ -102,11 +101,10 @@ public class LocationService {
   public void setActive(final Long id, final boolean active) {
     repository
         .findById(id)
-        .ifPresent(
-            loc -> {
-              loc.setActive(active);
-              repository.save(loc);
-            });
+        .ifPresent(loc -> {
+          loc.setActive(active);
+          repository.save(loc);
+        });
   }
 
   @PreAuthorize("hasAuthority('ROLE_ADMIN') or hasAuthority('ROLE_BOOKER')")

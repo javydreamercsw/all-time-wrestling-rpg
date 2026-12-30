@@ -42,14 +42,13 @@ class NpcDocsE2ETest extends AbstractDocsE2ETest {
     npc =
         npcRepository
             .findByName("Docs Gen NPC")
-            .orElseGet(
-                () -> {
-                  Npc n = new Npc();
-                  n.setName("Docs Gen NPC");
-                  n.setNpcType("Manager");
-                  n.setDescription("A highly professional wrestling manager in a sharp suit.");
-                  return npcService.save(n);
-                });
+            .orElseGet(() -> {
+              Npc n = new Npc();
+              n.setName("Docs Gen NPC");
+              n.setNpcType("Manager");
+              n.setDescription("A highly professional wrestling manager in a sharp suit.");
+              return npcService.save(n);
+            });
   }
 
   @Test

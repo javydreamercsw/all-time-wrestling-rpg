@@ -134,13 +134,12 @@ public class SeasonListView extends Main {
     // Add columns
     grid.addColumn(Season::getName).setHeader("Name").setSortable(true).setResizable(true);
 
-    grid.addColumn(
-            season ->
-                season.getDescription() != null
-                    ? (season.getDescription().length() > 100
-                        ? season.getDescription().substring(0, 97) + "..."
-                        : season.getDescription())
-                    : "")
+    grid.addColumn(season ->
+            season.getDescription() != null
+                ? (season.getDescription().length() > 100
+                    ? season.getDescription().substring(0, 97) + "..."
+                    : season.getDescription())
+                : "")
         .setHeader("Description")
         .setResizable(true);
 
@@ -150,21 +149,19 @@ public class SeasonListView extends Main {
 
     grid.addColumn(Season::getShowsPerPpv).setHeader("Shows per PPV").setSortable(true);
 
-    grid.addColumn(
-            season ->
-                season.getStartDate() != null
-                    ? DateTimeFormatter.ofPattern("MMM dd, yyyy")
-                        .format(season.getStartDate().atZone(ZoneId.systemDefault()))
-                    : "")
+    grid.addColumn(season ->
+            season.getStartDate() != null
+                ? DateTimeFormatter.ofPattern("MMM dd, yyyy")
+                    .format(season.getStartDate().atZone(ZoneId.systemDefault()))
+                : "")
         .setHeader("Start Date")
         .setSortable(true);
 
-    grid.addColumn(
-            season ->
-                season.getEndDate() != null
-                    ? DateTimeFormatter.ofPattern("MMM dd, yyyy")
-                        .format(season.getEndDate().atZone(ZoneId.systemDefault()))
-                    : "")
+    grid.addColumn(season ->
+            season.getEndDate() != null
+                ? DateTimeFormatter.ofPattern("MMM dd, yyyy")
+                    .format(season.getEndDate().atZone(ZoneId.systemDefault()))
+                : "")
         .setHeader("End Date")
         .setSortable(true);
 
@@ -191,12 +188,10 @@ public class SeasonListView extends Main {
               toggleBtn.setAriaLabel(
                   Boolean.TRUE.equals(season.getIsActive()) ? "Deactivate" : "Activate");
               toggleBtn.setVisible(securityUtils.canEdit());
-              toggleBtn.addClickListener(
-                  e -> {
-                    seasonService.setActive(
-                        season.getId(), !Boolean.TRUE.equals(season.getIsActive()));
-                    updateGrid();
-                  });
+              toggleBtn.addClickListener(e -> {
+                seasonService.setActive(season.getId(), !Boolean.TRUE.equals(season.getIsActive()));
+                updateGrid();
+              });
 
               Button deleteBtn = new Button("Delete", VaadinIcon.TRASH.create());
               deleteBtn.addThemeVariants(
@@ -365,17 +360,16 @@ public class SeasonListView extends Main {
     confirmDialog.setCancelable(true);
     confirmDialog.setConfirmText("Delete");
     confirmDialog.setConfirmButtonTheme("error primary");
-    confirmDialog.addConfirmListener(
-        e -> {
-          try {
-            seasonService.deleteSeason(season.getId());
-            showSuccessNotification("Season deleted successfully");
-            updateGrid();
-          } catch (Exception ex) {
-            log.error("Error deleting season: {}", season.getName(), ex);
-            showErrorNotification("Error deleting season: " + ex.getMessage());
-          }
-        });
+    confirmDialog.addConfirmListener(e -> {
+      try {
+        seasonService.deleteSeason(season.getId());
+        showSuccessNotification("Season deleted successfully");
+        updateGrid();
+      } catch (Exception ex) {
+        log.error("Error deleting season: {}", season.getName(), ex);
+        showErrorNotification("Error deleting season: " + ex.getMessage());
+      }
+    });
     confirmDialog.open();
   }
 

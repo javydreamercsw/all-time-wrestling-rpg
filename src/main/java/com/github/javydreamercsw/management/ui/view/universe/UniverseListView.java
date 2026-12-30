@@ -148,27 +148,25 @@ public class UniverseListView extends Main {
     final int finalImageCount = imageCount;
     Anchor exportImagesAnchor =
         new Anchor(
-            DownloadHandler.fromInputStream(
-                event -> {
-                  try {
-                    byte[] data = imageExportService.exportImages();
-                    return new DownloadResponse(
-                        new ByteArrayInputStream(data),
-                        "images-export.zip",
-                        "application/zip",
-                        data.length);
-                  } catch (Exception ex) {
-                    log.error("Image export failed", ex);
-                    return DownloadResponse.error(500);
-                  }
-                }),
+            DownloadHandler.fromInputStream(event -> {
+              try {
+                byte[] data = imageExportService.exportImages();
+                return new DownloadResponse(
+                    new ByteArrayInputStream(data),
+                    "images-export.zip",
+                    "application/zip",
+                    data.length);
+              } catch (Exception ex) {
+                log.error("Image export failed", ex);
+                return DownloadResponse.error(500);
+              }
+            }),
             "");
-    exportImagesBtn.addClickListener(
-        e ->
-            Notification.show(
-                "Downloading " + finalImageCount + " image(s)",
-                3000,
-                Notification.Position.BOTTOM_END));
+    exportImagesBtn.addClickListener(e ->
+        Notification.show(
+            "Downloading " + finalImageCount + " image(s)",
+            3000,
+            Notification.Position.BOTTOM_END));
     exportImagesAnchor.add(exportImagesBtn);
 
     Upload importUpload = new Upload();
@@ -176,22 +174,21 @@ public class UniverseListView extends Main {
     importUpload.setAcceptedFileTypes("application/zip", ".zip");
     importUpload.setMaxFiles(1);
     importUpload.setUploadHandler(
-        UploadHandler.inMemory(
-            (metadata, bytes) -> {
-              try {
-                ImageImportService.ImportSummary summary =
-                    imageImportService.importImages(new ByteArrayInputStream(bytes));
-                Notification.show(summary.toMessage(), 5000, Notification.Position.BOTTOM_END)
-                    .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-              } catch (Exception ex) {
-                log.error("Image import failed", ex);
-                Notification.show(
-                        "Image restore failed: " + ex.getMessage(),
-                        5000,
-                        Notification.Position.BOTTOM_END)
-                    .addThemeVariants(NotificationVariant.LUMO_ERROR);
-              }
-            }));
+        UploadHandler.inMemory((metadata, bytes) -> {
+          try {
+            ImageImportService.ImportSummary summary =
+                imageImportService.importImages(new ByteArrayInputStream(bytes));
+            Notification.show(summary.toMessage(), 5000, Notification.Position.BOTTOM_END)
+                .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+          } catch (Exception ex) {
+            log.error("Image import failed", ex);
+            Notification.show(
+                    "Image restore failed: " + ex.getMessage(),
+                    5000,
+                    Notification.Position.BOTTOM_END)
+                .addThemeVariants(NotificationVariant.LUMO_ERROR);
+          }
+        }));
     Button importBtn = new Button("Restore Images", new Icon(VaadinIcon.UPLOAD));
     importBtn.setId("restore-images-button");
     importUpload.setUploadButton(importBtn);
@@ -223,41 +220,30 @@ public class UniverseListView extends Main {
 
               Button exportButton = new Button("Export Data", new Icon(VaadinIcon.DOWNLOAD));
               exportButton.addThemeVariants(ButtonVariant.LUMO_SMALL);
-              exportButton.addClickListener(
-                  e ->
-                      new ExportDataDialog(
-                              universe,
-                              exportService,
-                              csvWriter,
-                              jsonWriter,
-                              wrestlerStateRepository)
-                          .open());
+              exportButton.addClickListener(e ->
+                  new ExportDataDialog(
+                          universe, exportService, csvWriter, jsonWriter, wrestlerStateRepository)
+                      .open());
 
               Button inviteButton = new Button("Invites", new Icon(VaadinIcon.LINK));
               inviteButton.addThemeVariants(ButtonVariant.LUMO_SMALL);
               inviteButton.setId("invite-members-button-" + universe.getId());
-              inviteButton.addClickListener(
-                  e ->
-                      securityUtils
-                          .getCurrentAccountId()
-                          .flatMap(accountService::get)
-                          .ifPresent(
-                              admin ->
-                                  new InviteManagementDialog(universe, inviteService, admin)
-                                      .open()));
+              inviteButton.addClickListener(e ->
+                  securityUtils
+                      .getCurrentAccountId()
+                      .flatMap(accountService::get)
+                      .ifPresent(admin ->
+                          new InviteManagementDialog(universe, inviteService, admin).open()));
 
               Button requestsButton = new Button("Requests", new Icon(VaadinIcon.USERS));
               requestsButton.addThemeVariants(ButtonVariant.LUMO_SMALL);
               requestsButton.setId("join-requests-button-" + universe.getId());
-              requestsButton.addClickListener(
-                  e ->
-                      securityUtils
-                          .getCurrentAccountId()
-                          .flatMap(accountService::get)
-                          .ifPresent(
-                              admin ->
-                                  new JoinRequestsDialog(universe, joinRequestService, admin)
-                                      .open()));
+              requestsButton.addClickListener(e ->
+                  securityUtils
+                      .getCurrentAccountId()
+                      .flatMap(accountService::get)
+                      .ifPresent(admin ->
+                          new JoinRequestsDialog(universe, joinRequestService, admin).open()));
 
               Button deleteButton = new Button("Delete", new Icon(VaadinIcon.TRASH));
               deleteButton.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_ERROR);
@@ -313,23 +299,22 @@ public class UniverseListView extends Main {
     confirm.setConfirmText("Delete");
     confirm.setConfirmButtonTheme("error primary");
 
-    confirm.addConfirmListener(
-        e -> {
-          try {
-            assert universe.getId() != null;
-            universeService.delete(universe.getId());
-            refreshGrid();
-            Notification.show("Universe deleted.", 3000, Notification.Position.BOTTOM_END)
-                .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-          } catch (Exception ex) {
-            log.error("Error deleting universe", ex);
-            Notification.show(
-                    "Error deleting universe: " + ex.getMessage(),
-                    5000,
-                    Notification.Position.BOTTOM_END)
-                .addThemeVariants(NotificationVariant.LUMO_ERROR);
-          }
-        });
+    confirm.addConfirmListener(e -> {
+      try {
+        assert universe.getId() != null;
+        universeService.delete(universe.getId());
+        refreshGrid();
+        Notification.show("Universe deleted.", 3000, Notification.Position.BOTTOM_END)
+            .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+      } catch (Exception ex) {
+        log.error("Error deleting universe", ex);
+        Notification.show(
+                "Error deleting universe: " + ex.getMessage(),
+                5000,
+                Notification.Position.BOTTOM_END)
+            .addThemeVariants(NotificationVariant.LUMO_ERROR);
+      }
+    });
 
     confirm.open();
   }

@@ -356,78 +356,66 @@ public class DataTransferView extends Main implements BeforeEnterObserver {
                 }
 
                 getUI()
-                    .ifPresent(
-                        ui ->
-                            ui.access(
-                                () -> {
-                                  progressBar.setVisible(false);
-                                  statusLabel.setText("Data transfer completed successfully.");
-                                  nextButton.setEnabled(true);
-                                  testConnectionButton.setEnabled(true);
-                                  Notification.show(
-                                          "Data transfer completed!",
-                                          3_000,
-                                          Notification.Position.MIDDLE)
-                                      .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-                                }));
+                    .ifPresent(ui ->
+                        ui.access(() -> {
+                          progressBar.setVisible(false);
+                          statusLabel.setText("Data transfer completed successfully.");
+                          nextButton.setEnabled(true);
+                          testConnectionButton.setEnabled(true);
+                          Notification.show(
+                                  "Data transfer completed!", 3_000, Notification.Position.MIDDLE)
+                              .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                        }));
               } catch (SQLException e) {
                 log.error("Data transfer failed", e);
                 getUI()
-                    .ifPresent(
-                        ui ->
-                            ui.access(
-                                () -> {
-                                  progressBar.setVisible(false);
-                                  statusLabel.setText("Data transfer failed: " + e.getMessage());
-                                  nextButton.setEnabled(true);
-                                  testConnectionButton.setEnabled(true);
-                                  rollbackButton.setVisible(true);
-                                  Notification.show(
-                                          "Data transfer failed: " + e.getMessage(),
-                                          5_000,
-                                          Notification.Position.MIDDLE)
-                                      .addThemeVariants(NotificationVariant.LUMO_ERROR);
-                                }));
+                    .ifPresent(ui ->
+                        ui.access(() -> {
+                          progressBar.setVisible(false);
+                          statusLabel.setText("Data transfer failed: " + e.getMessage());
+                          nextButton.setEnabled(true);
+                          testConnectionButton.setEnabled(true);
+                          rollbackButton.setVisible(true);
+                          Notification.show(
+                                  "Data transfer failed: " + e.getMessage(),
+                                  5_000,
+                                  Notification.Position.MIDDLE)
+                              .addThemeVariants(NotificationVariant.LUMO_ERROR);
+                        }));
               } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 log.error("Data transfer interrupted", e);
                 getUI()
-                    .ifPresent(
-                        ui ->
-                            ui.access(
-                                () -> {
-                                  progressBar.setVisible(false);
-                                  statusLabel.setText(
-                                      "Data transfer interrupted: " + e.getMessage());
-                                  nextButton.setEnabled(true);
-                                  testConnectionButton.setEnabled(true);
-                                  Notification.show(
-                                          "Data transfer interrupted: " + e.getMessage(),
-                                          5_000,
-                                          Notification.Position.MIDDLE)
-                                      .addThemeVariants(NotificationVariant.LUMO_ERROR);
-                                }));
+                    .ifPresent(ui ->
+                        ui.access(() -> {
+                          progressBar.setVisible(false);
+                          statusLabel.setText("Data transfer interrupted: " + e.getMessage());
+                          nextButton.setEnabled(true);
+                          testConnectionButton.setEnabled(true);
+                          Notification.show(
+                                  "Data transfer interrupted: " + e.getMessage(),
+                                  5_000,
+                                  Notification.Position.MIDDLE)
+                              .addThemeVariants(NotificationVariant.LUMO_ERROR);
+                        }));
               }
             })
-        .exceptionally(
-            ex -> {
-              log.error("Unexpected error during data transfer", ex);
-              getUI()
-                  .ifPresent(
-                      ui ->
-                          ui.access(
-                              () -> {
-                                progressBar.setVisible(false);
-                                statusLabel.setText("An unexpected error occurred.");
-                                nextButton.setEnabled(true);
-                                testConnectionButton.setEnabled(true);
-                                Notification.show(
-                                        "An unexpected error occurred: " + ex.getMessage(),
-                                        5_000,
-                                        Notification.Position.MIDDLE)
-                                    .addThemeVariants(NotificationVariant.LUMO_ERROR);
-                              }));
-              return null;
-            });
+        .exceptionally(ex -> {
+          log.error("Unexpected error during data transfer", ex);
+          getUI()
+              .ifPresent(ui ->
+                  ui.access(() -> {
+                    progressBar.setVisible(false);
+                    statusLabel.setText("An unexpected error occurred.");
+                    nextButton.setEnabled(true);
+                    testConnectionButton.setEnabled(true);
+                    Notification.show(
+                            "An unexpected error occurred: " + ex.getMessage(),
+                            5_000,
+                            Notification.Position.MIDDLE)
+                        .addThemeVariants(NotificationVariant.LUMO_ERROR);
+                  }));
+          return null;
+        });
   }
 }

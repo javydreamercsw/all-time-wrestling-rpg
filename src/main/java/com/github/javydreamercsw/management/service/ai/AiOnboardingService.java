@@ -104,11 +104,10 @@ public class AiOnboardingService {
     }
     return universeContextService
         .getCurrentUniverse()
-        .map(
-            current ->
-                securityUtils.isAdmin() || universeAuthorizationService.isOwner(current)
-                    ? GateState.CAN_CONFIGURE
-                    : GateState.NOT_UNIVERSE_OWNER)
+        .map(current ->
+            securityUtils.isAdmin() || universeAuthorizationService.isOwner(current)
+                ? GateState.CAN_CONFIGURE
+                : GateState.NOT_UNIVERSE_OWNER)
         .orElse(GateState.NO_UNIVERSE_SELECTED);
   }
 }

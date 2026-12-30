@@ -237,10 +237,8 @@ class FeudBeatAssistantServiceTest {
     when(injuryService.getActiveInjuriesForWrestler(31L, UNIVERSE_ID))
         .thenReturn(List.of(new Injury()));
 
-    assertThatThrownBy(
-            () ->
-                service.suggestOpponent(
-                    scriptOf(), List.of(feud1, feud2), "Singles Match", null, null))
+    assertThatThrownBy(() ->
+            service.suggestOpponent(scriptOf(), List.of(feud1, feud2), "Singles Match", null, null))
         .isInstanceOf(IllegalStateException.class)
         .hasMessageContaining("No eligible external opponents");
   }

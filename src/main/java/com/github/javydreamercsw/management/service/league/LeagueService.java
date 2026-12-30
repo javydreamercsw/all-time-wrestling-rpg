@@ -145,14 +145,13 @@ public class LeagueService {
     Optional<LeagueMembership> commMembership =
         leagueMembershipRepository.findByLeagueAndMember(league, league.getCommissioner());
 
-    commMembership.ifPresent(
-        m -> {
-          m.setRole(
-              commissionerPlays
-                  ? LeagueMembership.LeagueRole.COMMISSIONER_PLAYER
-                  : LeagueMembership.LeagueRole.COMMISSIONER);
-          leagueMembershipRepository.save(m);
-        });
+    commMembership.ifPresent(m -> {
+      m.setRole(
+          commissionerPlays
+              ? LeagueMembership.LeagueRole.COMMISSIONER_PLAYER
+              : LeagueMembership.LeagueRole.COMMISSIONER);
+      leagueMembershipRepository.save(m);
+    });
 
     return leagueRepository.save(league);
   }
@@ -212,13 +211,12 @@ public class LeagueService {
   public void removeMember(League league, Account member) {
     leagueMembershipRepository
         .findByLeagueAndMember(league, member)
-        .ifPresent(
-            m -> {
-              if (m.getMember().equals(league.getCommissioner())) {
-                throw new IllegalStateException("Cannot remove commissioner from league.");
-              }
-              leagueMembershipRepository.delete(m);
-            });
+        .ifPresent(m -> {
+          if (m.getMember().equals(league.getCommissioner())) {
+            throw new IllegalStateException("Cannot remove commissioner from league.");
+          }
+          leagueMembershipRepository.delete(m);
+        });
   }
 
   public List<League> getLeaguesForUser(final Account user) {

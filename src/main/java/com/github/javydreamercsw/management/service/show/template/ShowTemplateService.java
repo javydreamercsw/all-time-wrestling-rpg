@@ -172,11 +172,10 @@ public class ShowTemplateService {
   public void setActive(@NonNull final Long id, final boolean active) {
     showTemplateRepository
         .findById(id)
-        .ifPresent(
-            t -> {
-              t.setActive(active);
-              showTemplateRepository.save(t);
-            });
+        .ifPresent(t -> {
+          t.setActive(active);
+          showTemplateRepository.save(t);
+        });
   }
 
   /**
@@ -476,6 +475,7 @@ public class ShowTemplateService {
       copy.setSpecEntrantCount(row.getSpecEntrantCount());
       copy.setSpecFinalRule(row.getSpecFinalRule());
       copy.setSpecTitle(row.getSpecTitle());
+      copy.setContenderTitle(row.getContenderTitle());
       copy.setSpecAllowedRules(new ArrayList<>(row.getSpecAllowedRules()));
       copy.setMode(row.getMode());
       if (!copy.isValid()) {

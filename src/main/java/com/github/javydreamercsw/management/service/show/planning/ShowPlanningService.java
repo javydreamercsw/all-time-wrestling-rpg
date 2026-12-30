@@ -19,6 +19,7 @@ package com.github.javydreamercsw.management.service.show.planning;
 import com.github.javydreamercsw.base.domain.wrestler.Gender;
 import com.github.javydreamercsw.management.domain.drama.DramaEventType;
 import com.github.javydreamercsw.management.domain.faction.Faction;
+import com.github.javydreamercsw.management.domain.injury.InjurySeverity;
 import com.github.javydreamercsw.management.domain.rivalry.Rivalry;
 import com.github.javydreamercsw.management.domain.show.Show;
 import com.github.javydreamercsw.management.domain.show.segment.Segment;
@@ -56,6 +57,7 @@ import com.github.javydreamercsw.management.service.show.planning.dto.ShowPlanni
 import com.github.javydreamercsw.management.service.show.planning.dto.ShowPlanningRivalryDTO;
 import com.github.javydreamercsw.management.service.show.planning.dto.TournamentSlotPreviewDTO;
 import com.github.javydreamercsw.management.service.title.BriefcaseCashInAdvisorService;
+import com.github.javydreamercsw.management.service.title.ContenderSelectionService;
 import com.github.javydreamercsw.management.service.title.TitleOpportunityService;
 import com.github.javydreamercsw.management.service.title.TitleService;
 import com.github.javydreamercsw.management.service.tournament.TournamentTemplateBookingService;
@@ -67,9 +69,11 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -111,6 +115,7 @@ public class ShowPlanningService {
   private final TitleOpportunityService titleOpportunityService;
   private final TrophyReignService trophyReignService;
   private final BriefcaseCashInAdvisorService briefcaseCashInAdvisorService;
+  private final ContenderSelectionService contenderSelectionService;
 
   @Transactional
   @PreAuthorize("hasAuthority('ROLE_ADMIN') or hasAuthority('ROLE_BOOKER')")
@@ -145,11 +150,16 @@ public class ShowPlanningService {
         wrestlerService.findAllFiltered(null, genderConstraint, universeId, null, null);
     List<Wrestler> allWrestlers = new ArrayList<>();
     List<String> unavailableNames = new ArrayList<>();
+    List<String> minorlyInjuredNames = new ArrayList<>();
     for (Wrestler candidate : candidates) {
       if (isUnavailable(candidate, universeId, conditionThreshold)) {
         unavailableNames.add(candidate.getName());
       } else {
         allWrestlers.add(candidate);
+        if (injuryService.getActiveInjuriesForWrestler(candidate.getId(), universeId).stream()
+            .anyMatch(injury -> injury.getSeverity() == InjurySeverity.MINOR)) {
+          minorlyInjuredNames.add(candidate.getName());
+        }
       }
     }
     Set<Long> availableIds = allWrestlers.stream().map(Wrestler::getId).collect(Collectors.toSet());
@@ -171,24 +181,22 @@ public class ShowPlanningService {
     log.debug("Found {} segments", lastWeekSegments.size());
 
     // New logic to generate summaries
-    lastWeekSegments.forEach(
-        segment -> {
-          if ((segment.getSummary() == null || segment.getSummary().isEmpty())
-              && (segment.getNarration() != null && !segment.getNarration().isEmpty())) {
-            try {
-              segmentSummaryService.summarizeSegment(segment.getId());
-              // After summarizing, reload the segment to get the updated summary
-              segmentService
-                  .findById(segment.getId())
-                  .ifPresent(
-                      updatedSegment -> {
-                        segment.setSummary(updatedSegment.getSummary());
-                      });
-            } catch (Exception e) {
-              log.error("Failed to generate summary for segment: {}", segment.getId(), e);
-            }
-          }
-        });
+    lastWeekSegments.forEach(segment -> {
+      if ((segment.getSummary() == null || segment.getSummary().isEmpty())
+          && (segment.getNarration() != null && !segment.getNarration().isEmpty())) {
+        try {
+          segmentSummaryService.summarizeSegment(segment.getId());
+          // After summarizing, reload the segment to get the updated summary
+          segmentService
+              .findById(segment.getId())
+              .ifPresent(updatedSegment -> {
+                segment.setSummary(updatedSegment.getSummary());
+              });
+        } catch (Exception e) {
+          log.error("Failed to generate summary for segment: {}", segment.getId(), e);
+        }
+      }
+    });
 
     context.setRecentSegments(lastWeekSegments);
 
@@ -198,17 +206,15 @@ public class ShowPlanningService {
     // would otherwise pressure the AI into booking the unavailable wrestler to satisfy the feud.
     List<Rivalry> currentRivalries =
         rivalryService.getActiveRivalries().stream()
-            .filter(
-                r ->
-                    genderConstraint == null
-                        || (r.getWrestler1().getGender() == genderConstraint
-                            && r.getWrestler2().getGender() == genderConstraint))
-            .filter(
-                r ->
-                    r.getWrestler1().getId() != null
-                        && r.getWrestler2().getId() != null
-                        && availableIds.contains(r.getWrestler1().getId())
-                        && availableIds.contains(r.getWrestler2().getId()))
+            .filter(r ->
+                genderConstraint == null
+                    || (r.getWrestler1().getGender() == genderConstraint
+                        && r.getWrestler2().getGender() == genderConstraint))
+            .filter(r ->
+                r.getWrestler1().getId() != null
+                    && r.getWrestler2().getId() != null
+                    && availableIds.contains(r.getWrestler1().getId())
+                    && availableIds.contains(r.getWrestler2().getId()))
             .collect(Collectors.toList());
     log.debug(
         "Found {} active rivalries after gender/availability filtering (constraint={})",
@@ -357,11 +363,10 @@ public class ShowPlanningService {
     // Get all factions, filtered by gender constraint
     List<Faction> allFactions =
         factionService.findAll().stream()
-            .filter(
-                faction ->
-                    genderConstraint == null
-                        || faction.getMembers().stream()
-                            .anyMatch(m -> m.getGender() == genderConstraint))
+            .filter(faction ->
+                genderConstraint == null
+                    || faction.getMembers().stream()
+                        .anyMatch(m -> m.getGender() == genderConstraint))
             .collect(Collectors.toList());
     log.debug("Found {} factions after filtering", allFactions.size());
     context.setFactions(allFactions);
@@ -380,6 +385,7 @@ public class ShowPlanningService {
     // ATW-1nyv: surface who was withheld so the booker sees a missing wrestler instead of a
     // silent absence. Same wiring as excludedBeatWarnings — set directly on the DTO.
     dto.setUnavailableWrestlerNames(unavailableNames);
+    dto.setMinorInjuredWrestlerNames(minorlyInjuredNames);
 
     // ATW-1nyv: name-based channels built from entities/DTOs are scrubbed here, after mapping.
     // Recent segments, factions, and the next PLE's matches name wrestlers the roster filter
@@ -389,22 +395,20 @@ public class ShowPlanningService {
     if (dto.getRecentSegments() != null) {
       dto.setRecentSegments(
           dto.getRecentSegments().stream()
-              .filter(
-                  seg ->
-                      seg.getParticipants() == null
-                          || seg.getParticipants().isEmpty()
-                          || availableNames.containsAll(seg.getParticipants()))
+              .filter(seg ->
+                  seg.getParticipants() == null
+                      || seg.getParticipants().isEmpty()
+                      || availableNames.containsAll(seg.getParticipants()))
               .toList());
     }
     if (dto.getFactions() != null) {
       dto.getFactions()
-          .forEach(
-              faction -> {
-                if (faction.getLeader() != null && !availableNames.contains(faction.getLeader())) {
-                  faction.setLeader(null);
-                }
-                faction.getMembers().removeIf(name -> !availableNames.contains(name));
-              });
+          .forEach(faction -> {
+            if (faction.getLeader() != null && !availableNames.contains(faction.getLeader())) {
+              faction.setLeader(null);
+            }
+            faction.getMembers().removeIf(name -> !availableNames.contains(name));
+          });
       // A faction with no remaining leadership or members is noise — drop it entirely.
       dto.setFactions(
           dto.getFactions().stream()
@@ -415,11 +419,10 @@ public class ShowPlanningService {
       dto.getNextPle()
           .setMatches(
               dto.getNextPle().getMatches().stream()
-                  .filter(
-                      match ->
-                          match.getParticipants() == null
-                              || match.getParticipants().isEmpty()
-                              || availableNames.containsAll(match.getParticipants()))
+                  .filter(match ->
+                      match.getParticipants() == null
+                          || match.getParticipants().isEmpty()
+                          || availableNames.containsAll(match.getParticipants()))
                   .toList());
     }
 
@@ -429,41 +432,37 @@ public class ShowPlanningService {
     // counter (completedSegmentCount) the local planner's stipulation pick consumes.
     if (dto.getCurrentRivalries() != null) {
       dto.getCurrentRivalries()
-          .forEach(
-              rivalryDto -> {
-                List<Segment> completed =
-                    segmentRepository.findCompletedByRivalryId(rivalryDto.getId());
-                completed.stream()
-                    .findFirst()
-                    .ifPresent(
-                        seg ->
-                            rivalryDto.setLastRuleNames(
-                                seg.getSegmentRules().stream().map(SegmentRule::getName).toList()));
-                rivalryDto.setCompletedSegmentCount(completed.size());
-                completed.stream()
-                    .findFirst()
-                    .map(seg -> seg.getSegmentType().getName())
-                    .ifPresent(rivalryDto::setLastSegmentType);
-              });
+          .forEach(rivalryDto -> {
+            List<Segment> completed =
+                segmentRepository.findCompletedByRivalryId(rivalryDto.getId());
+            completed.stream()
+                .findFirst()
+                .ifPresent(seg ->
+                    rivalryDto.setLastRuleNames(
+                        seg.getSegmentRules().stream().map(SegmentRule::getName).toList()));
+            rivalryDto.setCompletedSegmentCount(completed.size());
+            completed.stream()
+                .findFirst()
+                .map(seg -> seg.getSegmentType().getName())
+                .ifPresent(rivalryDto::setLastSegmentType);
+          });
     }
 
     List<String> dramaLines =
         dramaEventService.getRecentEvents().stream()
             .filter(de -> de.getEventType() != DramaEventType.OUTCOME_MATRIX_RESULT)
-            .filter(
-                de ->
-                    de.getPrimaryWrestler() == null
-                        || de.getPrimaryWrestler().getId() == null
-                        || availableIds.contains(de.getPrimaryWrestler().getId()))
+            .filter(de ->
+                de.getPrimaryWrestler() == null
+                    || de.getPrimaryWrestler().getId() == null
+                    || availableIds.contains(de.getPrimaryWrestler().getId()))
             .limit(15)
-            .map(
-                de ->
-                    "[%s] %s — %s: %s"
-                        .formatted(
-                            de.getEventType().getDisplayName(),
-                            de.getPrimaryWrestler().getName(),
-                            de.getTitle(),
-                            truncateDramaDescription(de.getDescription(), 100)))
+            .map(de ->
+                "[%s] %s — %s: %s"
+                    .formatted(
+                        de.getEventType().getDisplayName(),
+                        de.getPrimaryWrestler().getName(),
+                        de.getTitle(),
+                        truncateDramaDescription(de.getDescription(), 100)))
             .toList();
     dto.setRecentDramaEvents(dramaLines);
 
@@ -487,21 +486,19 @@ public class ShowPlanningService {
     // so the booker sees them at planning time — same treatment as scripted beats.
     var tournamentSlots =
         tournamentTemplateBookingService.previewShowAttachedTournamentSlots(show).stream()
-            .map(
-                p -> {
-                  var slotDto = new TournamentSlotPreviewDTO();
-                  slotDto.setTournamentName(p.tournamentName());
-                  slotDto.setTypeName(p.typeName());
-                  slotDto.setRuleName(p.ruleName());
-                  slotDto.setShape(p.shape());
-                  slotDto.setTitleName(
-                      p.expectedTitle() != null ? p.expectedTitle().getName() : null);
-                  // The entity rides along (FeudScriptBeatDTO pattern): the proposal must carry
-                  // it so the Edit dialog's title selector pre-selects the championship.
-                  slotDto.setTitle(p.expectedTitle());
-                  slotDto.setTeams(p.teams());
-                  return slotDto;
-                })
+            .map(p -> {
+              var slotDto = new TournamentSlotPreviewDTO();
+              slotDto.setTournamentName(p.tournamentName());
+              slotDto.setTypeName(p.typeName());
+              slotDto.setRuleName(p.ruleName());
+              slotDto.setShape(p.shape());
+              slotDto.setTitleName(p.expectedTitle() != null ? p.expectedTitle().getName() : null);
+              // The entity rides along (FeudScriptBeatDTO pattern): the proposal must carry
+              // it so the Edit dialog's title selector pre-selects the championship.
+              slotDto.setTitle(p.expectedTitle());
+              slotDto.setTeams(p.teams());
+              return slotDto;
+            })
             .toList();
     dto.setTournamentSlots(tournamentSlots);
     if (!tournamentSlots.isEmpty()) {
@@ -610,6 +607,45 @@ public class ShowPlanningService {
       }
     }
 
+    // One contender designation per title per card: two #1 contender matches for the
+    // same title on one show both adjudicate as designations, and the second winner silently
+    // replaces the first. Happens when a rule-only contender-deciding template assignment (e.g.
+    // "Royal Rumble match decides the ATW Title's contender") matches multiple approved segments
+    // carrying that rule. Any source — template assignment, AI, or hand-built card — is ambiguous
+    // the same way, so this gates on the card shape, not on where the flags came from.
+    Map<Long, List<String>> contenderTitlesOnCard = new LinkedHashMap<>();
+    for (ProposedSegment segment : proposedSegments) {
+      if (!Boolean.TRUE.equals(segment.getIsContenderMatch())
+          || segment.getContenderTitleId() == null) {
+        continue;
+      }
+      List<String> types =
+          contenderTitlesOnCard.computeIfAbsent(
+              segment.getContenderTitleId(), k -> new ArrayList<>());
+      types.add(segment.getType() == null ? "<untyped>" : segment.getType());
+    }
+    for (Map.Entry<Long, List<String>> entry : contenderTitlesOnCard.entrySet()) {
+      if (entry.getValue().size() > 1) {
+        titleService
+            .getTitleById(entry.getKey())
+            .ifPresentOrElse(
+                title ->
+                    errors.add(
+                        "Multiple #1 contender matches for '"
+                            + title.getName()
+                            + "' on one card ("
+                            + entry.getValue().stream().collect(Collectors.joining(", "))
+                            + ") — only the last-adjudicated winner would be designated. Keep one"
+                            + " contender-deciding segment for the title"),
+                () ->
+                    errors.add(
+                        "Multiple #1 contender matches for title id "
+                            + entry.getKey()
+                            + " on one card — only the last-adjudicated winner would be"
+                            + " designated. Keep one contender-deciding segment for the title"));
+      }
+    }
+
     for (Rivalry rivalry : requiredRivalries) {
       String w1 = rivalry.getWrestler1().getName();
       String w2 = rivalry.getWrestler2().getName();
@@ -625,62 +661,59 @@ public class ShowPlanningService {
                 + ")");
       } else if (rivalry.getHeat() >= 75) {
         Optional<ProposedSegment> matchingSegment = findCoveringSegment(rivalry, proposedSegments);
-        matchingSegment.ifPresent(
-            seg -> {
-              boolean hasStipulation = seg.getRules() != null && !seg.getRules().isEmpty();
-              if (!hasStipulation) {
-                errors.add(
-                    "STIPULATION_REQUIRED rivalry booked without a stipulation: "
-                        + w1
-                        + " vs "
-                        + w2
-                        + " (heat="
-                        + rivalry.getHeat()
-                        + ")");
-              } else {
-                // STIPULATION_RATING guard: a stipulation is only legal when the rivalry's heat
-                // can afford it — the authoritative version of the planner's rating gate.
-                seg.getRules().stream()
-                    .map(segmentRuleRepository::findByName)
-                    .flatMap(Optional::stream)
-                    .filter(rule -> !rule.isBookableAtHeat(rivalry.getHeat()))
-                    .forEach(
-                        rule ->
-                            errors.add(
-                                "STIPULATION_RATING: "
-                                    + w1
-                                    + " vs "
-                                    + w2
-                                    + " (heat="
-                                    + rivalry.getHeat()
-                                    + ") cannot book '"
-                                    + rule.getName()
-                                    + "' (requires heat "
-                                    + rule.getIntensityRating()
-                                    + ")"));
-                // STIPULATION_REPEAT warning: repeating the feud's last stipulation is the
-                // Barbwire-three-weeks-running pattern. Deliberate blowoff rematches stay
-                // possible — this is advisory, mirroring MUST_BOOK.
-                boolean lastRulesOverlap =
-                    segmentRepository.findCompletedByRivalryId(rivalry.getId()).stream()
-                        .findFirst()
-                        .map(
-                            last ->
-                                last.getSegmentRules().stream()
-                                    .map(SegmentRule::getName)
-                                    .anyMatch(seg.getRules()::contains))
-                        .orElse(false);
-                if (lastRulesOverlap) {
-                  warnings.add(
-                      "STIPULATION_REPEAT: "
-                          + w1
-                          + " vs "
-                          + w2
-                          + " repeats the stipulation from its most recent show — vary the"
-                          + " stipulation or make this a deliberate blowoff rematch");
-                }
-              }
-            });
+        matchingSegment.ifPresent(seg -> {
+          boolean hasStipulation = seg.getRules() != null && !seg.getRules().isEmpty();
+          if (!hasStipulation) {
+            errors.add(
+                "STIPULATION_REQUIRED rivalry booked without a stipulation: "
+                    + w1
+                    + " vs "
+                    + w2
+                    + " (heat="
+                    + rivalry.getHeat()
+                    + ")");
+          } else {
+            // STIPULATION_RATING guard: a stipulation is only legal when the rivalry's heat
+            // can afford it — the authoritative version of the planner's rating gate.
+            seg.getRules().stream()
+                .map(segmentRuleRepository::findByName)
+                .flatMap(Optional::stream)
+                .filter(rule -> !rule.isBookableAtHeat(rivalry.getHeat()))
+                .forEach(rule ->
+                    errors.add(
+                        "STIPULATION_RATING: "
+                            + w1
+                            + " vs "
+                            + w2
+                            + " (heat="
+                            + rivalry.getHeat()
+                            + ") cannot book '"
+                            + rule.getName()
+                            + "' (requires heat "
+                            + rule.getIntensityRating()
+                            + ")"));
+            // STIPULATION_REPEAT warning: repeating the feud's last stipulation is the
+            // Barbwire-three-weeks-running pattern. Deliberate blowoff rematches stay
+            // possible — this is advisory, mirroring MUST_BOOK.
+            boolean lastRulesOverlap =
+                segmentRepository.findCompletedByRivalryId(rivalry.getId()).stream()
+                    .findFirst()
+                    .map(last ->
+                        last.getSegmentRules().stream()
+                            .map(SegmentRule::getName)
+                            .anyMatch(seg.getRules()::contains))
+                    .orElse(false);
+            if (lastRulesOverlap) {
+              warnings.add(
+                  "STIPULATION_REPEAT: "
+                      + w1
+                      + " vs "
+                      + w2
+                      + " repeats the stipulation from its most recent show — vary the"
+                      + " stipulation or make this a deliberate blowoff rematch");
+            }
+          }
+        });
       }
 
       // PROMO_COOLDOWN guard: prompts are advisory; a Promo covering a rivalry whose most recent
@@ -691,10 +724,9 @@ public class ShowPlanningService {
         boolean lastWasPromo =
             segmentRepository.findCompletedByRivalryId(rivalry.getId()).stream()
                 .findFirst()
-                .map(
-                    last ->
-                        last.getSegmentType() != null
-                            && WellKnownSegmentType.PROMO.matches(last.getSegmentType()))
+                .map(last ->
+                    last.getSegmentType() != null
+                        && WellKnownSegmentType.PROMO.matches(last.getSegmentType()))
                 .orElse(false);
         if (lastWasPromo) {
           errors.add(
@@ -731,7 +763,73 @@ public class ShowPlanningService {
       }
     }
 
+    // Ranking-criteria gate (ATW-9ub4): to PARTICIPATE in a #1 contender match a wrestler must
+    // meet the title's ranking criteria (ranked, or already a designated challenger). Skipped
+    // for tournament/briefcase-sourced rows — their participants were gated at entry, and a
+    // mid-tournament ranking shift must not strand the payoff.
+    for (ProposedSegment segment : proposedSegments) {
+      if (!Boolean.TRUE.equals(segment.getIsContenderMatch())
+          || segment.getContenderTitleId() == null
+          || segment.getSource() != null
+              && (segment.getSource().startsWith("Tournament")
+                  || segment.getSource().startsWith("Briefcase"))) {
+        continue;
+      }
+      titleService
+          .getTitleById(segment.getContenderTitleId())
+          .ifPresent(title -> {
+            List<Wrestler> participants = resolveParticipants(segment);
+            // Unresolvable names must not silently pass the gate — an empty
+            // participant list would make contendersMissingRankingCriteria report nothing,
+            // deferring the failure to approval's participant resolution. Fail here with the
+            // actionable cause instead.
+            List<String> proposedNames =
+                segment.getTeams() == null
+                    ? List.of()
+                    : segment.getTeams().stream()
+                        .filter(Objects::nonNull)
+                        .flatMap(List::stream)
+                        .filter(name -> name != null && !name.isBlank())
+                        .toList();
+            if (participants.size() < proposedNames.size()) {
+              errors.add(
+                  "Participants unresolvable for the #1 contender match for '"
+                      + title.getName()
+                      + "': proposed ["
+                      + String.join(", ", proposedNames)
+                      + "] but "
+                      + (proposedNames.size() - participants.size())
+                      + " name(s) match no wrestler — fix the names or drop the contender"
+                      + " designation");
+              return;
+            }
+            List<Wrestler> missing =
+                contenderSelectionService.contendersMissingRankingCriteria(title, participants);
+            for (Wrestler wrestler : missing) {
+              errors.add(
+                  wrestler.getName()
+                      + " does not meet ranking criteria for a #1 contender match for '"
+                      + title.getName()
+                      + "'");
+            }
+          });
+    }
+
     return new CardValidationResult(errors, warnings);
+  }
+
+  /** Resolves a proposed segment's participants to wrestlers (by name; blank entries skipped). */
+  private List<Wrestler> resolveParticipants(@NonNull final ProposedSegment segment) {
+    if (segment.getTeams() == null) {
+      return List.of();
+    }
+    return segment.getTeams().stream()
+        .filter(Objects::nonNull)
+        .flatMap(List::stream)
+        .filter(name -> name != null && !name.isBlank())
+        .map(name -> wrestlerRepository.findByName(name.trim()))
+        .flatMap(Optional::stream)
+        .toList();
   }
 
   /** True when the proposed segment's type resolves to the well-known Promo type. */
@@ -769,16 +867,15 @@ public class ShowPlanningService {
     int conditionThreshold = gameSettingService.getConditionRestThreshold();
     List<Rivalry> activeRivalries =
         rivalryService.getActiveRivalries().stream()
-            .filter(
-                r -> {
-                  boolean w1Available =
-                      r.getWrestler1().getId() != null
-                          && !isUnavailable(r.getWrestler1(), universeId, conditionThreshold);
-                  boolean w2Available =
-                      r.getWrestler2().getId() != null
-                          && !isUnavailable(r.getWrestler2(), universeId, conditionThreshold);
-                  return w1Available || w2Available;
-                })
+            .filter(r -> {
+              boolean w1Available =
+                  r.getWrestler1().getId() != null
+                      && !isUnavailable(r.getWrestler1(), universeId, conditionThreshold);
+              boolean w2Available =
+                  r.getWrestler2().getId() != null
+                      && !isUnavailable(r.getWrestler2(), universeId, conditionThreshold);
+              return w1Available || w2Available;
+            })
             .toList();
     return validateCard(proposedSegments, activeRivalries);
   }
@@ -818,11 +915,10 @@ public class ShowPlanningService {
             wrestlerRepository
                 .findById(id)
                 .filter(w -> isUnavailable(w, universeId, conditionThreshold))
-                .ifPresent(
-                    w -> {
-                      reported.add(w.getId());
-                      warnings.add(describeUnavailable(segmentIndex, ps, w, universeId));
-                    });
+                .ifPresent(w -> {
+                  reported.add(w.getId());
+                  warnings.add(describeUnavailable(segmentIndex, ps, w, universeId));
+                });
           }
         }
       }
@@ -839,11 +935,10 @@ public class ShowPlanningService {
                 .findByName(name.trim())
                 .filter(w -> !reported.contains(w.getId()))
                 .filter(w -> isUnavailable(w, universeId, conditionThreshold))
-                .ifPresent(
-                    w -> {
-                      reported.add(w.getId());
-                      warnings.add(describeUnavailable(segmentIndex, ps, w, universeId));
-                    });
+                .ifPresent(w -> {
+                  reported.add(w.getId());
+                  warnings.add(describeUnavailable(segmentIndex, ps, w, universeId));
+                });
           }
         }
       }
@@ -871,12 +966,11 @@ public class ShowPlanningService {
     String w1 = rivalry.getWrestler1().getName();
     String w2 = rivalry.getWrestler2().getName();
     return proposedSegments.stream()
-        .filter(
-            s ->
-                (rivalry.getId() != null && rivalry.getId().equals(s.getRivalryId()))
-                    || (s.getTeams() != null
-                        && s.getTeams().stream().flatMap(List::stream).anyMatch(w1::equals)
-                        && s.getTeams().stream().flatMap(List::stream).anyMatch(w2::equals)))
+        .filter(s ->
+            (rivalry.getId() != null && rivalry.getId().equals(s.getRivalryId()))
+                || (s.getTeams() != null
+                    && s.getTeams().stream().flatMap(List::stream).anyMatch(w1::equals)
+                    && s.getTeams().stream().flatMap(List::stream).anyMatch(w2::equals)))
         .findFirst();
   }
 
@@ -900,10 +994,9 @@ public class ShowPlanningService {
     // duplicate-participant or intergender checks.
     List<ProposedSegment> cardSegments =
         proposedSegments.stream()
-            .filter(
-                ps ->
-                    !ProposedSegment.SOURCE_TOURNAMENT.equals(ps.getSource())
-                        && !ProposedSegment.SOURCE_BRIEFCASE.equals(ps.getSource()))
+            .filter(ps ->
+                !ProposedSegment.SOURCE_TOURNAMENT.equals(ps.getSource())
+                    && !ProposedSegment.SOURCE_BRIEFCASE.equals(ps.getSource()))
             .toList();
 
     reconcileTeamsWithIds(cardSegments);
@@ -1098,11 +1191,10 @@ public class ShowPlanningService {
             if (name != null && !name.isBlank()) {
               wrestlerRepository
                   .findByName(name.trim())
-                  .ifPresent(
-                      wrestler -> {
-                        segment.addParticipant(wrestler, teamNumber);
-                        actualParticipants.add(wrestler);
-                      });
+                  .ifPresent(wrestler -> {
+                    segment.addParticipant(wrestler, teamNumber);
+                    actualParticipants.add(wrestler);
+                  });
             }
           }
         }
@@ -1152,23 +1244,19 @@ public class ShowPlanningService {
         List<SegmentRule> merged = new ArrayList<>(segment.getSegmentRules());
         managedTemplate
             .getTypePairedAutoAttachAssignments()
-            .forEach(
-                a -> {
-                  if (a.getSegmentType().getId().equals(segment.getSegmentType().getId())
-                      && merged.stream()
-                          .noneMatch(r -> r.getId().equals(a.getSegmentRule().getId()))) {
-                    merged.add(a.getSegmentRule());
-                  }
-                });
+            .forEach(a -> {
+              if (a.getSegmentType().getId().equals(segment.getSegmentType().getId())
+                  && merged.stream().noneMatch(r -> r.getId().equals(a.getSegmentRule().getId()))) {
+                merged.add(a.getSegmentRule());
+              }
+            });
         managedTemplate
             .getRuleAutoAttachAssignments()
-            .forEach(
-                a -> {
-                  if (merged.stream()
-                      .noneMatch(r -> r.getId().equals(a.getSegmentRule().getId()))) {
-                    merged.add(a.getSegmentRule());
-                  }
-                });
+            .forEach(a -> {
+              if (merged.stream().noneMatch(r -> r.getId().equals(a.getSegmentRule().getId()))) {
+                merged.add(a.getSegmentRule());
+              }
+            });
         if (merged.size() != segment.getSegmentRules().size()) {
           log.debug(
               "Auto-attached {} template rule(s) to segment of type {}",
@@ -1176,6 +1264,27 @@ public class ShowPlanningService {
               segment.getSegmentType().getName());
           segment.syncSegmentRules(merged);
         }
+
+        // Contender-deciding assignments: a row declaring contenderTitle flags its matching
+        // segments as #1 contender determinations (e.g. the Rumble on the All Time Rumble PLE).
+        // The title attaches but is NOT on the line — adjudication designates the winner as the
+        // title's next #1 contender. Title segments and tournament-fed contender payoffs already
+        // carry their own contender/title semantics and are left untouched.
+        managedTemplate.getSegmentAssignments().stream()
+            .filter(a -> a.getContenderTitle() != null)
+            .filter(a -> matchesSegment(a, segment))
+            .findFirst()
+            .ifPresent(a -> {
+              if (!Boolean.TRUE.equals(segment.getIsTitleSegment())
+                  && !segment.isContenderMatch()) {
+                segment.setContenderMatch(true);
+                segment.getTitles().add(a.getContenderTitle());
+                log.info(
+                    "Segment '{}' decides the #1 contender for '{}' (template assignment)",
+                    segment.getSegmentType().getName(),
+                    a.getContenderTitle().getName());
+              }
+            });
       }
       segmentsToSave.add(segment);
     }
@@ -1452,21 +1561,18 @@ public class ShowPlanningService {
       if (hasChampion) {
         // Find the corresponding saved/pending segment (same approval saves them together).
         return segmentsToSave.stream()
-            .filter(
-                s ->
-                    s.getWrestlers() != null
-                        && s.getWrestlers().stream()
-                            .anyMatch(w -> championNames.contains(w.getName())))
+            .filter(s ->
+                s.getWrestlers() != null
+                    && s.getWrestlers().stream().anyMatch(w -> championNames.contains(w.getName())))
             .findFirst()
             .orElse(null);
       }
     }
     // Fallback: already-persisted segments on the show (previous approval).
     return segmentRepository.findByShowOrderBySegmentOrderAsc(show).stream()
-        .filter(
-            s ->
-                s.getWrestlers() != null
-                    && s.getWrestlers().stream().anyMatch(w -> championNames.contains(w.getName())))
+        .filter(s ->
+            s.getWrestlers() != null
+                && s.getWrestlers().stream().anyMatch(w -> championNames.contains(w.getName())))
         .reduce((first, second) -> second) // highest order
         .orElse(null);
   }
@@ -1524,11 +1630,30 @@ public class ShowPlanningService {
     return teams.stream()
         .filter(Objects::nonNull)
         .flatMap(List::stream)
-        .allMatch(
-            name ->
-                name != null
-                    && !name.isBlank()
-                    && wrestlerRepository.findByName(name.trim()).isPresent());
+        .allMatch(name ->
+            name != null
+                && !name.isBlank()
+                && wrestlerRepository.findByName(name.trim()).isPresent());
+  }
+
+  /**
+   * Whether a template assignment targets a segment: type-paired rows match the segment's type,
+   * rule-only rows match any of the segment's rules, type+rule rows must match both. Mirrors the
+   * targeting semantics of the AUTO_ATTACH rule merge above.
+   */
+  private boolean matchesSegment(
+      @NonNull final ShowTemplateSegmentAssignment assignment, @NonNull final Segment segment) {
+    boolean typeMatches =
+        assignment.getSegmentType() == null
+            || (segment.getSegmentType() != null
+                && assignment.getSegmentType().getId().equals(segment.getSegmentType().getId()));
+    boolean ruleMatches =
+        assignment.getSegmentRule() == null
+            || segment.getSegmentRules().stream()
+                .anyMatch(r -> r.getId().equals(assignment.getSegmentRule().getId()));
+    return assignment.getSegmentType() != null || assignment.getSegmentRule() != null
+        ? typeMatches && ruleMatches
+        : false;
   }
 
   /** Team ids resolved from names; null when any named wrestler has no id (not persisted). */

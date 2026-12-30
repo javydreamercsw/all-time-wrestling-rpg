@@ -91,21 +91,20 @@ public class ArenaService {
       final Set<String> environmentalTraits) {
     return repository
         .findById(id)
-        .map(
-            arena -> {
-              Location location =
-                  locationService
-                      .findById(locationId)
-                      .orElseThrow(() -> new IllegalArgumentException("Location not found"));
-              arena.setName(name);
-              arena.setDescription(description);
-              arena.setLocation(location);
-              arena.setCapacity(capacity);
-              arena.setAlignmentBias(alignmentBias);
-              arena.setImageUrl(imageUrl);
-              arena.setEnvironmentalTraits(environmentalTraits);
-              return repository.save(arena);
-            });
+        .map(arena -> {
+          Location location =
+              locationService
+                  .findById(locationId)
+                  .orElseThrow(() -> new IllegalArgumentException("Location not found"));
+          arena.setName(name);
+          arena.setDescription(description);
+          arena.setLocation(location);
+          arena.setCapacity(capacity);
+          arena.setAlignmentBias(alignmentBias);
+          arena.setImageUrl(imageUrl);
+          arena.setEnvironmentalTraits(environmentalTraits);
+          return repository.save(arena);
+        });
   }
 
   @PreAuthorize("isAuthenticated()")
@@ -135,11 +134,10 @@ public class ArenaService {
   public void setActive(final Long id, final boolean active) {
     repository
         .findById(id)
-        .ifPresent(
-            arena -> {
-              arena.setActive(active);
-              repository.save(arena);
-            });
+        .ifPresent(arena -> {
+          arena.setActive(active);
+          repository.save(arena);
+        });
   }
 
   @PreAuthorize("isAuthenticated()")
@@ -166,38 +164,37 @@ public class ArenaService {
   public Optional<String> generateArenaImage(final Long arenaId) {
     return repository
         .findById(arenaId)
-        .map(
-            arena -> {
-              String prompt =
-                  """
-                  A futuristic wrestling arena named '%s' located in '%s'. Description: '%s'.\
-                   Capacity: %d. Alignment Bias: %s. Environmental Traits: %s. Focus on\
-                   the unique visual style implied by these characteristics. Science\
-                   fiction, fantasy art, digital painting.\
-                  """
-                      .formatted(
-                          arena.getName(),
-                          arena.getLocation().getName(),
-                          arena.getDescription(),
-                          arena.getCapacity(),
-                          arena.getAlignmentBias().getDisplayName(),
-                          String.join(", ", arena.getEnvironmentalTraits()));
+        .map(arena -> {
+          String prompt =
+              """
+              A futuristic wrestling arena named '%s' located in '%s'. Description: '%s'.\
+               Capacity: %d. Alignment Bias: %s. Environmental Traits: %s. Focus on\
+               the unique visual style implied by these characteristics. Science\
+               fiction, fantasy art, digital painting.\
+              """
+                  .formatted(
+                      arena.getName(),
+                      arena.getLocation().getName(),
+                      arena.getDescription(),
+                      arena.getCapacity(),
+                      arena.getAlignmentBias().getDisplayName(),
+                      String.join(", ", arena.getEnvironmentalTraits()));
 
-              ImageRequest request =
-                  ImageRequest.builder()
-                      .prompt(prompt)
-                      .size("1024x1024") // Standard size
-                      .responseFormat("url")
-                      .build();
+          ImageRequest request =
+              ImageRequest.builder()
+                  .prompt(prompt)
+                  .size("1024x1024") // Standard size
+                  .responseFormat("url")
+                  .build();
 
-              String imageUrl = imageFactory.generateImage(request);
-              if (imageUrl != null && !imageUrl.isBlank()) {
-                arena.setImageUrl(imageUrl);
-                repository.save(arena);
-                return imageUrl;
-              }
-              return null;
-            });
+          String imageUrl = imageFactory.generateImage(request);
+          if (imageUrl != null && !imageUrl.isBlank()) {
+            arena.setImageUrl(imageUrl);
+            repository.save(arena);
+            return imageUrl;
+          }
+          return null;
+        });
   }
 
   /**

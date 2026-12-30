@@ -91,14 +91,13 @@ public class CardService {
 
   @PreAuthorize("hasAuthority('ROLE_ADMIN') or hasAuthority('ROLE_BOOKER')")
   public List<Card> saveAll(@NonNull final List<Card> cards) {
-    cards.forEach(
-        card -> {
-          card.setCreationDate(clock.instant());
-          var violations = validator.validate(card);
-          if (!violations.isEmpty()) {
-            throw new ValidationException(violations.toString());
-          }
-        });
+    cards.forEach(card -> {
+      card.setCreationDate(clock.instant());
+      var violations = validator.validate(card);
+      if (!violations.isEmpty()) {
+        throw new ValidationException(violations.toString());
+      }
+    });
     return cardRepository.saveAll(cards);
   }
 

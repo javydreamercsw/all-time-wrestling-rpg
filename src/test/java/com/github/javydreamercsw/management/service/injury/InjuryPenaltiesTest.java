@@ -37,32 +37,31 @@ class InjuryPenaltiesTest extends AbstractIntegrationTest {
     loginAs("booker");
 
     // 2. Run test logic in a transaction
-    transactionTemplate.execute(
-        status -> {
-          Wrestler wrestler = createTestWrestler("Penalty Tester");
-          wrestler = wrestlerRepository.save(wrestler);
+    transactionTemplate.execute(status -> {
+      Wrestler wrestler = createTestWrestler("Penalty Tester");
+      wrestler = wrestlerRepository.save(wrestler);
 
-          Universe universe = universeRepository.findAll().stream().findFirst().orElseThrow();
+      Universe universe = universeRepository.findAll().stream().findFirst().orElseThrow();
 
-          Optional<Injury> injury =
-              injuryService.createInjury(
-                  wrestler.getId(),
-                  universe.getId(),
-                  null,
-                  "Test Injury",
-                  "Description",
-                  InjurySeverity.CRITICAL,
-                  "Notes");
+      Optional<Injury> injury =
+          injuryService.createInjury(
+              wrestler.getId(),
+              universe.getId(),
+              null,
+              "Test Injury",
+              "Description",
+              InjurySeverity.CRITICAL,
+              "Notes");
 
-          assertThat(injury).isPresent();
-          assertThat(injury.get().getHealthPenalty()).isPositive();
-          assertThat(injury.get().getStaminaPenalty()).isGreaterThanOrEqualTo(0);
-          assertThat(injury.get().getHandSizePenalty()).isGreaterThanOrEqualTo(0);
+      assertThat(injury).isPresent();
+      assertThat(injury.get().getHealthPenalty()).isPositive();
+      assertThat(injury.get().getStaminaPenalty()).isGreaterThanOrEqualTo(0);
+      assertThat(injury.get().getHandSizePenalty()).isGreaterThanOrEqualTo(0);
 
-          // Critical injuries should have some penalties based on our enum definition
-          assertThat(injury.get().getStaminaPenalty()).isBetween(2, 3);
-          assertThat(injury.get().getHandSizePenalty()).isEqualTo(1);
-          return null;
-        });
+      // Critical injuries should have some penalties based on our enum definition
+      assertThat(injury.get().getStaminaPenalty()).isBetween(2, 3);
+      assertThat(injury.get().getHandSizePenalty()).isEqualTo(1);
+      return null;
+    });
   }
 }

@@ -600,10 +600,8 @@ public class FeudScriptService {
     return segmentTypeService
         .findByName(beat)
         .map(resolved -> resolved.getCode() != null && resolved.getCode().equals(type.getCode()))
-        .orElseGet(
-            () ->
-                type.getName() != null
-                    && type.getName().toLowerCase().contains(beat.toLowerCase()));
+        .orElseGet(() ->
+            type.getName() != null && type.getName().toLowerCase().contains(beat.toLowerCase()));
   }
 
   /**
@@ -727,10 +725,9 @@ public class FeudScriptService {
   /** True when every beat of the script is COMPLETED or SKIPPED. */
   private boolean isScriptComplete(FeudScript script) {
     return script.getBeats().stream()
-        .allMatch(
-            b ->
-                b.getBeatStatus() == FeudScriptBeatStatus.COMPLETED
-                    || b.getBeatStatus() == FeudScriptBeatStatus.SKIPPED);
+        .allMatch(b ->
+            b.getBeatStatus() == FeudScriptBeatStatus.COMPLETED
+                || b.getBeatStatus() == FeudScriptBeatStatus.SKIPPED);
   }
 
   /**
@@ -1155,13 +1152,12 @@ public class FeudScriptService {
         throw new IllegalStateException(
             "Custom team layout must place every arc participant; missing: "
                 + missing.stream()
-                    .map(
-                        id ->
-                            feudParticipantsOf(beat).stream()
-                                .filter(w -> w.getId().equals(id))
-                                .findFirst()
-                                .map(Wrestler::getName)
-                                .orElse("wrestler #" + id))
+                    .map(id ->
+                        feudParticipantsOf(beat).stream()
+                            .filter(w -> w.getId().equals(id))
+                            .findFirst()
+                            .map(Wrestler::getName)
+                            .orElse("wrestler #" + id))
                     .collect(Collectors.joining(", ")));
       }
     }
@@ -1233,12 +1229,11 @@ public class FeudScriptService {
     return rivalryService
         .getRivalryBetweenWrestlers(w1.getId(), w2.getId())
         .or(() -> rivalryService.getRivalryBetweenWrestlers(w2.getId(), w1.getId()))
-        .orElseGet(
-            () ->
-                rivalryService
-                    .createRivalry(w1.getId(), w2.getId(), "Script-driven feud", universeId)
-                    .orElseThrow(
-                        () -> new IllegalStateException("Failed to create rivalry for script")));
+        .orElseGet(() ->
+            rivalryService
+                .createRivalry(w1.getId(), w2.getId(), "Script-driven feud", universeId)
+                .orElseThrow(
+                    () -> new IllegalStateException("Failed to create rivalry for script")));
   }
 
   /**
@@ -1250,14 +1245,12 @@ public class FeudScriptService {
     List<Long> wrestlerIds = wrestlers.stream().map(Wrestler::getId).collect(Collectors.toList());
     return multiWrestlerFeudService
         .createFeud(name, "Script-driven feud", "Script-driven feud", wrestlerIds)
-        .orElseGet(
-            () ->
-                multiWrestlerFeudService
-                    .getFeudByName(name)
-                    .orElseThrow(
-                        () ->
-                            new IllegalStateException(
-                                "Failed to create or find multi-wrestler feud '" + name + "'")));
+        .orElseGet(() ->
+            multiWrestlerFeudService
+                .getFeudByName(name)
+                .orElseThrow(() ->
+                    new IllegalStateException(
+                        "Failed to create or find multi-wrestler feud '" + name + "'")));
   }
 
   private FeudScriptBeatDTO toDTO(FeudScriptBeat beat) {

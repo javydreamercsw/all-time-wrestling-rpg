@@ -43,9 +43,8 @@ class CampaignTutorialDocsE2ETest extends AbstractDocsE2ETest {
   void resetTutorialState() {
     accountRepository
         .findByUsername("player")
-        .ifPresent(
-            account ->
-                tutorialService.markIncomplete(account.getId(), Universe.UniverseType.CAMPAIGN));
+        .ifPresent(account ->
+            tutorialService.markIncomplete(account.getId(), Universe.UniverseType.CAMPAIGN));
   }
 
   @Test
@@ -66,9 +65,8 @@ class CampaignTutorialDocsE2ETest extends AbstractDocsE2ETest {
   void campaignTutorialStep2() {
     accountRepository
         .findByUsername("player")
-        .ifPresent(
-            account ->
-                tutorialService.advanceStep(account.getId(), Universe.UniverseType.CAMPAIGN, 1, 3));
+        .ifPresent(account ->
+            tutorialService.advanceStep(account.getId(), Universe.UniverseType.CAMPAIGN, 1, 3));
 
     login("player", "player123");
     navigateTo("tutorial");
@@ -86,9 +84,8 @@ class CampaignTutorialDocsE2ETest extends AbstractDocsE2ETest {
   void campaignTutorialStep3() {
     accountRepository
         .findByUsername("player")
-        .ifPresent(
-            account ->
-                tutorialService.advanceStep(account.getId(), Universe.UniverseType.CAMPAIGN, 2, 3));
+        .ifPresent(account ->
+            tutorialService.advanceStep(account.getId(), Universe.UniverseType.CAMPAIGN, 2, 3));
 
     login("player", "player123");
     navigateTo("tutorial");

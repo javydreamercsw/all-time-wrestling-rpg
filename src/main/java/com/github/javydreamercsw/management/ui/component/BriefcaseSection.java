@@ -138,14 +138,13 @@ public class BriefcaseSection extends VerticalLayout {
     Map<Long, String> cashedAgainst = new HashMap<>();
     opportunities.stream()
         .filter(o -> o.getCashedAgainstTitle() != null)
-        .forEach(
-            o ->
-                cashedAgainst.put(
-                    o.getId(),
-                    titleService
-                        .getTitleById(o.getCashedAgainstTitle().getId())
-                        .map(Title::getName)
-                        .orElse("?")));
+        .forEach(o ->
+            cashedAgainst.put(
+                o.getId(),
+                titleService
+                    .getTitleById(o.getCashedAgainstTitle().getId())
+                    .map(Title::getName)
+                    .orElse("?")));
     grid.addColumn(o -> cashedAgainst.getOrDefault(o.getId(), "—"))
         .setHeader("Cashed Against")
         .setAutoWidth(true);

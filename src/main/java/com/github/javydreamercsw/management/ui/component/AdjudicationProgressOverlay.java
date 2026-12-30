@@ -96,19 +96,17 @@ public class AdjudicationProgressOverlay extends Div {
     content.add(header, progressBar, detailLabel, actions);
     add(content);
 
-    retryButton.addClickListener(
-        e -> {
-          if (retryAction != null && retryButton.isEnabled()) {
-            retryButton.setEnabled(false);
-            retryAction.run();
-          }
-        });
-    dismissButton.addClickListener(
-        e -> {
-          if (dismissAction != null) {
-            dismissAction.run();
-          }
-        });
+    retryButton.addClickListener(e -> {
+      if (retryAction != null && retryButton.isEnabled()) {
+        retryButton.setEnabled(false);
+        retryAction.run();
+      }
+    });
+    dismissButton.addClickListener(e -> {
+      if (dismissAction != null) {
+        dismissAction.run();
+      }
+    });
   }
 
   /** Running state: determinate progress for the given phase counts. */

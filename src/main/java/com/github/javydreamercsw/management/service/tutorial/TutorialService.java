@@ -116,13 +116,12 @@ public class TutorialService {
     AccountTutorialCompletion record =
         completionRepository
             .findByAccountIdAndUniverseType(accountId, type)
-            .orElseGet(
-                () -> {
-                  AccountTutorialCompletion r = new AccountTutorialCompletion();
-                  r.setAccount(account);
-                  r.setUniverseType(type);
-                  return r;
-                });
+            .orElseGet(() -> {
+              AccountTutorialCompletion r = new AccountTutorialCompletion();
+              r.setAccount(account);
+              r.setUniverseType(type);
+              return r;
+            });
     record.setCurrentStep(newStep);
     if (newStep >= totalSteps) {
       record.setCompletedAt(LocalDateTime.now());
@@ -191,45 +190,43 @@ public class TutorialService {
       @NonNull final Universe.UniverseType type,
       @NonNull final Map<String, Boolean> featureSettings,
       @NonNull final Set<String> enabledExpansionCodes) {
-    return GeneralSecurityUtils.runAsAdmin(
-        () -> {
-          String name = "Tutorial – " + account.getUsername();
-          // Return the existing universe if one was already created (idempotent).
-          Universe existing = universeService.findByName(name).orElse(null);
-          if (existing != null) {
-            universeContextService.setCurrentUniverse(existing);
-            return existing;
-          }
-          Universe universe = new Universe();
-          universe.setName(name);
-          universe.setType(type);
-          Universe saved = universeService.save(universe);
+    return GeneralSecurityUtils.runAsAdmin(() -> {
+      String name = "Tutorial – " + account.getUsername();
+      // Return the existing universe if one was already created (idempotent).
+      Universe existing = universeService.findByName(name).orElse(null);
+      if (existing != null) {
+        universeContextService.setCurrentUniverse(existing);
+        return existing;
+      }
+      Universe universe = new Universe();
+      universe.setName(name);
+      universe.setType(type);
+      Universe saved = universeService.save(universe);
 
-          universeMembershipService.addMember(
-              saved, account, UniverseMembership.UniverseMemberRole.OWNER);
+      universeMembershipService.addMember(
+          saved, account, UniverseMembership.UniverseMemberRole.OWNER);
 
-          // Set as active universe BEFORE applying settings so saveInternal scopes to it.
-          universeContextService.setCurrentUniverse(saved);
+      // Set as active universe BEFORE applying settings so saveInternal scopes to it.
+      universeContextService.setCurrentUniverse(saved);
 
-          featureSettings.forEach(
-              (key, enabled) -> gameSettingService.save(key, String.valueOf(enabled)));
+      featureSettings.forEach(
+          (key, enabled) -> gameSettingService.save(key, String.valueOf(enabled)));
 
-          // Always apply expansion selections so unchecked expansions are explicitly disabled.
-          // An empty set means BASE_GAME only; omitting this block would leave all expansions
-          // at their default (enabled), causing expansion wrestlers to appear as opponents.
-          expansionService.setExpansionEnabled("BASE_GAME", true);
-          expansionService
-              .getExpansions()
-              .forEach(
-                  exp -> {
-                    if (!"BASE_GAME".equals(exp.getCode())) {
-                      expansionService.setExpansionEnabled(
-                          exp.getCode(), enabledExpansionCodes.contains(exp.getCode()));
-                    }
-                  });
+      // Always apply expansion selections so unchecked expansions are explicitly disabled.
+      // An empty set means BASE_GAME only; omitting this block would leave all expansions
+      // at their default (enabled), causing expansion wrestlers to appear as opponents.
+      expansionService.setExpansionEnabled("BASE_GAME", true);
+      expansionService
+          .getExpansions()
+          .forEach(exp -> {
+            if (!"BASE_GAME".equals(exp.getCode())) {
+              expansionService.setExpansionEnabled(
+                  exp.getCode(), enabledExpansionCodes.contains(exp.getCode()));
+            }
+          });
 
-          return saved;
-        });
+      return saved;
+    });
   }
 
   /** Deletes the completion record so the tutorial will be shown again on next login. */
@@ -247,37 +244,33 @@ public class TutorialService {
   @Transactional
   @PreAuthorize("hasAnyRole('PLAYER','ADMIN','BOOKER')")
   public void resetCampaignTutorial(@NonNull final Account account) {
-    GeneralSecurityUtils.runAsAdmin(
-        () -> {
-          findTutorialUniverse(account.getUsername())
-              .ifPresent(
-                  universe -> {
-                    if (universe.getId() == null) {
-                      return;
-                    }
-                    // Null out campaign.universe (nullable FK not covered by cascade) so the
-                    // UniverseService.delete() existence-check does not block deletion.
-                    campaignRepository
-                        .findByUniverse(universe)
-                        .forEach(
-                            c -> {
-                              c.setUniverse(null);
-                              campaignRepository.save(c);
-                            });
-                    // Cascade on Universe handles WrestlerState, Rivalry, memberships, etc.
-                    universeService.delete(universe.getId());
-                  });
-          return null;
-        });
+    GeneralSecurityUtils.runAsAdmin(() -> {
+      findTutorialUniverse(account.getUsername())
+          .ifPresent(universe -> {
+            if (universe.getId() == null) {
+              return;
+            }
+            // Null out campaign.universe (nullable FK not covered by cascade) so the
+            // UniverseService.delete() existence-check does not block deletion.
+            campaignRepository
+                .findByUniverse(universe)
+                .forEach(c -> {
+                  c.setUniverse(null);
+                  campaignRepository.save(c);
+                });
+            // Cascade on Universe handles WrestlerState, Rivalry, memberships, etc.
+            universeService.delete(universe.getId());
+          });
+      return null;
+    });
     universeContextService.clearCurrentUniverse();
     // Clear the active wrestler — it was selected for this tutorial only.
     accountRepository
         .findById(account.getId())
-        .ifPresent(
-            a -> {
-              a.setActiveWrestlerId(null);
-              accountRepository.save(a);
-            });
+        .ifPresent(a -> {
+          a.setActiveWrestlerId(null);
+          accountRepository.save(a);
+        });
     markIncomplete(account.getId(), Universe.UniverseType.CAMPAIGN);
   }
 

@@ -244,10 +244,9 @@ public class Faction extends AbstractEntity<Long> {
   /** Check if this faction has a rivalry with another faction. */
   public boolean hasRivalryWith(final Faction otherFaction) {
     return getActiveRivalries().stream()
-        .anyMatch(
-            rivalry ->
-                rivalry.getFaction1().equals(otherFaction)
-                    || rivalry.getFaction2().equals(otherFaction));
+        .anyMatch(rivalry ->
+            rivalry.getFaction1().equals(otherFaction)
+                || rivalry.getFaction2().equals(otherFaction));
   }
 
   /** Get display name with member count. */

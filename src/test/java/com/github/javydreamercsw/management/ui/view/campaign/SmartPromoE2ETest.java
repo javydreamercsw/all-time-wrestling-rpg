@@ -90,30 +90,28 @@ class SmartPromoE2ETest extends AbstractE2ETest {
       final Wrestler finalPlayer = player;
       wrestlerAlignmentRepository
           .findByWrestler(player)
-          .orElseGet(
-              () -> {
-                WrestlerAlignment newAlignment =
-                    WrestlerAlignment.builder()
-                        .wrestler(finalPlayer)
-                        .alignmentType(AlignmentType.NEUTRAL)
-                        .level(0)
-                        .campaign(campaignRepository.findActiveByWrestler(finalPlayer).get())
-                        .build();
-                return wrestlerAlignmentRepository.save(newAlignment);
-              });
+          .orElseGet(() -> {
+            WrestlerAlignment newAlignment =
+                WrestlerAlignment.builder()
+                    .wrestler(finalPlayer)
+                    .alignmentType(AlignmentType.NEUTRAL)
+                    .level(0)
+                    .campaign(campaignRepository.findActiveByWrestler(finalPlayer).get())
+                    .build();
+            return wrestlerAlignmentRepository.save(newAlignment);
+          });
     }
 
     // Force unlock promo and ensure we are in BACKSTAGE phase
     campaignRepository
         .findActiveByWrestler(player)
-        .ifPresent(
-            campaign -> {
-              CampaignState state = campaign.getState();
-              state.setPromoUnlocked(true);
-              state.setCurrentPhase(CampaignPhase.BACKSTAGE);
-              state.setActionsTaken(0);
-              campaignStateRepository.save(state);
-            });
+        .ifPresent(campaign -> {
+          CampaignState state = campaign.getState();
+          state.setPromoUnlocked(true);
+          state.setCurrentPhase(CampaignPhase.BACKSTAGE);
+          state.setActionsTaken(0);
+          campaignStateRepository.save(state);
+        });
   }
 
   @Test

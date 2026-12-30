@@ -91,12 +91,11 @@ class StatusCardSyncTest {
             any(),
             any(),
             any()))
-        .thenAnswer(
-            inv -> {
-              StatusCard card = new StatusCard();
-              card.setKey(inv.getArgument(0));
-              return card;
-            });
+        .thenAnswer(inv -> {
+          StatusCard card = new StatusCard();
+          card.setKey(inv.getArgument(0));
+          return card;
+        });
     when(statusCardService.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
     sync.sync();

@@ -105,11 +105,8 @@ public class TitleReignListView extends Main {
     grid.addColumn(reign -> reign.getTitle() != null ? reign.getTitle().getName() : "")
         .setHeader("Title")
         .setSortable(true);
-    grid.addColumn(
-            reign ->
-                reign.getChampions().stream()
-                    .map(Wrestler::getName)
-                    .collect(Collectors.joining(" & ")))
+    grid.addColumn(reign ->
+            reign.getChampions().stream().map(Wrestler::getName).collect(Collectors.joining(" & ")))
         .setHeader("Champion(s)")
         .setSortable(true);
     grid.addColumn(TitleReign::getReignNumber).setHeader("Reign #").setSortable(true);
@@ -195,29 +192,28 @@ public class TitleReignListView extends Main {
 
     Button saveButton = new Button("Save");
     saveButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-    saveButton.addClickListener(
-        e -> {
-          try {
-            reign.setTitle(titleField.getValue());
-            reign.setChampions(new LinkedHashSet<>(championsField.getValue()));
-            reign.setReignNumber(reignNumberField.getValue());
-            reign.setStartDate(toInstant(startDateField.getValue()));
-            reign.setEndDate(toInstant(endDateField.getValue()));
-            reign.setNotes(notesField.getValue());
-            titleService.saveReign(reign);
-            refreshGrid();
-            dialog.close();
-            Notification.show("Title reign updated", 3000, Notification.Position.BOTTOM_END)
-                .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-          } catch (Exception ex) {
-            log.error("Error saving title reign", ex);
-            Notification.show(
-                    "Error saving title reign: " + ex.getMessage(),
-                    5000,
-                    Notification.Position.BOTTOM_END)
-                .addThemeVariants(NotificationVariant.LUMO_ERROR);
-          }
-        });
+    saveButton.addClickListener(e -> {
+      try {
+        reign.setTitle(titleField.getValue());
+        reign.setChampions(new LinkedHashSet<>(championsField.getValue()));
+        reign.setReignNumber(reignNumberField.getValue());
+        reign.setStartDate(toInstant(startDateField.getValue()));
+        reign.setEndDate(toInstant(endDateField.getValue()));
+        reign.setNotes(notesField.getValue());
+        titleService.saveReign(reign);
+        refreshGrid();
+        dialog.close();
+        Notification.show("Title reign updated", 3000, Notification.Position.BOTTOM_END)
+            .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+      } catch (Exception ex) {
+        log.error("Error saving title reign", ex);
+        Notification.show(
+                "Error saving title reign: " + ex.getMessage(),
+                5000,
+                Notification.Position.BOTTOM_END)
+            .addThemeVariants(NotificationVariant.LUMO_ERROR);
+      }
+    });
 
     Button cancelButton = new Button("Cancel", e -> dialog.close());
 
@@ -243,23 +239,22 @@ public class TitleReignListView extends Main {
     confirmDialog.setConfirmText("Delete");
     confirmDialog.setConfirmButtonTheme("error primary");
 
-    confirmDialog.addConfirmListener(
-        e -> {
-          try {
-            assert reign.getId() != null;
-            titleService.deleteReign(reign.getId());
-            refreshGrid();
-            Notification.show("Title reign deleted", 3000, Notification.Position.BOTTOM_END)
-                .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-          } catch (Exception ex) {
-            log.error("Error deleting title reign", ex);
-            Notification.show(
-                    "Error deleting title reign: " + ex.getMessage(),
-                    5000,
-                    Notification.Position.BOTTOM_END)
-                .addThemeVariants(NotificationVariant.LUMO_ERROR);
-          }
-        });
+    confirmDialog.addConfirmListener(e -> {
+      try {
+        assert reign.getId() != null;
+        titleService.deleteReign(reign.getId());
+        refreshGrid();
+        Notification.show("Title reign deleted", 3000, Notification.Position.BOTTOM_END)
+            .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+      } catch (Exception ex) {
+        log.error("Error deleting title reign", ex);
+        Notification.show(
+                "Error deleting title reign: " + ex.getMessage(),
+                5000,
+                Notification.Position.BOTTOM_END)
+            .addThemeVariants(NotificationVariant.LUMO_ERROR);
+      }
+    });
 
     confirmDialog.open();
   }

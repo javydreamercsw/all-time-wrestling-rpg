@@ -54,25 +54,23 @@ public class RivalryRetentionScheduler {
           seedReviewGate.pendingCount());
       return;
     }
-    GeneralSecurityUtils.runAsAdmin(
-        () -> {
-          int retentionDays = gameSettingService.getRivalryRetentionDays();
-          if (retentionDays <= 0) {
-            log.debug(
-                "Rivalry retention purge disabled (rivalry.retention.days = {})", retentionDays);
-            return;
-          }
-          try {
-            RivalryService.RivalryRetentionResult result =
-                rivalryService.purgeEndedRivalries(retentionDays);
-            log.info(
-                "Rivalry retention purge complete: {} rivalries purged, {} segment references"
-                    + " cleared",
-                result.rivalriesPurged(),
-                result.segmentsUnlinked());
-          } catch (Exception e) {
-            log.error("Error during rivalry retention purge", e);
-          }
-        });
+    GeneralSecurityUtils.runAsAdmin(() -> {
+      int retentionDays = gameSettingService.getRivalryRetentionDays();
+      if (retentionDays <= 0) {
+        log.debug("Rivalry retention purge disabled (rivalry.retention.days = {})", retentionDays);
+        return;
+      }
+      try {
+        RivalryService.RivalryRetentionResult result =
+            rivalryService.purgeEndedRivalries(retentionDays);
+        log.info(
+            "Rivalry retention purge complete: {} rivalries purged, {} segment references"
+                + " cleared",
+            result.rivalriesPurged(),
+            result.segmentsUnlinked());
+      } catch (Exception e) {
+        log.error("Error during rivalry retention purge", e);
+      }
+    });
   }
 }

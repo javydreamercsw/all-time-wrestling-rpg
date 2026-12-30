@@ -90,15 +90,14 @@ public class ShowDetailViewE2ETest extends AbstractE2ETest {
     ShowType showType =
         showTypeRepository
             .findByName("Weekly")
-            .orElseGet(
-                () -> {
-                  ShowType st = new ShowType();
-                  st.setName("Weekly");
-                  st.setDescription("Weekly Show");
-                  st.setExpectedMatches(3);
-                  st.setExpectedPromos(2);
-                  return showTypeRepository.saveAndFlush(st);
-                });
+            .orElseGet(() -> {
+              ShowType st = new ShowType();
+              st.setName("Weekly");
+              st.setDescription("Weekly Show");
+              st.setExpectedMatches(3);
+              st.setExpectedPromos(2);
+              return showTypeRepository.saveAndFlush(st);
+            });
 
     testShow = new Show();
     testShow.setName("Test Show for Detail View");
@@ -171,15 +170,13 @@ public class ShowDetailViewE2ETest extends AbstractE2ETest {
                                 + "/show-detail/"
                                 + testShow.getId()))
                 .build())
-        .get(
-            () -> {
-              wait.until(
-                  ExpectedConditions.presenceOfElementLocated(By.id("segments-grid-wrapper")));
-              WebElement refreshedGrid =
-                  wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("segments-grid")));
-              assertTrue(refreshedGrid.getText().contains(narrationText));
-              assertTrue(refreshedGrid.getText().contains(summaryText));
-              return refreshedGrid;
-            });
+        .get(() -> {
+          wait.until(ExpectedConditions.presenceOfElementLocated(By.id("segments-grid-wrapper")));
+          WebElement refreshedGrid =
+              wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("segments-grid")));
+          assertTrue(refreshedGrid.getText().contains(narrationText));
+          assertTrue(refreshedGrid.getText().contains(summaryText));
+          return refreshedGrid;
+        });
   }
 }

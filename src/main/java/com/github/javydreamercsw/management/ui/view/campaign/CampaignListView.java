@@ -84,20 +84,18 @@ public class CampaignListView extends Main {
         .setSortable(true)
         .setFlexGrow(1);
 
-    grid.addColumn(
-            c ->
-                c.getStartedAt() != null
-                    ? c.getStartedAt().format(DateTimeFormatter.ofPattern("MMM d, yyyy"))
-                    : "—")
+    grid.addColumn(c ->
+            c.getStartedAt() != null
+                ? c.getStartedAt().format(DateTimeFormatter.ofPattern("MMM d, yyyy"))
+                : "—")
         .setHeader("Started")
         .setSortable(true)
         .setFlexGrow(1);
 
-    grid.addColumn(
-            c ->
-                c.getEndedAt() != null
-                    ? c.getEndedAt().format(DateTimeFormatter.ofPattern("MMM d, yyyy"))
-                    : "—")
+    grid.addColumn(c ->
+            c.getEndedAt() != null
+                ? c.getEndedAt().format(DateTimeFormatter.ofPattern("MMM d, yyyy"))
+                : "—")
         .setHeader("Ended")
         .setSortable(true)
         .setFlexGrow(1);

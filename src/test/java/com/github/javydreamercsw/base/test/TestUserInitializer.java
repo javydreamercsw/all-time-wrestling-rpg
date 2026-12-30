@@ -49,46 +49,42 @@ public class TestUserInitializer implements CommandLineRunner {
     Role adminRole =
         roleRepository
             .findByName(RoleName.ADMIN)
-            .orElseGet(
-                () -> {
-                  Role newRole = new Role();
-                  newRole.setName(RoleName.ADMIN);
-                  newRole.setDescription("Admin role");
-                  return roleRepository.save(newRole);
-                });
+            .orElseGet(() -> {
+              Role newRole = new Role();
+              newRole.setName(RoleName.ADMIN);
+              newRole.setDescription("Admin role");
+              return roleRepository.save(newRole);
+            });
 
     Role bookerRole =
         roleRepository
             .findByName(RoleName.BOOKER)
-            .orElseGet(
-                () -> {
-                  Role newRole = new Role();
-                  newRole.setName(RoleName.BOOKER);
-                  newRole.setDescription("Booker role");
-                  return roleRepository.save(newRole);
-                });
+            .orElseGet(() -> {
+              Role newRole = new Role();
+              newRole.setName(RoleName.BOOKER);
+              newRole.setDescription("Booker role");
+              return roleRepository.save(newRole);
+            });
 
     Role playerRole =
         roleRepository
             .findByName(RoleName.PLAYER)
-            .orElseGet(
-                () -> {
-                  Role newRole = new Role();
-                  newRole.setName(RoleName.PLAYER);
-                  newRole.setDescription("Player role");
-                  return roleRepository.save(newRole);
-                });
+            .orElseGet(() -> {
+              Role newRole = new Role();
+              newRole.setName(RoleName.PLAYER);
+              newRole.setDescription("Player role");
+              return roleRepository.save(newRole);
+            });
 
     Role viewerRole =
         roleRepository
             .findByName(RoleName.VIEWER)
-            .orElseGet(
-                () -> {
-                  Role newRole = new Role();
-                  newRole.setName(RoleName.VIEWER);
-                  newRole.setDescription("Viewer role");
-                  return roleRepository.save(newRole);
-                });
+            .orElseGet(() -> {
+              Role newRole = new Role();
+              newRole.setName(RoleName.VIEWER);
+              newRole.setDescription("Viewer role");
+              return roleRepository.save(newRole);
+            });
 
     // Create test accounts if they don't exist
     if (accountRepository.findByUsername("admin").isEmpty()) {

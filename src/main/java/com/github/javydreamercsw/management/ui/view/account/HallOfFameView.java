@@ -135,11 +135,10 @@ public class HallOfFameView extends Main {
         .setWidth("100px")
         .setFlexGrow(0);
     achievementGrid
-        .addColumn(
-            aa ->
-                aa.getUnlockedAt() != null
-                    ? DATE_FMT.format(aa.getUnlockedAt().atZone(ZoneId.systemDefault()))
-                    : "—")
+        .addColumn(aa ->
+            aa.getUnlockedAt() != null
+                ? DATE_FMT.format(aa.getUnlockedAt().atZone(ZoneId.systemDefault()))
+                : "—")
         .setHeader("Unlocked")
         .setSortable(true)
         .setAutoWidth(true);
@@ -160,13 +159,12 @@ public class HallOfFameView extends Main {
   }
 
   private void updateList() {
-    transactionTemplate.execute(
-        status -> {
-          List<Account> accounts =
-              accountRepository.findAll(Sort.by(Sort.Direction.DESC, "legacyScore"));
-          accounts.forEach(account -> Hibernate.initialize(account.getAchievements()));
-          grid.setItems(accounts);
-          return null;
-        });
+    transactionTemplate.execute(status -> {
+      List<Account> accounts =
+          accountRepository.findAll(Sort.by(Sort.Direction.DESC, "legacyScore"));
+      accounts.forEach(account -> Hibernate.initialize(account.getAchievements()));
+      grid.setItems(accounts);
+      return null;
+    });
   }
 }
