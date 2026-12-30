@@ -119,24 +119,23 @@ public class DraftView extends VerticalLayout implements HasUrlParameter<Long> {
   private void refreshData() {
     leagueRepository
         .findByIdWithExcludedWrestlers(leagueId)
-        .ifPresent(
-            l -> {
-              this.league = l;
-              draftRepository
-                  .findByLeague(l)
-                  .ifPresentOrElse(
-                      d -> this.draft = d,
-                      () -> {
-                        boolean isOwner =
-                            securityUtils
-                                .getAuthenticatedUser()
-                                .map(u -> u.getAccount().equals(l.getCommissioner()))
-                                .orElse(false);
-                        if (securityUtils.isBooker() || securityUtils.isAdmin() || isOwner) {
-                          this.draft = draftService.startDraft(l);
-                        }
-                      });
-            });
+        .ifPresent(l -> {
+          this.league = l;
+          draftRepository
+              .findByLeague(l)
+              .ifPresentOrElse(
+                  d -> this.draft = d,
+                  () -> {
+                    boolean isOwner =
+                        securityUtils
+                            .getAuthenticatedUser()
+                            .map(u -> u.getAccount().equals(l.getCommissioner()))
+                            .orElse(false);
+                    if (securityUtils.isBooker() || securityUtils.isAdmin() || isOwner) {
+                      this.draft = draftService.startDraft(l);
+                    }
+                  });
+        });
   }
 
   private void initUI() {
@@ -187,16 +186,14 @@ public class DraftView extends VerticalLayout implements HasUrlParameter<Long> {
       turnLabel.setText("Current Turn: " + draft.getCurrentTurnUser().getUsername());
       securityUtils
           .getAuthenticatedUser()
-          .ifPresent(
-              user -> {
-                if (draft.getCurrentTurnUser().equals(user.getAccount())) {
-                  turnLabel.addClassNames(
-                      LumoUtility.TextColor.PRIMARY, LumoUtility.FontWeight.BOLD);
-                } else {
-                  turnLabel.removeClassName(LumoUtility.FontWeight.BOLD);
-                  turnLabel.addClassNames(LumoUtility.TextColor.SECONDARY);
-                }
-              });
+          .ifPresent(user -> {
+            if (draft.getCurrentTurnUser().equals(user.getAccount())) {
+              turnLabel.addClassNames(LumoUtility.TextColor.PRIMARY, LumoUtility.FontWeight.BOLD);
+            } else {
+              turnLabel.removeClassName(LumoUtility.FontWeight.BOLD);
+              turnLabel.addClassNames(LumoUtility.TextColor.SECONDARY);
+            }
+          });
     }
   }
 
@@ -217,33 +214,31 @@ public class DraftView extends VerticalLayout implements HasUrlParameter<Long> {
         new ComponentRenderer<>(this::createWrestlerDetails));
 
     availableWrestlersGrid
-        .addComponentColumn(
-            wrestler -> {
-              Button pickButton =
-                  new Button(
-                      "Draft",
-                      e -> {
-                        securityUtils
-                            .getAuthenticatedUser()
-                            .ifPresent(
-                                user -> {
-                                  draftService.makePick(draft, user.getAccount(), wrestler);
-                                });
-                      });
-              pickButton.setId("draft-wrestler-btn-" + wrestler.getId());
-              pickButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SMALL);
+        .addComponentColumn(wrestler -> {
+          Button pickButton =
+              new Button(
+                  "Draft",
+                  e -> {
+                    securityUtils
+                        .getAuthenticatedUser()
+                        .ifPresent(user -> {
+                          draftService.makePick(draft, user.getAccount(), wrestler);
+                        });
+                  });
+          pickButton.setId("draft-wrestler-btn-" + wrestler.getId());
+          pickButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SMALL);
 
-              // Enable only if it's user's turn
-              boolean myTurn =
-                  draft.getStatus() == Draft.DraftStatus.ACTIVE
-                      && securityUtils
-                          .getAuthenticatedUser()
-                          .map(u -> u.getAccount().equals(draft.getCurrentTurnUser()))
-                          .orElse(false);
-              pickButton.setEnabled(myTurn);
+          // Enable only if it's user's turn
+          boolean myTurn =
+              draft.getStatus() == Draft.DraftStatus.ACTIVE
+                  && securityUtils
+                      .getAuthenticatedUser()
+                      .map(u -> u.getAccount().equals(draft.getCurrentTurnUser()))
+                      .orElse(false);
+          pickButton.setEnabled(myTurn);
 
-              return pickButton;
-            })
+          return pickButton;
+        })
         .setHeader("Action");
     availableWrestlersGrid.setSizeFull();
   }
@@ -268,18 +263,17 @@ public class DraftView extends VerticalLayout implements HasUrlParameter<Long> {
           .iterator()
           .next()
           .getCards()
-          .forEach(
-              dc -> {
-                layout.add(
-                    new Span(
-                        "- "
-                            + dc.getAmount()
-                            + "x "
-                            + dc.getCard().getName()
-                            + " ("
-                            + dc.getCard().getType()
-                            + ")"));
-              });
+          .forEach(dc -> {
+            layout.add(
+                new Span(
+                    "- "
+                        + dc.getAmount()
+                        + "x "
+                        + dc.getCard().getName()
+                        + " ("
+                        + dc.getCard().getType()
+                        + ")"));
+          });
     } else {
       layout.add(new Span("No deck assigned."));
     }
@@ -318,17 +312,15 @@ public class DraftView extends VerticalLayout implements HasUrlParameter<Long> {
   protected void onAttach(final AttachEvent attachEvent) {
     UI ui = attachEvent.getUI();
     registration =
-        draftBroadcaster.register(
-            event -> {
-              if (event.getDraftId().equals(draft.getId())) {
-                ui.access(
-                    () -> {
-                      refreshData();
-                      updateStatusLabels();
-                      refreshGrids();
-                    });
-              }
+        draftBroadcaster.register(event -> {
+          if (event.getDraftId().equals(draft.getId())) {
+            ui.access(() -> {
+              refreshData();
+              updateStatusLabels();
+              refreshGrids();
             });
+          }
+        });
   }
 
   @Override

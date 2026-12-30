@@ -123,13 +123,10 @@ class ShowBookingServiceTest extends ManagementIntegrationTest {
     // availability)
     List<Segment> allSegments = showBookingService.getSegmentsForShow(show.getId());
     log.info("Booked {} segments", allSegments.size());
-    allSegments.forEach(
-        segment -> {
-          log.info("Segment: {}", segment.getSegmentType().getName());
-          segment
-              .getWrestlers()
-              .forEach(wrestler -> log.info("  Wrestler: {}", wrestler.getName()));
-        });
+    allSegments.forEach(segment -> {
+      log.info("Segment: {}", segment.getSegmentType().getName());
+      segment.getWrestlers().forEach(wrestler -> log.info("  Wrestler: {}", wrestler.getName()));
+    });
     assertThat(allSegments)
         .hasSizeGreaterThanOrEqualTo(3); // At least 3 segments (matches + promos)
 
@@ -201,11 +198,10 @@ class ShowBookingServiceTest extends ManagementIntegrationTest {
       // Handle faction leadership
       factionRepository
           .findByLeader(wrestlerToDelete)
-          .forEach(
-              f -> {
-                f.setLeader(null);
-                factionRepository.save(f);
-              });
+          .forEach(f -> {
+            f.setLeader(null);
+            factionRepository.save(f);
+          });
 
       // Cascading will handle decks and deck_cards
       wrestlerRepository.delete(wrestlerToDelete);

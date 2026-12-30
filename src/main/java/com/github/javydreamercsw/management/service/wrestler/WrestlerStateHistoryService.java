@@ -72,18 +72,16 @@ public class WrestlerStateHistoryService {
         .map(Wrestler::getId)
         .filter(id -> id != null)
         .distinct()
-        .forEach(
-            wrestlerId ->
-                stateRepository
-                    .findByWrestlerIdAndUniverseId(wrestlerId, universeId)
-                    .ifPresent(
-                        state -> {
-                          log.debug(
-                              "Recording career snapshot: wrestler={}, fans={}, tier={}",
-                              wrestlerId,
-                              state.getFans(),
-                              state.getTier());
-                          recordSnapshot(state);
-                        }));
+        .forEach(wrestlerId ->
+            stateRepository
+                .findByWrestlerIdAndUniverseId(wrestlerId, universeId)
+                .ifPresent(state -> {
+                  log.debug(
+                      "Recording career snapshot: wrestler={}, fans={}, tier={}",
+                      wrestlerId,
+                      state.getFans(),
+                      state.getTier());
+                  recordSnapshot(state);
+                }));
   }
 }

@@ -152,13 +152,12 @@ public class RingsideActionComponent extends VerticalLayout {
       AlignmentType targetAlignment = getWrestlerAlignment(activeTarget);
       List<RingsideAction> suitableActions =
           actions.stream()
-              .filter(
-                  a -> {
-                    if (targetAlignment == AlignmentType.HEEL) {
-                      return true;
-                    }
-                    return a.getAlignment() != AlignmentType.HEEL;
-                  })
+              .filter(a -> {
+                if (targetAlignment == AlignmentType.HEEL) {
+                  return true;
+                }
+                return a.getAlignment() != AlignmentType.HEEL;
+              })
               .toList();
 
       for (RingsideAction action : suitableActions) {

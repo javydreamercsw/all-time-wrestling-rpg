@@ -113,12 +113,11 @@ public class MultiWrestlerFeud extends AbstractEntity<Long> {
     participants.stream()
         .filter(p -> p.getWrestler().equals(wrestler))
         .findFirst()
-        .ifPresent(
-            participant -> {
-              participant.setLeftDate(Instant.now());
-              participant.setLeftReason(reason);
-              participant.setIsActive(false);
-            });
+        .ifPresent(participant -> {
+          participant.setLeftDate(Instant.now());
+          participant.setLeftReason(reason);
+          participant.setIsActive(false);
+        });
   }
 
   /** Check if a wrestler is participating in this feud. */

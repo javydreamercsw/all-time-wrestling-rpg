@@ -90,11 +90,10 @@ class MonthlyNewsIntegrationTest extends AbstractIntegrationTest {
 
     List<NewsItem> news = newsService.getAllNews();
     assertThat(news)
-        .anyMatch(
-            item ->
-                item.getCategory() == NewsCategory.ANALYSIS
-                    && item.getImportance() == 5
-                    && !item.getIsRumor());
+        .anyMatch(item ->
+            item.getCategory() == NewsCategory.ANALYSIS
+                && item.getImportance() == 5
+                && !item.getIsRumor());
 
     assertThat(newsService.getLatestMonthlyAnalysis()).isPresent();
   }

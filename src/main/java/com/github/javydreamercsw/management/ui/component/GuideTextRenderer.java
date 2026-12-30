@@ -124,6 +124,7 @@ public final class GuideTextRenderer {
     String svg = SVG_CONTENT.get(name);
     if (svg != null) {
       Span iconWrapper = new Span();
+      iconWrapper.addClassName("guide-icon");
       iconWrapper
           .getStyle()
           .set("display", "inline-flex")

@@ -90,15 +90,9 @@ class TitleFormDialogFieldsTest extends AbstractViewTest {
     title.setName("World Title");
     title.setTier(WrestlerTier.ICON);
 
-    assertDoesNotThrow(
-        () ->
-            new TitleFormDialog(
-                titleService,
-                List.of(wrestler),
-                imageStorageService,
-                title,
-                () -> {},
-                securityUtils));
+    assertDoesNotThrow(() ->
+        new TitleFormDialog(
+            titleService, List.of(wrestler), imageStorageService, title, () -> {}, securityUtils));
   }
 
   @Test

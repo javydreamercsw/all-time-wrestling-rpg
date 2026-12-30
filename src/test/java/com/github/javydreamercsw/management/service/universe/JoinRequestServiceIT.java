@@ -84,12 +84,11 @@ class JoinRequestServiceIT extends ManagementIntegrationTest {
     // Remove memberships and requests before deleting the universe (FK constraints)
     universeService.findAll().stream()
         .filter(u -> u.getName().startsWith("IT Test Universe"))
-        .forEach(
-            u -> {
-              requestRepository.findAllByUniverse(u).forEach(requestRepository::delete);
-              membershipRepository.findByUniverse(u).forEach(membershipRepository::delete);
-              universeService.delete(u.getId());
-            });
+        .forEach(u -> {
+          requestRepository.findAllByUniverse(u).forEach(requestRepository::delete);
+          membershipRepository.findByUniverse(u).forEach(membershipRepository::delete);
+          universeService.delete(u.getId());
+        });
   }
 
   @Test

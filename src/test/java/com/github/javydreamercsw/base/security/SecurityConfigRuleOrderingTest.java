@@ -90,12 +90,11 @@ class SecurityConfigRuleOrderingTest {
     // Map the outcomes this test distinguishes: anonymous denied → 401 (entry point), a
     // non-admin authenticated user denied → 403 (access denied handler), authorized → reaches
     // the terminal MockFilterChain.
-    http.exceptionHandling(
-        e ->
-            ((ExceptionHandlingConfigurer<HttpSecurity>) e)
-                .authenticationEntryPoint(
-                    (req, res, ex) -> res.sendError(401, "authentication required"))
-                .accessDeniedHandler((req, res, ex) -> res.sendError(403, "admin only")));
+    http.exceptionHandling(e ->
+        ((ExceptionHandlingConfigurer<HttpSecurity>) e)
+            .authenticationEntryPoint(
+                (req, res, ex) -> res.sendError(401, "authentication required"))
+            .accessDeniedHandler((req, res, ex) -> res.sendError(403, "admin only")));
     return http.build();
   }
 
@@ -197,11 +196,10 @@ class SecurityConfigRuleOrderingTest {
     // the exact sequence: shared rules (which must stay anyRequest-free), then a deferred
     // requestMatchers registration (what the Vaadin configurer adds at init).
     HttpSecurity http = bareHttpSecurity();
-    http.authorizeHttpRequests(
-        auth -> {
-          SecurityConfig.applyAuthorizationRules(auth); // must stay anyRequest-free
-          auth.requestMatchers("/vaadin-mock/**").permitAll(); // Vaadin's deferred contribution
-        });
+    http.authorizeHttpRequests(auth -> {
+      SecurityConfig.applyAuthorizationRules(auth); // must stay anyRequest-free
+      auth.requestMatchers("/vaadin-mock/**").permitAll(); // Vaadin's deferred contribution
+    });
     SecurityFilterChain chain = http.build();
     assertNotNull(chain, "shared rules + Vaadin's deferred matchers must compose");
   }

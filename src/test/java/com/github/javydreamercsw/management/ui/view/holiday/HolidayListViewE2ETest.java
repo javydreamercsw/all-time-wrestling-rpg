@@ -88,15 +88,14 @@ class HolidayListViewE2ETest extends AbstractE2ETest {
 
     wait.until(ExpectedConditions.invisibilityOfElementLocated(By.tagName("vaadin-dialog")));
 
-    wait.until(
-        d -> {
-          try {
-            return d.findElements(By.tagName("vaadin-grid-cell-content")).stream()
-                .anyMatch(it -> "Test Fixed Holiday".equals(it.getText()));
-          } catch (Exception e) {
-            return false;
-          }
-        });
+    wait.until(d -> {
+      try {
+        return d.findElements(By.tagName("vaadin-grid-cell-content")).stream()
+            .anyMatch(it -> "Test Fixed Holiday".equals(it.getText()));
+      } catch (Exception e) {
+        return false;
+      }
+    });
 
     assertEquals(initialSize + 1, holidayService.findAll().size());
     assertTrue(
@@ -144,15 +143,14 @@ class HolidayListViewE2ETest extends AbstractE2ETest {
 
     wait.until(ExpectedConditions.invisibilityOfElementLocated(By.tagName("vaadin-dialog")));
 
-    wait.until(
-        d -> {
-          try {
-            return d.findElements(By.tagName("vaadin-grid-cell-content")).stream()
-                .anyMatch(it -> "Test Floating Holiday".equals(it.getText()));
-          } catch (Exception e) {
-            return false;
-          }
-        });
+    wait.until(d -> {
+      try {
+        return d.findElements(By.tagName("vaadin-grid-cell-content")).stream()
+            .anyMatch(it -> "Test Floating Holiday".equals(it.getText()));
+      } catch (Exception e) {
+        return false;
+      }
+    });
 
     assertEquals(initialSize + 1, holidayService.findAll().size());
     assertTrue(
@@ -198,12 +196,11 @@ class HolidayListViewE2ETest extends AbstractE2ETest {
     wait.until(ExpectedConditions.invisibilityOfElementLocated(By.tagName("vaadin-dialog")));
 
     try {
-      wait.until(
-          d -> {
-            WebElement grid = d.findElement(By.id("holiday-grid"));
-            return grid.findElements(By.tagName("vaadin-grid-cell-content")).stream()
-                .anyMatch(it -> "Updated Theme".equals(it.getText()));
-          });
+      wait.until(d -> {
+        WebElement grid = d.findElement(By.id("holiday-grid"));
+        return grid.findElements(By.tagName("vaadin-grid-cell-content")).stream()
+            .anyMatch(it -> "Updated Theme".equals(it.getText()));
+      });
     } catch (TimeoutException te) {
       // Ignore. Will be confirmed via API below.
     }
@@ -245,15 +242,14 @@ class HolidayListViewE2ETest extends AbstractE2ETest {
     wait.until(
         ExpectedConditions.invisibilityOfElementLocated(By.tagName("vaadin-confirm-dialog")));
 
-    wait.until(
-        d -> {
-          try {
-            return d.findElements(By.tagName("vaadin-grid-cell-content")).stream()
-                .noneMatch(it -> "Holiday to Delete".equals(it.getText()));
-          } catch (Exception e) {
-            return false;
-          }
-        });
+    wait.until(d -> {
+      try {
+        return d.findElements(By.tagName("vaadin-grid-cell-content")).stream()
+            .noneMatch(it -> "Holiday to Delete".equals(it.getText()));
+      } catch (Exception e) {
+        return false;
+      }
+    });
 
     assertEquals(initialSize - 1, holidayService.findAll().size());
     assertTrue(

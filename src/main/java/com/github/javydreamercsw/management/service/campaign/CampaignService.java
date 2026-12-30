@@ -169,14 +169,13 @@ public class CampaignService {
     WrestlerAlignment alignment =
         wrestlerAlignmentRepository
             .findByWrestlerAndUniverse(wrestler, universe)
-            .orElseGet(
-                () ->
-                    WrestlerAlignment.builder()
-                        .wrestler(wrestler)
-                        .universe(universe)
-                        .alignmentType(AlignmentType.NEUTRAL)
-                        .level(0)
-                        .build());
+            .orElseGet(() ->
+                WrestlerAlignment.builder()
+                    .wrestler(wrestler)
+                    .universe(universe)
+                    .alignmentType(AlignmentType.NEUTRAL)
+                    .level(0)
+                    .build());
     alignment.setAlignmentType(AlignmentType.NEUTRAL);
     alignment.setLevel(0);
     wrestlerAlignmentRepository.save(alignment);
@@ -311,21 +310,20 @@ public class CampaignService {
   public Optional<Campaign> getCampaignForWrestler(@NonNull final Wrestler wrestler) {
     return campaignRepository
         .findActiveByWrestler(wrestler)
-        .map(
-            campaign -> {
-              CampaignState state = campaign.getState();
-              if (state != null && state.getActiveStoryline() != null) {
-                // Initialize milestones to prevent LazyInitializationException in views
-                state.getActiveStoryline().getMilestones().size();
-              }
-              // Initialize collections used in many views/criteria
-              campaign.getWrestler().getReigns().size();
-              // Initialize alignments to prevent LazyInitializationException in
-              // CampaignDashboardView
-              campaign.getWrestler().getAlignments().size();
-              campaign.getWrestler().getWrestlerStates().size();
-              return campaign;
-            });
+        .map(campaign -> {
+          CampaignState state = campaign.getState();
+          if (state != null && state.getActiveStoryline() != null) {
+            // Initialize milestones to prevent LazyInitializationException in views
+            state.getActiveStoryline().getMilestones().size();
+          }
+          // Initialize collections used in many views/criteria
+          campaign.getWrestler().getReigns().size();
+          // Initialize alignments to prevent LazyInitializationException in
+          // CampaignDashboardView
+          campaign.getWrestler().getAlignments().size();
+          campaign.getWrestler().getWrestlerStates().size();
+          return campaign;
+        });
   }
 
   /**
@@ -337,17 +335,16 @@ public class CampaignService {
       @NonNull final Wrestler wrestler, @NonNull final Universe universe) {
     return campaignRepository
         .findActiveByWrestlerAndUniverse(wrestler, universe)
-        .map(
-            campaign -> {
-              CampaignState state = campaign.getState();
-              if (state != null && state.getActiveStoryline() != null) {
-                state.getActiveStoryline().getMilestones().size();
-              }
-              campaign.getWrestler().getReigns().size();
-              campaign.getWrestler().getAlignments().size();
-              campaign.getWrestler().getWrestlerStates().size();
-              return campaign;
-            });
+        .map(campaign -> {
+          CampaignState state = campaign.getState();
+          if (state != null && state.getActiveStoryline() != null) {
+            state.getActiveStoryline().getMilestones().size();
+          }
+          campaign.getWrestler().getReigns().size();
+          campaign.getWrestler().getAlignments().size();
+          campaign.getWrestler().getWrestlerStates().size();
+          return campaign;
+        });
   }
 
   /**

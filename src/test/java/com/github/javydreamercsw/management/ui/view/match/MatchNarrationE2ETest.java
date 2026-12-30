@@ -104,15 +104,14 @@ public class MatchNarrationE2ETest extends AbstractE2ETest {
     Account admin =
         accountRepository
             .findByUsername("admin")
-            .orElseGet(
-                () -> {
-                  Account a = new Account();
-                  a.setUsername("admin");
-                  a.setPassword(passwordEncoder.encode("admin123"));
-                  a.setEmail("admin@example.com");
-                  a.setRoles(Set.of(roleRepository.findByName(RoleName.ADMIN).orElseThrow()));
-                  return accountRepository.saveAndFlush(a);
-                });
+            .orElseGet(() -> {
+              Account a = new Account();
+              a.setUsername("admin");
+              a.setPassword(passwordEncoder.encode("admin123"));
+              a.setEmail("admin@example.com");
+              a.setRoles(Set.of(roleRepository.findByName(RoleName.ADMIN).orElseThrow()));
+              return accountRepository.saveAndFlush(a);
+            });
     league.setCommissioner(admin);
     leagueRepository.saveAndFlush(league);
 
@@ -120,12 +119,11 @@ public class MatchNarrationE2ETest extends AbstractE2ETest {
     ShowType weeklyShow =
         showTypeRepository
             .findByName("Weekly")
-            .orElseGet(
-                () -> {
-                  ShowType st = new ShowType();
-                  st.setName("Weekly");
-                  return showTypeRepository.save(st);
-                });
+            .orElseGet(() -> {
+              ShowType st = new ShowType();
+              st.setName("Weekly");
+              return showTypeRepository.save(st);
+            });
 
     Show show = new Show();
     show.setName("Test Show");

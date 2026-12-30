@@ -38,20 +38,18 @@ public class LegacyEventListener {
         event.getTitleId());
     event
         .getNewChampions()
-        .forEach(
-            w -> {
-              if (w.getAccount() != null) {
-                legacyService.updateLegacyScore(w.getAccount());
-              }
-            });
+        .forEach(w -> {
+          if (w.getAccount() != null) {
+            legacyService.updateLegacyScore(w.getAccount());
+          }
+        });
     event
         .getOldChampions()
-        .forEach(
-            w -> {
-              if (w.getAccount() != null) {
-                legacyService.updateLegacyScore(w.getAccount());
-              }
-            });
+        .forEach(w -> {
+          if (w.getAccount() != null) {
+            legacyService.updateLegacyScore(w.getAccount());
+          }
+        });
   }
 
   @EventListener
@@ -60,11 +58,10 @@ public class LegacyEventListener {
         "LegacyEventListener: Handling ChampionshipDefendedEvent for {}", event.getTitleName());
     event
         .getChampions()
-        .forEach(
-            w -> {
-              if (w.getAccount() != null) {
-                legacyService.updateLegacyScore(w.getAccount());
-              }
-            });
+        .forEach(w -> {
+          if (w.getAccount() != null) {
+            legacyService.updateLegacyScore(w.getAccount());
+          }
+        });
   }
 }

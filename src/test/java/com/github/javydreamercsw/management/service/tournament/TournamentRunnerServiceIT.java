@@ -241,10 +241,9 @@ class TournamentRunnerServiceIT extends ManagementIntegrationTest {
     assertThat(midTournament.getRounds()).hasSize(2);
 
     TournamentRunnerService.RoundRunReport round2 =
-        transactionTemplate.execute(
-            status ->
-                runnerService.runRound(
-                    tournamentService.findByIdWithDetails(tournament.getId()).orElseThrow(), null));
+        transactionTemplate.execute(status ->
+            runnerService.runRound(
+                tournamentService.findByIdWithDetails(tournament.getId()).orElseThrow(), null));
 
     assertThat(round2).isNotNull();
     assertThat(round2.matchesPlayed()).isEqualTo(1);
@@ -335,10 +334,9 @@ class TournamentRunnerServiceIT extends ManagementIntegrationTest {
         tournamentService.findByIdWithDetails(tournament.getId()).orElseThrow();
     TournamentMatch r1m1 = openMatchOf(round1, 1);
     TournamentEntry manualWinner = r1m1.getEntrant1();
-    transactionTemplate.execute(
-        status ->
-            runnerService.recordManualResult(
-                round1, r1m1.getId(), manualWinner.getId(), picked.getId()));
+    transactionTemplate.execute(status ->
+        runnerService.recordManualResult(
+            round1, r1m1.getId(), manualWinner.getId(), picked.getId()));
     // Round 1, match 2: engine decides.
     final Tournament round1b =
         tournamentService.findByIdWithDetails(tournament.getId()).orElseThrow();
@@ -351,10 +349,9 @@ class TournamentRunnerServiceIT extends ManagementIntegrationTest {
     TournamentMatch finalMatch = openMatchOf(round2, 2);
     TournamentEntry finalWinner = finalMatch.getEntrant1();
     TournamentRunnerService.ManualResultReport last =
-        transactionTemplate.execute(
-            status ->
-                runnerService.recordManualResult(
-                    round2, finalMatch.getId(), finalWinner.getId(), picked.getId()));
+        transactionTemplate.execute(status ->
+            runnerService.recordManualResult(
+                round2, finalMatch.getId(), finalWinner.getId(), picked.getId()));
 
     assertThat(last).isNotNull();
     assertThat(last.tournamentComplete()).isTrue();
@@ -410,10 +407,9 @@ class TournamentRunnerServiceIT extends ManagementIntegrationTest {
 
     TournamentMatch firstMatch = openMatchOf(started, 1);
     TournamentRunnerService.ManualResultReport report =
-        transactionTemplate.execute(
-            status ->
-                runnerService.recordManualResult(
-                    started, firstMatch.getId(), firstMatch.getEntrant1().getId(), null));
+        transactionTemplate.execute(status ->
+            runnerService.recordManualResult(
+                started, firstMatch.getId(), firstMatch.getEntrant1().getId(), null));
 
     assertThat(report).isNotNull();
     // The round was activated by the first record and the match's segment persisted on the
@@ -464,10 +460,9 @@ class TournamentRunnerServiceIT extends ManagementIntegrationTest {
     // Book round 1 onto the picked show — the runner's record path sets round.show.
     Tournament started = tournamentService.findByIdWithDetails(tournament.getId()).orElseThrow();
     TournamentMatch firstMatch = openMatchOf(started, 1);
-    transactionTemplate.execute(
-        status ->
-            runnerService.recordManualResult(
-                started, firstMatch.getId(), firstMatch.getEntrant1().getId(), picked.getId()));
+    transactionTemplate.execute(status ->
+        runnerService.recordManualResult(
+            started, firstMatch.getId(), firstMatch.getEntrant1().getId(), picked.getId()));
 
     // The round-show link is discoverable in one query — the host-show combo's conflict
     // annotation (ATW-kakg) builds on this.
@@ -517,10 +512,9 @@ class TournamentRunnerServiceIT extends ManagementIntegrationTest {
 
     Tournament started = tournamentService.findByIdWithDetails(tournament.getId()).orElseThrow();
     TournamentMatch firstMatch = openMatchOf(started, 1);
-    assertThatThrownBy(
-            () ->
-                runnerService.recordManualResult(
-                    started, firstMatch.getId(), firstMatch.getEntrant1().getId(), null))
+    assertThatThrownBy(() ->
+            runnerService.recordManualResult(
+                started, firstMatch.getId(), firstMatch.getEntrant1().getId(), null))
         .isInstanceOf(IllegalStateException.class)
         .hasMessageContaining("injected bracket failure");
 
@@ -542,10 +536,9 @@ class TournamentRunnerServiceIT extends ManagementIntegrationTest {
 
   private List<Wrestler> seedRoster(String unique, int count) {
     return IntStream.rangeClosed(1, count)
-        .mapToObj(
-            i ->
-                wrestlerRepository.save(
-                    TestUtils.createWrestler("IT Runner " + unique + " W" + i, 0L, universe)))
+        .mapToObj(i ->
+            wrestlerRepository.save(
+                TestUtils.createWrestler("IT Runner " + unique + " W" + i, 0L, universe)))
         .toList();
   }
 }

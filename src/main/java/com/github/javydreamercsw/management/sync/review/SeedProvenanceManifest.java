@@ -170,34 +170,30 @@ public final class SeedProvenanceManifest {
     Map<String, Map<String, String>> parsed = new LinkedHashMap<>();
     domainsNode
         .properties()
-        .forEach(
-            domainEntry -> {
-              String domainKey = domainEntry.getKey();
-              JsonNode entriesNode = domainEntry.getValue();
-              if (!entriesNode.isObject()) {
-                log.warn(
-                    "Seed provenance manifest domain '{}' is not an object; ignoring it.",
-                    domainKey);
-                return;
-              }
-              Map<String, String> entries = new LinkedHashMap<>();
-              entriesNode
-                  .properties()
-                  .forEach(
-                      keyEntry -> {
-                        JsonNode valueNode = keyEntry.getValue();
-                        if (valueNode.isTextual()) {
-                          entries.put(keyEntry.getKey(), valueNode.asText());
-                        } else {
-                          log.warn(
-                              "Seed provenance manifest entry '{}.{}' is not a string; ignoring"
-                                  + " it.",
-                              domainKey,
-                              keyEntry.getKey());
-                        }
-                      });
-              parsed.put(domainKey, Collections.unmodifiableMap(entries));
-            });
+        .forEach(domainEntry -> {
+          String domainKey = domainEntry.getKey();
+          JsonNode entriesNode = domainEntry.getValue();
+          if (!entriesNode.isObject()) {
+            log.warn(
+                "Seed provenance manifest domain '{}' is not an object; ignoring it.", domainKey);
+            return;
+          }
+          Map<String, String> entries = new LinkedHashMap<>();
+          entriesNode
+              .properties()
+              .forEach(keyEntry -> {
+                JsonNode valueNode = keyEntry.getValue();
+                if (valueNode.isTextual()) {
+                  entries.put(keyEntry.getKey(), valueNode.asText());
+                } else {
+                  log.warn(
+                      "Seed provenance manifest entry '{}.{}' is not a string; ignoring" + " it.",
+                      domainKey,
+                      keyEntry.getKey());
+                }
+              });
+          parsed.put(domainKey, Collections.unmodifiableMap(entries));
+        });
     return new SeedProvenanceManifest(parsed);
   }
 }

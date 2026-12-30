@@ -54,38 +54,37 @@ class ContenderAutomationDocsE2ETest extends AbstractDocsE2ETest {
     return showRepository.findAll().stream()
         .filter(s -> "Contender Docs Show".equals(s.getName()))
         .findFirst()
-        .orElseGet(
-            () -> {
-              ShowType weekly = showTypeRepository.findByName("Weekly").orElseThrow();
-              Show show = new Show();
-              show.setName("Contender Docs Show");
-              show.setShowDate(LocalDate.now().plusDays(3));
-              show.setType(weekly);
-              show.setUniverse(defaultUniverse);
-              show = showRepository.save(show);
+        .orElseGet(() -> {
+          ShowType weekly = showTypeRepository.findByName("Weekly").orElseThrow();
+          Show show = new Show();
+          show.setName("Contender Docs Show");
+          show.setShowDate(LocalDate.now().plusDays(3));
+          show.setType(weekly);
+          show.setUniverse(defaultUniverse);
+          show = showRepository.save(show);
 
-              SegmentType oneOnOne =
-                  segmentTypeRepository
-                      .findByCode(WellKnownSegmentType.ONE_ON_ONE.getCode())
-                      .orElseThrow();
-              List<Wrestler> wrestlers = wrestlerRepository.findAll();
-              Title title = titleRepository.findAll().stream().findFirst().orElse(null);
+          SegmentType oneOnOne =
+              segmentTypeRepository
+                  .findByCode(WellKnownSegmentType.ONE_ON_ONE.getCode())
+                  .orElseThrow();
+          List<Wrestler> wrestlers = wrestlerRepository.findAll();
+          Title title = titleRepository.findAll().stream().findFirst().orElse(null);
 
-              Segment segment = new Segment();
-              segment.setShow(show);
-              segment.setSegmentType(oneOnOne);
-              segment.setSegmentDate(Instant.now());
-              segment.setContenderMatch(true);
-              if (title != null) {
-                segment.getTitles().add(title);
-              }
-              if (wrestlers.size() >= 2) {
-                segment.addParticipant(wrestlers.get(0));
-                segment.addParticipant(wrestlers.get(1));
-              }
-              segmentRepository.save(segment);
-              return show;
-            });
+          Segment segment = new Segment();
+          segment.setShow(show);
+          segment.setSegmentType(oneOnOne);
+          segment.setSegmentDate(Instant.now());
+          segment.setContenderMatch(true);
+          if (title != null) {
+            segment.getTitles().add(title);
+          }
+          if (wrestlers.size() >= 2) {
+            segment.addParticipant(wrestlers.get(0));
+            segment.addParticipant(wrestlers.get(1));
+          }
+          segmentRepository.save(segment);
+          return show;
+        });
   }
 
   @Test

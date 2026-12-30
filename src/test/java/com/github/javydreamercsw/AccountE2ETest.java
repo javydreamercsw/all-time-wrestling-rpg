@@ -43,11 +43,10 @@ public class AccountE2ETest extends AbstractE2ETest {
   @BeforeEach
   public void cleanUpAccounts() {
     accountService.findAll().stream()
-        .filter(
-            a ->
-                a.getUsername().startsWith("delete_me")
-                    || a.getUsername().startsWith("new_account")
-                    || a.getUsername().startsWith("edit_me"))
+        .filter(a ->
+            a.getUsername().startsWith("delete_me")
+                || a.getUsername().startsWith("new_account")
+                || a.getUsername().startsWith("edit_me"))
         .forEach(a -> accountService.delete(a.getId()));
   }
 
@@ -175,10 +174,9 @@ public class AccountE2ETest extends AbstractE2ETest {
                 .withMaxAttempts(3)
                 .handle(AssertionFailedError.class)
                 .build())
-        .run(
-            () -> {
-              Optional<Account> accountOptional = accountService.findByUsername(username);
-              assertTrue(accountOptional.isPresent());
-            });
+        .run(() -> {
+          Optional<Account> accountOptional = accountService.findByUsername(username);
+          assertTrue(accountOptional.isPresent());
+        });
   }
 }

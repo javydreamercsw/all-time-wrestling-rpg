@@ -95,15 +95,14 @@ public class TimeVaultBriefcaseMigration implements DataMigration {
       if (vault.getLinkedTitle() != null) {
         segmentRepository
             .findByTitle(vault.getLinkedTitle())
-            .forEach(
-                segment -> {
-                  segment.getTitles().remove(vault.getLinkedTitle());
-                  log.info(
-                      "Detached placeholder title '{}' from segment {} on the way to the briefcase"
-                          + " repair",
-                      vault.getLinkedTitle().getName(),
-                      segment.getId());
-                });
+            .forEach(segment -> {
+              segment.getTitles().remove(vault.getLinkedTitle());
+              log.info(
+                  "Detached placeholder title '{}' from segment {} on the way to the briefcase"
+                      + " repair",
+                  vault.getLinkedTitle().getName(),
+                  segment.getId());
+            });
         vault.setLinkedTitle(null);
         tournamentRepository.save(vault);
       }
@@ -228,9 +227,7 @@ public class TimeVaultBriefcaseMigration implements DataMigration {
 
   private boolean vaultsStillLinking(Title placeholder) {
     return tournamentRepository.findByNameStartingWithIgnoreCase(TOURNAMENT_NAME_PREFIX).stream()
-        .anyMatch(
-            t ->
-                t.getLinkedTitle() != null
-                    && t.getLinkedTitle().getId().equals(placeholder.getId()));
+        .anyMatch(t ->
+            t.getLinkedTitle() != null && t.getLinkedTitle().getId().equals(placeholder.getId()));
   }
 }

@@ -135,10 +135,9 @@ public class ShowTypeSeedApplier implements SeedDomainApplier {
     // The SPI passes the entity key only; a slug round-trip is ambiguous, so match the key exactly
     // the way detection minted it.
     return findShowTypeByKey(entityKey)
-        .map(
-            showType ->
-                showRepository.existsByType(showType)
-                    || !showTemplateRepository.findByShowType(showType).isEmpty())
+        .map(showType ->
+            showRepository.existsByType(showType)
+                || !showTemplateRepository.findByShowType(showType).isEmpty())
         .orElse(false);
   }
 

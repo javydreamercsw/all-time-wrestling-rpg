@@ -141,10 +141,9 @@ public class FeudScriptListView extends Main {
             wrestlerService,
             showService,
             titleService);
-    scripts.forEach(
-        script ->
-            content.add(
-                new FeudScriptCard(
-                    script, FeudScriptCard.participantsOf(script), services, this::reload)));
+    scripts.forEach(script ->
+        content.add(
+            new FeudScriptCard(
+                script, FeudScriptCard.participantsOf(script), services, this::reload)));
   }
 }

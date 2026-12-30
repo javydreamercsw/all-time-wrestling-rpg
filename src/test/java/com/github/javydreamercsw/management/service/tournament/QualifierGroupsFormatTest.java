@@ -65,15 +65,14 @@ class QualifierGroupsFormatTest {
     Tournament t = tournamentWith(12);
     when(roundRepo.save(any())).thenAnswer(inv -> inv.getArgument(0));
     when(matchRepo.save(any()))
-        .thenAnswer(
-            inv -> {
-              TournamentMatch m = inv.getArgument(0);
-              // Simulate the DB identity assignment the round's cascade relies on.
-              if (m.getParticipants() != null) {
-                m.getParticipants().forEach(p -> p.setMatch(m));
-              }
-              return m;
-            });
+        .thenAnswer(inv -> {
+          TournamentMatch m = inv.getArgument(0);
+          // Simulate the DB identity assignment the round's cascade relies on.
+          if (m.getParticipants() != null) {
+            m.getParticipants().forEach(p -> p.setMatch(m));
+          }
+          return m;
+        });
 
     List<TournamentRound> rounds = format.generateBracket(t, ctx);
 
@@ -253,14 +252,13 @@ class QualifierGroupsFormatTest {
     t.setQualifierGroupSize(6);
     when(roundRepo.save(any())).thenAnswer(inv -> inv.getArgument(0));
     when(matchRepo.save(any()))
-        .thenAnswer(
-            inv -> {
-              TournamentMatch m = inv.getArgument(0);
-              if (m.getParticipants() != null) {
-                m.getParticipants().forEach(p -> p.setMatch(m));
-              }
-              return m;
-            });
+        .thenAnswer(inv -> {
+          TournamentMatch m = inv.getArgument(0);
+          if (m.getParticipants() != null) {
+            m.getParticipants().forEach(p -> p.setMatch(m));
+          }
+          return m;
+        });
 
     List<TournamentRound> rounds = format.generateBracket(t, ctx);
 
@@ -327,12 +325,11 @@ class QualifierGroupsFormatTest {
     // Round 1 slots carry the real seeded wrestlers, 6 per qualifier, sequential match numbers.
     List<TournamentFormat.ProjectedMatch> qualifiers = matchesInRound(bracket, 1);
     assertThat(qualifiers).hasSize(3);
-    qualifiers.forEach(
-        q ->
-            assertThat(q.slots())
-                .extracting(TournamentFormat.ProjectedSlot::entrantName)
-                .hasSize(6)
-                .doesNotContainNull());
+    qualifiers.forEach(q ->
+        assertThat(q.slots())
+            .extracting(TournamentFormat.ProjectedSlot::entrantName)
+            .hasSize(6)
+            .doesNotContainNull());
     assertThat(qualifiers.get(0).slots().get(0).entrantName()).isEqualTo("Wrestler 1");
     assertThat(bracket.matches())
         .extracting(TournamentFormat.ProjectedMatch::matchNumber)

@@ -104,12 +104,11 @@ public class WrestlerRelationshipManagementView extends VerticalLayout {
 
     Button deleteButton = new Button(new Icon(VaadinIcon.TRASH));
     deleteButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE, ButtonVariant.LUMO_ERROR);
-    deleteButton.addClickListener(
-        e -> {
-          relationshipRepository.delete(relationship);
-          refresh();
-          Notification.show("Relationship deleted");
-        });
+    deleteButton.addClickListener(e -> {
+      relationshipRepository.delete(relationship);
+      refresh();
+      Notification.show("Relationship deleted");
+    });
 
     return new HorizontalLayout(editButton, deleteButton);
   }

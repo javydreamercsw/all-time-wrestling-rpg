@@ -233,13 +233,12 @@ public class TitleReignRepairService {
         segments.stream()
             .filter(segment -> winnerIdsOf(segment).equals(championIds))
             .min(Comparator.comparing(TitleReignRepairService::showDateInstant));
-    earliestMatch.ifPresent(
-        segment -> {
-          Instant segmentDate = showDateInstant(segment);
-          if (segmentDate.isBefore(reign.getStartDate())) {
-            reign.setStartDate(segmentDate);
-          }
-        });
+    earliestMatch.ifPresent(segment -> {
+      Instant segmentDate = showDateInstant(segment);
+      if (segmentDate.isBefore(reign.getStartDate())) {
+        reign.setStartDate(segmentDate);
+      }
+    });
   }
 
   private static Set<Long> winnerIdsOf(Segment segment) {

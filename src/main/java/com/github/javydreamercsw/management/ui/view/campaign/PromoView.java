@@ -117,16 +117,15 @@ public class PromoView extends VerticalLayout implements HasUrlParameter<Long> {
     if (playerWrestler == null) {
       securityUtils
           .getAuthenticatedUser()
-          .ifPresent(
-              user -> {
-                Account account = user.getAccount();
-                List<Wrestler> wrestlers = wrestlerRepository.findByAccount(account);
-                playerWrestler =
-                    wrestlers.stream()
-                        .filter(w -> w.getId().equals(account.getActiveWrestlerId()))
-                        .findFirst()
-                        .orElse(wrestlers.isEmpty() ? null : wrestlers.get(0));
-              });
+          .ifPresent(user -> {
+            Account account = user.getAccount();
+            List<Wrestler> wrestlers = wrestlerRepository.findByAccount(account);
+            playerWrestler =
+                wrestlers.stream()
+                    .filter(w -> w.getId().equals(account.getActiveWrestlerId()))
+                    .findFirst()
+                    .orElse(wrestlers.isEmpty() ? null : wrestlers.get(0));
+          });
     }
 
     if (playerWrestler != null) {
@@ -177,21 +176,20 @@ public class PromoView extends VerticalLayout implements HasUrlParameter<Long> {
     narrativeContainer.removeAll();
     choicesContainer.removeAll();
 
-    GeneralSecurityUtils.runAsAdmin(
-        () -> {
-          try {
-            log.debug("Generating promo context synchronously");
-            SmartPromoResponseDTO promoContext =
-                smartPromoService.generatePromoContext(playerWrestler, opponent);
-            displayPromoContext(promoContext);
-          } catch (Exception e) {
-            log.error("Failed to start promo", e);
-            notificationService.showAIServiceError(e);
-            addBackButton();
-          } finally {
-            showLoading(false);
-          }
-        });
+    GeneralSecurityUtils.runAsAdmin(() -> {
+      try {
+        log.debug("Generating promo context synchronously");
+        SmartPromoResponseDTO promoContext =
+            smartPromoService.generatePromoContext(playerWrestler, opponent);
+        displayPromoContext(promoContext);
+      } catch (Exception e) {
+        log.error("Failed to start promo", e);
+        notificationService.showAIServiceError(e);
+        addBackButton();
+      } finally {
+        showLoading(false);
+      }
+    });
   }
 
   private void displayPromoContext(@NonNull final SmartPromoResponseDTO context) {
@@ -218,21 +216,20 @@ public class PromoView extends VerticalLayout implements HasUrlParameter<Long> {
     choicesContainer.removeAll();
     narrativeContainer.removeAll();
 
-    GeneralSecurityUtils.runAsAdmin(
-        () -> {
-          try {
-            log.debug("Processing promo hook synchronously: {}", hook.getLabel());
-            PromoOutcomeDTO outcome =
-                smartPromoService.processPromoHook(playerWrestler, opponent, hook, currentCampaign);
-            displayOutcome(hook, outcome);
-          } catch (Exception e) {
-            log.error("Failed to process promo hook synchronously", e);
-            notificationService.showAIServiceError(e);
-            addBackButton();
-          } finally {
-            showLoading(false);
-          }
-        });
+    GeneralSecurityUtils.runAsAdmin(() -> {
+      try {
+        log.debug("Processing promo hook synchronously: {}", hook.getLabel());
+        PromoOutcomeDTO outcome =
+            smartPromoService.processPromoHook(playerWrestler, opponent, hook, currentCampaign);
+        displayOutcome(hook, outcome);
+      } catch (Exception e) {
+        log.error("Failed to process promo hook synchronously", e);
+        notificationService.showAIServiceError(e);
+        addBackButton();
+      } finally {
+        showLoading(false);
+      }
+    });
   }
 
   private void displayOutcome(

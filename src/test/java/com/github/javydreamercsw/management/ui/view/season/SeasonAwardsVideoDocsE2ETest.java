@@ -77,22 +77,20 @@ class SeasonAwardsVideoDocsE2ETest extends AbstractDocsE2ETest {
     Wrestler champ =
         wrestlerRepository
             .findByName("Johnny All Time")
-            .orElseGet(
-                () -> {
-                  Wrestler w = new Wrestler();
-                  w.setName("Johnny All Time");
-                  return wrestlerRepository.saveAndFlush(w);
-                });
+            .orElseGet(() -> {
+              Wrestler w = new Wrestler();
+              w.setName("Johnny All Time");
+              return wrestlerRepository.saveAndFlush(w);
+            });
 
     Wrestler rising =
         wrestlerRepository
             .findByName("Tormenta")
-            .orElseGet(
-                () -> {
-                  Wrestler w = new Wrestler();
-                  w.setName("Tormenta");
-                  return wrestlerRepository.saveAndFlush(w);
-                });
+            .orElseGet(() -> {
+              Wrestler w = new Wrestler();
+              w.setName("Tormenta");
+              return wrestlerRepository.saveAndFlush(w);
+            });
 
     awardRepository.saveAllAndFlush(
         List.of(

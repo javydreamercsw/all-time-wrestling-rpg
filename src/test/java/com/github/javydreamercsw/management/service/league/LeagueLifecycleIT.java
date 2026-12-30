@@ -130,10 +130,9 @@ class LeagueLifecycleIT extends ManagementIntegrationTest {
               .filter(w -> !finalLeague.getExcludedWrestlers().contains(w))
               .filter(w -> !locallyDrafted.contains(w))
               .findFirst()
-              .orElseThrow(
-                  () ->
-                      new AssertionError(
-                          "No wrestlers available for pick " + finalDraft.getCurrentPickNumber()));
+              .orElseThrow(() ->
+                  new AssertionError(
+                      "No wrestlers available for pick " + finalDraft.getCurrentPickNumber()));
 
       draftService.makePick(draft, current, nextAvailable);
       locallyDrafted.add(nextAvailable);
@@ -167,15 +166,14 @@ class LeagueLifecycleIT extends ManagementIntegrationTest {
     ShowType weekly =
         showTypeRepository
             .findByName("Weekly")
-            .orElseGet(
-                () -> {
-                  ShowType st = new ShowType();
-                  st.setName("Weekly");
-                  st.setDescription("Weekly league show");
-                  st.setExpectedMatches(3);
-                  st.setExpectedPromos(2);
-                  return showTypeRepository.save(st);
-                });
+            .orElseGet(() -> {
+              ShowType st = new ShowType();
+              st.setName("Weekly");
+              st.setDescription("Weekly league show");
+              st.setExpectedMatches(3);
+              st.setExpectedPromos(2);
+              return showTypeRepository.save(st);
+            });
     Show show =
         showService.createShow(
             "League Show #1",
@@ -195,13 +193,12 @@ class LeagueLifecycleIT extends ManagementIntegrationTest {
     SegmentType matchType =
         segmentTypeRepository
             .findByName("One on One")
-            .orElseGet(
-                () -> {
-                  SegmentType st = new SegmentType();
-                  st.setName("One on One");
-                  st.setDescription("One on One match");
-                  return segmentTypeRepository.save(st);
-                });
+            .orElseGet(() -> {
+              SegmentType st = new SegmentType();
+              st.setName("One on One");
+              st.setDescription("One on One match");
+              return segmentTypeRepository.save(st);
+            });
     segmentTypeRepository.flush();
 
     Segment match = segmentService.createSegment(show, matchType, Instant.now());
@@ -279,12 +276,11 @@ class LeagueLifecycleIT extends ManagementIntegrationTest {
   private Account createLeagueTestAccount(final String username, final RoleName role) {
     return accountRepository
         .findByUsername(username)
-        .orElseGet(
-            () -> {
-              Account a = new Account(username, "password123", username + "@test.com");
-              a.addRole(roleRepository.findByName(role).get());
-              return accountRepository.save(a);
-            });
+        .orElseGet(() -> {
+          Account a = new Account(username, "password123", username + "@test.com");
+          a.addRole(roleRepository.findByName(role).get());
+          return accountRepository.save(a);
+        });
   }
 
   private Wrestler createWrestler(final String name) {

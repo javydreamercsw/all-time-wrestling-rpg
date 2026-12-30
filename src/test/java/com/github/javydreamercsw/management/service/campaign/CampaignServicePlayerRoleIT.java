@@ -71,9 +71,8 @@ class CampaignServicePlayerRoleIT extends AbstractMockUserIntegrationTest {
   @Test
   void createMatchForEncounter_asPlayer_doesNotThrowAccessDenied() {
     assertThatNoException()
-        .isThrownBy(
-            () ->
-                campaignService.createMatchForEncounter(
-                    campaign, opponent.getName(), "Test match", "One on One"));
+        .isThrownBy(() ->
+            campaignService.createMatchForEncounter(
+                campaign, opponent.getName(), "Test match", "One on One"));
   }
 }

@@ -106,6 +106,14 @@ public class Account {
 
   @Column private LocalDateTime previousLastLogin;
 
+  /** External IdP identity bound to this account; NULL for username/password accounts. */
+  @Column(name = "oauth_provider", length = 50)
+  private String oauthProvider;
+
+  /** IdP-side subject identifier; unique together with {@link #oauthProvider}. */
+  @Column(name = "oauth_provider_id", length = 255)
+  private String oauthProviderId;
+
   @CreationTimestamp
   @Column(nullable = false, updatable = false)
   private LocalDateTime createdDate;

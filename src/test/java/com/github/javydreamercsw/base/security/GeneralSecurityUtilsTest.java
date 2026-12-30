@@ -39,15 +39,14 @@ class GeneralSecurityUtilsTest {
   void testRunAsAdmin() {
     Assertions.assertNull(SecurityContextHolder.getContext().getAuthentication());
 
-    GeneralSecurityUtils.runAsAdmin(
-        () -> {
-          var auth = SecurityContextHolder.getContext().getAuthentication();
-          Assertions.assertNotNull(auth);
-          Assertions.assertTrue(
-              auth.getAuthorities().stream()
-                  .anyMatch(a -> Objects.equals(a.getAuthority(), "ROLE_ADMIN")));
-          return null;
-        });
+    GeneralSecurityUtils.runAsAdmin(() -> {
+      var auth = SecurityContextHolder.getContext().getAuthentication();
+      Assertions.assertNotNull(auth);
+      Assertions.assertTrue(
+          auth.getAuthorities().stream()
+              .anyMatch(a -> Objects.equals(a.getAuthority(), "ROLE_ADMIN")));
+      return null;
+    });
 
     Assertions.assertNull(SecurityContextHolder.getContext().getAuthentication());
   }
@@ -141,12 +140,11 @@ class GeneralSecurityUtilsTest {
 
   @Test
   void testCaptureCurrentContext_whenAuthenticated() {
-    GeneralSecurityUtils.runAsAdmin(
-        () -> {
-          SecurityContext captured = GeneralSecurityUtils.captureCurrentContext();
-          Assertions.assertNotNull(captured.getAuthentication());
-          return null;
-        });
+    GeneralSecurityUtils.runAsAdmin(() -> {
+      SecurityContext captured = GeneralSecurityUtils.captureCurrentContext();
+      Assertions.assertNotNull(captured.getAuthentication());
+      return null;
+    });
   }
 
   @Test
@@ -185,15 +183,13 @@ class GeneralSecurityUtilsTest {
     SecurityContextHolderStrategy secondStrategy = simpleStrategy();
     GeneralSecurityUtils.setMethodSecurityStrategy(secondStrategy);
     try {
-      GeneralSecurityUtils.runAsAdmin(
-          () -> {
-            Authentication auth = secondStrategy.getContext().getAuthentication();
-            Assertions.assertNotNull(auth, "methodSecurityStrategy must see admin context");
-            Assertions.assertTrue(
-                auth.getAuthorities().stream()
-                    .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority())));
-            return null;
-          });
+      GeneralSecurityUtils.runAsAdmin(() -> {
+        Authentication auth = secondStrategy.getContext().getAuthentication();
+        Assertions.assertNotNull(auth, "methodSecurityStrategy must see admin context");
+        Assertions.assertTrue(
+            auth.getAuthorities().stream().anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority())));
+        return null;
+      });
       // After runAs the second strategy context is restored to its original (empty) state
       Assertions.assertNull(secondStrategy.getContext().getAuthentication());
     } finally {
@@ -223,49 +219,46 @@ class GeneralSecurityUtilsTest {
 
   @Test
   void testContextRestoration() {
-    GeneralSecurityUtils.runAsAdmin(
-        () -> {
-          var initialAuth = SecurityContextHolder.getContext().getAuthentication();
-          Assertions.assertNotNull(initialAuth);
+    GeneralSecurityUtils.runAsAdmin(() -> {
+      var initialAuth = SecurityContextHolder.getContext().getAuthentication();
+      Assertions.assertNotNull(initialAuth);
 
-          GeneralSecurityUtils.runAs(
-              () -> {
-                var innerAuth = SecurityContextHolder.getContext().getAuthentication();
-                Assertions.assertNotNull(innerAuth);
-                Assertions.assertTrue(
-                    innerAuth.getAuthorities().stream()
-                        .anyMatch(a -> Objects.equals(a.getAuthority(), "ROLE_PLAYER")));
-                return null;
-              },
-              "player",
-              "pass",
-              "PLAYER");
+      GeneralSecurityUtils.runAs(
+          () -> {
+            var innerAuth = SecurityContextHolder.getContext().getAuthentication();
+            Assertions.assertNotNull(innerAuth);
+            Assertions.assertTrue(
+                innerAuth.getAuthorities().stream()
+                    .anyMatch(a -> Objects.equals(a.getAuthority(), "ROLE_PLAYER")));
+            return null;
+          },
+          "player",
+          "pass",
+          "PLAYER");
 
-          // Should be back to admin
-          var restoredAuth = SecurityContextHolder.getContext().getAuthentication();
-          Assertions.assertSame(initialAuth, restoredAuth);
-          return null;
-        });
+      // Should be back to admin
+      var restoredAuth = SecurityContextHolder.getContext().getAuthentication();
+      Assertions.assertSame(initialAuth, restoredAuth);
+      return null;
+    });
   }
 
   @Test
   void testRunAs_reentrantCallRunsDirectlyWithoutReauth() {
     AtomicBoolean innerRan = new AtomicBoolean(false);
-    GeneralSecurityUtils.runAsAdmin(
-        () -> {
-          Authentication outer = SecurityContextHolder.getContext().getAuthentication();
-          Assertions.assertNotNull(outer);
-          // Nested call with same username ("system") hits the re-entrancy guard —
-          // it skips creating a new token and runs the supplier with the existing context.
-          GeneralSecurityUtils.runAsAdmin(
-              () -> {
-                Authentication inner = SecurityContextHolder.getContext().getAuthentication();
-                Assertions.assertSame(outer, inner, "re-entrancy path must reuse outer auth");
-                innerRan.set(true);
-                return null;
-              });
-          return null;
-        });
+    GeneralSecurityUtils.runAsAdmin(() -> {
+      Authentication outer = SecurityContextHolder.getContext().getAuthentication();
+      Assertions.assertNotNull(outer);
+      // Nested call with same username ("system") hits the re-entrancy guard —
+      // it skips creating a new token and runs the supplier with the existing context.
+      GeneralSecurityUtils.runAsAdmin(() -> {
+        Authentication inner = SecurityContextHolder.getContext().getAuthentication();
+        Assertions.assertSame(outer, inner, "re-entrancy path must reuse outer auth");
+        innerRan.set(true);
+        return null;
+      });
+      return null;
+    });
     Assertions.assertTrue(innerRan.get());
   }
 

@@ -105,22 +105,20 @@ public class TournamentTourView extends VerticalLayout implements BeforeEnterObs
 
     backButton.setId("back-button");
     backButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
-    backButton.addClickListener(
-        e -> {
-          if (currentStep > 1) {
-            currentStep--;
-            renderStep();
-          }
-        });
+    backButton.addClickListener(e -> {
+      if (currentStep > 1) {
+        currentStep--;
+        renderStep();
+      }
+    });
     nextButton.setId("next-button");
     nextButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
-    nextButton.addClickListener(
-        e -> {
-          if (currentStep < 5) {
-            currentStep++;
-            renderStep();
-          }
-        });
+    nextButton.addClickListener(e -> {
+      if (currentStep < 5) {
+        currentStep++;
+        renderStep();
+      }
+    });
 
     HorizontalLayout nav = new HorizontalLayout(backButton, nextButton);
     nav.setJustifyContentMode(FlexComponent.JustifyContentMode.END);
@@ -252,16 +250,13 @@ public class TournamentTourView extends VerticalLayout implements BeforeEnterObs
         .ifPresentOrElse(
             t -> {
               try {
-                runUnderAdmin(
-                    () -> {
-                      if (entrantCount != null && entrantCount.isVisible()) {
-                        tournamentService.seedAuto(
-                            t,
-                            entrantCount.getValue(),
-                            universeContextService.getCurrentUniverseId());
-                      }
-                      tournamentService.startTournament(t);
-                    });
+                runUnderAdmin(() -> {
+                  if (entrantCount != null && entrantCount.isVisible()) {
+                    tournamentService.seedAuto(
+                        t, entrantCount.getValue(), universeContextService.getCurrentUniverseId());
+                  }
+                  tournamentService.startTournament(t);
+                });
                 showStatus("✓ Bracket generated. Next: record results.", true);
                 currentStep = 4;
                 renderStep();

@@ -135,20 +135,19 @@ public class OutcomeMatrixListView extends Main {
     dialog.setCancelable(true);
     dialog.setConfirmText("Delete");
     dialog.setConfirmButtonTheme("error primary");
-    dialog.addConfirmListener(
-        e -> {
-          try {
-            outcomeMatrixService.deleteMatrix(matrix.getId());
-            refreshGrid();
-            Notification.show("Matrix deleted.", 3000, Notification.Position.BOTTOM_START);
-          } catch (Exception ex) {
-            log.error("Failed to delete outcome matrix {}", matrix.getId(), ex);
-            Notification n =
-                Notification.show(
-                    "Delete failed: " + ex.getMessage(), 5000, Notification.Position.BOTTOM_START);
-            n.addThemeVariants(NotificationVariant.LUMO_ERROR);
-          }
-        });
+    dialog.addConfirmListener(e -> {
+      try {
+        outcomeMatrixService.deleteMatrix(matrix.getId());
+        refreshGrid();
+        Notification.show("Matrix deleted.", 3000, Notification.Position.BOTTOM_START);
+      } catch (Exception ex) {
+        log.error("Failed to delete outcome matrix {}", matrix.getId(), ex);
+        Notification n =
+            Notification.show(
+                "Delete failed: " + ex.getMessage(), 5000, Notification.Position.BOTTOM_START);
+        n.addThemeVariants(NotificationVariant.LUMO_ERROR);
+      }
+    });
     dialog.open();
   }
 }

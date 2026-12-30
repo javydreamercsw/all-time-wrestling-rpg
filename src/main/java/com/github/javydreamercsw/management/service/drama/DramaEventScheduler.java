@@ -98,57 +98,54 @@ public class DramaEventScheduler {
    * events that can affect rivalries, fan counts, and wrestler development.
    */
   public void generateRandomDramaEvents() {
-    GeneralSecurityUtils.runAsAdmin(
-        () -> {
-          try {
-            log.debug("Starting scheduled drama event generation...");
+    GeneralSecurityUtils.runAsAdmin(() -> {
+      try {
+        log.debug("Starting scheduled drama event generation...");
 
-            List<Long> wrestlerIds = wrestlerRepository.findAllIds();
+        List<Long> wrestlerIds = wrestlerRepository.findAllIds();
 
-            if (wrestlerIds.isEmpty()) {
-              log.debug("No wrestlers found, skipping drama event generation");
-              return;
-            }
+        if (wrestlerIds.isEmpty()) {
+          log.debug("No wrestlers found, skipping drama event generation");
+          return;
+        }
 
-            // Generate 0-3 drama events per run
-            int eventsToGenerate = getRandomEventCount();
+        // Generate 0-3 drama events per run
+        int eventsToGenerate = getRandomEventCount();
 
-            if (eventsToGenerate == 0) {
-              log.debug("No drama events scheduled for this run");
-              return;
-            }
+        if (eventsToGenerate == 0) {
+          log.debug("No drama events scheduled for this run");
+          return;
+        }
 
-            log.info("Generating {} random drama events", eventsToGenerate);
+        log.info("Generating {} random drama events", eventsToGenerate);
 
-            List<Universe> universes = universeRepository.findAll();
+        List<Universe> universes = universeRepository.findAll();
 
-            for (int i = 0; i < eventsToGenerate; i++) {
-              Long randomWrestlerId = wrestlerIds.get(random.nextInt(wrestlerIds.size()));
+        for (int i = 0; i < eventsToGenerate; i++) {
+          Long randomWrestlerId = wrestlerIds.get(random.nextInt(wrestlerIds.size()));
 
-              // Safety check: skip if this wrestler already has too many active injuries (max 3)
-              // in any universe. This helps prevent injury accumulation if the scheduler runs too
-              // frequently.
-              boolean tooManyInjuries =
-                  universes.stream()
-                      .anyMatch(
-                          u ->
-                              dramaEventService.getActiveInjuryCount(randomWrestlerId, u.getId())
-                                  >= 3);
-              if (!tooManyInjuries) {
-                generateSingleRandomEvent(randomWrestlerId, universes);
-              } else {
-                log.debug(
-                    "Skipping drama event for wrestler {} - too many active injuries",
-                    randomWrestlerId);
-              }
-            }
-
-            log.info("Completed scheduled drama event generation");
-
-          } catch (Exception e) {
-            log.error("Error during scheduled drama event generation", e);
+          // Safety check: skip if this wrestler already has too many active injuries (max 3)
+          // in any universe. This helps prevent injury accumulation if the scheduler runs too
+          // frequently.
+          boolean tooManyInjuries =
+              universes.stream()
+                  .anyMatch(u ->
+                      dramaEventService.getActiveInjuryCount(randomWrestlerId, u.getId()) >= 3);
+          if (!tooManyInjuries) {
+            generateSingleRandomEvent(randomWrestlerId, universes);
+          } else {
+            log.debug(
+                "Skipping drama event for wrestler {} - too many active injuries",
+                randomWrestlerId);
           }
-        });
+        }
+
+        log.info("Completed scheduled drama event generation");
+
+      } catch (Exception e) {
+        log.error("Error during scheduled drama event generation", e);
+      }
+    });
   }
 
   /**
@@ -166,70 +163,67 @@ public class DramaEventScheduler {
           seedReviewGate.pendingCount());
       return;
     }
-    GeneralSecurityUtils.runAsAdmin(
-        () -> {
-          try {
-            log.debug("Starting scheduled drama event processing...");
+    GeneralSecurityUtils.runAsAdmin(() -> {
+      try {
+        log.debug("Starting scheduled drama event processing...");
 
-            dramaEventService.processUnprocessedEvents();
+        dramaEventService.processUnprocessedEvents();
 
-          } catch (Exception e) {
-            log.error("Error during scheduled drama event processing", e);
-          }
-        });
+      } catch (Exception e) {
+        log.error("Error during scheduled drama event processing", e);
+      }
+    });
   }
 
   /** Weekly drama event summary - logs statistics about drama events from the past week. */
   @Scheduled(cron = "0 0 9 * * MON") // Every Monday at 9 AM
   public void weeklyDramaEventSummary() {
-    GeneralSecurityUtils.runAsAdmin(
-        () -> {
-          try {
-            log.info("=== WEEKLY DRAMA EVENTS SUMMARY ===");
+    GeneralSecurityUtils.runAsAdmin(() -> {
+      try {
+        log.info("=== WEEKLY DRAMA EVENTS SUMMARY ===");
 
-            List<DramaEvent> recentEvents = dramaEventService.getRecentEvents();
+        List<DramaEvent> recentEvents = dramaEventService.getRecentEvents();
 
-            if (recentEvents.isEmpty()) {
-              log.info("No drama events occurred in the past week");
-              return;
-            }
+        if (recentEvents.isEmpty()) {
+          log.info("No drama events occurred in the past week");
+          return;
+        }
 
-            // Count events by type
-            var eventTypeCounts =
-                recentEvents.stream()
-                    .collect(
-                        Collectors.groupingBy(DramaEvent::getEventType, Collectors.counting()));
+        // Count events by type
+        var eventTypeCounts =
+            recentEvents.stream()
+                .collect(Collectors.groupingBy(DramaEvent::getEventType, Collectors.counting()));
 
-            // Count events by severity
-            var severityCounts =
-                recentEvents.stream()
-                    .collect(Collectors.groupingBy(DramaEvent::getSeverity, Collectors.counting()));
+        // Count events by severity
+        var severityCounts =
+            recentEvents.stream()
+                .collect(Collectors.groupingBy(DramaEvent::getSeverity, Collectors.counting()));
 
-            log.info("Total drama events this week: {}", recentEvents.size());
-            log.info("Events by type: {}", eventTypeCounts);
-            log.info("Events by severity: {}", severityCounts);
+        log.info("Total drama events this week: {}", recentEvents.size());
+        log.info("Events by type: {}", eventTypeCounts);
+        log.info("Events by severity: {}", severityCounts);
 
-            // Count events that created rivalries or caused injuries
-            long rivalriesCreated =
-                recentEvents.stream().mapToLong(e -> e.getRivalryCreated() ? 1 : 0).sum();
+        // Count events that created rivalries or caused injuries
+        long rivalriesCreated =
+            recentEvents.stream().mapToLong(e -> e.getRivalryCreated() ? 1 : 0).sum();
 
-            long injuriesCaused =
-                recentEvents.stream().mapToLong(e -> e.getInjuryCaused() ? 1 : 0).sum();
+        long injuriesCaused =
+            recentEvents.stream().mapToLong(e -> e.getInjuryCaused() ? 1 : 0).sum();
 
-            if (rivalriesCreated > 0) {
-              log.info("New rivalries created: {}", rivalriesCreated);
-            }
+        if (rivalriesCreated > 0) {
+          log.info("New rivalries created: {}", rivalriesCreated);
+        }
 
-            if (injuriesCaused > 0) {
-              log.info("Injuries caused by drama: {}", injuriesCaused);
-            }
+        if (injuriesCaused > 0) {
+          log.info("Injuries caused by drama: {}", injuriesCaused);
+        }
 
-            log.info("=== END WEEKLY SUMMARY ===");
+        log.info("=== END WEEKLY SUMMARY ===");
 
-          } catch (Exception e) {
-            log.error("Error generating weekly drama event summary", e);
-          }
-        });
+      } catch (Exception e) {
+        log.error("Error generating weekly drama event summary", e);
+      }
+    });
   }
 
   // ==================== PRIVATE HELPER METHODS ====================

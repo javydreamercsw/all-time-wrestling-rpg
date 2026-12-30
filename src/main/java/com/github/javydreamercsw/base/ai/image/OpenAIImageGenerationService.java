@@ -16,6 +16,7 @@
 */
 package com.github.javydreamercsw.base.ai.image;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.javydreamercsw.base.ai.AIServiceException;
 import com.github.javydreamercsw.base.ai.service.AiSettingsService;
@@ -117,9 +118,11 @@ public class OpenAIImageGenerationService implements ImageGenerationService {
     return aiSettings.isOpenAIEnabled() && !aiSettings.getOpenAIApiKey().isEmpty();
   }
 
+  @SuppressWarnings("unchecked")
   private String extractImageFromResponse(final String responseBody, final String format)
       throws Exception {
-    Map<String, Object> responseMap = objectMapper.readValue(responseBody, Map.class);
+    Map<String, Object> responseMap =
+        objectMapper.readValue(responseBody, new TypeReference<Map<String, Object>>() {});
     List<Map<String, Object>> data = (List<Map<String, Object>>) responseMap.get("data");
     if (data != null && !data.isEmpty()) {
       Map<String, Object> firstImage = data.get(0);

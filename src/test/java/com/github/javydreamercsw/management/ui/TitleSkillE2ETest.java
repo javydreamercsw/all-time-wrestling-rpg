@@ -76,11 +76,10 @@ public class TitleSkillE2ETest extends AbstractE2ETest {
     // Step 1: clear TitleReign → Segment FK, then delete reigns
     titleReignRepository
         .findAll()
-        .forEach(
-            reign -> {
-              reign.setWonAtSegment(null);
-              titleReignRepository.save(reign);
-            });
+        .forEach(reign -> {
+          reign.setWonAtSegment(null);
+          titleReignRepository.save(reign);
+        });
     titleReignRepository.deleteAll();
     // Step 2: delete segments first — Segment owns segment_title join table, so deleting segments
     // removes those FK rows and allows titles to be deleted afterwards
@@ -89,12 +88,13 @@ public class TitleSkillE2ETest extends AbstractE2ETest {
     // Step 3: clear title → wrestler join tables, then delete titles
     titleRepository
         .findAll()
-        .forEach(
-            title -> {
-              title.getChampion().clear();
-              title.getChallengers().clear();
-              titleRepository.save(title);
-            });
+        .forEach(title -> {
+          title.getChampion().clear();
+          title.getChallengers().clear();
+          titleRepository.save(title);
+        });
+    // Seed assignments may reference titles (Abu Dhabi Rumble -> ATW World): detach first.
+    clearContenderTitleReferences();
     titleRepository.deleteAll();
     // Step 4: delete wrestlers (no remaining FK violations)
     wrestlerRepository.deleteAll();
@@ -230,10 +230,8 @@ public class TitleSkillE2ETest extends AbstractE2ETest {
     // property which is undefined on custom elements (always true). Use the HTML `disabled`
     // attribute instead, which Vaadin sets via setEnabled(false).
     new WebDriverWait(driver, getWaitTimeout())
-        .until(
-            d ->
-                d.findElement(By.id("activate-title-skill-button")).getAttribute("disabled")
-                    != null);
+        .until(d ->
+            d.findElement(By.id("activate-title-skill-button")).getAttribute("disabled") != null);
   }
 
   /**

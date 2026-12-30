@@ -118,9 +118,8 @@ public class FactionSync implements DataSyncContributor {
               Faction faction = factionOpt.get();
               for (String memberName : dto.getMembers()) {
                 Optional.ofNullable(wrestlersByName.get(memberName))
-                    .ifPresent(
-                        wrestler ->
-                            factionService.addMemberToFaction(faction.getId(), wrestler.getId()));
+                    .ifPresent(wrestler ->
+                        factionService.addMemberToFaction(faction.getId(), wrestler.getId()));
               }
               if (dto.getManager() != null) {
                 Npc manager = npcByName.get(dto.getManager());

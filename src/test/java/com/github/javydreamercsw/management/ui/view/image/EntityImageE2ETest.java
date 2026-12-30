@@ -121,10 +121,9 @@ class EntityImageE2ETest extends AbstractE2ETest {
     // Check image resolution
     WebElement image =
         wait.until(ExpectedConditions.presenceOfElementLocated(By.id("championship-image")));
-    wait.until(
-        d ->
-            image.getAttribute("src") != null
-                && !Objects.requireNonNull(image.getAttribute("src")).isEmpty());
+    wait.until(d ->
+        image.getAttribute("src") != null
+            && !Objects.requireNonNull(image.getAttribute("src")).isEmpty());
 
     String src = image.getAttribute("src");
     assertNotNull(src);

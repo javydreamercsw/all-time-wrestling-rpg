@@ -35,26 +35,23 @@ public class ThemeInitializer {
     return event ->
         event
             .getSource()
-            .addUIInitListener(
-                uiEvent -> {
-                  UI ui = uiEvent.getUI();
-                  ui.addAfterNavigationListener(
-                      afterNavigationEvent -> {
-                        securityUtils
-                            .getCurrentAccountId()
-                            .flatMap(accountService::get)
-                            .ifPresentOrElse(
-                                account -> {
-                                  String theme = themeService.getEffectiveTheme(account);
-                                  applyTheme(ui, theme);
-                                },
-                                () -> {
-                                  String theme =
-                                      themeService.getGlobalDefaultTheme().orElse("light");
-                                  applyTheme(ui, theme);
-                                });
-                      });
-                });
+            .addUIInitListener(uiEvent -> {
+              UI ui = uiEvent.getUI();
+              ui.addAfterNavigationListener(afterNavigationEvent -> {
+                securityUtils
+                    .getCurrentAccountId()
+                    .flatMap(accountService::get)
+                    .ifPresentOrElse(
+                        account -> {
+                          String theme = themeService.getEffectiveTheme(account);
+                          applyTheme(ui, theme);
+                        },
+                        () -> {
+                          String theme = themeService.getGlobalDefaultTheme().orElse("light");
+                          applyTheme(ui, theme);
+                        });
+              });
+            });
   }
 
   private void applyTheme(final UI ui, final String theme) {

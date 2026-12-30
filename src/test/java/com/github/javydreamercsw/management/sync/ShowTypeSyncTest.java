@@ -84,14 +84,13 @@ class ShowTypeSyncTest {
     ShowType weekly = showType("Weekly", "Weekly Event", 5, 2, ShowCategory.WEEKLY);
     when(showTypeService.createOrUpdateShowType(
             anyString(), anyString(), ArgumentMatchers.anyInt(), ArgumentMatchers.anyInt(), any()))
-        .thenAnswer(
-            inv ->
-                showType(
-                    inv.getArgument(0),
-                    inv.getArgument(1),
-                    inv.getArgument(2),
-                    inv.getArgument(3),
-                    inv.getArgument(4)));
+        .thenAnswer(inv ->
+            showType(
+                inv.getArgument(0),
+                inv.getArgument(1),
+                inv.getArgument(2),
+                inv.getArgument(3),
+                inv.getArgument(4)));
     when(showTypeService.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
     sync.sync();

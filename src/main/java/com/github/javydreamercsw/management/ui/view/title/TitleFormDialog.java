@@ -110,16 +110,13 @@ public class TitleFormDialog extends Dialog {
     effectScript.setReadOnly(!securityUtils.canEdit());
     effectScript.setWidthFull();
     champion = new MultiSelectComboBox<>("Champion(s)");
-    champion.setItemLabelGenerator(
-        w ->
-            "%s (%s)"
-                .formatted(
-                    w.getName(),
-                    Hibernate.isInitialized(w.getWrestlerStates())
-                        ? w.getDefaultState()
-                            .map(s -> s.getTier().getDisplayName())
-                            .orElse("Unknown")
-                        : "Unknown"));
+    champion.setItemLabelGenerator(w ->
+        "%s (%s)"
+            .formatted(
+                w.getName(),
+                Hibernate.isInitialized(w.getWrestlerStates())
+                    ? w.getDefaultState().map(s -> s.getTier().getDisplayName()).orElse("Unknown")
+                    : "Unknown"));
     champion.setReadOnly(!securityUtils.canEdit());
 
     imageUrl = new TextField("Image URL");
@@ -172,9 +169,8 @@ public class TitleFormDialog extends Dialog {
             var selected = champion.getValue();
             List<Wrestler> eligible =
                 activeWrestlers.stream()
-                    .filter(
-                        w ->
-                            tempTitle.getGender() == null || w.getGender() == tempTitle.getGender())
+                    .filter(w ->
+                        tempTitle.getGender() == null || w.getGender() == tempTitle.getGender())
                     .sorted(Comparator.comparing(Wrestler::getName))
                     .collect(Collectors.toList());
             champion.setItems(eligible);

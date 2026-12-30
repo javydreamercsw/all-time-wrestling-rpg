@@ -63,22 +63,20 @@ class QrCodeUtilTest {
     AtomicBoolean watching = new AtomicBoolean(true);
     AtomicReference<String> caught = new AtomicReference<>();
     Thread watcher =
-        new Thread(
-            () -> {
-              while (watching.get()) {
-                try (var files = Files.list(tmpDir)) {
-                  files
-                      .map(p -> p.getFileName().toString())
-                      .filter(
-                          n ->
-                              (n.startsWith("imageio") || n.startsWith("+~")) && n.endsWith(".tmp"))
-                      .findFirst()
-                      .ifPresent(n -> caught.compareAndSet(null, n));
-                } catch (IOException ignored) {
-                  // tmpdir entry vanished mid-listing; keep watching
-                }
-              }
-            });
+        new Thread(() -> {
+          while (watching.get()) {
+            try (var files = Files.list(tmpDir)) {
+              files
+                  .map(p -> p.getFileName().toString())
+                  .filter(
+                      n -> (n.startsWith("imageio") || n.startsWith("+~")) && n.endsWith(".tmp"))
+                  .findFirst()
+                  .ifPresent(n -> caught.compareAndSet(null, n));
+            } catch (IOException ignored) {
+              // tmpdir entry vanished mid-listing; keep watching
+            }
+          }
+        });
     watcher.start();
     try {
       for (int i = 0; i < 200; i++) {

@@ -247,15 +247,14 @@ public class TournamentDetailView extends VerticalLayout implements BeforeEnterO
           tournament.getRounds().stream()
               .filter(r -> r.getStatus() == TournamentRoundStatus.PENDING)
               .findFirst();
-      pendingRound.ifPresent(
-          round -> {
-            Button bookBtn = new Button("Book Round on Show", e -> openBookRoundDialog(round));
-            bookBtn.addThemeVariants(ButtonVariant.LUMO_SUCCESS);
-            bookBtn.setTooltipText(
-                "Book this round onto an upcoming show — results are recorded when the show is"
-                    + " adjudicated");
-            actions.add(bookBtn);
-          });
+      pendingRound.ifPresent(round -> {
+        Button bookBtn = new Button("Book Round on Show", e -> openBookRoundDialog(round));
+        bookBtn.addThemeVariants(ButtonVariant.LUMO_SUCCESS);
+        bookBtn.setTooltipText(
+            "Book this round onto an upcoming show — results are recorded when the show is"
+                + " adjudicated");
+        actions.add(bookBtn);
+      });
     }
 
     return new ViewToolbar(
@@ -323,16 +322,15 @@ public class TournamentDetailView extends VerticalLayout implements BeforeEnterO
     if (!rules.isEmpty()) {
       FlexLayout chips = new FlexLayout();
       chips.getStyle().set("flex-wrap", "wrap").set("gap", "4px").set("margin-top", "4px");
-      rules.forEach(
-          r -> {
-            Span chip = new Span(r.getName());
-            chip.getElement()
-                .setAttribute(
-                    "style",
-                    "background:var(--lumo-contrast-10pct);border-radius:var(--lumo-border-radius-m);padding:2px"
-                        + " 8px;font-size:var(--lumo-font-size-s)");
-            chips.add(chip);
-          });
+      rules.forEach(r -> {
+        Span chip = new Span(r.getName());
+        chip.getElement()
+            .setAttribute(
+                "style",
+                "background:var(--lumo-contrast-10pct);border-radius:var(--lumo-border-radius-m);padding:2px"
+                    + " 8px;font-size:var(--lumo-font-size-s)");
+        chips.add(chip);
+      });
       info.add(new Span("Allowed Rules:"));
       info.add(chips);
     }
@@ -358,10 +356,9 @@ public class TournamentDetailView extends VerticalLayout implements BeforeEnterO
     }
     TitleOpportunity opportunity =
         wrestlerFacade.getTitleOpportunityService().findByWrestler(winner.getId()).stream()
-            .filter(
-                o ->
-                    o.getEarnedFromTournamentId() != null
-                        && o.getEarnedFromTournamentId().equals(tournament.getId()))
+            .filter(o ->
+                o.getEarnedFromTournamentId() != null
+                    && o.getEarnedFromTournamentId().equals(tournament.getId()))
             .findFirst()
             .orElse(null);
     if (opportunity == null) {
@@ -392,21 +389,20 @@ public class TournamentDetailView extends VerticalLayout implements BeforeEnterO
     if (tournament.getStatus() == TournamentStatus.COMPLETE) {
       tournamentService
           .trophyReignOf(tournament.getId())
-          .ifPresent(
-              reign -> {
-                String winnerName =
-                    reign.getWinnerWrestler() != null
-                        ? reign.getWinnerWrestler().getName()
-                        : reign.getWinnerTeam() != null ? reign.getWinnerTeam().getName() : "?";
-                info.add(
-                    new Span(
-                        reign.getTrophyName()
-                            + ": won by "
-                            + winnerName
-                            + " ("
-                            + reign.getYearWon()
-                            + ")"));
-              });
+          .ifPresent(reign -> {
+            String winnerName =
+                reign.getWinnerWrestler() != null
+                    ? reign.getWinnerWrestler().getName()
+                    : reign.getWinnerTeam() != null ? reign.getWinnerTeam().getName() : "?";
+            info.add(
+                new Span(
+                    reign.getTrophyName()
+                        + ": won by "
+                        + winnerName
+                        + " ("
+                        + reign.getYearWon()
+                        + ")"));
+          });
     }
     List<TrophyReign> lineage = tournamentService.trophyLineage(tournament.getTrophyName());
     if (lineage.size() > 1) {
@@ -460,18 +456,16 @@ public class TournamentDetailView extends VerticalLayout implements BeforeEnterO
       grid.addDragStartListener(
           e -> e.getDraggedItems().stream().findFirst().ifPresent(item -> draggedEntry = item));
       grid.addDragEndListener(e -> draggedEntry = null);
-      grid.addDropListener(
-          e ->
-              e.getDropTargetItem()
-                  .ifPresent(
-                      target -> {
-                        if (draggedEntry != null && !draggedEntry.getId().equals(target.getId())) {
-                          reorderTo(draggedEntry, target);
-                        }
-                        // The grid re-renders after a persisted reorder, which detaches it
-                        // mid-drag — dragEnd may never fire, so clear the state here too.
-                        draggedEntry = null;
-                      }));
+      grid.addDropListener(e ->
+          e.getDropTargetItem()
+              .ifPresent(target -> {
+                if (draggedEntry != null && !draggedEntry.getId().equals(target.getId())) {
+                  reorderTo(draggedEntry, target);
+                }
+                // The grid re-renders after a persisted reorder, which detaches it
+                // mid-drag — dragEnd may never fire, so clear the state here too.
+                draggedEntry = null;
+              }));
       grid.addComponentColumn(this::buildSeedControls)
           .setHeader("Reorder")
           .setWidth("140px")
@@ -573,15 +567,14 @@ public class TournamentDetailView extends VerticalLayout implements BeforeEnterO
 
     ComboBox<Wrestler> picker = new ComboBox<>("New wrestler");
     // Offer the eligible pool minus anyone already entered — the service rejects duplicates,
-    // but showing them as choices would guarantee an error after selection.
+    // but showing them as choices would guarantee an error after selection. Tournament-scoped
+    // overload: a contender-deciding tournament never offers wrestlers its entry gate rejects.
     Set<Long> enteredIds = new HashSet<>();
     tournament.getEntries().forEach(e -> enteredIds.add(e.entrantId()));
     picker.setItems(
         tournamentService
             .findEligibleWrestlersSortedByFans(
-                tournament.getLinkedTitle(),
-                tournament.getGender(),
-                universeContextService.getCurrentUniverseId())
+                tournament, universeContextService.getCurrentUniverseId())
             .stream()
             .filter(w -> !enteredIds.contains(w.getId()))
             .toList());
@@ -596,20 +589,19 @@ public class TournamentDetailView extends VerticalLayout implements BeforeEnterO
     picker.addValueChangeListener(
         e -> replaceBtn.setEnabled(e.getValue() != null && e.getValue() != entry.getWrestler()));
 
-    replaceBtn.addClickListener(
-        e -> {
-          try {
-            tournamentService.replaceEntrant(
-                tournament.getId(), entry.getId(), picker.getValue().getId());
-            dialog.close();
-            refreshAfterSeedingEdit();
-            Notification.show("Entrant replaced", 2000, Notification.Position.BOTTOM_CENTER)
-                .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-          } catch (Exception ex) {
-            Notification.show("Error: " + ex.getMessage(), 5000, Notification.Position.MIDDLE)
-                .addThemeVariants(NotificationVariant.LUMO_ERROR);
-          }
-        });
+    replaceBtn.addClickListener(e -> {
+      try {
+        tournamentService.replaceEntrant(
+            tournament.getId(), entry.getId(), picker.getValue().getId());
+        dialog.close();
+        refreshAfterSeedingEdit();
+        Notification.show("Entrant replaced", 2000, Notification.Position.BOTTOM_CENTER)
+            .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+      } catch (Exception ex) {
+        Notification.show("Error: " + ex.getMessage(), 5000, Notification.Position.MIDDLE)
+            .addThemeVariants(NotificationVariant.LUMO_ERROR);
+      }
+    });
 
     HorizontalLayout footer = new HorizontalLayout(replaceBtn);
     dialog.add(picker);
@@ -658,23 +650,22 @@ public class TournamentDetailView extends VerticalLayout implements BeforeEnterO
       ruleCombo.setValue(round.getFixedRule());
       ruleCombo.setWidth("260px");
 
-      ruleCombo.addValueChangeListener(
-          e -> {
-            try {
-              tournamentService.setRoundFixedRule(round, e.getValue());
-              Notification.show(
-                      round.getRoundName()
-                          + " rule set to: "
-                          + (e.getValue() != null ? e.getValue().getName() : "pool random"),
-                      2000,
-                      Notification.Position.BOTTOM_CENTER)
-                  .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-            } catch (Exception ex) {
-              log.error("Error setting round rule", ex);
-              Notification.show("Error: " + ex.getMessage(), 4000, Notification.Position.MIDDLE)
-                  .addThemeVariants(NotificationVariant.LUMO_ERROR);
-            }
-          });
+      ruleCombo.addValueChangeListener(e -> {
+        try {
+          tournamentService.setRoundFixedRule(round, e.getValue());
+          Notification.show(
+                  round.getRoundName()
+                      + " rule set to: "
+                      + (e.getValue() != null ? e.getValue().getName() : "pool random"),
+                  2000,
+                  Notification.Position.BOTTOM_CENTER)
+              .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+        } catch (Exception ex) {
+          log.error("Error setting round rule", ex);
+          Notification.show("Error: " + ex.getMessage(), 4000, Notification.Position.MIDDLE)
+              .addThemeVariants(NotificationVariant.LUMO_ERROR);
+        }
+      });
 
       row.add(label, ruleCombo);
       section.add(row);
@@ -751,11 +742,10 @@ public class TournamentDetailView extends VerticalLayout implements BeforeEnterO
     ComboBox<Show> combo = new ComboBox<>("Host show");
     combo.setId("host-show-combo");
     combo.setItems(upcoming);
-    combo.setItemLabelGenerator(
-        s ->
-            s.getName()
-                + (s.getShowDate() != null ? " (" + s.getShowDate() + ")" : "")
-                + conflictLabels.getOrDefault(s.getId(), ""));
+    combo.setItemLabelGenerator(s ->
+        s.getName()
+            + (s.getShowDate() != null ? " (" + s.getShowDate() + ")" : "")
+            + conflictLabels.getOrDefault(s.getId(), ""));
     combo.setWidthFull();
     combo.setValue(upcoming.get(0));
     combo.setTooltipText(
@@ -949,22 +939,21 @@ public class TournamentDetailView extends VerticalLayout implements BeforeEnterO
     return tournament.getEntries().stream()
         .filter(entry -> entry.getStatus() == TournamentEntryStatus.WINNER)
         .findFirst()
-        .map(
-            entry -> {
-              String name =
-                  entry.getWrestler() != null
-                      ? entry.getWrestler().getName()
-                      : entry.getTeam() != null ? entry.getTeam().getName() : "Unknown";
-              String prize =
-                  tournament.getTrophyName() != null
-                      ? "wins the " + tournament.getTrophyName()
-                      : tournament.isBriefcaseDeciding()
-                          ? "earns the briefcase"
-                          : tournament.getLinkedTitle() != null
-                              ? "earns a " + tournament.getLinkedTitle().getName() + " opportunity"
-                              : "wins the tournament";
-              return name + " " + prize + "!";
-            })
+        .map(entry -> {
+          String name =
+              entry.getWrestler() != null
+                  ? entry.getWrestler().getName()
+                  : entry.getTeam() != null ? entry.getTeam().getName() : "Unknown";
+          String prize =
+              tournament.getTrophyName() != null
+                  ? "wins the " + tournament.getTrophyName()
+                  : tournament.isBriefcaseDeciding()
+                      ? "earns the briefcase"
+                      : tournament.getLinkedTitle() != null
+                          ? "earns a " + tournament.getLinkedTitle().getName() + " opportunity"
+                          : "wins the tournament";
+          return name + " " + prize + "!";
+        })
         .orElse("Tournament complete!");
   }
 

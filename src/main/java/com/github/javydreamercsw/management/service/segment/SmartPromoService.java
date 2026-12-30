@@ -286,17 +286,14 @@ public class SmartPromoService {
       // Include Rivalry context
       rivalryService
           .getRivalryBetweenWrestlers(player.getId(), opponent.getId())
-          .ifPresent(
-              rivalry -> {
-                sb.append("\nACTIVE RIVALRY:\n");
-                sb.append("- Intensity: ")
-                    .append(rivalry.getIntensity().getDisplayName())
-                    .append("\n");
-                sb.append("- Heat Level: ").append(rivalry.getHeat()).append("\n");
-                if (rivalry.getStorylineNotes() != null && !rivalry.getStorylineNotes().isBlank()) {
-                  sb.append("- Storyline Notes: ").append(rivalry.getStorylineNotes()).append("\n");
-                }
-              });
+          .ifPresent(rivalry -> {
+            sb.append("\nACTIVE RIVALRY:\n");
+            sb.append("- Intensity: ").append(rivalry.getIntensity().getDisplayName()).append("\n");
+            sb.append("- Heat Level: ").append(rivalry.getHeat()).append("\n");
+            if (rivalry.getStorylineNotes() != null && !rivalry.getStorylineNotes().isBlank()) {
+              sb.append("- Storyline Notes: ").append(rivalry.getStorylineNotes()).append("\n");
+            }
+          });
 
       // Include common Feuds
       var playerFeuds = feudService.getActiveFeudsForWrestler(player.getId());

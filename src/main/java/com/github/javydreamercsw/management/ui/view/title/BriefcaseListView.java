@@ -203,17 +203,16 @@ public class BriefcaseListView extends Main {
   private void openEditDialog(TitleOpportunity opportunity) {
     titleOpportunityService
         .findByIdWithDetails(opportunity.getId())
-        .ifPresent(
-            fresh ->
-                new BriefcaseFormDialog(
-                        fresh,
-                        titleOpportunityService,
-                        wrestlerRepository,
-                        null,
-                        imageStorageService,
-                        gameSettingService,
-                        this::refreshGrid)
-                    .open());
+        .ifPresent(fresh ->
+            new BriefcaseFormDialog(
+                    fresh,
+                    titleOpportunityService,
+                    wrestlerRepository,
+                    null,
+                    imageStorageService,
+                    gameSettingService,
+                    this::refreshGrid)
+                .open());
   }
 
   private void voidCase(TitleOpportunity opportunity) {
@@ -225,11 +224,10 @@ public class BriefcaseListView extends Main {
             + "'? The case is cancelled (HELD → VOIDED). History is never deleted.");
     confirmDialog.setConfirmText("Void");
     confirmDialog.setCancelable(true);
-    confirmDialog.addConfirmListener(
-        e -> {
-          titleOpportunityService.adminVoid(opportunity.getId());
-          refreshGrid();
-        });
+    confirmDialog.addConfirmListener(e -> {
+      titleOpportunityService.adminVoid(opportunity.getId());
+      refreshGrid();
+    });
     confirmDialog.open();
   }
 
@@ -240,16 +238,12 @@ public class BriefcaseListView extends Main {
     List<TitleOpportunity> filtered =
         allCache.stream()
             .filter(o -> status == null || o.getStatus() == status)
-            .filter(
-                o ->
-                    term == null
-                        || term.isBlank()
-                        || o.getName().toLowerCase().contains(term.toLowerCase())
-                        || (o.getWrestler() != null
-                            && o.getWrestler()
-                                .getName()
-                                .toLowerCase()
-                                .contains(term.toLowerCase())))
+            .filter(o ->
+                term == null
+                    || term.isBlank()
+                    || o.getName().toLowerCase().contains(term.toLowerCase())
+                    || (o.getWrestler() != null
+                        && o.getWrestler().getName().toLowerCase().contains(term.toLowerCase())))
             .toList();
     grid.setItems(filtered);
   }

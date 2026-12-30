@@ -278,13 +278,12 @@ class SegmentAdjudicationServiceIT extends AbstractMockUserIntegrationTest {
     ShowType showType =
         showTypeRepository
             .findByName("Promo Test Show Type")
-            .orElseGet(
-                () -> {
-                  ShowType st = new ShowType();
-                  st.setName("Promo Test Show Type");
-                  st.setDescription("Test Description");
-                  return showTypeRepository.save(st);
-                });
+            .orElseGet(() -> {
+              ShowType st = new ShowType();
+              st.setName("Promo Test Show Type");
+              st.setDescription("Test Description");
+              return showTypeRepository.save(st);
+            });
 
     Show show = new Show();
     show.setName("Promo Test Show");
@@ -297,12 +296,11 @@ class SegmentAdjudicationServiceIT extends AbstractMockUserIntegrationTest {
     SegmentType segmentType =
         segmentTypeRepository
             .findByName("Promo")
-            .orElseGet(
-                () -> {
-                  SegmentType st = new SegmentType();
-                  st.setName("Promo");
-                  return segmentTypeRepository.save(st);
-                });
+            .orElseGet(() -> {
+              SegmentType st = new SegmentType();
+              st.setName("Promo");
+              return segmentTypeRepository.save(st);
+            });
 
     Segment segment = new Segment();
     segment.setShow(show);

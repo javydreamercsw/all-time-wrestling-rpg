@@ -133,10 +133,9 @@ public class FeudScriptCard extends VerticalLayout {
 
     long doneBeats =
         script.getBeats().stream()
-            .filter(
-                b ->
-                    b.getBeatStatus() == FeudScriptBeatStatus.COMPLETED
-                        || b.getBeatStatus() == FeudScriptBeatStatus.SKIPPED)
+            .filter(b ->
+                b.getBeatStatus() == FeudScriptBeatStatus.COMPLETED
+                    || b.getBeatStatus() == FeudScriptBeatStatus.SKIPPED)
             .count();
     Span progressSpan =
         new Span(
@@ -192,50 +191,41 @@ public class FeudScriptCard extends VerticalLayout {
         .setHeader("Stipulation")
         .setFlexGrow(1);
     beatGrid
-        .addColumn(
-            b ->
-                b.getExternalParticipants().isEmpty()
-                    ? "—"
-                    : b.getExternalParticipants().stream()
-                        .map(
-                            p ->
-                                p.getWrestler().getName()
-                                    + " ("
-                                    + p.getRole().getDisplayName()
-                                    + ")")
-                        .collect(Collectors.joining(", ")))
+        .addColumn(b ->
+            b.getExternalParticipants().isEmpty()
+                ? "—"
+                : b.getExternalParticipants().stream()
+                    .map(p -> p.getWrestler().getName() + " (" + p.getRole().getDisplayName() + ")")
+                    .collect(Collectors.joining(", ")))
         .setHeader("External")
         .setFlexGrow(1);
     beatGrid.addColumn(b -> b.getWinnerControl().name()).setHeader("Winner Control").setFlexGrow(1);
     beatGrid
-        .addColumn(
-            b ->
-                b.getPlannedWinner() != null
-                    ? b.getPlannedWinner().getName()
-                    : b.getWinnerControl() == FeudScriptWinnerControl.AI_PICKS ? "AI" : "—")
+        .addColumn(b ->
+            b.getPlannedWinner() != null
+                ? b.getPlannedWinner().getName()
+                : b.getWinnerControl() == FeudScriptWinnerControl.AI_PICKS ? "AI" : "—")
         .setHeader("Planned Winner")
         .setFlexGrow(1);
     beatGrid
-        .addColumn(
-            b -> {
-              List<String> stakes = new ArrayList<>();
-              if (b.isTitleStakes()) {
-                b.getTitles().stream().map(Title::getName).forEach(n -> stakes.add("★ " + n));
-              }
-              if (b.getContenderTitle() != null) {
-                stakes.add("#1C " + b.getContenderTitle().getName());
-              }
-              return stakes.isEmpty() ? "—" : String.join(", ", stakes);
-            })
+        .addColumn(b -> {
+          List<String> stakes = new ArrayList<>();
+          if (b.isTitleStakes()) {
+            b.getTitles().stream().map(Title::getName).forEach(n -> stakes.add("★ " + n));
+          }
+          if (b.getContenderTitle() != null) {
+            stakes.add("#1C " + b.getContenderTitle().getName());
+          }
+          return stakes.isEmpty() ? "—" : String.join(", ", stakes);
+        })
         .setHeader("Title Stakes")
         .setFlexGrow(1);
     beatGrid
-        .addColumn(
-            b ->
-                b.getTargetShow() == null
-                    ? "—"
-                    : b.getTargetShow().getName()
-                        + (b.getTargetShow().isPremiumLiveEvent() ? " ★" : ""))
+        .addColumn(b ->
+            b.getTargetShow() == null
+                ? "—"
+                : b.getTargetShow().getName()
+                    + (b.getTargetShow().isPremiumLiveEvent() ? " ★" : ""))
         .setHeader("Target Show")
         .setFlexGrow(1);
     beatGrid
@@ -247,50 +237,48 @@ public class FeudScriptCard extends VerticalLayout {
 
     if (editable) {
       beatGrid
-          .addComponentColumn(
-              beat -> {
-                if (beat.getBeatStatus() == FeudScriptBeatStatus.PENDING
-                    || beat.getBeatStatus() == FeudScriptBeatStatus.BOOKED) {
-                  HorizontalLayout actions = new HorizontalLayout();
-                  actions.setSpacing(false);
-                  actions.setJustifyContentMode(FlexComponent.JustifyContentMode.END);
+          .addComponentColumn(beat -> {
+            if (beat.getBeatStatus() == FeudScriptBeatStatus.PENDING
+                || beat.getBeatStatus() == FeudScriptBeatStatus.BOOKED) {
+              HorizontalLayout actions = new HorizontalLayout();
+              actions.setSpacing(false);
+              actions.setJustifyContentMode(FlexComponent.JustifyContentMode.END);
 
-                  if (beat.getBeatStatus() == FeudScriptBeatStatus.PENDING) {
-                    Button editBtn = new Button("✎");
-                    editBtn.addThemeVariants(
-                        ButtonVariant.LUMO_SMALL,
-                        ButtonVariant.LUMO_TERTIARY,
-                        ButtonVariant.LUMO_CONTRAST);
-                    editBtn.addClickListener(e -> openEditBeatDialog(beat));
-                    actions.add(editBtn);
-                  }
+              if (beat.getBeatStatus() == FeudScriptBeatStatus.PENDING) {
+                Button editBtn = new Button("✎");
+                editBtn.addThemeVariants(
+                    ButtonVariant.LUMO_SMALL,
+                    ButtonVariant.LUMO_TERTIARY,
+                    ButtonVariant.LUMO_CONTRAST);
+                editBtn.addClickListener(e -> openEditBeatDialog(beat));
+                actions.add(editBtn);
+              }
 
-                  // Recovery path for a beat whose segment happened but was never credited (e.g.
-                  // the card was rebuilt and the segment deleted): completes it without a link.
-                  Button completeBtn = new Button("✓");
-                  completeBtn.addThemeVariants(
-                      ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY);
-                  completeBtn.addClickListener(e -> confirmCompleteBeat(beat));
-                  actions.add(completeBtn);
+              // Recovery path for a beat whose segment happened but was never credited (e.g.
+              // the card was rebuilt and the segment deleted): completes it without a link.
+              Button completeBtn = new Button("✓");
+              completeBtn.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY);
+              completeBtn.addClickListener(e -> confirmCompleteBeat(beat));
+              actions.add(completeBtn);
 
-                  if (beat.getBeatStatus() == FeudScriptBeatStatus.PENDING) {
-                    Button skipBtn = new Button("Skip");
-                    skipBtn.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY);
-                    skipBtn.addClickListener(e -> confirmSkipBeat(beat));
-                    actions.add(skipBtn);
+              if (beat.getBeatStatus() == FeudScriptBeatStatus.PENDING) {
+                Button skipBtn = new Button("Skip");
+                skipBtn.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY);
+                skipBtn.addClickListener(e -> confirmSkipBeat(beat));
+                actions.add(skipBtn);
 
-                    Button removeBtn = new Button("✕");
-                    removeBtn.addThemeVariants(
-                        ButtonVariant.LUMO_SMALL,
-                        ButtonVariant.LUMO_TERTIARY,
-                        ButtonVariant.LUMO_ERROR);
-                    removeBtn.addClickListener(e -> confirmRemoveBeat(beat));
-                    actions.add(removeBtn);
-                  }
-                  return actions;
-                }
-                return new Span();
-              })
+                Button removeBtn = new Button("✕");
+                removeBtn.addThemeVariants(
+                    ButtonVariant.LUMO_SMALL,
+                    ButtonVariant.LUMO_TERTIARY,
+                    ButtonVariant.LUMO_ERROR);
+                removeBtn.addClickListener(e -> confirmRemoveBeat(beat));
+                actions.add(removeBtn);
+              }
+              return actions;
+            }
+            return new Span();
+          })
           .setWidth("12em")
           .setFlexGrow(0)
           .setKey("actions");
@@ -489,28 +477,24 @@ public class FeudScriptCard extends VerticalLayout {
     matchGrid.addColumn(s -> DATE_FORMAT.format(s.getSegmentDate())).setHeader("Date");
     matchGrid.addColumn(s -> s.getShow() != null ? s.getShow().getName() : "—").setHeader("Show");
     matchGrid
-        .addColumn(
-            s ->
-                s.getParticipants().stream()
-                    .map(p -> p.getWrestler().getName())
-                    .sorted()
-                    .collect(Collectors.joining(" vs ")))
+        .addColumn(s ->
+            s.getParticipants().stream()
+                .map(p -> p.getWrestler().getName())
+                .sorted()
+                .collect(Collectors.joining(" vs ")))
         .setHeader("Participants")
         .setFlexGrow(2);
     matchGrid
-        .addColumn(
-            s -> {
-              if (!s.getWinners().isEmpty()) {
-                return s.getWinners().stream()
-                    .map(Wrestler::getName)
-                    .collect(Collectors.joining(", "));
-              }
-              return switch (s.getResult()) {
-                case DRAW -> "Draw";
-                case NO_CONTEST -> "No Contest";
-                default -> "—";
-              };
-            })
+        .addColumn(s -> {
+          if (!s.getWinners().isEmpty()) {
+            return s.getWinners().stream().map(Wrestler::getName).collect(Collectors.joining(", "));
+          }
+          return switch (s.getResult()) {
+            case DRAW -> "Draw";
+            case NO_CONTEST -> "No Contest";
+            default -> "—";
+          };
+        })
         .setHeader("Winner")
         .setFlexGrow(1);
     matchGrid.setHeight("16em");
@@ -526,34 +510,31 @@ public class FeudScriptCard extends VerticalLayout {
     Button linkBtn = new Button("Link & Complete");
     linkBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
     linkBtn.setEnabled(false);
-    linkBtn.addClickListener(
-        e -> {
-          try {
-            services
-                .feudScriptService()
-                .resolveAndCompleteBeat(
-                    script, beat, matchGrid.getSelectedItems().iterator().next());
-            dialog.close();
-            reload.run();
-          } catch (Exception ex) {
-            Notification.show("Error: " + ex.getMessage(), 5000, Notification.Position.BOTTOM_END)
-                .addThemeVariants(NotificationVariant.LUMO_ERROR);
-          }
-        });
+    linkBtn.addClickListener(e -> {
+      try {
+        services
+            .feudScriptService()
+            .resolveAndCompleteBeat(script, beat, matchGrid.getSelectedItems().iterator().next());
+        dialog.close();
+        reload.run();
+      } catch (Exception ex) {
+        Notification.show("Error: " + ex.getMessage(), 5000, Notification.Position.BOTTOM_END)
+            .addThemeVariants(NotificationVariant.LUMO_ERROR);
+      }
+    });
 
     Button linklessBtn = new Button("Complete without link");
     linklessBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
-    linklessBtn.addClickListener(
-        e -> {
-          try {
-            services.feudScriptService().markBeatComplete(script, beat);
-            dialog.close();
-            reload.run();
-          } catch (Exception ex) {
-            Notification.show("Error: " + ex.getMessage(), 5000, Notification.Position.BOTTOM_END)
-                .addThemeVariants(NotificationVariant.LUMO_ERROR);
-          }
-        });
+    linklessBtn.addClickListener(e -> {
+      try {
+        services.feudScriptService().markBeatComplete(script, beat);
+        dialog.close();
+        reload.run();
+      } catch (Exception ex) {
+        Notification.show("Error: " + ex.getMessage(), 5000, Notification.Position.BOTTOM_END)
+            .addThemeVariants(NotificationVariant.LUMO_ERROR);
+      }
+    });
 
     matchGrid.addSelectionListener(
         event -> linkBtn.setEnabled(!event.getAllSelectedItems().isEmpty()));

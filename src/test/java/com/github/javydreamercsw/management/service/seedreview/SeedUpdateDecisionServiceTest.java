@@ -553,12 +553,11 @@ class SeedUpdateDecisionServiceTest extends AbstractJpaTest {
         assertThrows(
             IllegalStateException.class,
             () ->
-                template.executeWithoutResult(
-                    status ->
-                        proxied.apply(
-                            Map.of(
-                                first.getId(), SeedFieldDecision.KEEP_MINE,
-                                second.getId(), SeedFieldDecision.KEEP_MINE))));
+                template.executeWithoutResult(status ->
+                    proxied.apply(
+                        Map.of(
+                            first.getId(), SeedFieldDecision.KEEP_MINE,
+                            second.getId(), SeedFieldDecision.KEEP_MINE))));
 
     assertTrue(exception.getMessage().contains("exploded mid-batch"));
     // Rollback observable: re-read from the database — both rows must still be PENDING, exactly

@@ -109,10 +109,9 @@ public class LeagueTutorialDefinition implements TutorialDefinition {
       public String validate(final Account account) {
         boolean isCommissioner =
             leagueMembershipRepository.findByMember(account).stream()
-                .anyMatch(
-                    m ->
-                        m.getRole() == LeagueMembership.LeagueRole.COMMISSIONER
-                            || m.getRole() == LeagueMembership.LeagueRole.COMMISSIONER_PLAYER);
+                .anyMatch(m ->
+                    m.getRole() == LeagueMembership.LeagueRole.COMMISSIONER
+                        || m.getRole() == LeagueMembership.LeagueRole.COMMISSIONER_PLAYER);
         return isCommissioner
             ? null
             : "You haven't created a league yet. Go to the Leagues page and create one.";
@@ -124,10 +123,9 @@ public class LeagueTutorialDefinition implements TutorialDefinition {
         // OWNER universe membership satisfies all universe-scoped service checks.
         boolean alreadyCommissioner =
             leagueMembershipRepository.findByMember(account).stream()
-                .anyMatch(
-                    m ->
-                        m.getRole() == LeagueMembership.LeagueRole.COMMISSIONER
-                            || m.getRole() == LeagueMembership.LeagueRole.COMMISSIONER_PLAYER);
+                .anyMatch(m ->
+                    m.getRole() == LeagueMembership.LeagueRole.COMMISSIONER
+                        || m.getRole() == LeagueMembership.LeagueRole.COMMISSIONER_PLAYER);
         if (!alreadyCommissioner) {
           leagueService.createLeague(
               "Tutorial League – " + account.getUsername(),

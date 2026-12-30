@@ -17,6 +17,7 @@
 package com.github.javydreamercsw.management.ui.view.show;
 
 import com.github.javydreamercsw.management.service.show.ShowService;
+import com.vaadin.flow.component.ModalityMode;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
@@ -55,7 +56,7 @@ public class AdjudicationPreFlightDialog extends Dialog {
       ShowService.AdjudicationPreFlight preFlight, Callbacks callbacks) {
     this.callbacks = callbacks;
     setHeaderTitle("Adjudicate Show");
-    setModal(true);
+    setModality(ModalityMode.STRICT);
     setCloseOnEsc(false);
     setCloseOnOutsideClick(false);
 
@@ -69,11 +70,10 @@ public class AdjudicationPreFlightDialog extends Dialog {
       confirmButton.setText("Adjudicate Anyway");
       confirmButton.addThemeVariants(ButtonVariant.LUMO_ERROR);
     }
-    confirmButton.addClickListener(
-        e -> {
-          close();
-          callbacks.onConfirm(includePlayerSegments);
-        });
+    confirmButton.addClickListener(e -> {
+      close();
+      callbacks.onConfirm(includePlayerSegments);
+    });
     Button cancelButton =
         new Button(
             "Go Back",
@@ -172,36 +172,35 @@ public class AdjudicationPreFlightDialog extends Dialog {
         confirmButton.setEnabled(false);
       }
 
-      includeChoice.addValueChangeListener(
-          e -> {
-            includePlayerSegments = "Include (their outcomes count)".equals(e.getValue());
-            if (includePlayerSegments) {
-              nothingLeftWarning.setVisible(false);
-              confirmButton.setEnabled(true);
-              playerWarningSection.setVisible(hasPlayerWarnings);
-              if (hasPlayerWarnings || hasNonPlayerWarnings) {
-                confirmButton.setText("Adjudicate Anyway");
-                confirmButton.addThemeVariants(ButtonVariant.LUMO_ERROR);
-              }
-            } else {
-              playerWarningSection.setVisible(false);
-              if (nothingLeftWithoutPlayers) {
-                nothingLeftWarning.setVisible(true);
-                confirmButton.setEnabled(false);
-              } else {
-                nothingLeftWarning.setVisible(false);
-                confirmButton.setEnabled(true);
-              }
-              // Restore button to base state (non-player warnings still drive "Anyway").
-              if (hasNonPlayerWarnings) {
-                confirmButton.setText("Adjudicate Anyway");
-                confirmButton.addThemeVariants(ButtonVariant.LUMO_ERROR);
-              } else {
-                confirmButton.setText("Adjudicate");
-                confirmButton.removeThemeVariants(ButtonVariant.LUMO_ERROR);
-              }
-            }
-          });
+      includeChoice.addValueChangeListener(e -> {
+        includePlayerSegments = "Include (their outcomes count)".equals(e.getValue());
+        if (includePlayerSegments) {
+          nothingLeftWarning.setVisible(false);
+          confirmButton.setEnabled(true);
+          playerWarningSection.setVisible(hasPlayerWarnings);
+          if (hasPlayerWarnings || hasNonPlayerWarnings) {
+            confirmButton.setText("Adjudicate Anyway");
+            confirmButton.addThemeVariants(ButtonVariant.LUMO_ERROR);
+          }
+        } else {
+          playerWarningSection.setVisible(false);
+          if (nothingLeftWithoutPlayers) {
+            nothingLeftWarning.setVisible(true);
+            confirmButton.setEnabled(false);
+          } else {
+            nothingLeftWarning.setVisible(false);
+            confirmButton.setEnabled(true);
+          }
+          // Restore button to base state (non-player warnings still drive "Anyway").
+          if (hasNonPlayerWarnings) {
+            confirmButton.setText("Adjudicate Anyway");
+            confirmButton.addThemeVariants(ButtonVariant.LUMO_ERROR);
+          } else {
+            confirmButton.setText("Adjudicate");
+            confirmButton.removeThemeVariants(ButtonVariant.LUMO_ERROR);
+          }
+        }
+      });
       content.add(includeChoice, nothingLeftWarning, playerWarningSection);
     }
     add(content);

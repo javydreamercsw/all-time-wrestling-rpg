@@ -185,10 +185,8 @@ public class SeedUpdateDecisionService {
   public Map<Long, SeedFieldDecision> approveEverythingExceptRemovals() {
     Map<Long, SeedFieldDecision> decisions =
         pendingGrouped().stream()
-            .filter(
-                decision ->
-                    SeedUpdateDecision.DECISION_TYPE_FIELD_CONFLICT.equals(
-                        decision.getDecisionType()))
+            .filter(decision ->
+                SeedUpdateDecision.DECISION_TYPE_FIELD_CONFLICT.equals(decision.getDecisionType()))
             .collect(
                 Collectors.toMap(SeedUpdateDecision::getId, decision -> SeedFieldDecision.USE_NEW));
     log.info(

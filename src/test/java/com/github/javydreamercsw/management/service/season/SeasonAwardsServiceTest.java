@@ -121,11 +121,10 @@ class SeasonAwardsServiceTest {
         .filteredOn(a -> a.getAwardType() == SeasonAwardType.WRESTLER_OF_THE_YEAR)
         .hasSize(1)
         .first()
-        .satisfies(
-            a -> {
-              assertThat(a.getWrestler()).isEqualTo(wrestlerA);
-              assertThat(a.getAwardValue()).contains("2 wins");
-            });
+        .satisfies(a -> {
+          assertThat(a.getWrestler()).isEqualTo(wrestlerA);
+          assertThat(a.getAwardValue()).contains("2 wins");
+        });
   }
 
   @Test
@@ -160,11 +159,10 @@ class SeasonAwardsServiceTest {
         .filteredOn(a -> a.getAwardType() == SeasonAwardType.MOST_DECORATED)
         .hasSize(1)
         .first()
-        .satisfies(
-            a -> {
-              assertThat(a.getWrestler()).isEqualTo(wrestlerA);
-              assertThat(a.getAwardValue()).contains("2 title reign(s)");
-            });
+        .satisfies(a -> {
+          assertThat(a.getWrestler()).isEqualTo(wrestlerA);
+          assertThat(a.getAwardValue()).contains("2 title reign(s)");
+        });
   }
 
   @Test
@@ -236,11 +234,10 @@ class SeasonAwardsServiceTest {
         .filteredOn(a -> a.getAwardType() == SeasonAwardType.MOST_IMPROVED)
         .hasSize(1)
         .first()
-        .satisfies(
-            a -> {
-              assertThat(a.getWrestler()).isEqualTo(wrestlerA);
-              assertThat(a.getAwardValue()).contains("10,000");
-            });
+        .satisfies(a -> {
+          assertThat(a.getWrestler()).isEqualTo(wrestlerA);
+          assertThat(a.getAwardValue()).contains("10,000");
+        });
   }
 
   @Test

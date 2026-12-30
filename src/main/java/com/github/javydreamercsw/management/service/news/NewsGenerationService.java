@@ -367,11 +367,10 @@ public class NewsGenerationService {
       String prevChamps =
           titleReignRepository
               .findFirstByTitleAndEndDateIsNotNullOrderByEndDateDesc(title)
-              .map(
-                  r ->
-                      r.getChampions().stream()
-                          .map(Wrestler::getName)
-                          .collect(Collectors.joining(" & ")))
+              .map(r ->
+                  r.getChampions().stream()
+                      .map(Wrestler::getName)
+                      .collect(Collectors.joining(" & ")))
               .orElse("VACANT");
       return new TitleContext(prevChamps, "TITLE CHANGE");
     }
@@ -459,11 +458,10 @@ public class NewsGenerationService {
     // 3. New injuries are news-worthy
     boolean hasInjuries =
         segment.getWrestlers().stream()
-            .anyMatch(
-                w ->
-                    !injuryRepository
-                        .findByWrestlerAndInjuryDate(w, segment.getSegmentDate())
-                        .isEmpty());
+            .anyMatch(w ->
+                !injuryRepository
+                    .findByWrestlerAndInjuryDate(w, segment.getSegmentDate())
+                    .isEmpty());
     if (hasInjuries) {
       return true;
     }

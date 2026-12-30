@@ -56,18 +56,17 @@ class InboxDocsE2ETest extends AbstractDocsE2ETest {
         wrestlerRepository.findAll().stream()
             .filter(w -> Boolean.TRUE.equals(w.getIsPlayer()))
             .findFirst()
-            .orElseGet(
-                () -> {
-                  Wrestler w =
-                      Wrestler.builder()
-                          .name("Docs Wrestler")
-                          .startingHealth(100)
-                          .startingStamina(100)
-                          .isPlayer(true)
-                          .active(true)
-                          .build();
-                  return wrestlerService.save(w);
-                });
+            .orElseGet(() -> {
+              Wrestler w =
+                  Wrestler.builder()
+                      .name("Docs Wrestler")
+                      .startingHealth(100)
+                      .startingStamina(100)
+                      .isPlayer(true)
+                      .active(true)
+                      .build();
+              return wrestlerService.save(w);
+            });
   }
 
   @Test

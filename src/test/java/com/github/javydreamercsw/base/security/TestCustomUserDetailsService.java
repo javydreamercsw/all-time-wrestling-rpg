@@ -56,70 +56,65 @@ public class TestCustomUserDetailsService implements UserDetailsService {
       throws UsernameNotFoundException {
     return accountRepository
         .findByUsername(username)
-        .map(
-            account -> {
-              Wrestler wrestler = findOrCreateWrestlerForAccount(account);
-              return new TestCustomUserDetails(account, wrestler);
-            })
-        .orElseGet(
-            () -> {
-              // Create default roles if they don't exist
-              Role playerRole =
-                  roleRepository
-                      .findByName(RoleName.PLAYER)
-                      .orElseGet(
-                          () -> {
-                            Role newRole = new Role();
-                            newRole.setName(RoleName.PLAYER);
-                            newRole.setDescription("Player role");
-                            return roleRepository.save(newRole);
-                          });
+        .map(account -> {
+          Wrestler wrestler = findOrCreateWrestlerForAccount(account);
+          return new TestCustomUserDetails(account, wrestler);
+        })
+        .orElseGet(() -> {
+          // Create default roles if they don't exist
+          Role playerRole =
+              roleRepository
+                  .findByName(RoleName.PLAYER)
+                  .orElseGet(() -> {
+                    Role newRole = new Role();
+                    newRole.setName(RoleName.PLAYER);
+                    newRole.setDescription("Player role");
+                    return roleRepository.save(newRole);
+                  });
 
-              Role adminRole =
-                  roleRepository
-                      .findByName(RoleName.ADMIN)
-                      .orElseGet(
-                          () -> {
-                            Role newRole = new Role();
-                            newRole.setName(RoleName.ADMIN);
-                            newRole.setDescription("Administrator role");
-                            return roleRepository.save(newRole);
-                          });
+          Role adminRole =
+              roleRepository
+                  .findByName(RoleName.ADMIN)
+                  .orElseGet(() -> {
+                    Role newRole = new Role();
+                    newRole.setName(RoleName.ADMIN);
+                    newRole.setDescription("Administrator role");
+                    return roleRepository.save(newRole);
+                  });
 
-              Role bookerRole =
-                  roleRepository
-                      .findByName(RoleName.BOOKER)
-                      .orElseGet(
-                          () -> {
-                            Role newRole = new Role();
-                            newRole.setName(RoleName.BOOKER);
-                            newRole.setDescription("Booker role");
-                            return roleRepository.save(newRole);
-                          });
+          Role bookerRole =
+              roleRepository
+                  .findByName(RoleName.BOOKER)
+                  .orElseGet(() -> {
+                    Role newRole = new Role();
+                    newRole.setName(RoleName.BOOKER);
+                    newRole.setDescription("Booker role");
+                    return roleRepository.save(newRole);
+                  });
 
-              Set<Role> rolesToAssign;
-              if ("admin".equals(username)) {
-                rolesToAssign = Set.of(adminRole, playerRole); // Admin also has player privileges
-              } else if ("booker".equals(username)) {
-                rolesToAssign = Set.of(bookerRole, playerRole); // Booker also has player privileges
-              } else if ("not_owner".equals(username)) {
-                rolesToAssign = Set.of(playerRole);
-              } else {
-                rolesToAssign = Set.of(playerRole);
-              }
+          Set<Role> rolesToAssign;
+          if ("admin".equals(username)) {
+            rolesToAssign = Set.of(adminRole, playerRole); // Admin also has player privileges
+          } else if ("booker".equals(username)) {
+            rolesToAssign = Set.of(bookerRole, playerRole); // Booker also has player privileges
+          } else if ("not_owner".equals(username)) {
+            rolesToAssign = Set.of(playerRole);
+          } else {
+            rolesToAssign = Set.of(playerRole);
+          }
 
-              // Create default accounts if they don't exist
-              Account account = new Account();
-              account.setUsername(username);
-              account.setPassword(passwordEncoder.encode("admin123")); // Default password for tests
-              account.setRoles(rolesToAssign);
-              account.setEmail(username + "@test.com");
-              accountRepository.save(account);
+          // Create default accounts if they don't exist
+          Account account = new Account();
+          account.setUsername(username);
+          account.setPassword(passwordEncoder.encode("admin123")); // Default password for tests
+          account.setRoles(rolesToAssign);
+          account.setEmail(username + "@test.com");
+          accountRepository.save(account);
 
-              Wrestler wrestler = findOrCreateWrestlerForAccount(account);
+          Wrestler wrestler = findOrCreateWrestlerForAccount(account);
 
-              return new TestCustomUserDetails(account, wrestler);
-            });
+          return new TestCustomUserDetails(account, wrestler);
+        });
   }
 
   private Wrestler findOrCreateWrestlerForAccount(@NonNull final Account account) {

@@ -29,6 +29,7 @@ import com.github.javydreamercsw.management.domain.title.TitleReignRepository;
 import com.github.javydreamercsw.management.domain.title.TitleRepository;
 import com.github.javydreamercsw.management.domain.universe.Universe;
 import com.github.javydreamercsw.management.domain.universe.UniverseRepository;
+import com.github.javydreamercsw.management.domain.wrestler.StartingStats;
 import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerRepository;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerState;
@@ -179,11 +180,10 @@ public class TitleService {
   public void setActive(final Long id, final boolean active) {
     titleRepository
         .findById(id)
-        .ifPresent(
-            title -> {
-              title.setIsActive(active);
-              titleRepository.save(title);
-            });
+        .ifPresent(title -> {
+          title.setIsActive(active);
+          titleRepository.save(title);
+        });
   }
 
   @PreAuthorize(
@@ -231,11 +231,10 @@ public class TitleService {
   public List<Title> findAll(@NonNull final Set<String> enabledExpansionCodes) {
     return ((List<Title>) titleRepository.findAll())
         .stream()
-            .filter(
-                t ->
-                    t.getExpansionCode() == null
-                        || enabledExpansionCodes.isEmpty()
-                        || enabledExpansionCodes.contains(t.getExpansionCode()))
+            .filter(t ->
+                t.getExpansionCode() == null
+                    || enabledExpansionCodes.isEmpty()
+                    || enabledExpansionCodes.contains(t.getExpansionCode()))
             .collect(Collectors.toList());
   }
 
@@ -322,14 +321,13 @@ public class TitleService {
   public void recordSuccessfulDefense(@NonNull final Title title) {
     titleReignRepository
         .findByTitleAndEndDateIsNull(title)
-        .forEach(
-            reign -> {
-              reign.setConsecutiveWeeklyDefenses(
-                  reign.getConsecutiveWeeklyDefenses() == null
-                      ? 1
-                      : reign.getConsecutiveWeeklyDefenses() + 1);
-              titleReignRepository.save(reign);
-            });
+        .forEach(reign -> {
+          reign.setConsecutiveWeeklyDefenses(
+              reign.getConsecutiveWeeklyDefenses() == null
+                  ? 1
+                  : reign.getConsecutiveWeeklyDefenses() + 1);
+          titleReignRepository.save(reign);
+        });
   }
 
   /**
@@ -353,12 +351,11 @@ public class TitleService {
   public Optional<Title> vacateTitle(@NonNull final Long titleId) {
     return titleRepository
         .findById(titleId)
-        .map(
-            title -> {
-              title.vacateTitle(Instant.now(clock));
+        .map(title -> {
+          title.vacateTitle(Instant.now(clock));
 
-              return titleRepository.save(title);
-            });
+          return titleRepository.save(title);
+        });
   }
 
   @PreAuthorize(
@@ -381,29 +378,28 @@ public class TitleService {
 
     return titleRepository
         .findById(id)
-        .map(
-            title -> {
-              if (name != null && !name.isBlank()) {
+        .map(title -> {
+          if (name != null && !name.isBlank()) {
 
-                title.setName(name);
-              }
+            title.setName(name);
+          }
 
-              if (description != null) {
+          if (description != null) {
 
-                title.setDescription(description);
-              }
+            title.setDescription(description);
+          }
 
-              if (isActive != null) {
+          if (isActive != null) {
 
-                title.setIsActive(isActive);
-              }
+            title.setIsActive(isActive);
+          }
 
-              if (gender != null) {
-                title.setGender(gender);
-              }
+          if (gender != null) {
+            title.setGender(gender);
+          }
 
-              return titleRepository.save(title);
-            });
+          return titleRepository.save(title);
+        });
   }
 
   @PreAuthorize(
@@ -413,17 +409,16 @@ public class TitleService {
 
     return titleRepository
         .findById(id)
-        .map(
-            title -> {
-              if (!title.getIsActive() && title.isVacant()) {
+        .map(title -> {
+          if (!title.getIsActive() && title.isVacant()) {
 
-                titleRepository.delete(title);
+            titleRepository.delete(title);
 
-                return true;
-              }
+            return true;
+          }
 
-              return false;
-            })
+          return false;
+        })
         .orElse(false);
   }
 
@@ -541,11 +536,10 @@ public class TitleService {
     Gender titleGender = title.getGender();
     return candidates.stream()
         .filter(w -> titleGender == null || titleGender == w.getGender())
-        .filter(
-            w -> {
-              WrestlerState state = stateMap.get(w.getId());
-              return state != null && state.getTier().ordinal() >= titleTier.ordinal();
-            })
+        .filter(w -> {
+          WrestlerState state = stateMap.get(w.getId());
+          return state != null && state.getTier().ordinal() >= titleTier.ordinal();
+        })
         .collect(Collectors.toList());
   }
 
@@ -566,13 +560,12 @@ public class TitleService {
   public TitleStats getTitleStats(@NonNull final Long id) {
     return titleRepository
         .findById(id)
-        .map(
-            title ->
-                new TitleStats(
-                    title.getName(),
-                    title.getTotalReigns(),
-                    title.getCurrentReignDays(currentGameInstant()),
-                    title.getCurrentChampions().size()))
+        .map(title ->
+            new TitleStats(
+                title.getName(),
+                title.getTotalReigns(),
+                title.getCurrentReignDays(currentGameInstant()),
+                title.getCurrentChampions().size()))
         .orElse(null);
   }
 
@@ -614,6 +607,34 @@ public class TitleService {
   @Transactional
   public ChallengeResult setSoleChallenger(
       @NonNull final Long titleId, @NonNull final Long wrestlerId) {
+    return assignChallenger(titleId, wrestlerId, true, false);
+  }
+
+  /**
+   * Grants a challenger status earned inside the ring — a contender-deciding win (Rumble,
+   * contender-deciding tournament, configured contender-deciding segment) or defeating the reigning
+   * champion in a non-title match. Bypasses the tier gate (that gate exists to filter implicit
+   * picks, not earned shots) but still enforces gender, universe, active status, and the
+   * not-already-champion guard. Callers enforce the failed-challenge cooldown before delegating
+   * here.
+   *
+   * @param sole true replaces the challenger list (the #1 contender designation); false appends
+   *     (earned availability without displacing the current #1)
+   */
+  @PreAuthorize(
+      "hasAuthority('ROLE_ADMIN') or hasAuthority('ROLE_BOOKER') or hasAuthority('ROLE_SYSTEM')")
+  @CacheEvict(value = CacheConfig.TITLES_CACHE, allEntries = true)
+  @Transactional
+  public ChallengeResult grantEarnedChallengerStatus(
+      @NonNull final Long titleId, @NonNull final Long wrestlerId, final boolean sole) {
+    return assignChallenger(titleId, wrestlerId, sole, true);
+  }
+
+  private ChallengeResult assignChallenger(
+      @NonNull final Long titleId,
+      @NonNull final Long wrestlerId,
+      final boolean sole,
+      final boolean bypassTierGate) {
     Optional<Title> titleOpt = titleRepository.findById(titleId);
     Optional<Wrestler> wrestlerOpt = wrestlerRepository.findById(wrestlerId);
 
@@ -627,15 +648,33 @@ public class TitleService {
     Title title = titleOpt.get();
     Wrestler wrestler = wrestlerOpt.get();
 
-    if (!isWrestlerEligible(wrestler, title)) {
+    if (bypassTierGate) {
+      if (title.getGender() != null && title.getGender() != wrestler.getGender()) {
+        return new ChallengeResult(false, "Wrestler is not eligible for this title (gender).");
+      }
+      if (title.getUniverse() == null) {
+        return new ChallengeResult(false, "Title has no universe.");
+      }
+      if (!wrestler.getActive()) {
+        return new ChallengeResult(false, "Wrestler is not active.");
+      }
+      if (title.getCurrentChampions().contains(wrestler)) {
+        return new ChallengeResult(false, "Wrestler is already a champion of this title.");
+      }
+    } else if (!isWrestlerEligible(wrestler, title)) {
       return new ChallengeResult(false, "Wrestler is not eligible for this title.");
     }
 
-    title.getChallengers().clear();
+    if (sole) {
+      title.getChallengers().clear();
+    }
     title.addChallenger(wrestler);
     titleRepository.save(title);
     return new ChallengeResult(
-        true, wrestler.getName() + " is now the #1 contender for " + title.getName());
+        true,
+        sole
+            ? wrestler.getName() + " is now the #1 contender for " + title.getName()
+            : wrestler.getName() + " has been added as a challenger for " + title.getName());
   }
 
   /**
@@ -705,6 +744,21 @@ public class TitleService {
       return title.getImageUrl();
     }
     return imageService.resolveImage(title.getName(), ImageCategory.TITLE).url();
+  }
+
+  /**
+   * Applies the passive effects of every title the wrestler currently holds (e.g. a script of
+   * {@code gainHitPoints(2)}) to the given starting stats. Titles that only offer activated
+   * abilities leave the stats untouched.
+   */
+  @Transactional(readOnly = true)
+  public void applyPassiveTitleEffects(final Wrestler wrestler, final StartingStats stats) {
+    if (wrestler == null || wrestler.getId() == null) {
+      return;
+    }
+    for (Title held : titleRepository.findTitlesHeldByWrestler(wrestler)) {
+      TitleScriptService.modifierFor(held, wrestler.getName()).apply(stats);
+    }
   }
 
   public record ChallengeResult(boolean success, @NonNull String message) {}

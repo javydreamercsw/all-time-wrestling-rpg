@@ -71,6 +71,7 @@ class OllamaShowPlanningIT extends ManagementIntegrationTest {
 
   @Autowired private OllamaSegmentNarrationService ollamaService;
   @Autowired private HolidayService holidayService;
+  @Autowired private LocalPlannerFormatAssistService formatAssistService;
 
   @Autowired private SegmentRuleService segmentRuleService;
 
@@ -101,6 +102,7 @@ class OllamaShowPlanningIT extends ManagementIntegrationTest {
             segmentRuleService,
             holidayService,
             new LocalShowPlanner(new WeeklyParticipationTracker(), segmentRuleService),
+            formatAssistService,
             gameSettingService);
   }
 

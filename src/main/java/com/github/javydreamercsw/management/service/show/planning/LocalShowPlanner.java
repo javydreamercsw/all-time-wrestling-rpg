@@ -27,6 +27,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.temporal.ChronoField;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -115,7 +116,8 @@ public class LocalShowPlanner {
     List<String> availableNames =
         context.getFullRoster() == null
             ? List.of()
-            : context.getFullRoster().stream().map(w -> w.getName()).toList();
+            : preferHealthy(
+                context, context.getFullRoster().stream().map(w -> w.getName()).toList());
     Set<String> rosterSet =
         availableNames.stream()
             .map(WeeklyParticipationTracker::normalize)
@@ -136,13 +138,11 @@ public class LocalShowPlanner {
     if (context.getFullRoster() != null) {
       context
           .getFullRoster()
-          .forEach(
-              w -> {
-                if (w.getName() != null && w.getGender() != null) {
-                  genderByName.put(
-                      WeeklyParticipationTracker.normalize(w.getName()), w.getGender());
-                }
-              });
+          .forEach(w -> {
+            if (w.getName() != null && w.getGender() != null) {
+              genderByName.put(WeeklyParticipationTracker.normalize(w.getName()), w.getGender());
+            }
+          });
     }
 
     List<ShowPlanningRivalryDTO> rivalries = rivalriesByHeat(context);
@@ -173,7 +173,7 @@ public class LocalShowPlanner {
         context,
         segments,
         matchBooked,
-        bookedThisWeek,
+        context.isPremiumLiveEvent() ? Set.of() : bookedThisWeek,
         rosterSet,
         genderByName,
         idlePool,
@@ -259,14 +259,13 @@ public class LocalShowPlanner {
       List<String> pair =
           backfillPool.stream()
               .skip(1)
-              .filter(
-                  name -> {
-                    if (intergenderAllowed || anchorGender == null) {
-                      return true;
-                    }
-                    String gender = genderByName.get(WeeklyParticipationTracker.normalize(name));
-                    return anchorGender.equals(gender);
-                  })
+              .filter(name -> {
+                if (intergenderAllowed || anchorGender == null) {
+                  return true;
+                }
+                String gender = genderByName.get(WeeklyParticipationTracker.normalize(name));
+                return anchorGender.equals(gender);
+              })
               .limit(1)
               .toList();
       if (pair.isEmpty()) {
@@ -390,7 +389,9 @@ public class LocalShowPlanner {
    * <p>Challenger selection, in order: the title's designated contender (bookable), else the
    * highest-tier available idle wrestler of the champion's gender. The defense consumes a match
    * slot only when one is free; when the card is out of match slots, nothing is booked (the
-   * narration prompt already carries championship context for flavor).
+   * narration prompt already carries championship context for flavor). On a PLE a due defense may
+   * reuse a wrestler from another show that week, but never from a deterministic row or another
+   * match on this card.
    */
   private void fillChampionshipDefenses(
       ShowPlanningContextDTO context,
@@ -406,15 +407,14 @@ public class LocalShowPlanner {
     }
     // Overdue titles first, then by days-since-defense descending (longest drought defends first).
     List<ShowPlanningChampionshipDTO> titles = new ArrayList<>(context.getChampionships());
-    titles.sort(
-        (a, b) -> {
-          if (a.isOverdue() != b.isOverdue()) {
-            return a.isOverdue() ? -1 : 1;
-          }
-          return Long.compare(
-              b.getDaysSinceLastDefense() == null ? 0 : b.getDaysSinceLastDefense(),
-              a.getDaysSinceLastDefense() == null ? 0 : a.getDaysSinceLastDefense());
-        });
+    titles.sort((a, b) -> {
+      if (a.isOverdue() != b.isOverdue()) {
+        return a.isOverdue() ? -1 : 1;
+      }
+      return Long.compare(
+          b.getDaysSinceLastDefense() == null ? 0 : b.getDaysSinceLastDefense(),
+          a.getDaysSinceLastDefense() == null ? 0 : a.getDaysSinceLastDefense());
+    });
     // Champions of OTHER titles never challenge here: champion-vs-champion is a PLE main-event
     // caliber match (field bug: the Intertemporal defense consumed the World champion André,
     // blocking his own World defense on the same card).
@@ -433,12 +433,10 @@ public class LocalShowPlanner {
           || title.getTitleId() == null) {
         continue; // vacant or unresolvable titles skip this pass
       }
-      // Cadence doctrine: the defense frequency is a SCHEDULE, not a suggestion — a title only
-      // defends when it is DUE (daysSinceLastDefense ≥ cadence). And a PLE-cadence title
-      // defends on PLEs only, mirroring the "decisive match reserved for the PLE" doctrine.
-      // Defending every active title every card burned through cadences and stripped the
-      // champion-vs-champion variety the schedules exist to create.
-      if (!title.isOverdue()) {
+      // Weekly cards defend only titles whose interval has elapsed. A PLE considers every eligible
+      // singles title regardless of its ordinary cadence, making the premium event the roster-wide
+      // championship showcase without adding extra defenses to weekly shows.
+      if (!context.isPremiumLiveEvent() && !title.isOverdue()) {
         log.debug(
             "Title '{}' not due ({} day(s) of {} cadence) — no defense this card",
             title.getChampionshipName(),
@@ -458,7 +456,8 @@ public class LocalShowPlanner {
       if (!rosterSet.contains(WeeklyParticipationTracker.normalize(champion))) {
         continue;
       }
-      String challenger = pickChallenger(title, champion, idlePool, rosterSet, genderByName);
+      String challenger =
+          pickChallenger(title, champion, idlePool, rosterSet, genderByName, context);
       if (challenger != null
           && allChampions.contains(WeeklyParticipationTracker.normalize(challenger))) {
         log.debug(
@@ -468,7 +467,7 @@ public class LocalShowPlanner {
             title.getChampionshipName());
         challenger =
             pickChallengerExcludingChampions(
-                title, champion, idlePool, rosterSet, genderByName, allChampions);
+                title, champion, idlePool, rosterSet, genderByName, allChampions, context);
       }
       if (challenger == null
           || !isMatchAvailable(champion, matchBooked, bookedThisWeek, rosterSet)
@@ -514,7 +513,8 @@ public class LocalShowPlanner {
       String champion,
       List<String> idlePool,
       Set<String> rosterSet,
-      Map<String, String> genderByName) {
+      Map<String, String> genderByName,
+      ShowPlanningContextDTO context) {
     String contender = title.getContenderName();
     if (contender != null
         && !contender.isBlank()
@@ -522,7 +522,7 @@ public class LocalShowPlanner {
       return contender.trim();
     }
     // Ranked contenders — real rankings (fans, tier, cooldowns), not roster order.
-    for (String ranked : title.getRankedContenderNames()) {
+    for (String ranked : preferHealthy(context, title.getRankedContenderNames())) {
       String key = WeeklyParticipationTracker.normalize(ranked);
       if (!rosterSet.contains(key) || WeeklyParticipationTracker.normalize(champion).equals(key)) {
         continue;
@@ -571,7 +571,8 @@ public class LocalShowPlanner {
       List<String> idlePool,
       Set<String> rosterSet,
       Map<String, String> genderByName,
-      Set<String> excludedChampions) {
+      Set<String> excludedChampions,
+      ShowPlanningContextDTO context) {
     String contender = title.getContenderName();
     if (contender != null
         && !contender.isBlank()
@@ -579,7 +580,7 @@ public class LocalShowPlanner {
         && rosterSet.contains(WeeklyParticipationTracker.normalize(contender))) {
       return contender.trim();
     }
-    for (String ranked : title.getRankedContenderNames()) {
+    for (String ranked : preferHealthy(context, title.getRankedContenderNames())) {
       String key = WeeklyParticipationTracker.normalize(ranked);
       if (!rosterSet.contains(key)
           || excludedChampions.contains(key)
@@ -605,6 +606,23 @@ public class LocalShowPlanner {
       return candidate;
     }
     return null;
+  }
+
+  private static List<String> preferHealthy(ShowPlanningContextDTO context, List<String> names) {
+    List<String> minorInjured =
+        context.getMinorInjuredWrestlerNames() == null
+            ? List.of()
+            : context.getMinorInjuredWrestlerNames();
+    Set<String> minorNames =
+        minorInjured.stream()
+            .filter(Objects::nonNull)
+            .map(WeeklyParticipationTracker::normalize)
+            .collect(Collectors.toSet());
+    return names.stream()
+        .sorted(
+            Comparator.comparing(
+                name -> minorNames.contains(WeeklyParticipationTracker.normalize(name))))
+        .toList();
   }
 
   /**
@@ -724,12 +742,11 @@ public class LocalShowPlanner {
     if (context.getFullRoster() != null) {
       context
           .getFullRoster()
-          .forEach(
-              w -> {
-                if (w.getName() != null) {
-                  genderByName.put(w.getName().trim(), w.getGender());
-                }
-              });
+          .forEach(w -> {
+            if (w.getName() != null) {
+              genderByName.put(w.getName().trim(), w.getGender());
+            }
+          });
     }
     Map<Long, String> classifications = new HashMap<>();
     for (ShowPlanningRivalryDTO rivalry : rivalries) {

@@ -182,12 +182,11 @@ class TournamentServiceIT extends ManagementIntegrationTest {
         universeRepository.findAll().stream()
             .filter(u -> !u.getId().equals(home.getId()))
             .findFirst()
-            .orElseGet(
-                () -> {
-                  Universe spare = new Universe();
-                  spare.setName("IT Away Universe " + System.nanoTime());
-                  return universeRepository.save(spare);
-                });
+            .orElseGet(() -> {
+              Universe spare = new Universe();
+              spare.setName("IT Away Universe " + System.nanoTime());
+              return universeRepository.save(spare);
+            });
     assertThat(away.getId()).isNotEqualTo(home.getId());
 
     Wrestler ace =

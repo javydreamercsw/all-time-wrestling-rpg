@@ -234,18 +234,17 @@ public class HolidayListView extends Main {
     editDialog.setCloseOnEsc(true);
     editDialog.setCloseOnOutsideClick(false);
 
-    holidayFormDialog.addSaveListener(
-        event -> {
-          try {
-            holidayService.save(event.getHoliday());
-            showSuccessNotification("Holiday saved successfully");
-            editDialog.close();
-            updateGrid();
-          } catch (Exception e) {
-            log.error("Error saving holiday", e);
-            showErrorNotification("Failed to save holiday: " + e.getMessage());
-          }
-        });
+    holidayFormDialog.addSaveListener(event -> {
+      try {
+        holidayService.save(event.getHoliday());
+        showSuccessNotification("Holiday saved successfully");
+        editDialog.close();
+        updateGrid();
+      } catch (Exception e) {
+        log.error("Error saving holiday", e);
+        showErrorNotification("Failed to save holiday: " + e.getMessage());
+      }
+    });
     holidayFormDialog.addCloseListener(event -> editDialog.close());
   }
 

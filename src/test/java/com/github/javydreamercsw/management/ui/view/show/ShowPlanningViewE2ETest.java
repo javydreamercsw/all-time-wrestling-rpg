@@ -42,15 +42,14 @@ public class ShowPlanningViewE2ETest extends AbstractE2ETest {
     ShowType showType =
         showTypeRepository
             .findByName("Weekly")
-            .orElseGet(
-                () -> {
-                  ShowType st = new ShowType();
-                  st.setName("Weekly");
-                  st.setDescription("Weekly Show");
-                  st.setExpectedMatches(3);
-                  st.setExpectedPromos(2);
-                  return showTypeRepository.saveAndFlush(st);
-                });
+            .orElseGet(() -> {
+              ShowType st = new ShowType();
+              st.setName("Weekly");
+              st.setDescription("Weekly Show");
+              st.setExpectedMatches(3);
+              st.setExpectedPromos(2);
+              return showTypeRepository.saveAndFlush(st);
+            });
 
     testShow = new Show();
     testShow.setName("Test Show for Planning View");

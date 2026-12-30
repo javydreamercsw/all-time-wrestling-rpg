@@ -201,33 +201,31 @@ public class CardListViewE2ETest extends AbstractE2ETest {
     WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(30));
     navigateToAndWaitForElement("card-list", By.tagName("vaadin-grid"));
     wait.pollingEvery(Duration.ofMillis(500));
-    wait.until(
-        d -> {
-          try {
-            return d.getCurrentUrl().contains("/card-list")
-                && d.findElement(By.tagName("vaadin-grid")).isDisplayed();
-          } catch (NoSuchElementException e) {
-            return false;
-          }
-        });
+    wait.until(d -> {
+      try {
+        return d.getCurrentUrl().contains("/card-list")
+            && d.findElement(By.tagName("vaadin-grid")).isDisplayed();
+      } catch (NoSuchElementException e) {
+        return false;
+      }
+    });
     return wait;
   }
 
   private WebElement findCardInGridWithScrolling(final WebDriverWait wait, final String cardName) {
-    return wait.until(
-        d -> {
-          WebElement grid = d.findElement(By.tagName("vaadin-grid"));
-          try {
-            // Try to find without scrolling first
-            return grid.findElement(
-                By.xpath("//vaadin-grid-cell-content[contains(., '" + cardName + "')]"));
-          } catch (NoSuchElementException e) {
-            ((JavascriptExecutor) d).executeScript("arguments[0].scrollToIndex(999999)", grid);
-            // After scrolling, try to find it again. If not found, wait will retry.
-            return d.findElement(
-                By.xpath("//vaadin-grid-cell-content[contains(., '" + cardName + "')]"));
-          }
-        });
+    return wait.until(d -> {
+      WebElement grid = d.findElement(By.tagName("vaadin-grid"));
+      try {
+        // Try to find without scrolling first
+        return grid.findElement(
+            By.xpath("//vaadin-grid-cell-content[contains(., '" + cardName + "')]"));
+      } catch (NoSuchElementException e) {
+        ((JavascriptExecutor) d).executeScript("arguments[0].scrollToIndex(999999)", grid);
+        // After scrolling, try to find it again. If not found, wait will retry.
+        return d.findElement(
+            By.xpath("//vaadin-grid-cell-content[contains(., '" + cardName + "')]"));
+      }
+    });
   }
 
   @Test
@@ -247,13 +245,12 @@ public class CardListViewE2ETest extends AbstractE2ETest {
     // Click to sort ascending
     nameHeader.click();
     wait.until(ExpectedConditions.attributeContains(nameHeader, "direction", "asc"));
-    wait.until(
-        d -> {
-          List<String> currentOrder = getGridColumnData(grid, 0);
-          List<String> sortedCurrentOrder = new ArrayList<>(currentOrder);
-          Collections.sort(sortedCurrentOrder);
-          return sortedCurrentOrder.equals(currentOrder);
-        });
+    wait.until(d -> {
+      List<String> currentOrder = getGridColumnData(grid, 0);
+      List<String> sortedCurrentOrder = new ArrayList<>(currentOrder);
+      Collections.sort(sortedCurrentOrder);
+      return sortedCurrentOrder.equals(currentOrder);
+    });
     List<String> ascOrder = getGridColumnData(grid, 0);
     List<String> manuallySortedAsc = new ArrayList<>(ascOrder);
     Collections.sort(manuallySortedAsc);
@@ -262,13 +259,12 @@ public class CardListViewE2ETest extends AbstractE2ETest {
     // Click to sort descending
     nameHeader.click();
     wait.until(ExpectedConditions.attributeContains(nameHeader, "direction", "desc"));
-    wait.until(
-        d -> {
-          List<String> currentOrder = getGridColumnData(grid, 0);
-          List<String> sortedCurrentOrder = new ArrayList<>(currentOrder);
-          sortedCurrentOrder.sort(Collections.reverseOrder());
-          return sortedCurrentOrder.equals(currentOrder);
-        });
+    wait.until(d -> {
+      List<String> currentOrder = getGridColumnData(grid, 0);
+      List<String> sortedCurrentOrder = new ArrayList<>(currentOrder);
+      sortedCurrentOrder.sort(Collections.reverseOrder());
+      return sortedCurrentOrder.equals(currentOrder);
+    });
     List<String> descOrder = getGridColumnData(grid, 0);
     List<String> manuallySortedDesc = new ArrayList<>(descOrder);
     manuallySortedDesc.sort(Collections.reverseOrder());

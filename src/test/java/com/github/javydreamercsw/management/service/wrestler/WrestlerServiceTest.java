@@ -34,6 +34,7 @@ import com.github.javydreamercsw.management.domain.campaign.AlignmentType;
 import com.github.javydreamercsw.management.domain.campaign.WrestlerAlignment;
 import com.github.javydreamercsw.management.domain.campaign.WrestlerAlignmentRepository;
 import com.github.javydreamercsw.management.domain.injury.Injury;
+import com.github.javydreamercsw.management.domain.injury.InjurySeverity;
 import com.github.javydreamercsw.management.domain.universe.Universe;
 import com.github.javydreamercsw.management.domain.universe.UniverseRepository;
 import com.github.javydreamercsw.management.domain.universe.UniverseWrestlerExclusionRepository;
@@ -59,6 +60,8 @@ import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -152,6 +155,30 @@ class WrestlerServiceTest {
     initWrestlers(universe);
   }
 
+  @ParameterizedTest
+  @CsvSource({"MINOR,true", "MODERATE,false", "SEVERE,false", "CRITICAL,false"})
+  void isAvailableForBooking_onlyMinorInjuriesRemainBookable(
+      InjurySeverity severity, boolean expectedAvailable) {
+    Injury injury = new Injury();
+    injury.setSeverity(severity);
+    when(injuryService.getActiveInjuriesForWrestler(1L, 1L)).thenReturn(List.of(injury));
+
+    assertEquals(expectedAvailable, wrestlerService.isAvailableForBooking(1L, 1L, 50));
+  }
+
+  @Test
+  void isAvailableForBooking_minorInjuryStillRequiresRestThreshold() {
+    WrestlerState tiredState = new WrestlerState();
+    tiredState.setPhysicalCondition(40);
+    when(wrestlerStateRepository.findByWrestlerIdAndUniverseId(1L, 1L))
+        .thenReturn(Optional.of(tiredState));
+    Injury injury = new Injury();
+    injury.setSeverity(InjurySeverity.MINOR);
+    when(injuryService.getActiveInjuriesForWrestler(1L, 1L)).thenReturn(List.of(injury));
+
+    assertFalse(wrestlerService.isAvailableForBooking(1L, 1L, 50));
+  }
+
   private void initWrestlers(final Universe universe) {
     wrestlers = new ArrayList<>();
     wrestlerStates = new ArrayList<>();
@@ -209,26 +236,24 @@ class WrestlerServiceTest {
 
     lenient()
         .when(wrestlerStateRepository.findByWrestlerIsPlayerTrueAndUniverseId(anyLong()))
-        .thenAnswer(
-            invocation -> {
-              Long universeId = invocation.getArgument(0);
-              return wrestlerStates.stream()
-                  .filter(s -> s.getUniverse().getId().equals(universeId) || universeId == 1L)
-                  .filter(s -> s.getWrestler().getIsPlayer())
-                  .toList();
-            });
+        .thenAnswer(invocation -> {
+          Long universeId = invocation.getArgument(0);
+          return wrestlerStates.stream()
+              .filter(s -> s.getUniverse().getId().equals(universeId) || universeId == 1L)
+              .filter(s -> s.getWrestler().getIsPlayer())
+              .toList();
+        });
 
     lenient()
         .when(wrestlerStateRepository.findByUniverseIdAndTier(anyLong(), any(WrestlerTier.class)))
-        .thenAnswer(
-            invocation -> {
-              Long universeId = invocation.getArgument(0);
-              WrestlerTier tier = invocation.getArgument(1);
-              return wrestlerStates.stream()
-                  .filter(s -> s.getUniverse().getId().equals(universeId) || universeId == 1L)
-                  .filter(s -> s.getTier() == tier)
-                  .toList();
-            });
+        .thenAnswer(invocation -> {
+          Long universeId = invocation.getArgument(0);
+          WrestlerTier tier = invocation.getArgument(1);
+          return wrestlerStates.stream()
+              .filter(s -> s.getUniverse().getId().equals(universeId) || universeId == 1L)
+              .filter(s -> s.getTier() == tier)
+              .toList();
+        });
   }
 
   private void createAndAddWrestler(
@@ -490,13 +515,12 @@ class WrestlerServiceTest {
     when(wrestlerRepository.findAll()).thenReturn(wrestlers);
     // Stub getOrCreateState logic (which uses findByWrestlerIdAndUniverseId)
     when(wrestlerStateRepository.findByWrestlerIdAndUniverseId(anyLong(), eq(1L)))
-        .thenAnswer(
-            invocation -> {
-              Long id = invocation.getArgument(0);
-              WrestlerState s = new WrestlerState();
-              s.setTier(id <= 2 ? WrestlerTier.MAIN_EVENTER : WrestlerTier.ROOKIE);
-              return Optional.of(s);
-            });
+        .thenAnswer(invocation -> {
+          Long id = invocation.getArgument(0);
+          WrestlerState s = new WrestlerState();
+          s.setTier(id <= 2 ? WrestlerTier.MAIN_EVENTER : WrestlerTier.ROOKIE);
+          return Optional.of(s);
+        });
 
     // When
     List<Wrestler> result = wrestlerService.getWrestlersByTier(WrestlerTier.MAIN_EVENTER, 1L);

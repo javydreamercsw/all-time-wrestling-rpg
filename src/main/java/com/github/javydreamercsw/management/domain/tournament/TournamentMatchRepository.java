@@ -43,8 +43,8 @@ public interface TournamentMatchRepository extends JpaRepository<TournamentMatch
    * orphans).
    */
   @Query(
-      "SELECT s FROM Segment s WHERE s.show.id IN (SELECT r.show.id FROM TournamentRound r WHERE"
-          + " r.show IS NOT NULL) AND s.status != 'CANCELLED'"
+      "SELECT s FROM Segment s JOIN FETCH s.show WHERE s.show.id IN (SELECT r.show.id FROM"
+          + " TournamentRound r WHERE r.show IS NOT NULL) AND s.status != 'CANCELLED'"
           + " AND NOT EXISTS (SELECT m FROM TournamentMatch m WHERE m.segment = s)")
   List<Segment> findOrphanCandidatesOnTournamentShows();
 }

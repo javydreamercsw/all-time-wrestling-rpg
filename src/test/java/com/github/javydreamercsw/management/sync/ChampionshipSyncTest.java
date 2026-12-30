@@ -103,12 +103,11 @@ class ChampionshipSyncTest {
     existing.setName("ATW World");
     when(titleService.findByName("ATW World")).thenReturn(Optional.of(existing));
     when(titleService.createTitle(anyString(), anyString(), any(), any(), any(), any()))
-        .thenAnswer(
-            inv -> {
-              Title t = new Title();
-              t.setName(inv.getArgument(0));
-              return t;
-            });
+        .thenAnswer(inv -> {
+          Title t = new Title();
+          t.setName(inv.getArgument(0));
+          return t;
+        });
 
     sync.sync();
 
@@ -151,12 +150,11 @@ class ChampionshipSyncTest {
     when(titleService.findByName("ATW World")).thenReturn(Optional.of(clean));
     when(titleService.findByName("ATW Women")).thenReturn(Optional.of(edited));
     when(titleService.createTitle(anyString(), anyString(), any(), any(), any(), any()))
-        .thenAnswer(
-            inv -> {
-              Title t = new Title();
-              t.setName(inv.getArgument(0));
-              return t;
-            });
+        .thenAnswer(inv -> {
+          Title t = new Title();
+          t.setName(inv.getArgument(0));
+          return t;
+        });
 
     verifySync.sync();
 
@@ -205,12 +203,11 @@ class ChampionshipSyncTest {
     legacy.setIncludeInRankings(true);
     when(titleService.findByName("ATW World")).thenReturn(Optional.of(legacy));
     when(titleService.createTitle(anyString(), anyString(), any(), any(), any(), any()))
-        .thenAnswer(
-            inv -> {
-              Title t = new Title();
-              t.setName(inv.getArgument(0));
-              return t;
-            });
+        .thenAnswer(inv -> {
+          Title t = new Title();
+          t.setName(inv.getArgument(0));
+          return t;
+        });
 
     verifySync.sync();
 

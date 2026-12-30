@@ -66,12 +66,11 @@ class SegmentControllerIT extends AbstractRestControllerIT {
     SegmentType segmentType =
         segmentTypeRepository
             .findByName("IT Match")
-            .orElseGet(
-                () -> {
-                  SegmentType st = new SegmentType();
-                  st.setName("IT Match");
-                  return segmentTypeRepository.saveAndFlush(st);
-                });
+            .orElseGet(() -> {
+              SegmentType st = new SegmentType();
+              st.setName("IT Match");
+              return segmentTypeRepository.saveAndFlush(st);
+            });
 
     Segment segment = new Segment();
     segment.setShow(show);

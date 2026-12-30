@@ -160,11 +160,10 @@ class AiOnboardingServiceTest {
       // the stub must match it (the Supplier overload is never called).
       mocked
           .when(() -> GeneralSecurityUtils.runAsAdmin((Runnable) Mockito.any()))
-          .thenAnswer(
-              inv -> {
-                ((Runnable) inv.getArgument(0)).run();
-                return null;
-              });
+          .thenAnswer(inv -> {
+            ((Runnable) inv.getArgument(0)).run();
+            return null;
+          });
 
       assertTrue(service.saveGeminiKey("  AIza-key  "));
 

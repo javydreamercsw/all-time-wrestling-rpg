@@ -135,10 +135,9 @@ class SeedProvenanceManifestTest {
       assertTrue(manifest.domains().isEmpty());
       assertTrue(
           appender.list.stream()
-              .anyMatch(
-                  event ->
-                      event.getLevel().toString().equals("WARN")
-                          && event.getFormattedMessage().contains("domains")),
+              .anyMatch(event ->
+                  event.getLevel().toString().equals("WARN")
+                      && event.getFormattedMessage().contains("domains")),
           "wrong-shape root must log a WARN mentioning the missing domains object");
     } finally {
       logger.detachAppender(appender);

@@ -109,12 +109,11 @@ class SegmentServiceLeagueTest {
 
     when(matchFulfillmentRepository.findBySegment(segment)).thenReturn(Optional.empty());
     when(matchFulfillmentRepository.save(any(MatchFulfillment.class)))
-        .thenAnswer(
-            i -> {
-              MatchFulfillment mf = i.getArgument(0);
-              mf.setId(100L);
-              return mf;
-            });
+        .thenAnswer(i -> {
+          MatchFulfillment mf = i.getArgument(0);
+          mf.setId(100L);
+          return mf;
+        });
     when(inboxService.createInboxItem(any(), anyString(), anyList())).thenReturn(new InboxItem());
 
     segmentService.addParticipant(segment, wrestler);

@@ -73,24 +73,24 @@ class RankingViewE2ETest extends AbstractE2ETest {
 
       cacheManager
           .getCacheNames()
-          .forEach(
-              name -> {
-                Cache cache = cacheManager.getCache(name);
-                if (cache != null) {
-                  cache.clear();
-                }
-              });
+          .forEach(name -> {
+            Cache cache = cacheManager.getCache(name);
+            if (cache != null) {
+              cache.clear();
+            }
+          });
     }
 
     // Targeted cleanup for entities created in this test
     titleReignRepository.deleteAllInBatch();
     titleRepository
         .findAll()
-        .forEach(
-            t -> {
-              t.setChampion(null);
-              titleRepository.save(t);
-            });
+        .forEach(t -> {
+          t.setChampion(null);
+          titleRepository.save(t);
+        });
+    // Seed assignments may reference titles (Abu Dhabi Rumble -> ATW World): detach first.
+    clearContenderTitleReferences();
     titleRepository.deleteAllInBatch();
     segmentRepository.deleteAllInBatch();
     showRepository.deleteAllInBatch();

@@ -130,12 +130,11 @@ class NewsGenerationServiceTest {
     // Verify the prompt contains the wrestler, NPC names, and strict instructions
     verify(aiService)
         .generateText(
-            ArgumentMatchers.argThat(
-                prompt ->
-                    prompt.contains("Star A")
-                        && prompt.contains("Official X")
-                        && prompt.contains("IMPORTANT INSTRUCTIONS FOR RUMORS")
-                        && prompt.contains("ONLY use the names")));
+            ArgumentMatchers.argThat(prompt ->
+                prompt.contains("Star A")
+                    && prompt.contains("Official X")
+                    && prompt.contains("IMPORTANT INSTRUCTIONS FOR RUMORS")
+                    && prompt.contains("ONLY use the names")));
   }
 
   @Test
@@ -379,12 +378,11 @@ class NewsGenerationServiceTest {
 
     verify(aiService)
         .generateText(
-            ArgumentMatchers.argThat(
-                prompt ->
-                    prompt.contains("TITLE DEFENSE")
-                        && prompt.contains("World Title")
-                        && prompt.contains("The Champion")
-                        && !prompt.contains("TITLE CHANGE")));
+            ArgumentMatchers.argThat(prompt ->
+                prompt.contains("TITLE DEFENSE")
+                    && prompt.contains("World Title")
+                    && prompt.contains("The Champion")
+                    && !prompt.contains("TITLE CHANGE")));
   }
 
   @Test
@@ -433,12 +431,11 @@ class NewsGenerationServiceTest {
 
     verify(aiService)
         .generateText(
-            ArgumentMatchers.argThat(
-                prompt ->
-                    prompt.contains("TITLE CHANGE")
-                        && prompt.contains("World Title")
-                        && prompt.contains("Old Champion") // pre-match champ named
-                        && !prompt.contains("TITLE DEFENSE")));
+            ArgumentMatchers.argThat(prompt ->
+                prompt.contains("TITLE CHANGE")
+                    && prompt.contains("World Title")
+                    && prompt.contains("Old Champion") // pre-match champ named
+                    && !prompt.contains("TITLE DEFENSE")));
   }
 
   @Test
@@ -479,11 +476,10 @@ class NewsGenerationServiceTest {
 
     verify(aiService)
         .generateText(
-            ArgumentMatchers.argThat(
-                prompt ->
-                    prompt.contains("TITLE CHANGE")
-                        && prompt.contains("VACANT")
-                        && !prompt.contains("TITLE DEFENSE")));
+            ArgumentMatchers.argThat(prompt ->
+                prompt.contains("TITLE CHANGE")
+                    && prompt.contains("VACANT")
+                    && !prompt.contains("TITLE DEFENSE")));
   }
 
   @Test
@@ -524,12 +520,11 @@ class NewsGenerationServiceTest {
 
     verify(aiService)
         .generateText(
-            ArgumentMatchers.argThat(
-                prompt ->
-                    prompt.contains("TITLE DEFENSE")
-                        && prompt.contains("World Title")
-                        && prompt.contains("The Champ")
-                        && !prompt.contains("TITLE CHANGE")));
+            ArgumentMatchers.argThat(prompt ->
+                prompt.contains("TITLE DEFENSE")
+                    && prompt.contains("World Title")
+                    && prompt.contains("The Champ")
+                    && !prompt.contains("TITLE CHANGE")));
   }
 
   @Test
@@ -577,12 +572,11 @@ class NewsGenerationServiceTest {
 
     verify(aiService)
         .generateText(
-            ArgumentMatchers.argThat(
-                prompt ->
-                    prompt.contains("TITLE CHANGE")
-                        && prompt.contains("World Title")
-                        && prompt.contains("Old Champ")
-                        && !prompt.contains("TITLE DEFENSE")));
+            ArgumentMatchers.argThat(prompt ->
+                prompt.contains("TITLE CHANGE")
+                    && prompt.contains("World Title")
+                    && prompt.contains("Old Champ")
+                    && !prompt.contains("TITLE DEFENSE")));
   }
 
   @Test
@@ -623,12 +617,11 @@ class NewsGenerationServiceTest {
 
     StringBuilder prompt = new StringBuilder();
     when(aiService.generateText(anyString()))
-        .thenAnswer(
-            inv -> {
-              prompt.append((String) inv.getArgument(0));
-              return "{\"headline\": \"H\", \"content\": \"C\", \"category\": \"BREAKING\", "
-                  + "\"isRumor\": false, \"importance\": 3}";
-            });
+        .thenAnswer(inv -> {
+          prompt.append((String) inv.getArgument(0));
+          return "{\"headline\": \"H\", \"content\": \"C\", \"category\": \"BREAKING\", "
+              + "\"isRumor\": false, \"importance\": 3}";
+        });
 
     newsGenerationService.generateNewsForSegment(segment);
 
@@ -688,12 +681,11 @@ class NewsGenerationServiceTest {
 
     StringBuilder prompt = new StringBuilder();
     when(aiService.generateText(anyString()))
-        .thenAnswer(
-            inv -> {
-              prompt.append((String) inv.getArgument(0));
-              return "{\"headline\": \"H\", \"content\": \"C\", \"category\": \"BREAKING\", "
-                  + "\"isRumor\": false, \"importance\": 3}";
-            });
+        .thenAnswer(inv -> {
+          prompt.append((String) inv.getArgument(0));
+          return "{\"headline\": \"H\", \"content\": \"C\", \"category\": \"BREAKING\", "
+              + "\"isRumor\": false, \"importance\": 3}";
+        });
 
     newsGenerationService.generateNewsForSegment(segment);
 

@@ -45,19 +45,17 @@ public class HeatEventCleanupScheduler {
 
   @Scheduled(cron = "0 0 3 * * MON")
   public void runCleanup() {
-    GeneralSecurityUtils.runAsAdmin(
-        () -> {
-          try {
-            log.info("Starting HeatEvent cleanup (closed rivalries older than {}d)", retentionDays);
-            HeatEventCleanupResult result =
-                rivalryService.purgeClosedRivalryHeatEvents(retentionDays);
-            log.info(
-                "HeatEvent cleanup complete: {} events deleted from {} closed rivalries",
-                result.eventsDeleted(),
-                result.rivalriesProcessed());
-          } catch (Exception e) {
-            log.error("Error during HeatEvent cleanup", e);
-          }
-        });
+    GeneralSecurityUtils.runAsAdmin(() -> {
+      try {
+        log.info("Starting HeatEvent cleanup (closed rivalries older than {}d)", retentionDays);
+        HeatEventCleanupResult result = rivalryService.purgeClosedRivalryHeatEvents(retentionDays);
+        log.info(
+            "HeatEvent cleanup complete: {} events deleted from {} closed rivalries",
+            result.eventsDeleted(),
+            result.rivalriesProcessed());
+      } catch (Exception e) {
+        log.error("Error during HeatEvent cleanup", e);
+      }
+    });
   }
 }

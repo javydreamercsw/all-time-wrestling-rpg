@@ -139,29 +139,26 @@ public class JoinRequestsDialog extends Dialog {
     confirm.setCancelable(true);
     confirm.setConfirmText(block ? "Block" : "Reject");
     confirm.setConfirmButtonTheme(block ? "error primary" : "primary");
-    confirm.addConfirmListener(
-        e -> {
-          try {
-            String notes = notesField.getValue().trim();
-            if (block) {
-              joinRequestService.blockRequester(
-                  request.getId(), admin, notes.isEmpty() ? null : notes);
-            } else {
-              joinRequestService.rejectRequest(
-                  request.getId(), admin, notes.isEmpty() ? null : notes);
-            }
-            refreshGrid();
-            Notification.show(
-                    request.getRequesterName() + " has been " + (block ? "blocked." : "rejected."),
-                    3000,
-                    Notification.Position.BOTTOM_END)
-                .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-          } catch (Exception ex) {
-            log.error("Reject/block failed", ex);
-            Notification.show("Failed: " + ex.getMessage())
-                .addThemeVariants(NotificationVariant.LUMO_ERROR);
-          }
-        });
+    confirm.addConfirmListener(e -> {
+      try {
+        String notes = notesField.getValue().trim();
+        if (block) {
+          joinRequestService.blockRequester(request.getId(), admin, notes.isEmpty() ? null : notes);
+        } else {
+          joinRequestService.rejectRequest(request.getId(), admin, notes.isEmpty() ? null : notes);
+        }
+        refreshGrid();
+        Notification.show(
+                request.getRequesterName() + " has been " + (block ? "blocked." : "rejected."),
+                3000,
+                Notification.Position.BOTTOM_END)
+            .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+      } catch (Exception ex) {
+        log.error("Reject/block failed", ex);
+        Notification.show("Failed: " + ex.getMessage())
+            .addThemeVariants(NotificationVariant.LUMO_ERROR);
+      }
+    });
     confirm.open();
   }
 

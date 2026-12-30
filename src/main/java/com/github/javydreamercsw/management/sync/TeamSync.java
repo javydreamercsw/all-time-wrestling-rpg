@@ -212,15 +212,14 @@ public class TeamSync implements DataSyncContributor {
     }
     universeRepository
         .findById(shared.iterator().next())
-        .ifPresent(
-            universe -> {
-              team.setUniverse(universe);
-              teamRepository.save(team);
-              log.debug(
-                  "Scoped seeded team '{}' to universe '{}' (member agreement)",
-                  team.getName(),
-                  universe.getName());
-            });
+        .ifPresent(universe -> {
+          team.setUniverse(universe);
+          teamRepository.save(team);
+          log.debug(
+              "Scoped seeded team '{}' to universe '{}' (member agreement)",
+              team.getName(),
+              universe.getName());
+        });
   }
 
   /**
@@ -231,6 +230,7 @@ public class TeamSync implements DataSyncContributor {
    * @param wrestlersByName wrestlers indexed by name
    * @return the resolved members, in slot order (missing names are skipped)
    */
+  @SuppressWarnings("deprecation")
   private List<Wrestler> resolveMembers(
       final TeamImportDTO dto, final Map<String, Wrestler> wrestlersByName) {
     List<String> names =

@@ -158,39 +158,38 @@ public class FactionRivalryService {
     return factionRivalryRepository
         .findById(rivalryId)
         .filter(FactionRivalry::getIsActive)
-        .map(
-            rivalry -> {
-              // Apply alignment heat multiplier
-              double multiplier = rivalry.getIntensityHeatMultiplier();
-              int adjustedHeatGain = (int) Math.round(heatGain * multiplier);
+        .map(rivalry -> {
+          // Apply alignment heat multiplier
+          double multiplier = rivalry.getIntensityHeatMultiplier();
+          int adjustedHeatGain = (int) Math.round(heatGain * multiplier);
 
-              int oldHeat = rivalry.getHeat();
-              rivalry.addHeat(adjustedHeatGain, reason);
+          int oldHeat = rivalry.getHeat();
+          rivalry.addHeat(adjustedHeatGain, reason);
 
-              FactionRivalry savedRivalry = factionRivalryRepository.saveAndFlush(rivalry);
+          FactionRivalry savedRivalry = factionRivalryRepository.saveAndFlush(rivalry);
 
-              log.debug(
-                  "Added {} heat to faction rivalry {} (total: {}, reason: {})",
-                  adjustedHeatGain,
-                  rivalry.getDisplayName(),
-                  rivalry.getHeat(),
-                  reason);
+          log.debug(
+              "Added {} heat to faction rivalry {} (total: {}, reason: {})",
+              adjustedHeatGain,
+              rivalry.getDisplayName(),
+              rivalry.getHeat(),
+              reason);
 
-              eventPublisher.publishEvent(
-                  new FactionHeatChangeEvent(
-                      this,
-                      savedRivalry,
-                      oldHeat,
-                      reason,
-                      Stream.concat(
-                              rivalry.getFaction1().getMembers().stream()
-                                  .map(WrestlerState::getWrestler),
-                              rivalry.getFaction2().getMembers().stream()
-                                  .map(WrestlerState::getWrestler))
-                          .collect(Collectors.toList())));
+          eventPublisher.publishEvent(
+              new FactionHeatChangeEvent(
+                  this,
+                  savedRivalry,
+                  oldHeat,
+                  reason,
+                  Stream.concat(
+                          rivalry.getFaction1().getMembers().stream()
+                              .map(WrestlerState::getWrestler),
+                          rivalry.getFaction2().getMembers().stream()
+                              .map(WrestlerState::getWrestler))
+                      .collect(Collectors.toList())));
 
-              return savedRivalry;
-            });
+          return savedRivalry;
+        });
   }
 
   @PreAuthorize("hasAuthority('ROLE_ADMIN') or hasAuthority('ROLE_BOOKER')")

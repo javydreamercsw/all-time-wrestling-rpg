@@ -72,24 +72,23 @@ public class ExpansionManagementView extends VerticalLayout {
   private Checkbox createEnabledCheckbox(final Expansion expansion) {
     Checkbox checkbox = new Checkbox(expansion.isEnabled());
     checkbox.setId("expansion-toggle-" + expansion.getCode());
-    checkbox.addValueChangeListener(
-        event -> {
-          expansionService.setExpansionEnabled(expansion.getCode(), event.getValue());
-          String status = event.getValue() ? "enabled" : "disabled";
-          Notification.show(
-                  "Expansion '%s' has been %s.".formatted(expansion.getName(), status),
-                  3000,
-                  Notification.Position.TOP_END)
-              .addThemeVariants(
-                  event.getValue()
-                      ? NotificationVariant.LUMO_SUCCESS
-                      : NotificationVariant.LUMO_CONTRAST);
-          log.info(
-              "Expansion '{}' ({}) toggled to: {}",
-              expansion.getName(),
-              expansion.getCode(),
-              event.getValue());
-        });
+    checkbox.addValueChangeListener(event -> {
+      expansionService.setExpansionEnabled(expansion.getCode(), event.getValue());
+      String status = event.getValue() ? "enabled" : "disabled";
+      Notification.show(
+              "Expansion '%s' has been %s.".formatted(expansion.getName(), status),
+              3000,
+              Notification.Position.TOP_END)
+          .addThemeVariants(
+              event.getValue()
+                  ? NotificationVariant.LUMO_SUCCESS
+                  : NotificationVariant.LUMO_CONTRAST);
+      log.info(
+          "Expansion '{}' ({}) toggled to: {}",
+          expansion.getName(),
+          expansion.getCode(),
+          event.getValue());
+    });
     return checkbox;
   }
 

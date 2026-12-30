@@ -216,16 +216,15 @@ class WrestlerListViewE2ETest extends AbstractE2ETest {
     wait.until(ExpectedConditions.invisibilityOfElementLocated(By.tagName("vaadin-dialog")));
 
     // Verify that the grid is updated
-    wait.until(
-        d -> {
-          try {
-            return d.findElements(By.tagName("vaadin-grid-cell-content")).stream()
-                .anyMatch(it -> "Edit Updated".equals(it.getText()));
-          } catch (Exception e) {
+    wait.until(d -> {
+      try {
+        return d.findElements(By.tagName("vaadin-grid-cell-content")).stream()
+            .anyMatch(it -> "Edit Updated".equals(it.getText()));
+      } catch (Exception e) {
 
-            return false;
-          }
-        });
+        return false;
+      }
+    });
     captureCaption(
         "Changes are saved immediately and reflected in the roster grid with no page"
             + " reload. The updated name also propagates to any show segments or faction"
@@ -260,16 +259,15 @@ class WrestlerListViewE2ETest extends AbstractE2ETest {
     selectFromVaadinMenuBar(menuBar, "Delete");
 
     // Verify that the wrestler is removed from the grid
-    wait.until(
-        d -> {
-          try {
-            return d.findElements(By.tagName("vaadin-grid-cell-content")).stream()
-                .noneMatch(it -> "Delete".equals(it.getText()));
-          } catch (Exception e) {
+    wait.until(d -> {
+      try {
+        return d.findElements(By.tagName("vaadin-grid-cell-content")).stream()
+            .noneMatch(it -> "Delete".equals(it.getText()));
+      } catch (Exception e) {
 
-            return false;
-          }
-        });
+        return false;
+      }
+    });
 
     assertEquals(initialSize - 1, wrestlerRepository.count());
   }
@@ -296,20 +294,19 @@ class WrestlerListViewE2ETest extends AbstractE2ETest {
     selectFromVaadinMenuBar(menuBar, "Add Bump");
 
     // Verify that the bump count is updated
-    wait.until(
-        d -> {
-          try {
-            assertNotNull(wrestler.getId());
-            return wrestlerService
-                    .getOrCreateState(wrestler.getId(), defaultUniverse.getId())
-                    .getBumps()
-                == 1;
+    wait.until(d -> {
+      try {
+        assertNotNull(wrestler.getId());
+        return wrestlerService
+                .getOrCreateState(wrestler.getId(), defaultUniverse.getId())
+                .getBumps()
+            == 1;
 
-          } catch (Exception e) {
+      } catch (Exception e) {
 
-            return false;
-          }
-        });
+        return false;
+      }
+    });
 
     assertNotNull(wrestler.getId());
 
@@ -342,18 +339,17 @@ class WrestlerListViewE2ETest extends AbstractE2ETest {
     selectFromVaadinMenuBar(menuBar, "Heal Bump");
 
     // Verify that the bump count is updated
-    wait.until(
-        d -> {
-          try {
-            assertNotNull(wrestler.getId());
-            return wrestlerService
-                    .getOrCreateState(wrestler.getId(), defaultUniverse.getId())
-                    .getBumps()
-                == 0;
-          } catch (Exception e) {
-            return false;
-          }
-        });
+    wait.until(d -> {
+      try {
+        assertNotNull(wrestler.getId());
+        return wrestlerService
+                .getOrCreateState(wrestler.getId(), defaultUniverse.getId())
+                .getBumps()
+            == 0;
+      } catch (Exception e) {
+        return false;
+      }
+    });
 
     assertNotNull(wrestler.getId());
 
@@ -412,25 +408,23 @@ class WrestlerListViewE2ETest extends AbstractE2ETest {
     assertTrue(dialog.isDisplayed());
 
     // Verify the injuries are in the grid
-    wait.until(
-        d -> {
-          try {
-            return d.findElements(By.tagName("vaadin-grid-cell-content")).stream()
-                .anyMatch(it -> "Bruised Ribs".equals(it.getText()));
-          } catch (Exception e) {
-            return false;
-          }
-        });
+    wait.until(d -> {
+      try {
+        return d.findElements(By.tagName("vaadin-grid-cell-content")).stream()
+            .anyMatch(it -> "Bruised Ribs".equals(it.getText()));
+      } catch (Exception e) {
+        return false;
+      }
+    });
 
-    wait.until(
-        d -> {
-          try {
-            return d.findElements(By.tagName("vaadin-grid-cell-content")).stream()
-                .anyMatch(it -> "Twisted Ankle".equals(it.getText()));
-          } catch (Exception e) {
-            return false;
-          }
-        });
+    wait.until(d -> {
+      try {
+        return d.findElements(By.tagName("vaadin-grid-cell-content")).stream()
+            .anyMatch(it -> "Twisted Ankle".equals(it.getText()));
+      } catch (Exception e) {
+        return false;
+      }
+    });
     captureCaption(
         "Manage Injuries shows all active injuries for a wrestler — severity (Minor through"
             + " Critical), cause description, and a Heal button for each. Injuries can"
@@ -496,15 +490,14 @@ class WrestlerListViewE2ETest extends AbstractE2ETest {
 
     // Verify the new injury is in the grid (use a longer wait for the Vaadin round-trip)
     new WebDriverWait(driver, Duration.ofSeconds(30))
-        .until(
-            d -> {
-              try {
-                return d.findElements(By.tagName("vaadin-grid-cell-content")).stream()
-                    .anyMatch(it -> "Broken Leg".equals(it.getText()));
-              } catch (Exception e) {
-                return false;
-              }
-            });
+        .until(d -> {
+          try {
+            return d.findElements(By.tagName("vaadin-grid-cell-content")).stream()
+                .anyMatch(it -> "Broken Leg".equals(it.getText()));
+          } catch (Exception e) {
+            return false;
+          }
+        });
     captureCaption(
         "The new injury appears in the grid — it will affect the wrestler's booking"
             + " availability and appear in AI narration commentary until it is healed."

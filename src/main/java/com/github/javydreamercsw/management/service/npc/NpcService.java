@@ -112,10 +112,8 @@ public class NpcService {
     Set<String> enabledExpansions = enabledExpansionCodes();
     return npcRepository.findAllByNpcType(npcType).stream()
         .filter(Npc::isActive)
-        .filter(
-            npc ->
-                npc.getExpansionCode() == null
-                    || enabledExpansions.contains(npc.getExpansionCode()))
+        .filter(npc ->
+            npc.getExpansionCode() == null || enabledExpansions.contains(npc.getExpansionCode()))
         .collect(Collectors.toList());
   }
 
@@ -148,10 +146,8 @@ public class NpcService {
   public List<Npc> findAllIncludingInactive() {
     Set<String> enabledExpansions = enabledExpansionCodes();
     return npcRepository.findAll().stream()
-        .filter(
-            npc ->
-                npc.getExpansionCode() == null
-                    || enabledExpansions.contains(npc.getExpansionCode()))
+        .filter(npc ->
+            npc.getExpansionCode() == null || enabledExpansions.contains(npc.getExpansionCode()))
         .sorted(Comparator.comparing(Npc::getName))
         .collect(Collectors.toList());
   }
@@ -170,10 +166,9 @@ public class NpcService {
   public List<Npc> findAll(final Set<String> enabledExpansionCodes) {
     return npcRepository.findAll().stream()
         .filter(Npc::isActive)
-        .filter(
-            npc ->
-                npc.getExpansionCode() == null
-                    || enabledExpansionCodes.contains(npc.getExpansionCode()))
+        .filter(npc ->
+            npc.getExpansionCode() == null
+                || enabledExpansionCodes.contains(npc.getExpansionCode()))
         .collect(Collectors.toList());
   }
 
@@ -215,11 +210,10 @@ public class NpcService {
   public void setActive(final Long id, final boolean active) {
     npcRepository
         .findById(id)
-        .ifPresent(
-            npc -> {
-              npc.setActive(active);
-              npcRepository.save(npc);
-            });
+        .ifPresent(npc -> {
+          npc.setActive(active);
+          npcRepository.save(npc);
+        });
   }
 
   public void delete(final Npc npc) {

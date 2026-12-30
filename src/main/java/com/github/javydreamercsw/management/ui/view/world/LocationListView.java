@@ -118,9 +118,8 @@ public class LocationListView extends Main {
             })
         .setHeader("Image")
         .setAutoWidth(true);
-    grid.addColumn(
-            location ->
-                location.getCulturalTags().stream().sorted().collect(Collectors.joining(", ")))
+    grid.addColumn(location ->
+            location.getCulturalTags().stream().sorted().collect(Collectors.joining(", ")))
         .setHeader("Cultural Tags")
         .setAutoWidth(true);
 
@@ -149,11 +148,10 @@ public class LocationListView extends Main {
     toggleButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
     toggleButton.setTooltipText(location.isActive() ? "Deactivate" : "Activate");
     toggleButton.setAriaLabel(location.isActive() ? "Deactivate" : "Activate");
-    toggleButton.addClickListener(
-        e -> {
-          service.setActive(location.getId(), !location.isActive());
-          listItems();
-        });
+    toggleButton.addClickListener(e -> {
+      service.setActive(location.getId(), !location.isActive());
+      listItems();
+    });
 
     Button deleteButton = new Button(new Icon(VaadinIcon.TRASH));
     deleteButton.setId("delete-location-" + location.getId());

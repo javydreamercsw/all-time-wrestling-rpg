@@ -55,11 +55,10 @@ class NewsServiceTest {
     NewsCategory category = NewsCategory.BREAKING;
 
     when(newsRepository.save(any(NewsItem.class)))
-        .thenAnswer(
-            invocation -> {
-              NewsItem item = invocation.getArgument(0);
-              return item;
-            });
+        .thenAnswer(invocation -> {
+          NewsItem item = invocation.getArgument(0);
+          return item;
+        });
 
     NewsItem result = newsService.createNewsItem(headline, content, category, false, 5);
 

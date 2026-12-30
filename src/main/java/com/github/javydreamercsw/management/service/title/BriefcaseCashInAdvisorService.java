@@ -180,7 +180,7 @@ public class BriefcaseCashInAdvisorService {
     }
     Wrestler holder = opportunity.getWrestler();
     if (holder == null
-        || Boolean.TRUE.equals(holder.getIsPlayer())
+        || holder.isPlayerControlled()
         || holder.getId() == null
         || !Boolean.TRUE.equals(holder.getActive())) {
       return false;
@@ -278,12 +278,11 @@ public class BriefcaseCashInAdvisorService {
 
     int heat =
         champions.stream()
-            .mapToInt(
-                champion ->
-                    rivalryRepository
-                        .findActiveRivalryBetween(holder, champion)
-                        .map(Rivalry::getHeat)
-                        .orElse(0))
+            .mapToInt(champion ->
+                rivalryRepository
+                    .findActiveRivalryBetween(holder, champion)
+                    .map(Rivalry::getHeat)
+                    .orElse(0))
             .max()
             .orElse(0);
 

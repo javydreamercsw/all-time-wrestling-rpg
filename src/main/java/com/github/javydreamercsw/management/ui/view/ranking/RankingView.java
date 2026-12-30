@@ -96,67 +96,64 @@ public class RankingView extends Main {
             .collect(Collectors.toList());
     championshipComboBox.setItems(championships);
     championshipComboBox.setItemLabelGenerator(ChampionshipDTO::getName);
-    championshipComboBox.addValueChangeListener(
-        event -> {
-          currentChampionship = event.getValue();
-          updateView(currentChampionship);
-        });
+    championshipComboBox.addValueChangeListener(event -> {
+      currentChampionship = event.getValue();
+      updateView(currentChampionship);
+    });
 
     // Select the first championship by default — now the highest-tier title, not alphabetically
     // first.
     championships.stream()
         .findFirst()
-        .ifPresent(
-            championship -> {
-              championshipComboBox.setValue(championship);
-              currentChampionship = championship;
-            });
+        .ifPresent(championship -> {
+          championshipComboBox.setValue(championship);
+          currentChampionship = championship;
+        });
 
     wrestlerContendersGrid
         .addColumn(
-            new ComponentRenderer<>(
-                wrestler -> {
-                  HorizontalLayout layout = new HorizontalLayout();
-                  layout.setAlignItems(Alignment.CENTER);
-                  layout.add(new Span(wrestler.getName()));
+            new ComponentRenderer<>(wrestler -> {
+              HorizontalLayout layout = new HorizontalLayout();
+              layout.setAlignItems(Alignment.CENTER);
+              layout.add(new Span(wrestler.getName()));
 
-                  if (currentChampionship != null) {
-                    WrestlerTier wrestlerTier = wrestler.getTier();
-                    WrestlerTier championshipTier = currentChampionship.getTier();
+              if (currentChampionship != null) {
+                WrestlerTier wrestlerTier = wrestler.getTier();
+                WrestlerTier championshipTier = currentChampionship.getTier();
 
-                    if (!wrestlerTier.equals(championshipTier)) {
-                      Icon warningIcon = VaadinIcon.WARNING.create();
-                      warningIcon.setColor("orange"); // Or use a CSS class
-                      warningIcon
-                          .getElement()
-                          .setAttribute(
-                              "title",
-                              "Wrestler's tier ("
-                                  + wrestlerTier.getDisplayWithEmoji()
-                                  + ") does not match championship tier ("
-                                  + championshipTier.getDisplayWithEmoji()
-                                  + ")");
-                      layout.add(warningIcon);
-                    }
-                  }
+                if (!wrestlerTier.equals(championshipTier)) {
+                  Icon warningIcon = VaadinIcon.WARNING.create();
+                  warningIcon.setColor("orange"); // Or use a CSS class
+                  warningIcon
+                      .getElement()
+                      .setAttribute(
+                          "title",
+                          "Wrestler's tier ("
+                              + wrestlerTier.getDisplayWithEmoji()
+                              + ") does not match championship tier ("
+                              + championshipTier.getDisplayWithEmoji()
+                              + ")");
+                  layout.add(warningIcon);
+                }
+              }
 
-                  if (wrestler.isOnCooldown()) {
-                    Icon cooldownIcon = VaadinIcon.CLOCK.create();
-                    cooldownIcon.setColor("var(--lumo-secondary-text-color)");
-                    long remaining = wrestler.getDefensesUntilEligible();
-                    String defenseText =
-                        remaining > 0 ? " Eligible after " + remaining + " more defense(s)." : "";
-                    cooldownIcon
-                        .getElement()
-                        .setAttribute(
-                            "title",
-                            "On contender cooldown — cannot be auto-selected for this title."
-                                + defenseText);
-                    layout.add(cooldownIcon);
-                  }
+              if (wrestler.isOnCooldown()) {
+                Icon cooldownIcon = VaadinIcon.CLOCK.create();
+                cooldownIcon.setColor("var(--lumo-secondary-text-color)");
+                long remaining = wrestler.getDefensesUntilEligible();
+                String defenseText =
+                    remaining > 0 ? " Eligible after " + remaining + " more defense(s)." : "";
+                cooldownIcon
+                    .getElement()
+                    .setAttribute(
+                        "title",
+                        "On contender cooldown — cannot be auto-selected for this title."
+                            + defenseText);
+                layout.add(cooldownIcon);
+              }
 
-                  return layout;
-                }))
+              return layout;
+            }))
         .setHeader("Name")
         .setComparator(Comparator.comparing(RankedWrestlerDTO::getName));
     wrestlerContendersGrid.addColumn(RankedWrestlerDTO::getFans).setHeader("Fans");
@@ -164,31 +161,28 @@ public class RankingView extends Main {
 
     teamContendersGrid
         .addColumn(
-            new ComponentRenderer<>(
-                team -> {
-                  Span span = new Span(String.valueOf(team.getRank()));
-                  if (team.getRank() == 1) {
-                    span.getStyle().set("font-weight", "bold");
-                  }
-                  return span;
-                }))
+            new ComponentRenderer<>(team -> {
+              Span span = new Span(String.valueOf(team.getRank()));
+              if (team.getRank() == 1) {
+                span.getStyle().set("font-weight", "bold");
+              }
+              return span;
+            }))
         .setHeader("Rank");
     teamContendersGrid
         .addColumn(
-            new ComponentRenderer<>(
-                team -> {
-                  VerticalLayout layout = new VerticalLayout();
-                  layout.setPadding(false);
-                  layout.setSpacing(false);
-                  layout.add(new Span(team.getName()));
-                  if (team.getMemberNames() != null && !team.getMemberNames().isEmpty()) {
-                    Span members = new Span(String.join(" & ", team.getMemberNames()));
-                    members.addClassNames(
-                        LumoUtility.FontSize.SMALL, LumoUtility.TextColor.SECONDARY);
-                    layout.add(members);
-                  }
-                  return layout;
-                }))
+            new ComponentRenderer<>(team -> {
+              VerticalLayout layout = new VerticalLayout();
+              layout.setPadding(false);
+              layout.setSpacing(false);
+              layout.add(new Span(team.getName()));
+              if (team.getMemberNames() != null && !team.getMemberNames().isEmpty()) {
+                Span members = new Span(String.join(" & ", team.getMemberNames()));
+                members.addClassNames(LumoUtility.FontSize.SMALL, LumoUtility.TextColor.SECONDARY);
+                layout.add(members);
+              }
+              return layout;
+            }))
         .setHeader("Name")
         .setComparator(Comparator.comparing(RankedTeamDTO::getName));
     teamContendersGrid.addColumn(RankedTeamDTO::getFans).setHeader("Fans");
@@ -238,18 +232,15 @@ public class RankingView extends Main {
     genderComboBox.setItemLabelGenerator(Gender::name);
     genderComboBox.setValue(Gender.MALE); // Default to male
 
-    genderComboBox.addValueChangeListener(
-        event -> {
-          List<TierBoundary> tierBoundaries =
-              tierBoundaryService.findAllByGender(event.getValue()).stream()
-                  .sorted(Comparator.comparing(TierBoundary::getMinFans).reversed())
-                  .collect(Collectors.toList());
-          log.debug(
-              "Found {} tier boundaries for {} to display.",
-              tierBoundaries.size(),
-              event.getValue());
-          tierGrid.setItems(tierBoundaries);
-        });
+    genderComboBox.addValueChangeListener(event -> {
+      List<TierBoundary> tierBoundaries =
+          tierBoundaryService.findAllByGender(event.getValue()).stream()
+              .sorted(Comparator.comparing(TierBoundary::getMinFans).reversed())
+              .collect(Collectors.toList());
+      log.debug(
+          "Found {} tier boundaries for {} to display.", tierBoundaries.size(), event.getValue());
+      tierGrid.setItems(tierBoundaries);
+    });
 
     // Initial load
     List<TierBoundary> initialBoundaries =

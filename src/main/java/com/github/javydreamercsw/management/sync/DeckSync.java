@@ -157,20 +157,19 @@ public class DeckSync implements DataSyncContributor {
         }
 
         deck.getCards()
-            .forEach(
-                dc -> {
-                  if (dc.getSet() != null && dc.getSet().getId() != null) {
-                    dc.setSet(setCache.getOrDefault(dc.getSet().getId(), dc.getSet()));
-                  }
-                  if (dc.getCard() != null
-                      && dc.getCard().getSet() != null
-                      && dc.getCard().getSet().getId() != null) {
-                    dc.getCard()
-                        .setSet(
-                            setCache.getOrDefault(
-                                dc.getCard().getSet().getId(), dc.getCard().getSet()));
-                  }
-                });
+            .forEach(dc -> {
+              if (dc.getSet() != null && dc.getSet().getId() != null) {
+                dc.setSet(setCache.getOrDefault(dc.getSet().getId(), dc.getSet()));
+              }
+              if (dc.getCard() != null
+                  && dc.getCard().getSet() != null
+                  && dc.getCard().getSet().getId() != null) {
+                dc.getCard()
+                    .setSet(
+                        setCache.getOrDefault(
+                            dc.getCard().getSet().getId(), dc.getCard().getSet()));
+              }
+            });
 
         Set<DeckCard> cardsToRemove = new HashSet<>(deck.getCards());
         Map<String, Integer> cardKeyToAmount = new HashMap<>();

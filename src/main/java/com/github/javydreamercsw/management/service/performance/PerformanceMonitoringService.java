@@ -276,14 +276,13 @@ public class PerformanceMonitoringService {
     double memoryUsagePercent = (double) heapMemory.getUsed() / heapMemory.getMax() * 100;
 
     Map<String, Double> avgs = new HashMap<>();
-    timers.forEach(
-        (name, total) -> {
-          String completedCounter = name.replace("duration", "completed");
-          long count = getCounter(completedCounter);
-          if (count > 0) {
-            avgs.put(name, (double) total.get() / count);
-          }
-        });
+    timers.forEach((name, total) -> {
+      String completedCounter = name.replace("duration", "completed");
+      long count = getCounter(completedCounter);
+      if (count > 0) {
+        avgs.put(name, (double) total.get() / count);
+      }
+    });
 
     PerformanceSnapshot snapshot =
         PerformanceSnapshot.builder()
