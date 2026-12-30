@@ -599,6 +599,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-maven-
       - name: Build desktop installer
+        shell: bash
         run: mvn -B package -Pdesktop -DskipTests -Dsurefire.skip=true
 
   # End-to-end proof that the desktop installers actually work (ATW-72ld). Builds the
@@ -614,7 +615,8 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-          - os: macos-13
+          - os: macos-latest
+          - os: windows-latest
             continue-on-error: true
       fail-fast: false
     runs-on: ${{ matrix.os }}
