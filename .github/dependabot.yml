@@ -53,6 +53,9 @@ updates:
       - dependency-name: "fullcalendar"
       - dependency-name: "temporal-polyfill"
       - dependency-name: "@fullcalendar/*"
-      # NOT ignored: @vaadin/* npm packages — dependabot bumps there align
-      # package.json with the vaadin.version BOM in pom.xml, which the build
-      # accepts; upgrade the platform via the maven ecosystem instead.
+      # @vaadin/* npm packages: Dependabot bumps these one-at-a-time, creating
+      # mixed-version states that conflict when release branches merge. All
+      # @vaadin/* packages must move together (they share a single platform
+      # version). Upgrade by bumping vaadin.version in pom.xml, which causes
+      # the Maven build to rewrite package.json atomically.
+      - dependency-name: "@vaadin/*"
