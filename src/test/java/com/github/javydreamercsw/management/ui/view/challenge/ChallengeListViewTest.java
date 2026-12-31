@@ -155,10 +155,7 @@ class ChallengeListViewTest extends AbstractViewTest {
     boolean hasRawToken = spans.stream().anyMatch(s -> s.getText().contains("[[signature]]"));
     assertFalse(hasRawToken, "Raw [[signature]] token should not leak into the UI");
 
-    boolean hasInlineSvg =
-        spans.stream()
-            .anyMatch(
-                s -> s.getText().isEmpty() && !s.getElement().getProperty("innerHTML").isBlank());
+    boolean hasInlineSvg = spans.stream().anyMatch(s -> s.getClassNames().contains("guide-icon"));
     assertTrue(hasInlineSvg, "Expected at least one inline SVG icon in the objective");
   }
 

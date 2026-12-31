@@ -45,6 +45,7 @@ import com.github.javydreamercsw.management.domain.tournament.TournamentMatchRep
 import com.github.javydreamercsw.management.domain.tournament.TournamentStatus;
 import com.github.javydreamercsw.management.domain.world.Arena;
 import com.github.javydreamercsw.management.domain.world.Location;
+import com.github.javydreamercsw.management.domain.wrestler.StartingStats;
 import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerRepository;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerState;
@@ -70,6 +71,7 @@ import com.github.javydreamercsw.management.service.title.TitleOpportunityServic
 import com.github.javydreamercsw.management.service.title.TitleService;
 import com.github.javydreamercsw.management.service.universe.UniverseContextService;
 import com.github.javydreamercsw.management.service.wrestler.RetirementService;
+import com.github.javydreamercsw.management.service.wrestler.StartingStatsService;
 import com.github.javydreamercsw.management.service.wrestler.WrestlerService;
 import com.github.javydreamercsw.utils.DiceBag;
 import jakarta.annotation.Nullable;
@@ -130,6 +132,10 @@ public class SegmentAdjudicationService {
   // Field-injected for the same reason — null-safe, falls back to wrestler.getAlignment().
   @Setter(onMethod_ = {@Autowired})
   private AlignmentService alignmentService;
+
+  // Field-injected like alignmentService; null falls back to the wrestler's raw effective values.
+  @Setter(onMethod_ = {@Autowired})
+  private StartingStatsService startingStatsService;
 
   @Setter(onMethod_ = {@Autowired})
   private OutcomeMatrixService outcomeMatrixService;
@@ -270,6 +276,12 @@ public class SegmentAdjudicationService {
     this.wrestlerStatusService = dep.wrestlerStatusService;
     this.universeContextService = dep.universeContextService;
     this.random = dep.random;
+  }
+
+  private StartingStats startingStats(final Wrestler wrestler) {
+    return startingStatsService != null
+        ? startingStatsService.resolve(wrestler)
+        : StartingStats.effective(wrestler, universeContextService.getCurrentUniverseId());
   }
 
   /**
@@ -1343,7 +1355,7 @@ public class SegmentAdjudicationService {
         boolean lost = !winners.contains(participant);
         int finalMomentum =
             recordedMomentum.getOrDefault(
-                participant.getId(), participant.getEffectiveStartingMomentum());
+                participant.getId(), startingStats(participant).getMomentum());
         participant
             .getStatuses()
             .forEach(status ->
@@ -1785,7 +1797,7 @@ public class SegmentAdjudicationService {
       int effectiveLoss;
       if (wrestler.getAccount() != null && reportedHealth.containsKey(wrestler.getId())) {
         // Player reported their actual end-health — derive loss from starting health
-        int startingHealth = wrestler.getStartingHealth();
+        int startingHealth = startingStats(wrestler).getHealth();
         int endHealth = reportedHealth.get(wrestler.getId());
         int rawLoss = startingHealth > 0 ? (startingHealth - endHealth) * 100 / startingHealth : 0;
         // Scale HP% loss to condition loss: 100% HP loss ≈ 10 pts, capped at 15 pts per match.

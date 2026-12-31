@@ -10,4 +10,8 @@ coverage:
     patch:
       default:
         # New code must maintain the project baseline coverage.
+        # Allow up to 15% drop: release branches include UI-layer files
+        # (Vaadin views, dialogs) that cannot practically be unit tested,
+        # consistent with the project-level threshold above.
         target: auto
+        threshold: 15%

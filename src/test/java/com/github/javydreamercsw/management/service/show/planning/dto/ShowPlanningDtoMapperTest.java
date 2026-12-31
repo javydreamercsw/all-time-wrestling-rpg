@@ -33,19 +33,24 @@ import com.github.javydreamercsw.management.domain.show.segment.type.WellKnownSe
 import com.github.javydreamercsw.management.domain.title.Title;
 import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerState;
+import com.github.javydreamercsw.management.dto.ranking.RankedWrestlerDTO;
+import com.github.javydreamercsw.management.service.ranking.RankingService;
 import com.github.javydreamercsw.management.service.show.ShowService;
 import com.github.javydreamercsw.management.service.show.planning.ShowPlanningChampionship;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -54,6 +59,7 @@ class ShowPlanningDtoMapperTest {
   @InjectMocks private ShowPlanningDtoMapper mapper;
 
   @Mock private ShowService showService;
+  @Mock private RankingService rankingService;
   @Mock private Segment segment;
   @Mock private Show show;
   @Mock private SegmentType segmentType;
@@ -226,6 +232,27 @@ class ShowPlanningDtoMapperTest {
   }
 
   @Test
+  void toChampionshipDto_cooldownContender_usesNextEligibleRankedWrestler() {
+    Title title = new Title();
+    title.setId(6L);
+    title.setName("ATW Women");
+    Wrestler champion = Wrestler.builder().build();
+    champion.setName("Jessie McKay");
+    ShowPlanningChampionship championship = new ShowPlanningChampionship();
+    championship.setTitle(title);
+    championship.getChampions().add(champion);
+    RankedWrestlerDTO coolingDown =
+        RankedWrestlerDTO.builder().name("Tormenta").onCooldown(true).build();
+    RankedWrestlerDTO eligible =
+        RankedWrestlerDTO.builder().name("Taya Valkyrie").onCooldown(false).build();
+    Mockito.doReturn(List.of(coolingDown, eligible)).when(rankingService).getRankedContenders(6L);
+
+    ShowPlanningChampionshipDTO dto = mapper.toDto(championship);
+
+    assertEquals(List.of("Taya Valkyrie"), dto.getRankedContenderNames());
+  }
+
+  @Test
   void toChampionshipDto_rankingServiceUnavailable_returnsEmptyRankedNames() {
     // The ATW-wbch field bug: challenger picks ignored rankings. The mapper pulls the real
     // top-5 from RankingService; when the ranking service throws (transient DB issues), the
@@ -244,9 +271,8 @@ class ShowPlanningDtoMapperTest {
     championship.getChampions().add(champion);
     championship.getContenders().add(contender);
 
-    // The test class mocks only ShowService, so the mapper's RankingService dependency is
-    // null here — exactly the degraded shape: getRankedContenders throws, the catch swallows
-    // it, and planning continues with an empty ranked list.
+    // Degrade the unavailable ranking dependency; planning continues with an empty ranked list.
+    ReflectionTestUtils.setField(mapper, "rankingService", null);
     ShowPlanningChampionshipDTO dto = mapper.toDto(championship);
 
     assertEquals("ATW Intertemporal", dto.getChampionshipName());

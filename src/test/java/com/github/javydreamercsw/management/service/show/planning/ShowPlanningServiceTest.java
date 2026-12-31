@@ -41,6 +41,7 @@ import com.github.javydreamercsw.management.domain.drama.DramaEvent;
 import com.github.javydreamercsw.management.domain.drama.DramaEventSeverity;
 import com.github.javydreamercsw.management.domain.drama.DramaEventType;
 import com.github.javydreamercsw.management.domain.injury.Injury;
+import com.github.javydreamercsw.management.domain.injury.InjurySeverity;
 import com.github.javydreamercsw.management.domain.rivalry.Rivalry;
 import com.github.javydreamercsw.management.domain.show.Show;
 import com.github.javydreamercsw.management.domain.show.segment.Segment;
@@ -1022,6 +1023,30 @@ class ShowPlanningServiceTest {
     assertTrue(
         result.getChampionships() == null || result.getChampionships().isEmpty(),
         "Championship with an unavailable champion must be withheld from the context");
+  }
+
+  @Test
+  void getShowPlanningContext_minorChampion_remainsBookableAndMarked() {
+    Title title = new Title();
+    title.setId(21L);
+    title.setName("WOW Women");
+    title.getCurrentChampions().add(activeWrestler);
+    Injury minor = new Injury();
+    minor.setSeverity(InjurySeverity.MINOR);
+    when(injuryService.getActiveInjuriesForWrestler(activeWrestler.getId(), 1L))
+        .thenReturn(List.of(minor));
+    when(wrestlerService.findAllFiltered(any(), any(), anyLong(), (String) any(), any()))
+        .thenReturn(List.of(activeWrestler));
+    when(titleService.getActiveTitles()).thenReturn(List.of(title));
+    when(mapper.toDto(any(ShowPlanningContext.class))).thenReturn(new ShowPlanningContextDTO());
+
+    ShowPlanningContextDTO result = showPlanningService.getShowPlanningContext(show);
+
+    ArgumentCaptor<ShowPlanningContext> captor = ArgumentCaptor.forClass(ShowPlanningContext.class);
+    verify(mapper).toDto(captor.capture());
+    assertEquals(List.of(activeWrestler), captor.getValue().getFullRoster());
+    assertEquals(1, captor.getValue().getChampionships().size());
+    assertEquals(List.of(activeWrestler.getName()), result.getMinorInjuredWrestlerNames());
   }
 
   @Test

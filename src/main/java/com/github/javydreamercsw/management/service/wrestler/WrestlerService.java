@@ -30,6 +30,7 @@ import com.github.javydreamercsw.management.domain.campaign.AlignmentType;
 import com.github.javydreamercsw.management.domain.campaign.WrestlerAlignment;
 import com.github.javydreamercsw.management.domain.campaign.WrestlerAlignmentRepository;
 import com.github.javydreamercsw.management.domain.injury.Injury;
+import com.github.javydreamercsw.management.domain.injury.InjurySeverity;
 import com.github.javydreamercsw.management.domain.show.segment.rule.BumpSource;
 import com.github.javydreamercsw.management.domain.team.TeamRepository;
 import com.github.javydreamercsw.management.domain.universe.Universe;
@@ -200,6 +201,16 @@ public class WrestlerService {
   @PreAuthorize("isAuthenticated()")
   public Optional<Wrestler> findById(@NonNull final Long id) {
     return wrestlerRepository.findById(id);
+  }
+
+  /**
+   * Find wrestler by ID with decks and cards eagerly loaded. Safe to call from non-transactional
+   * contexts (e.g. Vaadin view layer) — no LazyInitializationException on deck/card access.
+   */
+  @PreAuthorize("isAuthenticated()")
+  @Transactional(readOnly = true)
+  public Optional<Wrestler> findByIdWithDecks(final Long id) {
+    return wrestlerRepository.findByIdWithDecks(id);
   }
 
   /** Find wrestler by ID and fetch injuries and status cards. */
@@ -778,8 +789,9 @@ public class WrestlerService {
   public record NpcRecoveryResult(int successes, boolean injuryHealed, int bumpsHealed) {}
 
   /**
-   * Whether the wrestler is bookable for a show in the given universe: no active injury and
-   * physical condition at or above {@code conditionThreshold} (ATW-1nyv).
+   * Whether the wrestler is bookable for a show in the given universe: no active moderate, severe,
+   * or critical injury and physical condition at or above {@code conditionThreshold}. Minor
+   * injuries are bookable; local planning gives healthy alternatives preference.
    *
    * <p>Canonical availability predicate — the AI planning scrub, the approval-time warning pass,
    * the briefcase cash-in advisor, and the tournament booking funnel all consult this one method so
@@ -798,7 +810,8 @@ public class WrestlerService {
     if (wrestlerId == null || universeId == null) {
       return false;
     }
-    if (!injuryService.getActiveInjuriesForWrestler(wrestlerId, universeId).isEmpty()) {
+    if (injuryService.getActiveInjuriesForWrestler(wrestlerId, universeId).stream()
+        .anyMatch(injury -> injury.getSeverity() != InjurySeverity.MINOR)) {
       return false;
     }
     // Read-only: a missing state (no condition data yet) cannot be judged below-threshold —

@@ -48,9 +48,11 @@ import com.github.javydreamercsw.management.domain.title.TitleOpportunity;
 import com.github.javydreamercsw.management.domain.universe.Universe;
 import com.github.javydreamercsw.management.domain.world.Arena;
 import com.github.javydreamercsw.management.domain.world.Location;
+import com.github.javydreamercsw.management.domain.wrestler.StartingStats;
 import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerAbility;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerAbilityRepository;
+import com.github.javydreamercsw.management.domain.wrestler.WrestlerDTO;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerState;
 import com.github.javydreamercsw.management.service.campaign.CampaignEncounterService;
 import com.github.javydreamercsw.management.service.campaign.CampaignService;
@@ -71,12 +73,15 @@ import com.github.javydreamercsw.management.service.tournament.TrophyReignServic
 import com.github.javydreamercsw.management.service.universe.UniverseContextService;
 import com.github.javydreamercsw.management.service.world.ArenaService;
 import com.github.javydreamercsw.management.service.wrestler.AbilityReminderTextService;
+import com.github.javydreamercsw.management.service.wrestler.StartingStatsService;
+import com.github.javydreamercsw.management.service.wrestler.WrestlerFacade;
 import com.github.javydreamercsw.management.service.wrestler.WrestlerService;
 import com.github.javydreamercsw.management.service.wrestler.WrestlerStatsService;
 import com.github.javydreamercsw.management.ui.ViewContext;
 import com.github.javydreamercsw.management.ui.component.AdjudicationTable;
 import com.github.javydreamercsw.management.ui.component.CommentaryComponent;
 import com.github.javydreamercsw.management.ui.component.DashboardCard;
+import com.github.javydreamercsw.management.ui.component.GenerationFeedbackEditor;
 import com.github.javydreamercsw.management.ui.component.RingsideActionComponent;
 import com.github.javydreamercsw.management.ui.component.WrestlerAbilityPanel;
 import com.github.javydreamercsw.management.ui.component.WrestlerSummaryCard;
@@ -119,6 +124,7 @@ import com.vaadin.flow.theme.lumo.LumoUtility.TextColor;
 import jakarta.annotation.security.PermitAll;
 import java.time.Instant;
 import java.util.*;
+import java.util.ArrayList;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
@@ -152,6 +158,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
   private final NotificationService notificationService;
   private final ViewContext viewContext;
   private final TitleScriptService titleScriptService;
+  private final StartingStatsService startingStatsService;
   @Autowired private ArenaService arenaService;
   @Autowired private CampaignEncounterService campaignEncounterService;
   @Autowired private DeckService deckService;
@@ -162,7 +169,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
 
   private Segment segment;
   private TextArea narrationArea;
-  private TextArea feedbackArea;
+  private GenerationFeedbackEditor feedbackArea;
   private MultiSelectComboBox<Wrestler> winnersComboBox;
   private RadioButtonGroup<SegmentResult> resultRadio;
   private Map<Long, IntegerField> momentumFields = new HashMap<>();
@@ -197,6 +204,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
       final RingsideAiService ringsideAiService,
       final RingsideActionDataService ringsideActionDataService,
       final TitleScriptService titleScriptService,
+      final WrestlerFacade wrestlerFacade,
       final NotificationService notificationService,
       final ViewContext viewContext) {
     this.segmentService = segmentService;
@@ -219,6 +227,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
     this.ringsideAiService = ringsideAiService;
     this.ringsideActionDataService = ringsideActionDataService;
     this.titleScriptService = titleScriptService;
+    this.startingStatsService = wrestlerFacade.getStartingStatsService();
     this.notificationService = notificationService;
     this.viewContext = viewContext;
   }
@@ -534,9 +543,15 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
         .set("gap", "var(--lumo-space-m)")
         .set("align-items", "flex-start");
 
-    // Participants — grows to fill remaining width; grid auto-tiles wrestler cards
+    // Left column: participants + narration, grows to fill remaining width
+    VerticalLayout leftCol = new VerticalLayout();
+    leftCol.setPadding(false);
+    leftCol.setSpacing(false);
+    leftCol.getStyle().set("flex", "1 1 500px");
+
+    // Participants — fills the left column; grid auto-tiles wrestler cards
     DashboardCard participantsCard = new DashboardCard("Participants");
-    participantsCard.getStyle().set("flex", "1 1 500px");
+    participantsCard.getStyle().set("width", "100%");
 
     // Opponent penalty: derived from the active wrestler's campaign (primary player wrestler)
     int opponentPenalty = 0;
@@ -559,7 +574,8 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
                   injuryService,
                   isThisWrestlerPlayer,
                   isThisWrestlerPlayer ? 0 : penalty,
-                  wrestlerStatsService);
+                  wrestlerStatsService,
+                  startingStatsService);
           // Table-side reminders: everyone sees what each wrestler's default abilities do.
           // The player's own abilities get the full interactive panel in the side column.
           List<WrestlerAbility> defaultAbilities =
@@ -634,7 +650,8 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
       wrestlers.stream().filter(Objects::nonNull).forEach(w -> cardGrid.add(cardFactory.apply(w)));
       participantsCard.add(cardGrid);
     }
-    mainContent.add(participantsCard);
+    leftCol.add(participantsCard);
+    mainContent.add(leftCol);
 
     // Side column: rules, ringside actions, adjudication — fixed width, wraps below on mobile
     VerticalLayout sideCol = new VerticalLayout();
@@ -701,8 +718,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
       titles.stream()
           .filter(t ->
               t != null
-                  && t.getEffectScript() != null
-                  && !t.getEffectScript().isBlank()
+                  && TitleScriptService.hasActivatedEffects(t)
                   && t.getCurrentChampions().stream()
                       .anyMatch(c -> c.getId().equals(finalPlayer.getId())))
           .findFirst()
@@ -915,7 +931,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
             AdjudicationTable.wrestlerRow(
                 w.getName(),
                 w.getId(),
-                w.getStartingHealth(),
+                startingStatsService.resolve(w).getHealth(),
                 existingMomentum,
                 existingStamina,
                 existingHealth);
@@ -1006,9 +1022,9 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
     mainContent.add(sideCol);
     add(mainContent);
 
-    // Full Width: Narration Section
+    // Narration Section — sits below wrestler cards in the left column
     narrationCard = new DashboardCard(isPromo ? "Promo Narration" : "Match Narration");
-    narrationCard.setMaxWidth("1200px");
+    narrationCard.getStyle().set("width", "100%");
     VerticalLayout narrationContent = new VerticalLayout();
     narrationContent.setPadding(false);
 
@@ -1028,7 +1044,14 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
               ? "Describe what happened in the promo..."
               : "Describe what happened in the match (key spots, outcome details, etc.)...";
     }
-    feedbackArea = new TextArea(feedbackLabel);
+    List<WrestlerDTO> participantDTOs =
+        segment.getWrestlers().stream()
+            .flatMap(w -> wrestlerService.findByIdWithDecks(w.getId()).stream())
+            .map(WrestlerDTO::new)
+            .collect(Collectors.toList());
+    List<Npc> segmentNpcs =
+        segment.getReferee() != null ? List.of(segment.getReferee()) : List.of();
+    feedbackArea = new GenerationFeedbackEditor(feedbackLabel, participantDTOs, segmentNpcs);
     feedbackArea.setWidthFull();
     feedbackArea.setPlaceholder(feedbackPlaceholder);
     feedbackArea.setValue(segment.getNotes() == null ? "" : segment.getNotes());
@@ -1150,7 +1173,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
     narrationContent.add(commentaryComponent, narrationArea, narrationButtons);
 
     narrationCard.add(narrationContent);
-    add(narrationCard);
+    leftCol.add(narrationCard);
   }
 
   private void updateCommentaryDisplay() {
@@ -1192,6 +1215,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
       typeContext.setRules(segment.getSegmentRules().stream().map(SegmentRule::getName).toList());
       context.setSegmentType(typeContext);
 
+      List<String> passiveEffectNotes = new ArrayList<>();
       context.setWrestlers(
           segment.getParticipants().stream()
               .map(p -> {
@@ -1203,11 +1227,13 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
                 wc.setName(w.getName());
                 wc.setDescription(w.getDescription());
                 wc.setHailingFrom(w.getHeritageTag());
-                wc.setHealth(
-                    w.getEffectiveStartingHealth(universeContextService.getCurrentUniverseId()));
-                wc.setStamina(w.getEffectiveStartingStamina());
-                wc.setMomentum(w.getEffectiveStartingMomentum());
-                wc.setHandSize(w.getEffectiveHandSize());
+                // Resolved stats already include passive title effects, in any match type.
+                StartingStats stats = startingStatsService.resolve(w);
+                wc.setHealth(stats.getHealth());
+                wc.setStamina(stats.getStamina());
+                wc.setMomentum(stats.getMomentum());
+                wc.setHandSize(stats.getHandSize());
+                passiveEffectNotes.addAll(stats.getNotes());
                 wc.setActiveStatuses(
                     w.getStatuses().stream()
                         .map(status ->
@@ -1381,9 +1407,10 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
 
       context.setInstructions(instructions);
 
-      // Apply Title Effects
-      if (segment.getIsTitleSegment() && !segment.getTitles().isEmpty()) {
-        titleScriptService.applyTitleEffects(context, segment.getTitles());
+      // Passive effects (titles etc.) were folded into each wrestler's stats above; surface why.
+      if (!passiveEffectNotes.isEmpty()) {
+        context.setInstructions(
+            (context.getInstructions() + "\n\n" + String.join("\n\n", passiveEffectNotes)).trim());
       }
 
       // Campaign Context
@@ -1541,7 +1568,12 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
     if (maybeOfferBriefcaseRunIn()) {
       return;
     }
+    adjudicateSavedWinners();
+  }
 
+  /** Continues the original match after no run-in was requested or the booker declined one. */
+  private void adjudicateSavedWinners() {
+    List<Wrestler> winners = new ArrayList<>(segment.getWinners());
     // Persist bonus match data (finish type, winning card) for bonus VP evaluation
     if (finishTypeGroup != null || winningCardField != null) {
       String ft = finishTypeGroup != null ? finishTypeGroup.getValue() : null;
@@ -1657,13 +1689,11 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
   }
 
   /**
-   * The half-HP run-in trigger (ATW-qsm9): when a participant in a title match was recorded at or
-   * below half their starting HP and an eligible HELD briefcase exists for the title on the line,
-   * offer the mid-match cash-in. Accepting books the 3-team free-for-all via {@code
-   * TitleOpportunityService.bookRunIn} — the interrupted match stays as recorded (its winner stands
-   * for rivalry/league purposes) and the cash-in FFA adjudicates as its own segment.
+   * Offers an eligible briefcase holder a mid-match interruption when the health signal permits.
+   * Declining resumes ordinary adjudication; accepting replaces the interrupted outcome with a
+   * three-team free-for-all whose own adjudication decides the title.
    *
-   * @return true when a run-in was booked (the caller must skip normal adjudication)
+   * @return true when the dialog was opened and the caller must wait for an explicit choice
    */
   private boolean maybeOfferBriefcaseRunIn() {
     if (!securityUtils.isBooker() && !securityUtils.isAdmin()) {
@@ -1671,7 +1701,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
     }
     if (!Boolean.TRUE.equals(segment.getIsTitleSegment())
         || segment.getTitles() == null
-        || segment.getTitles().isEmpty()
+        || segment.getTitles().size() != 1
         || segment.getShow() == null) {
       return false;
     }
@@ -1683,24 +1713,32 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
         segment.getParticipants().stream().anyMatch(p -> p.getFinalHealth() != null);
     boolean halfHpReached =
         segment.getParticipants().stream()
-            .anyMatch(p ->
-                p.getWrestler() != null
-                    && p.getFinalHealth() != null
-                    && p.getWrestler().getStartingHealth() > 0
-                    && p.getFinalHealth() * 2 <= p.getWrestler().getStartingHealth());
+            .anyMatch(p -> {
+              if (p.getWrestler() == null || p.getFinalHealth() == null) {
+                return false;
+              }
+              int startingHealth = startingStatsService.resolve(p.getWrestler()).getHealth();
+              return startingHealth > 0 && p.getFinalHealth() * 2 <= startingHealth;
+            });
     if (!halfHpReached && anyHealthRecorded) {
       return false;
     }
     Title title = segment.getTitles().iterator().next();
-    // An eligible HELD case for an offer: active holder. Full validation (expiry, gender,
-    // division, reigning champion in the match) runs inside bookRunIn — this gate is just for
-    // showing the prompt. The holder is read after the service transaction closes, so the
-    // holder-fetching variant is required: the plain list leaves the wrestler as an
-    // uninitialized lazy proxy (LazyInitializationException on getActive()).
+    // Use the same holder/title compatibility rules as booking. Reigning-champion and
+    // interrupted-match validation still run inside bookRunIn. The holder is read after the
+    // service transaction closes, so the holder-fetching variant is required: the plain list
+    // leaves the wrestler as an uninitialized lazy proxy.
+    var gameDate = viewContext.getGameClock().gameToday();
     Optional<TitleOpportunity> candidate =
         titleOpportunityService.findHeldWithHolder().stream()
-            .filter(opp ->
-                opp.getWrestler() != null && Boolean.TRUE.equals(opp.getWrestler().getActive()))
+            .filter(opp -> {
+              try {
+                opp.validateChallengeEligibility(title, gameDate);
+                return true;
+              } catch (IllegalStateException e) {
+                return false;
+              }
+            })
             .findFirst();
     if (candidate.isEmpty()) {
       return false;
@@ -1728,28 +1766,49 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
     }
     dialog.setConfirmText("Cash in mid-match");
     dialog.setCancelText("No run-in");
-    // The dialog is async; resolve the choice via the confirm listener: on confirm, book the
-    // run-in segment. The interrupted match itself still adjudicates normally — additive.
+    dialog.setCancelable(true);
+    dialog.setCloseOnEsc(false);
+    dialog.addCancelListener(event -> adjudicateSavedWinners());
     dialog.addConfirmListener(event -> {
       try {
         Segment runIn =
             GeneralSecurityUtils.runAsAdmin(() ->
                 titleOpportunityService.bookRunIn(
                     opportunity.getId(), title.getId(), segment.getShow().getId(), segment));
+        // Booking atomically closes the interrupted match as no contest and creates its
+        // replacement, leaving the title to the free-for-all's adjudication.
         Notification.show(
                 "Run-in cash-in booked: "
                     + runIn.getSegmentType().getName()
-                    + " — adjudicate it after this match.")
+                    + " — adjudicate it to decide the title.")
             .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+        if (runIn.getId() != null) {
+          UI.getCurrent().navigate("match/" + runIn.getId());
+        }
       } catch (Exception e) {
         log.error("Run-in cash-in booking failed for segment {}", segment.getId(), e);
-        Notification.show("Run-in failed: " + e.getMessage())
-            .addThemeVariants(NotificationVariant.LUMO_ERROR);
+        Notification failure = new Notification();
+        failure.add(
+            new Span(
+                "Run-in failed: "
+                    + e.getMessage()
+                    + ". Retry the cash-in or adjudicate the original match without a run-in."));
+        Button adjudicateOriginal =
+            new Button(
+                "No run-in — adjudicate original",
+                click -> {
+                  failure.close();
+                  adjudicateSavedWinners();
+                });
+        adjudicateOriginal.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        failure.add(adjudicateOriginal);
+        failure.addThemeVariants(NotificationVariant.LUMO_ERROR);
+        failure.setDuration(0);
+        failure.open();
       }
     });
     dialog.open();
-    // The interrupted match adjudicates normally — the run-in is additive.
-    return false;
+    return true;
   }
 
   private void saveNarration() {

@@ -230,6 +230,7 @@ public class TeamSync implements DataSyncContributor {
    * @param wrestlersByName wrestlers indexed by name
    * @return the resolved members, in slot order (missing names are skipped)
    */
+  @SuppressWarnings("deprecation")
   private List<Wrestler> resolveMembers(
       final TeamImportDTO dto, final Map<String, Wrestler> wrestlersByName) {
     List<String> names =

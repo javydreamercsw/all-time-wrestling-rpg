@@ -59,8 +59,16 @@ fi
 # Discard npm churn when package.json differs from HEAD ONLY by vite not
 # moving forward (the decision lives in scripts/discard-npm-downgrade.cjs).
 if ! git diff --quiet HEAD -- package.json 2>/dev/null; then
-  VERDICT=$(printf '{"head":%s,"worktree":%s}' "$(git show HEAD:package.json)" "$(cat package.json)" \
-      | node "$(git rev-parse --show-toplevel)/scripts/discard-npm-downgrade.cjs" 2>/dev/null)
+  if ! command -v node >/dev/null 2>&1; then
+    echo 1>&2 "ERROR: package.json changed but Node.js is unavailable; cannot verify that the change does not downgrade vite."
+    echo 1>&2 "Install Node.js or add it to PATH, then re-run 'git push'."
+    exit 1
+  fi
+  if ! VERDICT=$(printf '{"head":%s,"worktree":%s}' "$(git show HEAD:package.json)" "$(cat package.json)" \
+      | node "$(git rev-parse --show-toplevel)/scripts/discard-npm-downgrade.cjs"); then
+    echo 1>&2 "ERROR: vite downgrade verification failed; refusing to continue silently."
+    exit 1
+  fi
   case "$VERDICT" in
     *'"discard":true'*)
       echo 1>&2 "NOTICE: discarding Flow-driven vite downgrade from the formatting run."
