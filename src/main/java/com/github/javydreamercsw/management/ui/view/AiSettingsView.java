@@ -466,6 +466,33 @@ public class AiSettingsView extends VerticalLayout {
     validateRow.setId("ollama-validate-row");
     ollamaSettingsLayout.add(validateRow);
 
+    // ── Entrance Announcer (TTS) ─────────────────────────────────────────────
+    VerticalLayout ttsSettingsLayout = new VerticalLayout();
+    ttsSettingsLayout.setPadding(false);
+
+    TextField ttsBaseUrl = new TextField("TTS Server URL");
+    ttsBaseUrl.setId("tts-server-url");
+    ttsBaseUrl.setPlaceholder("http://localhost:8880");
+    ttsBaseUrl.setValue(rawSetting("AI_ENTRANCE_TTS_BASE_URL"));
+    ttsBaseUrl.addValueChangeListener(event -> {
+      if (event.isFromClient()) {
+        saveSetting("AI_ENTRANCE_TTS_BASE_URL", event.getValue());
+      }
+    });
+
+    TextField ttsVoice = new TextField("Voice/Model");
+    ttsVoice.setId("tts-voice");
+    ttsVoice.setPlaceholder("af_heart");
+    String savedVoice = rawSetting("AI_ENTRANCE_TTS_VOICE");
+    ttsVoice.setValue(savedVoice.isBlank() ? "af_heart" : savedVoice);
+    ttsVoice.addValueChangeListener(event -> {
+      if (event.isFromClient()) {
+        saveSetting("AI_ENTRANCE_TTS_VOICE", event.getValue());
+      }
+    });
+
+    ttsSettingsLayout.add(ttsBaseUrl, ttsVoice);
+
     // ── Collapsible sections ─────────────────────────────────────────────────
     add(
         section("Common AI Settings", "settings-section-common", true, commonSettingsLayout),
@@ -478,7 +505,9 @@ public class AiSettingsView extends VerticalLayout {
             "Ollama Settings (Local AI)", "settings-section-ollama", false, ollamaSettingsLayout),
         section("OpenAI Settings", "settings-section-openai", false, openAISettingsLayout),
         section("Claude Settings", "settings-section-claude", false, claudeSettingsLayout),
-        section("Gemini Settings", "settings-section-gemini", false, geminiSettingsLayout));
+        section("Gemini Settings", "settings-section-gemini", false, geminiSettingsLayout),
+        section(
+            "Entrance Announcer (TTS)", "settings-section-entrance-tts", false, ttsSettingsLayout));
   }
 
   /** Builds a collapsible settings group. */

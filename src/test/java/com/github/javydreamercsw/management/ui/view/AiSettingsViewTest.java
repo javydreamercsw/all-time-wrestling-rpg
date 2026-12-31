@@ -119,8 +119,8 @@ class AiSettingsViewTest extends AbstractViewTest {
   void settingsAreGroupedIntoCollapsibleSections() {
     List<Details> sections = _find(view, Details.class);
     // Karibu _find only returns visible components. The installGuide Details is hidden when
-    // Ollama is installed (default stub), so the count stays at the 6 top-level provider sections.
-    assertEquals(6, sections.size());
+    // Ollama is installed (default stub), so the count stays at the 7 top-level provider sections.
+    assertEquals(7, sections.size());
     assertEquals(
         List.of(
             "settings-section-common",
@@ -128,11 +128,20 @@ class AiSettingsViewTest extends AbstractViewTest {
             "settings-section-ollama",
             "settings-section-openai",
             "settings-section-claude",
-            "settings-section-gemini"),
+            "settings-section-gemini",
+            "settings-section-entrance-tts"),
         sections.stream()
             .map(Details::getId)
             .flatMap(Optional::stream)
             .collect(Collectors.toList()));
+  }
+
+  @Test
+  @DisplayName("Entrance Announcer TTS section contains the expected fields")
+  void ttsSection_containsExpectedFields() {
+    Details tts = _get(view, Details.class, spec -> spec.withId("settings-section-entrance-tts"));
+    _get(tts, TextField.class, spec -> spec.withLabel("TTS Server URL"));
+    _get(tts, TextField.class, spec -> spec.withLabel("Voice/Model"));
   }
 
   @Test

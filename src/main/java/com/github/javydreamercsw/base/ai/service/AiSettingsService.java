@@ -196,6 +196,27 @@ public class AiSettingsService {
         .orElse("{}");
   }
 
+  public String getEntranceTtsBaseUrl() {
+    return gameSettingService
+        .findById("AI_ENTRANCE_TTS_BASE_URL")
+        .map(GameSetting::getValue)
+        .orElse("");
+  }
+
+  public String getEntranceTtsVoice() {
+    return gameSettingService
+        .findById("AI_ENTRANCE_TTS_VOICE")
+        .map(GameSetting::getValue)
+        .orElse("af_heart");
+  }
+
+  public boolean isEntranceOverlayEnabled() {
+    return gameSettingService
+        .findById("ENTRANCE_OVERLAY_ENABLED")
+        .map(gs -> Boolean.parseBoolean(gs.getValue()))
+        .orElse(true);
+  }
+
   private static int parseIntSafe(final String value, final int fallback) {
     try {
       return Integer.parseInt(value.trim());
