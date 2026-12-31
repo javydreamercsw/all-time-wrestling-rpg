@@ -23,6 +23,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import com.github.javydreamercsw.base.ai.image.ImageStorageService;
+import com.github.javydreamercsw.base.audio.AudioStorageService;
+import com.github.javydreamercsw.base.audio.ThemePresetRegistry;
 import com.github.javydreamercsw.base.security.SecurityUtils;
 import com.github.javydreamercsw.base.service.account.AccountService;
 import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
@@ -33,6 +35,7 @@ import com.github.javydreamercsw.management.service.universe.UniverseContextServ
 import com.github.javydreamercsw.management.service.wrestler.WrestlerService;
 import com.github.javydreamercsw.management.ui.view.AbstractViewTest;
 import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.textfield.IntegerField;
 import java.util.Collections;
 import java.util.List;
@@ -49,6 +52,8 @@ class WrestlerDialogFieldsTest extends AbstractViewTest {
   @Mock private AccountService accountService;
   @Mock private NpcService npcService;
   @Mock private ImageStorageService imageStorageService;
+  @Mock private AudioStorageService audioStorageService;
+  @Mock private ThemePresetRegistry themePresetRegistry;
   @Mock private WrestlerStateRepository wrestlerStateRepository;
   @Mock private SecurityUtils securityUtils;
   @Mock private UniverseContextService universeContextService;
@@ -71,6 +76,8 @@ class WrestlerDialogFieldsTest extends AbstractViewTest {
             accountService,
             npcService,
             imageStorageService,
+            audioStorageService,
+            themePresetRegistry,
             wrestlerStateRepository,
             wrestler,
             () -> {},
@@ -87,6 +94,7 @@ class WrestlerDialogFieldsTest extends AbstractViewTest {
     when(securityUtils.isAdmin()).thenReturn(true);
     when(securityUtils.isBooker()).thenReturn(true);
     when(universeContextService.getCurrentUniverse()).thenReturn(Optional.empty());
+    when(themePresetRegistry.getAll()).thenReturn(List.of());
   }
 
   @Test
@@ -99,6 +107,16 @@ class WrestlerDialogFieldsTest extends AbstractViewTest {
       boolean found = intFields.stream().anyMatch(f -> label.equals(f.getLabel()) && f.isVisible());
       assertTrue(found, "Expected visible IntegerField with label: " + label);
     }
+  }
+
+  @Test
+  @DisplayName("Theme music preset combo is visible for editable wrestlers")
+  void themePresetComboBox_visibleForBooker() {
+    WrestlerDialog d = buildDialog();
+    d.open();
+    assertFalse(
+        _find(d, ComboBox.class, spec -> spec.withId("wrestler-dialog-theme-preset-key")).isEmpty(),
+        "theme preset combo must appear when user can edit the wrestler");
   }
 
   @Test

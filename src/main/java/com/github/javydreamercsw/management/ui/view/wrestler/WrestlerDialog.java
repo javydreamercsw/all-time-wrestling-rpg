@@ -17,6 +17,9 @@
 package com.github.javydreamercsw.management.ui.view.wrestler;
 
 import com.github.javydreamercsw.base.ai.image.ImageStorageService;
+import com.github.javydreamercsw.base.audio.AudioStorageService;
+import com.github.javydreamercsw.base.audio.ThemeAudioPreset;
+import com.github.javydreamercsw.base.audio.ThemePresetRegistry;
 import com.github.javydreamercsw.base.domain.account.Account;
 import com.github.javydreamercsw.base.domain.wrestler.Gender;
 import com.github.javydreamercsw.base.security.SecurityUtils;
@@ -47,6 +50,7 @@ import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.binder.Binder;
 import java.util.List;
 import lombok.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Qualifier;
 
 public class WrestlerDialog extends Dialog {
@@ -56,6 +60,8 @@ public class WrestlerDialog extends Dialog {
   private final AccountService accountService;
   private final NpcService npcService;
   private final ImageStorageService imageStorageService;
+  @Nullable private final AudioStorageService audioStorageService;
+  @Nullable private final ThemePresetRegistry themePresetRegistry;
   private final UniverseContextService universeContextService;
   private final AlignmentService alignmentService;
   private final Wrestler wrestler;
@@ -77,6 +83,8 @@ public class WrestlerDialog extends Dialog {
         accountService,
         npcService,
         imageStorageService,
+        null,
+        null,
         wrestlerStateRepository,
         createDefaultWrestler(),
         onSave,
@@ -106,6 +114,8 @@ public class WrestlerDialog extends Dialog {
       @NonNull @Qualifier("baseAccountService") final AccountService accountService,
       @NonNull final NpcService npcService,
       @NonNull final ImageStorageService imageStorageService,
+      @Nullable final AudioStorageService audioStorageService,
+      @Nullable final ThemePresetRegistry themePresetRegistry,
       @NonNull final WrestlerStateRepository wrestlerStateRepository,
       @NonNull final Wrestler wrestler,
       @NonNull final Runnable onSave,
@@ -116,6 +126,8 @@ public class WrestlerDialog extends Dialog {
     this.accountService = accountService;
     this.npcService = npcService;
     this.imageStorageService = imageStorageService;
+    this.audioStorageService = audioStorageService;
+    this.themePresetRegistry = themePresetRegistry;
     this.wrestlerStateRepository = wrestlerStateRepository;
     this.universeContextService = universeContextService;
     this.alignmentService = alignmentService;
@@ -189,6 +201,21 @@ public class WrestlerDialog extends Dialog {
     HorizontalLayout imageEditLayout = new HorizontalLayout(imageUrlField, imageUpload);
     imageEditLayout.setAlignItems(FlexComponent.Alignment.BASELINE);
     imageEditLayout.setWidthFull();
+
+    List<ThemeAudioPreset> presets =
+        themePresetRegistry != null ? themePresetRegistry.getAll() : List.of();
+    ComboBox<String> themePresetKeyField = new ComboBox<>("Theme Music Preset");
+    themePresetKeyField.setId("wrestler-dialog-theme-preset-key");
+    themePresetKeyField.setItems(presets.stream().map(ThemeAudioPreset::key).toList());
+    themePresetKeyField.setItemLabelGenerator(key ->
+        presets.stream()
+            .filter(p -> p.key().equals(key))
+            .map(ThemeAudioPreset::displayName)
+            .findFirst()
+            .orElse(key));
+    themePresetKeyField.setPlaceholder("— no preset —");
+    themePresetKeyField.setClearButtonVisible(true);
+    themePresetKeyField.setVisible(securityUtils.canEdit(this.wrestler));
 
     boolean canEditAlignment = securityUtils.isAdmin() || securityUtils.isBooker();
     ComboBox<AlignmentType> alignmentTypeField = new ComboBox<>("Alignment");
@@ -298,6 +325,7 @@ public class WrestlerDialog extends Dialog {
         lowStaminaField,
         descriptionField,
         imageEditLayout,
+        themePresetKeyField,
         alignmentTypeField,
         alignmentLevelField,
         driveField,
@@ -323,6 +351,9 @@ public class WrestlerDialog extends Dialog {
         .bind(Wrestler::getStartingStamina, Wrestler::setStartingStamina);
     binder.forField(lowStaminaField).bind(Wrestler::getLowStamina, Wrestler::setLowStamina);
     binder.forField(descriptionField).bind(Wrestler::getDescription, Wrestler::setDescription);
+    binder
+        .forField(themePresetKeyField)
+        .bind(Wrestler::getThemePresetKey, Wrestler::setThemePresetKey);
     binder.forField(driveField).bind(Wrestler::getDrive, Wrestler::setDrive);
     binder.forField(resilienceField).bind(Wrestler::getResilience, Wrestler::setResilience);
     binder.forField(charismaField).bind(Wrestler::getCharisma, Wrestler::setCharisma);

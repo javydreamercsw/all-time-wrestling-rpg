@@ -117,6 +117,8 @@ public class WrestlerActionMenu extends MenuBar {
                       accountService,
                       npcService,
                       imageStorageService,
+                      null,
+                      null,
                       wrestlerStateRepository,
                       eagerWrestler,
                       refreshProvider,
