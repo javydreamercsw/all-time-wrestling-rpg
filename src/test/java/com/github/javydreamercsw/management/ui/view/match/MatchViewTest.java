@@ -36,6 +36,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.github.javydreamercsw.base.ai.SegmentNarrationServiceFactory;
+import com.github.javydreamercsw.base.ai.service.AiSettingsService;
 import com.github.javydreamercsw.base.domain.account.Account;
 import com.github.javydreamercsw.base.domain.wrestler.Gender;
 import com.github.javydreamercsw.base.security.CustomUserDetails;
@@ -91,6 +92,7 @@ import com.github.javydreamercsw.management.service.wrestler.WrestlerFacade;
 import com.github.javydreamercsw.management.service.wrestler.WrestlerService;
 import com.github.javydreamercsw.management.service.wrestler.WrestlerStatsService;
 import com.github.javydreamercsw.management.ui.ViewContext;
+import com.github.javydreamercsw.management.ui.component.entrance.EntranceOverlayComponent;
 import com.github.javydreamercsw.management.ui.view.AbstractViewTest;
 import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.UI;
@@ -159,6 +161,7 @@ class MatchViewTest extends AbstractViewTest {
   @Mock private DeckService deckService;
   @Mock private WrestlerAbilityRepository wrestlerAbilityRepository;
   @Mock private AbilityReminderTextService abilityReminderTextService;
+  @Mock private AiSettingsService aiSettingsService;
 
   private MatchView matchView;
 
@@ -220,6 +223,8 @@ class MatchViewTest extends AbstractViewTest {
     ReflectionTestUtils.setField(matchView, "wrestlerAbilityRepository", wrestlerAbilityRepository);
     ReflectionTestUtils.setField(
         matchView, "abilityReminderTextService", abilityReminderTextService);
+    ReflectionTestUtils.setField(matchView, "aiSettingsService", aiSettingsService);
+    lenient().when(aiSettingsService.isEntranceOverlayEnabled()).thenReturn(false);
     lenient().when(wrestlerAbilityRepository.findByWrestlerId(any())).thenReturn(List.of());
     lenient()
         .when(campaignEncounterService.getCurrentChoiceBonusConditions(ArgumentMatchers.any()))
@@ -1912,5 +1917,85 @@ class MatchViewTest extends AbstractViewTest {
 
     Dialog dialog = _get(Dialog.class, spec -> spec.withId("ai-onboarding-dialog"));
     Assertions.assertThat(dialog.isOpened()).isTrue();
+  }
+
+  @Test
+  void entranceOverlay_firesForMatchSegment_whenEnabled() {
+    when(aiSettingsService.isEntranceOverlayEnabled()).thenReturn(true);
+
+    Segment segment = buildMatchSegment();
+    when(segmentService.findByIdWithDetails(1L)).thenReturn(Optional.of(segment));
+
+    BeforeEnterEvent event = mock(BeforeEnterEvent.class);
+    when(event.getRouteParameters()).thenReturn(new RouteParameters("matchId", "1"));
+    UI.getCurrent().add(matchView);
+    matchView.beforeEnter(event);
+
+    List<EntranceOverlayComponent> overlays = _find(EntranceOverlayComponent.class);
+    assertFalse(overlays.isEmpty(), "entrance overlay should open for a match segment");
+    assertTrue(overlays.get(0).isOpened());
+  }
+
+  @Test
+  void entranceOverlay_doesNotFireForPromoSegment() {
+    lenient().when(aiSettingsService.isEntranceOverlayEnabled()).thenReturn(true);
+
+    Segment segment = buildMatchSegment();
+    SegmentType promoType = new SegmentType();
+    promoType.setCode("promo");
+    segment.setSegmentType(promoType);
+    when(segmentService.findByIdWithDetails(1L)).thenReturn(Optional.of(segment));
+
+    BeforeEnterEvent event = mock(BeforeEnterEvent.class);
+    when(event.getRouteParameters()).thenReturn(new RouteParameters("matchId", "1"));
+    UI.getCurrent().add(matchView);
+    matchView.beforeEnter(event);
+
+    List<EntranceOverlayComponent> overlays = _find(EntranceOverlayComponent.class);
+    assertTrue(overlays.isEmpty(), "entrance overlay must not open for a promo segment");
+  }
+
+  private Segment buildMatchSegment() {
+    Segment segment = new Segment();
+    segment.setId(1L);
+    Show show = new Show();
+    show.setName("Test Show");
+    Universe universe = new Universe();
+    universe.setId(1L);
+    universe.setName("Default");
+    show.setUniverse(universe);
+    segment.setShow(show);
+    SegmentType segmentType = new SegmentType();
+    segmentType.setName("One on One");
+    segment.setSegmentType(segmentType);
+
+    Wrestler w1 = new Wrestler();
+    w1.setName("Test Wrestler 1");
+    w1.setId(1L);
+    w1.getWrestlerStates().add(WrestlerState.builder().wrestler(w1).universe(universe).build());
+    Wrestler w2 = new Wrestler();
+    w2.setName("Test Wrestler 2");
+    w2.setId(2L);
+    w2.getWrestlerStates().add(WrestlerState.builder().wrestler(w2).universe(universe).build());
+
+    SegmentParticipant p1 = new SegmentParticipant();
+    p1.setSegment(segment);
+    p1.setWrestler(w1);
+    segment.getParticipants().add(p1);
+    SegmentParticipant p2 = new SegmentParticipant();
+    p2.setSegment(segment);
+    p2.setWrestler(w2);
+    segment.getParticipants().add(p2);
+
+    lenient().when(securityUtils.getAuthenticatedUser()).thenReturn(Optional.empty());
+    lenient().when(wrestlerService.findByIdWithDetails(1L)).thenReturn(Optional.of(w1));
+    lenient().when(wrestlerService.findByIdWithDetails(2L)).thenReturn(Optional.of(w2));
+    lenient()
+        .when(wrestlerService.getOrCreateState(anyLong(), eq(1L)))
+        .thenAnswer(inv -> {
+          Long id = inv.getArgument(0);
+          return (id.equals(1L) ? w1 : w2).getState(1L).orElseThrow();
+        });
+    return segment;
   }
 }

@@ -24,6 +24,7 @@ import com.github.javydreamercsw.base.ai.SegmentNarrationService.SegmentTypeCont
 import com.github.javydreamercsw.base.ai.SegmentNarrationService.VenueContext;
 import com.github.javydreamercsw.base.ai.SegmentNarrationService.WrestlerContext;
 import com.github.javydreamercsw.base.ai.SegmentNarrationServiceFactory;
+import com.github.javydreamercsw.base.ai.service.AiSettingsService;
 import com.github.javydreamercsw.base.security.CustomUserDetails;
 import com.github.javydreamercsw.base.security.GeneralSecurityUtils;
 import com.github.javydreamercsw.base.security.SecurityUtils;
@@ -85,6 +86,7 @@ import com.github.javydreamercsw.management.ui.component.GenerationFeedbackEdito
 import com.github.javydreamercsw.management.ui.component.RingsideActionComponent;
 import com.github.javydreamercsw.management.ui.component.WrestlerAbilityPanel;
 import com.github.javydreamercsw.management.ui.component.WrestlerSummaryCard;
+import com.github.javydreamercsw.management.ui.component.entrance.EntranceOverlayComponent;
 import com.github.javydreamercsw.management.ui.view.MainLayout;
 import com.github.javydreamercsw.management.ui.view.show.MatchInfoDialog;
 import com.vaadin.flow.component.UI;
@@ -159,6 +161,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
   private final ViewContext viewContext;
   private final TitleScriptService titleScriptService;
   private final StartingStatsService startingStatsService;
+  @Autowired private AiSettingsService aiSettingsService;
   @Autowired private ArenaService arenaService;
   @Autowired private CampaignEncounterService campaignEncounterService;
   @Autowired private DeckService deckService;
@@ -508,6 +511,14 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
             && WellKnownSegmentType.PROMO.matches(segment.getSegmentType());
 
     List<Wrestler> wrestlers = segment.getWrestlers();
+
+    if (!isPromo
+        && aiSettingsService != null
+        && aiSettingsService.isEntranceOverlayEnabled()
+        && !wrestlers.isEmpty()) {
+      new EntranceOverlayComponent(wrestlers, () -> {}).open();
+    }
+
     // Fall back to the show's universe when no universe is selected in the session.
     // findByIdWithDetails() eagerly loads sh.universe so this access is safe.
     Long sessionUniverseId = universeContextService.getCurrentUniverseId();
