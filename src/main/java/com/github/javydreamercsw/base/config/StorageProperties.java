@@ -50,6 +50,18 @@ public class StorageProperties {
   /** Directory for backups. If not absolute, it will be resolved relative to baseDir. */
   private String backupDir = "backups";
 
+  /** Directory for uploaded wrestler theme audio. If not absolute, resolved relative to baseDir. */
+  private String audioDir = "audio/themes";
+
+  /**
+   * Resolves and returns the absolute path for audio storage. Ensures the directory exists.
+   *
+   * @return The absolute path to the audio directory.
+   */
+  public Path getResolvedAudioDir() {
+    return resolveAndCreate(audioDir);
+  }
+
   /**
    * Resolves and returns the absolute path for image storage. Ensures the directory exists.
    *
