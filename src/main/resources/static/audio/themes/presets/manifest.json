@@ -1,0 +1,15 @@
+[ {
+  "key": "rock-anthem-01",
+  "displayName": "Rock Anthem",
+  "style": "ROCK",
+  "resourcePath": "audio/themes/presets/rock-anthem-01.mp3",
+  "license": "CC0",
+  "credit": "placeholder — replace before release"
+}, {
+  "key": "villain-theme-01",
+  "displayName": "Villain Theme",
+  "style": "VILLAIN",
+  "resourcePath": "audio/themes/presets/villain-theme-01.mp3",
+  "license": "CC0",
+  "credit": "placeholder — replace before release"
+} ]
