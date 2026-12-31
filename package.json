@@ -100,7 +100,7 @@
     "strip-css-comments": "5.0.0",
     "transform-ast": "2.4.4",
     "typescript": "npm:@typescript/typescript6@6.0.2",
-    "vite": "8.4.4",
+    "vite": "8.4.2",
     "vite-plugin-checker": "1.1.0"
   },
   "overrides": {
@@ -290,7 +290,7 @@
       "strip-css-comments": "5.0.0",
       "transform-ast": "2.4.4",
       "typescript": "npm:@typescript/typescript6@6.0.2",
-      "vite": "8.4.4",
+      "vite": "8.4.2",
       "vite-plugin-checker": "1.1.0"
     },
     "hash": "1247364a0cf80437e31569ccf2f67a36abc82a9d4d1a1b276b65155db374007f"
