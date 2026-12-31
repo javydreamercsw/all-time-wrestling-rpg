@@ -42,6 +42,14 @@ Users with the VIEWER role see the Show Detail page in read-only mode. Segment r
 
 ---
 
+## Show Detail — Player Segments
+
+Segments involving player-controlled wrestlers are visually distinct in the viewer feed: a primary-tinted card with a 🎮 Player badge, so players and bookers can spot which outcomes belong to players at a glance.
+
+![Show Detail — Player Segments](/screenshots/entities-show-detail-player-segments.png)
+
+---
+
 ## Seasons
 
 Configure and track game seasons. Seasons group shows together and define the journey toward major year-end events.

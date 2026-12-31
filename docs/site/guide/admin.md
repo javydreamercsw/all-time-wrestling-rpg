@@ -82,6 +82,14 @@ Fresh installs ship with no AI provider configured. Every AI action — match na
 
 ---
 
+## Contender-Deciding Template Assignments
+
+Mark a template assignment as deciding a title's #1 contender. Every approved segment matching the assignment on a show of this template designates its winner as that title's next challenger — the earned shot the title's next title match books against. Keep exactly one contender-deciding segment per title per card.
+
+![Contender-Deciding Template Assignments](/screenshots/admin-show-template-contender-assignment.png)
+
+---
+
 ## Wrestler Relationships Management
 
 Manage the social fabric of your promotion. Define marriages, family ties, and deep friendships that influence chemistry, AI narration, and random backstage events.
@@ -156,7 +164,7 @@ Perform critical maintenance tasks such as manual tier recalculation and account
 
 ## Show Templates
 
-Define reusable templates for your shows. Set up standard segments, match orders, and branding to quickly book consistent weekly episodes or pay-per-views.
+Manage templates for your shows. You can define default match and promo counts, and now generate custom AI art for each template.
 
 ![Show Templates](/screenshots/admin-show-templates.png)
 
