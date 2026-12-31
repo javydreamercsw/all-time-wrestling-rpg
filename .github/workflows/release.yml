@@ -580,7 +580,7 @@ jobs:
           - os: macos-latest
             type: DMG
             icon: src/main/resources/jpackage/mac/icon.icns
-          - os: windows-latest
+          - os: windows-2025-vs2026
             type: MSI
             # CI uses a BMP-only ICO to avoid sporadic jpackage UpdateResource failures.
             icon: src/main/resources/jpackage/windows/icon-ci.ico
