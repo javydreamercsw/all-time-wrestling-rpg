@@ -132,6 +132,12 @@ public class Wrestler extends AbstractEntity<Long> {
   @Column(name = "seed_fingerprint", length = 64)
   private String seedFingerprint;
 
+  @Column(name = "theme_audio_file_name")
+  @Nullable private String themeAudioFileName;
+
+  @Column(name = "theme_preset_key")
+  @Nullable private String themePresetKey;
+
   // ==================== CAMPAIGN ATTRIBUTES ====================
   @Column(name = "drive")
   @Min(1) @Max(6) @Builder.Default
