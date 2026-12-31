@@ -77,7 +77,7 @@
     "@webcomponents/shadycss": "1.11.2",
     "apexcharts": "3.54.1",
     "date-fns": "4.4.0",
-    "dompurify": "^3.5.1",
+    "dompurify": "^3.5.2",
     "fullcalendar": "7.1.5",
     "ical.js": "2.2.1",
     "lit": "3.3.3",
