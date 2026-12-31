@@ -53,7 +53,7 @@ public class CampaignTutorialDefinition implements TutorialDefinition {
 
   @Override
   public List<TutorialStep> getSteps() {
-    return List.of(step1(), step2(), step3());
+    return List.of(step1(), step2(), step3(), step4());
   }
 
   private TutorialStep step1() {
@@ -278,6 +278,55 @@ public class CampaignTutorialDefinition implements TutorialDefinition {
             ? null
             : "You haven't made a backstage actions yet. Go to Backstage Actions and make your"
                 + " first choice.";
+      }
+    };
+  }
+
+  private TutorialStep step4() {
+    return new TutorialStep() {
+      @Override
+      public int getStepNumber() {
+        return 4;
+      }
+
+      @Override
+      public String getTitle() {
+        return "Set up entrance music";
+      }
+
+      @Override
+      public String getInstructions() {
+        return "Each wrestler can have a theme song played during their entrance. Open any"
+            + " wrestler's edit dialog and pick a preset from the \"Theme Music Preset\" drop-down."
+            + " Want an AI-voiced ring announcement? Ask your admin to configure a local TTS"
+            + " server in Admin → AI Settings. This step is optional — you can skip it and"
+            + " configure entrance music at any time.";
+      }
+
+      @Override
+      public String getValidationHint() {
+        return "This step is optional. Click Finish to continue without configuring entrance"
+            + " music.";
+      }
+
+      @Override
+      public String getTargetRoute() {
+        return "wrestler-list";
+      }
+
+      @Override
+      public String getTargetViewLabel() {
+        return "Wrestlers";
+      }
+
+      @Override
+      public String getImagePath() {
+        return null;
+      }
+
+      @Override
+      public String validate(@NonNull final Account account) {
+        return null;
       }
     };
   }
