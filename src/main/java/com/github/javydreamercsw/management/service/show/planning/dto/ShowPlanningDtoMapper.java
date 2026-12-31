@@ -176,6 +176,7 @@ public class ShowPlanningDtoMapper {
       dto.setRankedContenderNames(
           rankingService.getRankedContenders(championship.getTitle().getId()).stream()
               .filter(ranked -> ranked instanceof RankedWrestlerDTO)
+              .filter(ranked -> !((RankedWrestlerDTO) ranked).isOnCooldown())
               .map(ranked -> ((RankedWrestlerDTO) ranked).getName())
               .limit(5)
               .toList());

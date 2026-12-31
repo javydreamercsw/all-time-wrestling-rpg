@@ -20,11 +20,13 @@ import com.github.javydreamercsw.base.domain.wrestler.WrestlerStats;
 import com.github.javydreamercsw.base.util.LogSanitizer;
 import com.github.javydreamercsw.management.domain.campaign.CampaignState;
 import com.github.javydreamercsw.management.domain.injury.Injury;
+import com.github.javydreamercsw.management.domain.wrestler.StartingStats;
 import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerAbility;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerState;
 import com.github.javydreamercsw.management.service.injury.InjuryService;
 import com.github.javydreamercsw.management.service.wrestler.AbilityReminderTextService;
+import com.github.javydreamercsw.management.service.wrestler.StartingStatsService;
 import com.github.javydreamercsw.management.service.wrestler.WrestlerService;
 import com.github.javydreamercsw.management.service.wrestler.WrestlerStatsService;
 import com.vaadin.flow.component.Composite;
@@ -82,6 +84,30 @@ public class WrestlerSummaryCard extends Composite<VerticalLayout> {
       final boolean isPlayer,
       final int additionalPenalty,
       final WrestlerStatsService wrestlerStatsService) {
+    this(
+        wrestler,
+        universeId,
+        wrestlerService,
+        injuryService,
+        isPlayer,
+        additionalPenalty,
+        wrestlerStatsService,
+        null);
+  }
+
+  /**
+   * @param startingStatsService when present, effective values include passive effects such as
+   *     title bonuses; otherwise the wrestler's own effective values are shown
+   */
+  public WrestlerSummaryCard(
+      @NonNull final Wrestler wrestler,
+      @NonNull final Long universeId,
+      @NonNull final WrestlerService wrestlerService,
+      @NonNull final InjuryService injuryService,
+      final boolean isPlayer,
+      final int additionalPenalty,
+      final WrestlerStatsService wrestlerStatsService,
+      final StartingStatsService startingStatsService) {
     getContent().setPadding(true);
     getContent().setSpacing(false);
 
@@ -169,12 +195,13 @@ public class WrestlerSummaryCard extends Composite<VerticalLayout> {
               injuryService.getTotalHealthPenaltyForWrestler(
                   wrestlerWithDetails.getId(), universeId);
 
+          StartingStats startingStats =
+              startingStatsService != null
+                  ? startingStatsService.resolve(wrestlerWithDetails)
+                  : StartingStats.effective(wrestlerWithDetails, universeId);
+
           int effectiveHp =
-              Math.max(
-                  1,
-                  wrestlerWithDetails.getEffectiveStartingHealth(universeId)
-                      - injuryPenalty
-                      - additionalPenalty);
+              Math.max(1, startingStats.getHealth() - injuryPenalty - additionalPenalty);
 
           VerticalLayout mods = new VerticalLayout();
           mods.setPadding(false);
@@ -235,15 +262,11 @@ public class WrestlerSummaryCard extends Composite<VerticalLayout> {
           // Turn red when the wrestler is already at or below the low-health threshold
           lowHp.addClassNames(effectiveHp <= lowHealthValue ? TextColor.ERROR : TextColor.WARNING);
 
-          Span stam =
-              new Span("⚡ Effective Stamina: " + wrestlerWithDetails.getEffectiveStartingStamina());
+          Span stam = new Span("⚡ Effective Stamina: " + startingStats.getStamina());
 
-          Span mom =
-              new Span(
-                  "🚀 Effective Momentum: " + wrestlerWithDetails.getEffectiveStartingMomentum());
+          Span mom = new Span("🚀 Effective Momentum: " + startingStats.getMomentum());
 
-          Span hand =
-              new Span("🃏 Effective Hand Size: " + wrestlerWithDetails.getEffectiveHandSize());
+          Span hand = new Span("🃏 Effective Hand Size: " + startingStats.getHandSize());
 
           hp.addClassNames(FontSize.XSMALL, FontWeight.BOLD);
           stam.addClassNames(FontSize.XSMALL, FontWeight.BOLD);

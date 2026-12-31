@@ -111,7 +111,7 @@ public class OllamaValidationService {
   }
 
   /** Effective model name — env var first, then setting, then the runtime's default. */
-  String model() {
+  public String model() {
     String env = System.getenv("OLLAMA_MODEL");
     if (env != null && !env.isBlank()) {
       return env.trim();

@@ -72,6 +72,17 @@ public interface WrestlerRepository
       """)
   Optional<Wrestler> findByNameWithDecksAndCards(@Param("name") String name);
 
+  /**
+   * Eagerly loads decks, cards, and alignments by ID — safe to construct {@link
+   * com.github.javydreamercsw.management.domain.wrestler.WrestlerDTO} outside a transaction.
+   */
+  @Query(
+      """
+      SELECT DISTINCT w FROM Wrestler w LEFT JOIN FETCH w.decks d LEFT JOIN FETCH d.cards\
+       LEFT JOIN FETCH w.alignments WHERE w.id = :id\
+      """)
+  Optional<Wrestler> findByIdWithDecks(@Param("id") Long id);
+
   @Query("SELECT w FROM Wrestler w LEFT JOIN FETCH w.statuses WHERE w.id = :id")
   Optional<Wrestler> findByIdWithStatuses(@Param("id") Long id);
 

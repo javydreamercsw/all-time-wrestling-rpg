@@ -23,6 +23,7 @@ import com.github.javydreamercsw.management.domain.show.ShowRepository;
 import com.github.javydreamercsw.management.domain.show.segment.Segment;
 import com.github.javydreamercsw.management.domain.show.segment.SegmentParticipant;
 import com.github.javydreamercsw.management.domain.show.segment.SegmentRepository;
+import com.github.javydreamercsw.management.domain.show.segment.SegmentResult;
 import com.github.javydreamercsw.management.domain.show.segment.rule.SegmentRule;
 import com.github.javydreamercsw.management.domain.show.segment.rule.SegmentRuleRepository;
 import com.github.javydreamercsw.management.domain.show.segment.type.SegmentType;
@@ -479,7 +480,27 @@ public class TitleOpportunityService {
                 () -> new IllegalArgumentException("Briefcase not found: " + opportunityId));
     Title title = validateCashIn(opportunity, titleId);
 
-    // The interrupted match's participants split into incumbent teams: the champion side and the
+    if (interruptedSegment.getId() != null) {
+      Segment reportedSegment = interruptedSegment;
+      interruptedSegment =
+          segmentRepository
+              .findByIdWithDetails(reportedSegment.getId())
+              .orElseThrow(() ->
+                  new IllegalArgumentException("Segment not found: " + reportedSegment.getId()));
+      copyReportedStats(reportedSegment, interruptedSegment);
+    }
+
+    if (interruptedSegment.getAdjudicationStatus() != AdjudicationStatus.PENDING) {
+      throw new IllegalStateException("The interrupted match has already been adjudicated");
+    }
+    if (interruptedSegment.getTitles() == null
+        || interruptedSegment.getTitles().size() != 1
+        || interruptedSegment.getTitles().stream()
+            .noneMatch(candidate -> title.getId().equals(candidate.getId()))) {
+      throw new IllegalStateException(
+          "A mid-match cash-in requires the interrupted match to contest exactly one championship");
+    }
+
     // challenger side (any participant who is not a current champion). The champion side must be
     // present — a run-in targets the title holder's fight.
     List<Wrestler> champions =
@@ -547,6 +568,12 @@ public class TitleOpportunityService {
     opportunity.markCashedIn(title, segment, gameDate());
     opportunityRepository.save(opportunity);
     eventPublisher.publishEvent(new BriefcaseCashedInEvent(this, opportunity));
+
+    // The replacement free-for-all owns the title outcome. Close the interrupted match without
+    // applying its selected winner, title change, or rewards, in the same transaction as booking.
+    interruptedSegment.declareResult(SegmentResult.NO_CONTEST);
+    interruptedSegment.setAdjudicationStatus(AdjudicationStatus.ADJUDICATED);
+    segmentRepository.save(interruptedSegment);
     log.info(
         "Run-in cash-in of '{}' booked on show '{}': {} interrupts {} for the {}",
         opportunity.getName(),
@@ -557,6 +584,26 @@ public class TitleOpportunityService {
             .collect(Collectors.joining(" & ")),
         title.getName());
     return segment;
+  }
+
+  private void copyReportedStats(Segment source, Segment target) {
+    target.setNotes(source.getNotes());
+    for (SegmentParticipant targetParticipant : target.getParticipants()) {
+      if (targetParticipant.getWrestler() == null) {
+        continue;
+      }
+      source.getParticipants().stream()
+          .filter(p ->
+              p.getWrestler() != null
+                  && Objects.equals(
+                      p.getWrestler().getId(), targetParticipant.getWrestler().getId()))
+          .findFirst()
+          .ifPresent(sourceParticipant -> {
+            targetParticipant.setFinalHealth(sourceParticipant.getFinalHealth());
+            targetParticipant.setFinalMomentum(sourceParticipant.getFinalMomentum());
+            targetParticipant.setFinalStamina(sourceParticipant.getFinalStamina());
+          });
+    }
   }
 
   /**
@@ -910,43 +957,7 @@ public class TitleOpportunityService {
         titleRepository
             .findById(titleId)
             .orElseThrow(() -> new IllegalArgumentException("Title not found: " + titleId));
-    if (!Boolean.TRUE.equals(title.getIsActive())) {
-      throw new IllegalStateException(
-          "'" + title.getName() + "' is retired and cannot be challenged");
-    }
-    if (title.getUniverse() != null
-        && opportunity.getUniverse() != null
-        && !title.getUniverse().getId().equals(opportunity.getUniverse().getId())) {
-      throw new IllegalStateException(
-          "'" + title.getName() + "' belongs to a different universe than the briefcase");
-    }
-    if (title.getGender() != null
-        && holder.getGender() != null
-        && title.getGender() != holder.getGender()) {
-      throw new IllegalStateException(
-          holder.getName()
-              + " cannot cash in for '"
-              + title.getName()
-              + "' — it is a "
-              + title.getGender()
-              + " championship");
-    }
-    // A gendered briefcase is a division credential: it challenges its own division's titles
-    // (or an ungendered title), never the other division's (ATW-hq8d).
-    if (opportunity.getGender() != null
-        && title.getGender() != null
-        && opportunity.getGender() != title.getGender()) {
-      throw new IllegalStateException(
-          "'"
-              + opportunity.getName()
-              + "' is a "
-              + opportunity.getGender()
-              + " division briefcase and cannot be cashed in for '"
-              + title.getName()
-              + "' — it is a "
-              + title.getGender()
-              + " championship");
-    }
+    opportunity.validateChallengeEligibility(title, gameDate);
     List<Wrestler> champions =
         titleReignRepository.findByTitleIdAndEndDateIsNull(title.getId()).stream()
             .flatMap(reign -> reign.getChampions().stream())

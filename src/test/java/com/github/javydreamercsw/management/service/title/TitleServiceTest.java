@@ -38,6 +38,7 @@ import com.github.javydreamercsw.management.domain.title.TitleReignRepository;
 import com.github.javydreamercsw.management.domain.title.TitleRepository;
 import com.github.javydreamercsw.management.domain.universe.Universe;
 import com.github.javydreamercsw.management.domain.universe.UniverseRepository;
+import com.github.javydreamercsw.management.domain.wrestler.StartingStats;
 import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerRepository;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerState;
@@ -1320,5 +1321,30 @@ class TitleServiceTest {
     } catch (NoSuchMethodException e) {
       throw new AssertionError("findAllUnfiltered method not found", e);
     }
+  }
+
+  @Test
+  void passiveTitleEffectsApplyHeldTitleScriptsToStartingStats() {
+    Title wow = new Title();
+    wow.setEffectScript("gainHitPoints(2)");
+    Title extreme = new Title();
+    extreme.setEffectScript("addMatchRule('No DQ')");
+    when(titleRepository.findTitlesHeldByWrestler(wrestler)).thenReturn(List.of(wow, extreme));
+    StartingStats stats = new StartingStats(13, 10, 0, 5);
+
+    titleService.applyPassiveTitleEffects(wrestler, stats);
+
+    assertEquals(15, stats.getHealth());
+  }
+
+  @Test
+  void passiveTitleEffectsLeaveStatsAloneWhenNoTitleHeld() {
+    when(titleRepository.findTitlesHeldByWrestler(wrestler)).thenReturn(List.of());
+    StartingStats stats = new StartingStats(13, 10, 0, 5);
+
+    titleService.applyPassiveTitleEffects(wrestler, stats);
+    titleService.applyPassiveTitleEffects(null, stats);
+
+    assertEquals(13, stats.getHealth());
   }
 }

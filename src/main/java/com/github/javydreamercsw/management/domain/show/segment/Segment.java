@@ -120,8 +120,23 @@ public class Segment extends AbstractEntity<Long> {
    * attempt succeeded or none was attempted. Not set when generation was merely skipped (no
    * provider configured) — only on an actual failure. Cleared on the next successful narration.
    */
-  @Column(name = "narration_last_error", length = 512)
+  @Column(name = "narration_last_error", length = NARRATION_LAST_ERROR_MAX_LENGTH)
   private String narrationLastError;
+
+  /** Column width of {@code narration_last_error}; every writer must stay within it. */
+  public static final int NARRATION_LAST_ERROR_MAX_LENGTH = 512;
+
+  /**
+   * Fits a failure message into {@code narration_last_error}. Any code that sets the field —
+   * including in-memory mirrors of a committed mark — must go through this, or the next full-column
+   * UPDATE fails with a data-truncation error.
+   */
+  public static String fitNarrationError(final String message) {
+    if (message == null || message.length() <= NARRATION_LAST_ERROR_MAX_LENGTH) {
+      return message;
+    }
+    return message.substring(0, NARRATION_LAST_ERROR_MAX_LENGTH);
+  }
 
   // Segment rules (many-to-many relationship)
   @ManyToMany(fetch = FetchType.EAGER)

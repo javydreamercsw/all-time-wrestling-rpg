@@ -101,6 +101,17 @@ class SegmentTest {
   }
 
   @Test
+  void fitNarrationErrorTruncatesToColumnWidthAndPassesShortValuesThrough() {
+    assertEquals(null, Segment.fitNarrationError(null));
+    assertEquals("short", Segment.fitNarrationError("short"));
+    String exact = "e".repeat(Segment.NARRATION_LAST_ERROR_MAX_LENGTH);
+    assertEquals(exact, Segment.fitNarrationError(exact));
+    assertEquals(
+        Segment.NARRATION_LAST_ERROR_MAX_LENGTH,
+        Segment.fitNarrationError("e".repeat(2000)).length());
+  }
+
+  @Test
   void involvesPlayerWrestlerTrueWhenAnyParticipantIsPlayer() {
     Segment segment = new Segment();
     Wrestler npc = new Wrestler();

@@ -157,8 +157,7 @@ public class SegmentNarrationGenerationService {
       log.warn("Cannot record narration failure: segment {} not found", segmentId);
       return;
     }
-    String truncated = message.length() > 512 ? message.substring(0, 512) : message;
-    segment.setNarrationLastError(truncated);
+    segment.setNarrationLastError(Segment.fitNarrationError(message));
     segmentRepository.save(segment);
     log.info("Recorded narration failure mark for segment {}", segmentId);
   }
