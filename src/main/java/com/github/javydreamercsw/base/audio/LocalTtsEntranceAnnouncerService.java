@@ -68,7 +68,7 @@ public class LocalTtsEntranceAnnouncerService implements EntranceAnnouncerServic
       HttpHeaders headers = new HttpHeaders();
       headers.setContentType(MediaType.APPLICATION_JSON);
       HttpEntity<Map<String, String>> request =
-          new HttpEntity<>(Map.of("model", voice, "input", text, "voice", voice), headers);
+          new HttpEntity<>(Map.of("model", "kokoro", "input", text, "voice", voice), headers);
       byte[] audio =
           restTemplate.postForObject(baseUrl + "/v1/audio/speech", request, byte[].class);
       return Optional.ofNullable(audio);
