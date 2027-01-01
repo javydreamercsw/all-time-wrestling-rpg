@@ -30,4 +30,14 @@ public interface EntranceAnnouncerService {
    * @return audio bytes, or empty when the service is unavailable or the call fails
    */
   Optional<byte[]> generateAnnouncement(String wrestlerName, String tier, String city);
+
+  /**
+   * Speaks arbitrary pre-built announcement text. Used when the overlay has already composed the
+   * full paced/CAPS text so TTS speaks what the user sees.
+   *
+   * @return audio bytes, or empty when unavailable
+   */
+  default Optional<byte[]> generateFromText(String text) {
+    return Optional.empty();
+  }
 }

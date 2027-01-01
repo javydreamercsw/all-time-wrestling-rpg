@@ -17,6 +17,7 @@
 package com.github.javydreamercsw.management.ui.component.entrance;
 
 import com.github.javydreamercsw.base.ai.SegmentNarrationService;
+import com.github.javydreamercsw.base.audio.EntranceAnnouncerService;
 import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
@@ -26,6 +27,10 @@ import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.server.StreamResource;
+import com.vaadin.flow.server.VaadinSession;
+import java.io.ByteArrayInputStream;
+import java.net.URI;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
@@ -50,6 +55,8 @@ public class EntranceOverlayComponent extends Dialog {
   /** Returns current active title names for a wrestler. */
   @Nullable private final Function<Wrestler, List<String>> titlesResolver;
 
+  @Nullable private final EntranceAnnouncerService announcerService;
+
   private int currentIndex = 0;
 
   private final H2 groupNameLabel;
@@ -61,16 +68,19 @@ public class EntranceOverlayComponent extends Dialog {
    * @param onComplete called after the last group or when skipped past all
    * @param narrationService nullable — used for AI-generated announcement text
    * @param titlesResolver nullable — maps a wrestler to their current title names
+   * @param announcerService nullable — speaks the entrance text via TTS
    */
   public EntranceOverlayComponent(
       final List<List<Wrestler>> groups,
       final Runnable onComplete,
       @Nullable final SegmentNarrationService narrationService,
-      @Nullable final Function<Wrestler, List<String>> titlesResolver) {
+      @Nullable final Function<Wrestler, List<String>> titlesResolver,
+      @Nullable final EntranceAnnouncerService announcerService) {
     this.groups = List.copyOf(groups);
     this.onComplete = onComplete;
     this.narrationService = narrationService;
     this.titlesResolver = titlesResolver;
+    this.announcerService = announcerService;
 
     if (this.groups.isEmpty()) {
       onComplete.run();
@@ -115,16 +125,38 @@ public class EntranceOverlayComponent extends Dialog {
     String template = buildTemplateText(group, index);
     announcementText.setText(template);
 
-    if (narrationService != null && narrationService.isAvailable()) {
-      UI ui = UI.getCurrent();
+    UI ui = UI.getCurrent();
+
+    // Speak the template text immediately — fast path, no AI round-trip needed.
+    if (announcerService != null && announcerService.isAvailable() && ui != null) {
+      CompletableFuture.supplyAsync(() -> announcerService.generateFromText(template))
+          .thenAccept(optBytes -> optBytes.ifPresent(bytes -> ui.access(() -> playAudio(bytes))));
+    }
+
+    // AI text generation runs in parallel and only updates the display label.
+    if (narrationService != null && narrationService.isAvailable() && ui != null) {
       String prompt = buildAnnouncerPrompt(group, index);
       CompletableFuture.supplyAsync(() -> narrationService.generateText(prompt))
           .thenAccept(text -> {
-            if (text != null && !text.isBlank() && ui != null) {
+            if (text != null && !text.isBlank()) {
               ui.access(() -> announcementText.setText(text.trim()));
             }
           });
     }
+  }
+
+  /** Registers audio bytes as a stream resource and triggers browser playback via JS. */
+  private void playAudio(final byte[] bytes) {
+    StreamResource res =
+        new StreamResource("entrance-audio.mp3", () -> new ByteArrayInputStream(bytes));
+    res.setContentType("audio/mpeg");
+    URI audioUri =
+        VaadinSession.getCurrent().getResourceRegistry().registerResource(res).getResourceUri();
+    getElement()
+        .executeJs(
+            "var a = new Audio($0);"
+                + " a.play().catch(function(e){ console.warn('entrance audio play:', e); });",
+            audioUri.toString());
   }
 
   /** "André the Giant" / "The Hardy Boyz" / "Wrestler A & Wrestler B" */

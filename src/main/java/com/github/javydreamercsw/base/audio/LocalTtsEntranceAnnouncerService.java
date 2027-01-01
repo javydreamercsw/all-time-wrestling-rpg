@@ -90,6 +90,30 @@ public class LocalTtsEntranceAnnouncerService implements EntranceAnnouncerServic
     }
   }
 
+  @Override
+  public Optional<byte[]> generateFromText(final String text) {
+    if (!isAvailable()) {
+      return Optional.empty();
+    }
+    String baseUrl = aiSettingsService.getEntranceTtsBaseUrl();
+    String voice = aiSettingsService.getEntranceTtsVoice();
+    try {
+      HttpHeaders headers = new HttpHeaders();
+      headers.setContentType(MediaType.APPLICATION_JSON);
+      HttpEntity<Map<String, String>> request =
+          new HttpEntity<>(Map.of("model", "kokoro", "input", text, "voice", voice), headers);
+      byte[] rawAudio =
+          restTemplate.postForObject(baseUrl + "/v1/audio/speech", request, byte[].class);
+      if (rawAudio == null) {
+        return Optional.empty();
+      }
+      return Optional.of(postProcess(rawAudio));
+    } catch (RestClientException e) {
+      log.warn("TTS announcement failed: {}", e.getMessage());
+      return Optional.empty();
+    }
+  }
+
   /** Announcement text with CAPS emphasis and ellipsis pauses for arena pacing. */
   private static String buildAnnouncerText(final String name, final String city) {
     String displayName = name != null ? name.toUpperCase() : "UNKNOWN";

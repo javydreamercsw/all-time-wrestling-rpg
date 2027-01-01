@@ -33,6 +33,7 @@ import static org.mockito.Mockito.when;
 import com.github.javydreamercsw.base.ai.SegmentNarrationConfig;
 import com.github.javydreamercsw.base.ai.SegmentNarrationController;
 import com.github.javydreamercsw.base.ai.SegmentNarrationServiceFactory;
+import com.github.javydreamercsw.base.audio.EntranceAnnouncerService;
 import com.github.javydreamercsw.base.security.SecurityUtils;
 import com.github.javydreamercsw.base.ui.service.NotificationService;
 import com.github.javydreamercsw.management.domain.AdjudicationStatus;
@@ -937,6 +938,7 @@ class ShowDetailViewTest extends AbstractViewTest {
         new ViewContext(
             notificationService,
             su,
+            mock(EntranceAnnouncerService.class),
             universeContextService,
             expansionService,
             mock(GameSettingService.class),

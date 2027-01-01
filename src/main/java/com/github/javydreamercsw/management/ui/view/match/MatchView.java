@@ -26,6 +26,7 @@ import com.github.javydreamercsw.base.ai.SegmentNarrationService.VenueContext;
 import com.github.javydreamercsw.base.ai.SegmentNarrationService.WrestlerContext;
 import com.github.javydreamercsw.base.ai.SegmentNarrationServiceFactory;
 import com.github.javydreamercsw.base.ai.service.AiSettingsService;
+import com.github.javydreamercsw.base.audio.EntranceAnnouncerService;
 import com.github.javydreamercsw.base.security.CustomUserDetails;
 import com.github.javydreamercsw.base.security.GeneralSecurityUtils;
 import com.github.javydreamercsw.base.security.SecurityUtils;
@@ -162,6 +163,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
   private final RingsideActionDataService ringsideActionDataService;
   private final NotificationService notificationService;
   private final ViewContext viewContext;
+  private final EntranceAnnouncerService entranceAnnouncerService;
   private final TitleScriptService titleScriptService;
   private final StartingStatsService startingStatsService;
   @Autowired private AiSettingsService aiSettingsService;
@@ -238,6 +240,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
     this.startingStatsService = wrestlerFacade.getStartingStatsService();
     this.notificationService = notificationService;
     this.viewContext = viewContext;
+    this.entranceAnnouncerService = viewContext.getEntranceAnnouncerService();
   }
 
   @Override
@@ -534,7 +537,8 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
               w ->
                   titleReignRepository.findActiveByChampionWithTitle(w).stream()
                       .map(r -> r.getTitle().getName())
-                      .collect(Collectors.toList()))
+                      .collect(Collectors.toList()),
+              entranceAnnouncerService)
           .open();
     }
 

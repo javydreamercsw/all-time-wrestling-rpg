@@ -27,6 +27,7 @@ import static org.mockito.Mockito.when;
 
 import com.github.javydreamercsw.base.ai.SegmentNarrationService;
 import com.github.javydreamercsw.base.ai.SegmentNarrationServiceFactory;
+import com.github.javydreamercsw.base.audio.EntranceAnnouncerService;
 import com.github.javydreamercsw.base.domain.account.Account;
 import com.github.javydreamercsw.base.security.CustomUserDetails;
 import com.github.javydreamercsw.base.security.SecurityUtils;
@@ -115,6 +116,7 @@ class CampaignNarrativeViewTest extends AbstractViewTest {
     return new ViewContext(
         notificationService,
         securityUtils,
+        Mockito.mock(EntranceAnnouncerService.class),
         Mockito.mock(UniverseContextService.class),
         Mockito.mock(ExpansionService.class),
         Mockito.mock(GameSettingService.class),

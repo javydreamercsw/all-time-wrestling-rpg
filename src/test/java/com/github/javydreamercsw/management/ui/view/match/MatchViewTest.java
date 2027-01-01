@@ -174,6 +174,7 @@ class MatchViewTest extends AbstractViewTest {
     return new ViewContext(
         notificationService,
         securityUtils,
+        mock(com.github.javydreamercsw.base.audio.EntranceAnnouncerService.class),
         universeContextService,
         mock(ExpansionService.class),
         mock(GameSettingService.class),

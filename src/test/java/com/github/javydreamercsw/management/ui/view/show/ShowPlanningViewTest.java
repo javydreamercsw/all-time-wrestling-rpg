@@ -31,6 +31,7 @@ import static org.mockito.Mockito.when;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.javydreamercsw.base.ai.SegmentNarrationService;
 import com.github.javydreamercsw.base.ai.SegmentNarrationServiceFactory;
+import com.github.javydreamercsw.base.audio.EntranceAnnouncerService;
 import com.github.javydreamercsw.base.security.SecurityUtils;
 import com.github.javydreamercsw.base.ui.service.NotificationService;
 import com.github.javydreamercsw.management.domain.show.Show;
@@ -168,6 +169,7 @@ class ShowPlanningViewTest extends AbstractViewTest {
         new ViewContext(
             notificationService,
             securityUtilsMock,
+            mock(EntranceAnnouncerService.class),
             universeContextService,
             expansionService,
             mock(GameSettingService.class),

@@ -31,6 +31,7 @@ import static org.mockito.Mockito.when;
 import com.github.javydreamercsw.base.ai.SegmentNarrationController;
 import com.github.javydreamercsw.base.ai.SegmentNarrationService;
 import com.github.javydreamercsw.base.ai.SegmentNarrationServiceFactory;
+import com.github.javydreamercsw.base.audio.EntranceAnnouncerService;
 import com.github.javydreamercsw.base.domain.wrestler.Gender;
 import com.github.javydreamercsw.base.domain.wrestler.WrestlerTier;
 import com.github.javydreamercsw.base.security.SecurityUtils;
@@ -112,6 +113,7 @@ class NarrationDialogTest {
     return new ViewContext(
         notificationService,
         mock(SecurityUtils.class),
+        mock(EntranceAnnouncerService.class),
         universeContextService,
         mock(ExpansionService.class),
         mock(GameSettingService.class),

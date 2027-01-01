@@ -26,6 +26,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.github.javydreamercsw.base.ai.service.AiSettingsService;
+import com.github.javydreamercsw.base.audio.EntranceAnnouncerService;
 import com.github.javydreamercsw.base.domain.account.Account;
 import com.github.javydreamercsw.base.image.ImageResolution;
 import com.github.javydreamercsw.base.security.SecurityUtils;
@@ -114,6 +115,7 @@ class TutorialViewTest extends AbstractViewTest {
     return new ViewContext(
         mock(NotificationService.class),
         securityUtils,
+        mock(EntranceAnnouncerService.class),
         universeContextService,
         mock(ExpansionService.class),
         mock(GameSettingService.class),

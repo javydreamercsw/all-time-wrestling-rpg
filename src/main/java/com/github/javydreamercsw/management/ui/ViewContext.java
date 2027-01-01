@@ -16,6 +16,7 @@
 */
 package com.github.javydreamercsw.management.ui;
 
+import com.github.javydreamercsw.base.audio.EntranceAnnouncerService;
 import com.github.javydreamercsw.base.security.SecurityUtils;
 import com.github.javydreamercsw.base.ui.service.NotificationService;
 import com.github.javydreamercsw.management.service.GameClock;
@@ -44,6 +45,7 @@ public class ViewContext {
 
   private final NotificationService notificationService;
   private final SecurityUtils securityUtils;
+  private final EntranceAnnouncerService entranceAnnouncerService;
   private final UniverseContextService universeContextService;
   private final ExpansionService expansionService;
   private final GameSettingService gameSettingService;

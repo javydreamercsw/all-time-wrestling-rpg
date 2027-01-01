@@ -161,6 +161,7 @@ class MatchPromoUITest extends AbstractViewTest {
             new ViewContext(
                 notificationService,
                 securityUtils,
+                mock(com.github.javydreamercsw.base.audio.EntranceAnnouncerService.class),
                 universeContextService,
                 mock(ExpansionService.class),
                 mock(GameSettingService.class),
