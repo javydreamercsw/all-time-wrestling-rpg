@@ -39,6 +39,7 @@ import com.github.javydreamercsw.management.domain.show.Show;
 import com.github.javydreamercsw.management.domain.show.segment.Segment;
 import com.github.javydreamercsw.management.domain.show.segment.type.SegmentType;
 import com.github.javydreamercsw.management.domain.show.segment.type.WellKnownSegmentType;
+import com.github.javydreamercsw.management.domain.title.TitleReignRepository;
 import com.github.javydreamercsw.management.domain.universe.Universe;
 import com.github.javydreamercsw.management.domain.wrestler.StartingStats;
 import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
@@ -143,6 +144,7 @@ class MatchPromoUITest extends AbstractViewTest {
             campaignService,
             campaignRepository,
             narrationServiceFactory,
+            mock(TitleReignRepository.class),
             npcService,
             segmentAdjudicationService,
             matchFulfillmentRepository,

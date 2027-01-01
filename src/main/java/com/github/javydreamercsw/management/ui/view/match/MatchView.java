@@ -16,6 +16,7 @@
 */
 package com.github.javydreamercsw.management.ui.view.match;
 
+import com.github.javydreamercsw.base.ai.SegmentNarrationService;
 import com.github.javydreamercsw.base.ai.SegmentNarrationService.CampaignContext;
 import com.github.javydreamercsw.base.ai.SegmentNarrationService.CommentatorContext;
 import com.github.javydreamercsw.base.ai.SegmentNarrationService.NPCContext;
@@ -46,6 +47,7 @@ import com.github.javydreamercsw.management.domain.show.segment.rule.SegmentRule
 import com.github.javydreamercsw.management.domain.show.segment.type.WellKnownSegmentType;
 import com.github.javydreamercsw.management.domain.title.Title;
 import com.github.javydreamercsw.management.domain.title.TitleOpportunity;
+import com.github.javydreamercsw.management.domain.title.TitleReignRepository;
 import com.github.javydreamercsw.management.domain.universe.Universe;
 import com.github.javydreamercsw.management.domain.world.Arena;
 import com.github.javydreamercsw.management.domain.world.Location;
@@ -147,6 +149,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
   private final CampaignService campaignService;
   private final CampaignRepository campaignRepository;
   private final SegmentNarrationServiceFactory narrationServiceFactory;
+  private final TitleReignRepository titleReignRepository;
   private final NpcService npcService;
   private final SegmentAdjudicationService segmentAdjudicationService;
   private final MatchFulfillmentRepository matchFulfillmentRepository;
@@ -196,6 +199,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
       final CampaignService campaignService,
       final CampaignRepository campaignRepository,
       final SegmentNarrationServiceFactory narrationServiceFactory,
+      final TitleReignRepository titleReignRepository,
       final NpcService npcService,
       final SegmentAdjudicationService segmentAdjudicationService,
       final MatchFulfillmentRepository matchFulfillmentRepository,
@@ -219,6 +223,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
     this.campaignService = campaignService;
     this.campaignRepository = campaignRepository;
     this.narrationServiceFactory = narrationServiceFactory;
+    this.titleReignRepository = titleReignRepository;
     this.npcService = npcService;
     this.segmentAdjudicationService = segmentAdjudicationService;
     this.matchFulfillmentRepository = matchFulfillmentRepository;
@@ -516,7 +521,22 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
         && aiSettingsService != null
         && aiSettingsService.isEntranceOverlayEnabled()
         && !wrestlers.isEmpty()) {
-      new EntranceOverlayComponent(wrestlers, () -> {}).open();
+      List<List<Wrestler>> entranceGroups =
+          segment.getWrestlersByTeam().entrySet().stream()
+              .sorted(Map.Entry.comparingByKey())
+              .map(Map.Entry::getValue)
+              .collect(Collectors.toList());
+      SegmentNarrationService narrationSvc = narrationServiceFactory.getBestAvailableService();
+      new EntranceOverlayComponent(
+              entranceGroups,
+              () -> {},
+              narrationSvc,
+              w ->
+                  titleReignRepository.findByChampionsContaining(w).stream()
+                      .filter(r -> r.getEndDate() == null)
+                      .map(r -> r.getTitle().getName())
+                      .collect(Collectors.toList()))
+          .open();
     }
 
     // Fall back to the show's universe when no universe is selected in the session.

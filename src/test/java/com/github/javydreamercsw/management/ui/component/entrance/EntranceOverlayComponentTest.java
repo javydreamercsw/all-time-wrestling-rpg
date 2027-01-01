@@ -53,7 +53,7 @@ class EntranceOverlayComponentTest {
   void emptyList_firesOnCompleteImmediately() {
     AtomicBoolean called = new AtomicBoolean(false);
     EntranceOverlayComponent overlay =
-        new EntranceOverlayComponent(List.of(), () -> called.set(true));
+        new EntranceOverlayComponent(List.of(), () -> called.set(true), null, null);
     assertTrue(called.get(), "onComplete should fire immediately for empty participant list");
     assertFalse(overlay.isOpened());
   }
@@ -62,7 +62,10 @@ class EntranceOverlayComponentTest {
   void firstWrestler_nameShownInHeading() {
     EntranceOverlayComponent overlay =
         new EntranceOverlayComponent(
-            List.of(wrestler("Stone Cold"), wrestler("The Rock")), () -> {});
+            List.of(List.of(wrestler("Stone Cold")), List.of(wrestler("The Rock"))),
+            () -> {},
+            null,
+            null);
     assertTrue(overlay.isOpened());
     H2 heading = _get(overlay, H2.class, spec -> spec.withId("entrance-wrestler-name"));
     assertEquals("Stone Cold", heading.getText());
@@ -72,7 +75,8 @@ class EntranceOverlayComponentTest {
   void skipOnLastWrestler_firesOnCompleteAndCloses() {
     AtomicBoolean called = new AtomicBoolean(false);
     EntranceOverlayComponent overlay =
-        new EntranceOverlayComponent(List.of(wrestler("Mick Foley")), () -> called.set(true));
+        new EntranceOverlayComponent(
+            List.of(List.of(wrestler("Mick Foley"))), () -> called.set(true), null, null);
     assertTrue(overlay.isOpened());
     Button skip = _get(overlay, Button.class, spec -> spec.withId("entrance-skip"));
     skip.click();

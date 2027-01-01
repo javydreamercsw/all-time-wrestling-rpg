@@ -60,6 +60,7 @@ import com.github.javydreamercsw.management.domain.show.segment.rule.SegmentRule
 import com.github.javydreamercsw.management.domain.show.segment.type.SegmentType;
 import com.github.javydreamercsw.management.domain.title.Title;
 import com.github.javydreamercsw.management.domain.title.TitleOpportunity;
+import com.github.javydreamercsw.management.domain.title.TitleReignRepository;
 import com.github.javydreamercsw.management.domain.universe.Universe;
 import com.github.javydreamercsw.management.domain.wrestler.StartingStats;
 import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
@@ -204,6 +205,7 @@ class MatchViewTest extends AbstractViewTest {
             campaignService,
             campaignRepository,
             narrationServiceFactory,
+            mock(TitleReignRepository.class),
             npcService,
             segmentAdjudicationService,
             matchFulfillmentRepository,

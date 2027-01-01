@@ -16,7 +16,9 @@
 */
 package com.github.javydreamercsw.management.ui.component.entrance;
 
+import com.github.javydreamercsw.base.ai.SegmentNarrationService;
 import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
@@ -25,30 +27,55 @@ import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import org.jspecify.annotations.Nullable;
 
 /**
- * Full-screen entrance overlay shown before a match starts, cycling through each participant. Calls
- * {@code onComplete} when all entrances have been shown or skipped.
+ * Full-screen entrance overlay shown before a match starts, cycling through each entrance group
+ * (solo, tag team, or faction). Calls {@code onComplete} when all entrances have been shown.
+ *
+ * <p>Each inner list in {@code groups} represents one entrance event — wrestlers in the same list
+ * enter together. Build groups from {@code Segment.getWrestlersByTeam()} sorted by team number.
  */
 public class EntranceOverlayComponent extends Dialog {
 
-  private final List<Wrestler> participants;
+  /** One entrance group (solo = 1 wrestler, tag/faction = 2+). */
+  private final List<List<Wrestler>> groups;
+
   private final Runnable onComplete;
+  @Nullable private final SegmentNarrationService narrationService;
+
+  /** Returns current active title names for a wrestler. */
+  @Nullable private final Function<Wrestler, List<String>> titlesResolver;
+
   private int currentIndex = 0;
 
-  private final H2 wrestlerName;
-  private final Paragraph wrestlerDetails;
+  private final H2 groupNameLabel;
+  private final Paragraph announcementText;
   private final Button skipBtn;
 
-  public EntranceOverlayComponent(final List<Wrestler> participants, final Runnable onComplete) {
-    this.participants = List.copyOf(participants);
+  /**
+   * @param groups ordered entrance groups: each inner list enters together
+   * @param onComplete called after the last group or when skipped past all
+   * @param narrationService nullable — used for AI-generated announcement text
+   * @param titlesResolver nullable — maps a wrestler to their current title names
+   */
+  public EntranceOverlayComponent(
+      final List<List<Wrestler>> groups,
+      final Runnable onComplete,
+      @Nullable final SegmentNarrationService narrationService,
+      @Nullable final Function<Wrestler, List<String>> titlesResolver) {
+    this.groups = List.copyOf(groups);
     this.onComplete = onComplete;
+    this.narrationService = narrationService;
+    this.titlesResolver = titlesResolver;
 
-    if (this.participants.isEmpty()) {
+    if (this.groups.isEmpty()) {
       onComplete.run();
-      // Field assignments required by Java — values are never displayed
-      wrestlerName = new H2();
-      wrestlerDetails = new Paragraph();
+      groupNameLabel = new H2();
+      announcementText = new Paragraph();
       skipBtn = new Button();
       return;
     }
@@ -59,41 +86,152 @@ public class EntranceOverlayComponent extends Dialog {
     setCloseOnEsc(false);
     setCloseOnOutsideClick(false);
     setWidth("100%");
-    setMaxWidth("600px");
+    setMaxWidth("640px");
 
-    wrestlerName = new H2();
-    wrestlerName.setId("entrance-wrestler-name");
+    groupNameLabel = new H2();
+    groupNameLabel.setId("entrance-wrestler-name");
 
-    wrestlerDetails = new Paragraph();
-    wrestlerDetails.setId("entrance-wrestler-details");
+    announcementText = new Paragraph();
+    announcementText.setId("entrance-wrestler-details");
 
     skipBtn = new Button("Skip");
     skipBtn.setId("entrance-skip");
     skipBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
     skipBtn.addClickListener(e -> advance());
 
-    VerticalLayout content = new VerticalLayout(wrestlerName, wrestlerDetails, skipBtn);
+    VerticalLayout content = new VerticalLayout(groupNameLabel, announcementText, skipBtn);
     content.setAlignItems(FlexComponent.Alignment.CENTER);
     content.setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
     add(content);
 
-    showWrestler(0);
+    showGroup(0);
     open();
   }
 
-  private void showWrestler(final int index) {
-    Wrestler w = participants.get(index);
-    wrestlerName.setText(w.getName() != null ? w.getName() : "");
-    wrestlerDetails.setText("Making their way to the ring…");
+  private void showGroup(final int index) {
+    List<Wrestler> group = groups.get(index);
+
+    groupNameLabel.setText(buildGroupDisplayName(group));
+    String template = buildTemplateText(group, index);
+    announcementText.setText(template);
+
+    if (narrationService != null && narrationService.isAvailable()) {
+      UI ui = UI.getCurrent();
+      String prompt = buildAnnouncerPrompt(group, index);
+      CompletableFuture.supplyAsync(() -> narrationService.generateText(prompt))
+          .thenAccept(text -> {
+            if (text != null && !text.isBlank() && ui != null) {
+              ui.access(() -> announcementText.setText(text.trim()));
+            }
+          });
+    }
+  }
+
+  /** "André the Giant" / "The Hardy Boyz" / "Wrestler A & Wrestler B" */
+  private String buildGroupDisplayName(final List<Wrestler> group) {
+    return group.stream()
+        .map(w -> w.getName() != null ? w.getName() : "Unknown")
+        .collect(Collectors.joining(" & "));
+  }
+
+  private String buildTemplateText(final List<Wrestler> group, final int index) {
+    boolean isFirst = index == 0;
+    String position = isFirst ? "first" : "their opponent" + (group.size() > 1 ? "s" : "");
+
+    if (group.size() == 1) {
+      Wrestler w = group.get(0);
+      String name = w.getName() != null ? w.getName() : "Unknown";
+      String from =
+          w.getHeritageTag() != null && !w.getHeritageTag().isBlank()
+              ? "from " + w.getHeritageTag() + ", "
+              : "";
+      List<String> titles = titlesResolver != null ? titlesResolver.apply(w) : List.of();
+      String titleText = titles.isEmpty() ? "" : String.join(", ", titles) + ", ";
+      return "Introducing " + position + ", " + from + titleText + name + "!";
+    }
+
+    // Multi-person group: list names, collect shared heritage if all match
+    List<String> names =
+        group.stream()
+            .map(w -> w.getName() != null ? w.getName() : "Unknown")
+            .collect(Collectors.toList());
+    List<String> allTitles =
+        group.stream()
+            .flatMap(w -> {
+              List<String> t = titlesResolver != null ? titlesResolver.apply(w) : List.of();
+              return t.stream();
+            })
+            .distinct()
+            .collect(Collectors.toList());
+    String nameStr = String.join(" and ", names);
+    String titleText = allTitles.isEmpty() ? "" : String.join(", ", allTitles) + ", ";
+    return "Introducing " + position + ", " + titleText + nameStr + "!";
+  }
+
+  private String buildAnnouncerPrompt(final List<Wrestler> group, final int index) {
+    boolean isFirst = index == 0;
+    String position = isFirst ? "first" : "as the opponent" + (group.size() > 1 ? "s" : "");
+
+    if (group.size() == 1) {
+      Wrestler w = group.get(0);
+      String name = w.getName() != null ? w.getName() : "the wrestler";
+      String heritage =
+          w.getHeritageTag() != null && !w.getHeritageTag().isBlank()
+              ? " from " + w.getHeritageTag()
+              : "";
+      List<String> titles = titlesResolver != null ? titlesResolver.apply(w) : List.of();
+      String titleInfo =
+          titles.isEmpty() ? "" : " Currently holding: " + String.join(", ", titles) + ".";
+      return "You are a professional wrestling ring announcer. Write a single formal entrance "
+          + "announcement (max 2 sentences, under 35 words) for "
+          + name
+          + " entering "
+          + position
+          + heritage
+          + "."
+          + titleInfo
+          + " Use classic announcer style starting with 'Introducing'.";
+    }
+
+    // Multi-person group
+    String memberDescriptions =
+        group.stream()
+            .map(w -> {
+              String name = w.getName() != null ? w.getName() : "Unknown";
+              String heritage =
+                  w.getHeritageTag() != null && !w.getHeritageTag().isBlank()
+                      ? " from " + w.getHeritageTag()
+                      : "";
+              return name + heritage;
+            })
+            .collect(Collectors.joining("; "));
+    List<String> allTitles =
+        group.stream()
+            .flatMap(w -> {
+              List<String> t = titlesResolver != null ? titlesResolver.apply(w) : List.of();
+              return t.stream();
+            })
+            .distinct()
+            .collect(Collectors.toList());
+    String titleInfo =
+        allTitles.isEmpty() ? "" : " Currently holding: " + String.join(", ", allTitles) + ".";
+    return "You are a professional wrestling ring announcer. Write a single formal entrance "
+        + "announcement (max 2 sentences, under 45 words) for a team entering "
+        + position
+        + ". Members: "
+        + memberDescriptions
+        + "."
+        + titleInfo
+        + " Mention each member by name. Use classic announcer style.";
   }
 
   private void advance() {
     currentIndex++;
-    if (currentIndex >= participants.size()) {
+    if (currentIndex >= groups.size()) {
       close();
       onComplete.run();
     } else {
-      showWrestler(currentIndex);
+      showGroup(currentIndex);
     }
   }
 }
