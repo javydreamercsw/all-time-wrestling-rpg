@@ -27,6 +27,7 @@ import static org.mockito.Mockito.when;
 import com.github.javydreamercsw.base.ai.ollama.OllamaInstallService;
 import com.github.javydreamercsw.base.ai.ollama.OllamaValidationService;
 import com.github.javydreamercsw.base.ai.service.AiSettingsService;
+import com.github.javydreamercsw.base.audio.EntranceAnnouncerService;
 import com.github.javydreamercsw.base.ui.service.NotificationService;
 import com.github.javydreamercsw.management.event.inbox.AiSettingsChangeBroadcaster;
 import com.github.javydreamercsw.management.service.GameSettingService;
@@ -101,7 +102,8 @@ class AiSettingsViewTest extends AbstractViewTest {
             notificationService,
             Mockito.mock(AiSettingsChangeBroadcaster.class),
             ollamaValidationService,
-            ollamaInstallService);
+            ollamaInstallService,
+            Mockito.mock(EntranceAnnouncerService.class));
     UI.getCurrent().add(view);
   }
 
@@ -286,7 +288,8 @@ class AiSettingsViewTest extends AbstractViewTest {
             notificationService,
             Mockito.mock(AiSettingsChangeBroadcaster.class),
             ollamaValidationService,
-            ollamaInstallService);
+            ollamaInstallService,
+            Mockito.mock(EntranceAnnouncerService.class));
     UI.getCurrent().add(populatedView);
 
     Details gemini =
@@ -333,7 +336,8 @@ class AiSettingsViewTest extends AbstractViewTest {
             notificationService,
             Mockito.mock(AiSettingsChangeBroadcaster.class),
             ollamaValidationService,
-            ollamaInstallService);
+            ollamaInstallService,
+            Mockito.mock(EntranceAnnouncerService.class));
     UI.getCurrent().add(view2);
 
     // installGuide is visible — _get finds it

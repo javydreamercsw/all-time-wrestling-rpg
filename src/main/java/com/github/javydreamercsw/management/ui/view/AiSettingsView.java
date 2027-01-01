@@ -20,6 +20,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.javydreamercsw.base.ai.ollama.OllamaInstallService;
 import com.github.javydreamercsw.base.ai.ollama.OllamaValidationService;
 import com.github.javydreamercsw.base.ai.service.AiSettingsService;
+import com.github.javydreamercsw.base.audio.EntranceAnnouncerService;
 import com.github.javydreamercsw.base.ui.service.NotificationService;
 import com.github.javydreamercsw.management.event.inbox.AiSettingsChangeBroadcaster;
 import com.github.javydreamercsw.management.service.GameSettingService;
@@ -39,8 +40,12 @@ import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
+import com.vaadin.flow.server.StreamResource;
+import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.spring.annotation.UIScope;
 import jakarta.annotation.security.RolesAllowed;
+import java.io.ByteArrayInputStream;
+import java.net.URI;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
@@ -58,6 +63,7 @@ public class AiSettingsView extends VerticalLayout {
   private final transient AiSettingsChangeBroadcaster aiSettingsChangeBroadcaster;
   private final transient OllamaValidationService ollamaValidationService;
   private final transient OllamaInstallService ollamaInstallService;
+  private final transient EntranceAnnouncerService entranceAnnouncerService;
 
   private Checkbox aiProviderAuto;
   private NumberField aiTimeout;
@@ -91,13 +97,15 @@ public class AiSettingsView extends VerticalLayout {
       final NotificationService notificationService,
       final AiSettingsChangeBroadcaster aiSettingsChangeBroadcaster,
       final OllamaValidationService ollamaValidationService,
-      final OllamaInstallService ollamaInstallService) {
+      final OllamaInstallService ollamaInstallService,
+      final EntranceAnnouncerService entranceAnnouncerService) {
     this.aiSettingsService = aiSettingsService;
     this.gameSettingService = gameSettingService;
     this.notificationService = notificationService;
     this.aiSettingsChangeBroadcaster = aiSettingsChangeBroadcaster;
     this.ollamaValidationService = ollamaValidationService;
     this.ollamaInstallService = ollamaInstallService;
+    this.entranceAnnouncerService = entranceAnnouncerService;
     init();
   }
 
@@ -491,7 +499,45 @@ public class AiSettingsView extends VerticalLayout {
       }
     });
 
-    ttsSettingsLayout.add(ttsBaseUrl, ttsVoice);
+    Button ttsTest = new Button("Test");
+    ttsTest.setId("tts-test");
+    Span ttsTestResult = new Span();
+    ttsTestResult.setId("tts-test-result");
+    ttsTest.addClickListener(event -> {
+      ttsTestResult.setText("Generating…");
+      entranceAnnouncerService
+          .generateFromText("Now entering the arena…")
+          .ifPresentOrElse(
+              bytes -> {
+                StreamResource res =
+                    new StreamResource("tts-test.mp3", () -> new ByteArrayInputStream(bytes));
+                res.setContentType("audio/mpeg");
+                URI uri =
+                    VaadinSession.getCurrent()
+                        .getResourceRegistry()
+                        .registerResource(res)
+                        .getResourceUri();
+                getElement()
+                    .executeJs(
+                        "var a=new Audio($0);a.play().catch(function(e){console.warn('tts"
+                            + " test:',e);});",
+                        uri.toString());
+                ttsTestResult.getStyle().setColor("var(--lumo-success-text-color)");
+                ttsTestResult.setText("Audio playing");
+                notificationService.showSuccess("TTS test succeeded");
+              },
+              () -> {
+                ttsTestResult.getStyle().setColor("var(--lumo-error-text-color)");
+                ttsTestResult.setText("No audio returned — check URL and voice");
+                notificationService.showError("TTS test failed");
+              });
+    });
+    ttsTestResult.getStyle().set("alignSelf", "center");
+    ttsTest.getStyle().set("alignSelf", "center");
+    HorizontalLayout ttsTestRow = new HorizontalLayout(ttsTest, ttsTestResult);
+    ttsTestRow.setSpacing(true);
+    ttsTestRow.setId("tts-test-row");
+    ttsSettingsLayout.add(ttsBaseUrl, ttsVoice, ttsTestRow);
 
     // ── Collapsible sections ─────────────────────────────────────────────────
     add(

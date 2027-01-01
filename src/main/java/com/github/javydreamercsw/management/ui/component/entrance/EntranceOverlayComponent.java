@@ -55,6 +55,9 @@ public class EntranceOverlayComponent extends Dialog {
   /** Returns current active title names for a wrestler. */
   @Nullable private final Function<Wrestler, List<String>> titlesResolver;
 
+  /** Returns the team/tag-team name for a group of 2+ wrestlers, or null if not a named team. */
+  @Nullable private final Function<List<Wrestler>, String> teamNameResolver;
+
   @Nullable private final EntranceAnnouncerService announcerService;
 
   private int currentIndex = 0;
@@ -68,6 +71,7 @@ public class EntranceOverlayComponent extends Dialog {
    * @param onComplete called after the last group or when skipped past all
    * @param narrationService nullable — used for AI-generated announcement text
    * @param titlesResolver nullable — maps a wrestler to their current title names
+   * @param teamNameResolver nullable — returns tag/faction team name for a 2+ member group
    * @param announcerService nullable — speaks the entrance text via TTS
    */
   public EntranceOverlayComponent(
@@ -75,11 +79,13 @@ public class EntranceOverlayComponent extends Dialog {
       final Runnable onComplete,
       @Nullable final SegmentNarrationService narrationService,
       @Nullable final Function<Wrestler, List<String>> titlesResolver,
+      @Nullable final Function<List<Wrestler>, String> teamNameResolver,
       @Nullable final EntranceAnnouncerService announcerService) {
     this.groups = List.copyOf(groups);
     this.onComplete = onComplete;
     this.narrationService = narrationService;
     this.titlesResolver = titlesResolver;
+    this.teamNameResolver = teamNameResolver;
     this.announcerService = announcerService;
 
     if (this.groups.isEmpty()) {
@@ -159,8 +165,14 @@ public class EntranceOverlayComponent extends Dialog {
             audioUri.toString());
   }
 
-  /** "André the Giant" / "The Hardy Boyz" / "Wrestler A & Wrestler B" */
+  /** "André the Giant" / team name if resolver provides one / "Wrestler A & Wrestler B" */
   private String buildGroupDisplayName(final List<Wrestler> group) {
+    if (group.size() > 1 && teamNameResolver != null) {
+      String teamName = teamNameResolver.apply(group);
+      if (teamName != null && !teamName.isBlank()) {
+        return teamName;
+      }
+    }
     return group.stream()
         .map(w -> w.getName() != null ? w.getName() : "Unknown")
         .collect(Collectors.joining(" & "));
@@ -181,7 +193,11 @@ public class EntranceOverlayComponent extends Dialog {
       String titleText =
           titles.isEmpty()
               ? ""
-              : titles.stream().map(String::toUpperCase).collect(Collectors.joining(", ")) + "... ";
+              : titles.stream()
+                      .map(t -> t + " Champion")
+                      .map(String::toUpperCase)
+                      .collect(Collectors.joining(", "))
+                  + "... ";
       return "Introducing " + position + "... " + from + titleText + name + "!";
     }
 
@@ -202,9 +218,15 @@ public class EntranceOverlayComponent extends Dialog {
     String titleText =
         allTitles.isEmpty()
             ? ""
-            : allTitles.stream().map(String::toUpperCase).collect(Collectors.joining(", "))
+            : allTitles.stream()
+                    .map(t -> t + " Champions")
+                    .map(String::toUpperCase)
+                    .collect(Collectors.joining(", "))
                 + "... ";
-    return "Introducing " + position + "... " + titleText + nameStr + "!";
+    String teamName = teamNameResolver != null ? teamNameResolver.apply(group) : null;
+    String teamSuffix =
+        teamName != null && !teamName.isBlank() ? "... " + teamName.toUpperCase() + "!" : "!";
+    return "Introducing " + position + "... " + titleText + nameStr + teamSuffix;
   }
 
   private String buildAnnouncerPrompt(final List<Wrestler> group, final int index) {

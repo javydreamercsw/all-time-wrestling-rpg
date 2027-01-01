@@ -538,6 +538,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
                   titleReignRepository.findActiveByChampionWithTitle(w).stream()
                       .map(r -> r.getTitle().getName())
                       .collect(Collectors.toList()),
+              null,
               entranceAnnouncerService)
           .open();
     }

@@ -25,6 +25,7 @@ import java.util.Map;
 import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Primary;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -36,9 +37,10 @@ import org.springframework.web.client.RestTemplate;
 /**
  * Calls a local Kokoro-compatible TTS HTTP endpoint to generate entrance announcements. When ffmpeg
  * is on PATH, adds arena PA reverb/EQ and mixes in a crowd track. Active only when {@code
- * AI_ENTRANCE_TTS_BASE_URL} is configured.
+ * AI_ENTRANCE_TTS_BASE_URL} is configured. Degrades gracefully when unavailable.
  */
 @Service
+@Primary
 @Slf4j
 public class LocalTtsEntranceAnnouncerService implements EntranceAnnouncerService {
 
@@ -216,7 +218,10 @@ public class LocalTtsEntranceAnnouncerService implements EntranceAnnouncerServic
   /** Extracts the crowd track from classpath to a temp file for ffmpeg access. */
   private static Path extractCrowdResource() {
     try {
-      ClassPathResource res = new ClassPathResource(CROWD_RESOURCE_PREFIX + DEFAULT_CROWD_TRACK);
+      ClassPathResource res =
+          new ClassPathResource(
+              CROWD_RESOURCE_PREFIX + DEFAULT_CROWD_TRACK,
+              LocalTtsEntranceAnnouncerService.class.getClassLoader());
       if (!res.exists()) {
         log.warn("Crowd track resource not found: {}", DEFAULT_CROWD_TRACK);
         return null;

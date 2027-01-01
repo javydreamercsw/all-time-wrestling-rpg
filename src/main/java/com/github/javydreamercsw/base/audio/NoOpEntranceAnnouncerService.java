@@ -17,12 +17,10 @@
 package com.github.javydreamercsw.base.audio;
 
 import java.util.Optional;
-import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 
-/** Default no-op implementation — text-only entrance mode when no TTS server is configured. */
+/** Fallback no-op implementation — used only when explicitly qualified; LocalTts is primary. */
 @Service
-@Primary
 public class NoOpEntranceAnnouncerService implements EntranceAnnouncerService {
 
   @Override
