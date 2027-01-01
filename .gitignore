@@ -5,7 +5,23 @@ graphify-out/
 
 # Project specific
 /target/
-.idea/
+# Ignore all IntelliJ files except specific secret-free run configs
+.idea/*
+!.idea/runConfigurations/
+.idea/runConfigurations/*
+!.idea/runConfigurations/Docker IT.run.xml
+!.idea/runConfigurations/Generate Merged Coverage Report.run.xml
+!.idea/runConfigurations/Integration Tests.run.xml
+!.idea/runConfigurations/Preview Docs Site.run.xml
+!.idea/runConfigurations/Run App (Dev).run.xml
+!.idea/runConfigurations/Sandbox - Discard.run.xml
+!.idea/runConfigurations/Sandbox - Rollback.run.xml
+!.idea/runConfigurations/Sandbox - Status.run.xml
+!.idea/runConfigurations/Sandbox - Stop Candidate.run.xml
+!.idea/runConfigurations/Sandbox 1 - Snapshot.run.xml
+!.idea/runConfigurations/Sandbox 2 - Preflight.run.xml
+!.idea/runConfigurations/Sandbox 3 - Start Candidate.run.xml
+!.idea/runConfigurations/Sandbox 4 - Promote.run.xml
 .run/
 .vscode/
 .settings
