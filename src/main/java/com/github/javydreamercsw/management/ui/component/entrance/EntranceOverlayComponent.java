@@ -136,24 +136,27 @@ public class EntranceOverlayComponent extends Dialog {
 
   private String buildTemplateText(final List<Wrestler> group, final int index) {
     boolean isFirst = index == 0;
-    String position = isFirst ? "first" : "their opponent" + (group.size() > 1 ? "s" : "");
+    String position = isFirst ? "FIRST" : "their opponent" + (group.size() > 1 ? "s" : "");
 
     if (group.size() == 1) {
       Wrestler w = group.get(0);
-      String name = w.getName() != null ? w.getName() : "Unknown";
+      String name = w.getName() != null ? w.getName().toUpperCase() : "UNKNOWN";
       String from =
           w.getHeritageTag() != null && !w.getHeritageTag().isBlank()
-              ? "from " + w.getHeritageTag() + ", "
+              ? "from " + w.getHeritageTag() + "... "
               : "";
       List<String> titles = titlesResolver != null ? titlesResolver.apply(w) : List.of();
-      String titleText = titles.isEmpty() ? "" : String.join(", ", titles) + ", ";
-      return "Introducing " + position + ", " + from + titleText + name + "!";
+      String titleText =
+          titles.isEmpty()
+              ? ""
+              : titles.stream().map(String::toUpperCase).collect(Collectors.joining(", ")) + "... ";
+      return "Introducing " + position + "... " + from + titleText + name + "!";
     }
 
-    // Multi-person group: list names, collect shared heritage if all match
+    // Multi-person group
     List<String> names =
         group.stream()
-            .map(w -> w.getName() != null ? w.getName() : "Unknown")
+            .map(w -> w.getName() != null ? w.getName().toUpperCase() : "UNKNOWN")
             .collect(Collectors.toList());
     List<String> allTitles =
         group.stream()
@@ -164,8 +167,12 @@ public class EntranceOverlayComponent extends Dialog {
             .distinct()
             .collect(Collectors.toList());
     String nameStr = String.join(" and ", names);
-    String titleText = allTitles.isEmpty() ? "" : String.join(", ", allTitles) + ", ";
-    return "Introducing " + position + ", " + titleText + nameStr + "!";
+    String titleText =
+        allTitles.isEmpty()
+            ? ""
+            : allTitles.stream().map(String::toUpperCase).collect(Collectors.joining(", "))
+                + "... ";
+    return "Introducing " + position + "... " + titleText + nameStr + "!";
   }
 
   private String buildAnnouncerPrompt(final List<Wrestler> group, final int index) {
@@ -183,14 +190,16 @@ public class EntranceOverlayComponent extends Dialog {
       String titleInfo =
           titles.isEmpty() ? "" : " Currently holding: " + String.join(", ", titles) + ".";
       return "You are a professional wrestling ring announcer. Write a single formal entrance "
-          + "announcement (max 2 sentences, under 35 words) for "
+          + "announcement (under 30 words) for "
           + name
           + " entering "
           + position
           + heritage
           + "."
           + titleInfo
-          + " Use classic announcer style starting with 'Introducing'.";
+          + " Use ALL CAPS for the wrestler's name and title names."
+          + " Use ellipsis (...) between phrases for dramatic pauses."
+          + " Start with 'Introducing'.";
     }
 
     // Multi-person group
@@ -216,13 +225,15 @@ public class EntranceOverlayComponent extends Dialog {
     String titleInfo =
         allTitles.isEmpty() ? "" : " Currently holding: " + String.join(", ", allTitles) + ".";
     return "You are a professional wrestling ring announcer. Write a single formal entrance "
-        + "announcement (max 2 sentences, under 45 words) for a team entering "
+        + "announcement (under 40 words) for a team entering "
         + position
         + ". Members: "
         + memberDescriptions
         + "."
         + titleInfo
-        + " Mention each member by name. Use classic announcer style.";
+        + " Use ALL CAPS for each wrestler's name and title names."
+        + " Use ellipsis (...) between phrases for dramatic pauses."
+        + " Mention each member by name. Start with 'Introducing'.";
   }
 
   private void advance() {
