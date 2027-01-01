@@ -47,6 +47,16 @@ public interface TitleReignRepository extends JpaRepository<TitleReign, Long> {
 
   List<TitleReign> findByChampionsContaining(Wrestler wrestler);
 
+  /**
+   * Returns active reigns for a wrestler with the {@code title} eagerly loaded, safe to call
+   * outside a Hibernate session (e.g. from a Vaadin push thread).
+   */
+  @Query(
+      "SELECT tr FROM TitleReign tr JOIN FETCH tr.title"
+          + " WHERE :wrestler MEMBER OF tr.champions AND tr.endDate IS NULL")
+  List<TitleReign> findActiveByChampionWithTitle(
+      @org.springframework.data.repository.query.Param("wrestler") Wrestler wrestler);
+
   /** Reigns held by the team (seed-review removal guard). */
   List<TitleReign> findByTeam(Team team);
 
