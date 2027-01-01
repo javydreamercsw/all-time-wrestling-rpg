@@ -21,6 +21,7 @@ import com.github.javydreamercsw.base.ai.ollama.OllamaInstallService;
 import com.github.javydreamercsw.base.ai.ollama.OllamaValidationService;
 import com.github.javydreamercsw.base.ai.service.AiSettingsService;
 import com.github.javydreamercsw.base.audio.EntranceAnnouncerService;
+import com.github.javydreamercsw.base.audio.KokoroInstallService;
 import com.github.javydreamercsw.base.ui.service.NotificationService;
 import com.github.javydreamercsw.management.event.inbox.AiSettingsChangeBroadcaster;
 import com.github.javydreamercsw.management.service.GameSettingService;
@@ -64,6 +65,7 @@ public class AiSettingsView extends VerticalLayout {
   private final transient OllamaValidationService ollamaValidationService;
   private final transient OllamaInstallService ollamaInstallService;
   private final transient EntranceAnnouncerService entranceAnnouncerService;
+  private final transient KokoroInstallService kokoroInstallService;
 
   private Checkbox aiProviderAuto;
   private NumberField aiTimeout;
@@ -98,7 +100,8 @@ public class AiSettingsView extends VerticalLayout {
       final AiSettingsChangeBroadcaster aiSettingsChangeBroadcaster,
       final OllamaValidationService ollamaValidationService,
       final OllamaInstallService ollamaInstallService,
-      final EntranceAnnouncerService entranceAnnouncerService) {
+      final EntranceAnnouncerService entranceAnnouncerService,
+      final KokoroInstallService kokoroInstallService) {
     this.aiSettingsService = aiSettingsService;
     this.gameSettingService = gameSettingService;
     this.notificationService = notificationService;
@@ -106,6 +109,7 @@ public class AiSettingsView extends VerticalLayout {
     this.ollamaValidationService = ollamaValidationService;
     this.ollamaInstallService = ollamaInstallService;
     this.entranceAnnouncerService = entranceAnnouncerService;
+    this.kokoroInstallService = kokoroInstallService;
     init();
   }
 
@@ -537,7 +541,133 @@ public class AiSettingsView extends VerticalLayout {
     HorizontalLayout ttsTestRow = new HorizontalLayout(ttsTest, ttsTestResult);
     ttsTestRow.setSpacing(true);
     ttsTestRow.setId("tts-test-row");
-    ttsSettingsLayout.add(ttsBaseUrl, ttsVoice, ttsTestRow);
+    // ── Kokoro Docker status ──────────────────────────────────────────────────
+    Span kokoroRunningSpan = new Span("Kokoro running ✓");
+    kokoroRunningSpan.setId("kokoro-running-status");
+    kokoroRunningSpan.getStyle().setColor("var(--lumo-success-text-color)");
+
+    Pre kokoroInstructionsText = new Pre(kokoroInstallService.getPlatformSetupInstructions());
+
+    final Details[] kokoroGuideRef = new Details[1];
+    final Span[] kokoroRunningRef = new Span[] {kokoroRunningSpan};
+
+    Span kokoroActionResult = new Span();
+    kokoroActionResult.setId("kokoro-action-result");
+    kokoroActionResult.getStyle().set("alignSelf", "center");
+
+    Button kokoroStartBtn = new Button("Start Kokoro");
+    kokoroStartBtn.setId("kokoro-start");
+
+    Button kokoroStopBtn = new Button("Stop Kokoro");
+    kokoroStopBtn.setId("kokoro-stop");
+
+    Button kokoroRecheckBtn = new Button("Recheck");
+    kokoroRecheckBtn.setId("kokoro-recheck");
+
+    kokoroStartBtn.addClickListener(e -> {
+      UI ui = UI.getCurrent();
+      kokoroStartBtn.setEnabled(false);
+      kokoroStartBtn.setText("Starting…");
+      kokoroActionResult.setText("");
+      kokoroInstallService
+          .startKokoro()
+          .thenAccept(result ->
+              ui.access(() -> {
+                kokoroStartBtn.setEnabled(true);
+                kokoroStartBtn.setText("Start Kokoro");
+                if (result.success()) {
+                  kokoroActionResult.getStyle().setColor("var(--lumo-success-text-color)");
+                  kokoroActionResult.setText("Kokoro started.");
+                  saveSetting(
+                      "AI_ENTRANCE_TTS_BASE_URL",
+                      "http://localhost:" + KokoroInstallService.DEFAULT_PORT);
+                  ttsBaseUrl.setValue("http://localhost:" + KokoroInstallService.DEFAULT_PORT);
+                  boolean running = kokoroInstallService.isKokoroRunning();
+                  kokoroRunningRef[0].setVisible(running);
+                  kokoroStartBtn.setVisible(!running);
+                  kokoroStopBtn.setVisible(running);
+                } else {
+                  kokoroActionResult.getStyle().setColor("var(--lumo-error-text-color)");
+                  String out = result.output();
+                  kokoroActionResult.setText(
+                      out.length() > 300 ? out.substring(out.length() - 300) : out);
+                }
+              }))
+          .exceptionally(ex -> {
+            ui.access(() -> {
+              kokoroStartBtn.setEnabled(true);
+              kokoroStartBtn.setText("Start Kokoro");
+              kokoroActionResult.setText("Start interrupted.");
+            });
+            return null;
+          });
+    });
+
+    kokoroStopBtn.addClickListener(e -> {
+      UI ui = UI.getCurrent();
+      kokoroStopBtn.setEnabled(false);
+      kokoroStopBtn.setText("Stopping…");
+      kokoroActionResult.setText("");
+      kokoroInstallService
+          .stopKokoro()
+          .thenAccept(result ->
+              ui.access(() -> {
+                kokoroStopBtn.setEnabled(true);
+                kokoroStopBtn.setText("Stop Kokoro");
+                if (result.success()) {
+                  kokoroActionResult.getStyle().setColor("var(--lumo-success-text-color)");
+                  kokoroActionResult.setText("Kokoro stopped.");
+                } else {
+                  kokoroActionResult.getStyle().setColor("var(--lumo-error-text-color)");
+                  String out = result.output();
+                  kokoroActionResult.setText(
+                      out.length() > 300 ? out.substring(out.length() - 300) : out);
+                }
+                boolean running = kokoroInstallService.isKokoroRunning();
+                kokoroRunningRef[0].setVisible(running);
+                kokoroStartBtn.setVisible(!running);
+                kokoroStopBtn.setVisible(running);
+              }))
+          .exceptionally(ex -> {
+            ui.access(() -> {
+              kokoroStopBtn.setEnabled(true);
+              kokoroStopBtn.setText("Stop Kokoro");
+              kokoroActionResult.setText("Stop interrupted.");
+            });
+            return null;
+          });
+    });
+
+    kokoroRecheckBtn.addClickListener(e -> {
+      boolean dockerOk = kokoroInstallService.isDockerInstalled();
+      boolean running = dockerOk && kokoroInstallService.isKokoroRunning();
+      kokoroGuideRef[0].setVisible(!dockerOk);
+      kokoroRunningRef[0].setVisible(running);
+      kokoroStartBtn.setVisible(dockerOk && !running);
+      kokoroStopBtn.setVisible(running);
+    });
+
+    Details kokoroInstallGuide =
+        new Details(
+            "How to set up Kokoro TTS",
+            new VerticalLayout(kokoroInstructionsText, kokoroRecheckBtn));
+    kokoroInstallGuide.setId("kokoro-install-guide");
+    kokoroGuideRef[0] = kokoroInstallGuide;
+
+    HorizontalLayout kokoroControlRow =
+        new HorizontalLayout(kokoroStartBtn, kokoroStopBtn, kokoroActionResult);
+    kokoroControlRow.setSpacing(true);
+    kokoroControlRow.setId("kokoro-control-row");
+
+    boolean dockerInstalled = kokoroInstallService.isDockerInstalled();
+    boolean kokoroRunning = dockerInstalled && kokoroInstallService.isKokoroRunning();
+    kokoroRunningSpan.setVisible(kokoroRunning);
+    kokoroInstallGuide.setVisible(!dockerInstalled);
+    kokoroStartBtn.setVisible(dockerInstalled && !kokoroRunning);
+    kokoroStopBtn.setVisible(kokoroRunning);
+
+    ttsSettingsLayout.add(
+        ttsBaseUrl, ttsVoice, ttsTestRow, kokoroRunningSpan, kokoroInstallGuide, kokoroControlRow);
 
     // ── Collapsible sections ─────────────────────────────────────────────────
     add(

@@ -28,6 +28,7 @@ import com.github.javydreamercsw.base.ai.ollama.OllamaInstallService;
 import com.github.javydreamercsw.base.ai.ollama.OllamaValidationService;
 import com.github.javydreamercsw.base.ai.service.AiSettingsService;
 import com.github.javydreamercsw.base.audio.EntranceAnnouncerService;
+import com.github.javydreamercsw.base.audio.KokoroInstallService;
 import com.github.javydreamercsw.base.ui.service.NotificationService;
 import com.github.javydreamercsw.management.event.inbox.AiSettingsChangeBroadcaster;
 import com.github.javydreamercsw.management.service.GameSettingService;
@@ -62,6 +63,7 @@ class AiSettingsViewTest extends AbstractViewTest {
   @Mock private NotificationService notificationService;
   @Mock private OllamaValidationService ollamaValidationService;
   @Mock private OllamaInstallService ollamaInstallService;
+  @Mock private KokoroInstallService kokoroInstallService;
 
   private AiSettingsView view;
 
@@ -94,6 +96,9 @@ class AiSettingsViewTest extends AbstractViewTest {
     when(aiSettingsService.getOllamaExtraParams()).thenReturn("{}");
     when(ollamaInstallService.isOllamaInstalled()).thenReturn(true);
     when(ollamaInstallService.getPlatformInstallInstructions()).thenReturn("brew install ollama");
+    when(kokoroInstallService.isDockerInstalled()).thenReturn(true);
+    when(kokoroInstallService.isKokoroRunning()).thenReturn(true);
+    when(kokoroInstallService.getPlatformSetupInstructions()).thenReturn("Install Docker Desktop.");
 
     view =
         new AiSettingsView(
@@ -103,7 +108,8 @@ class AiSettingsViewTest extends AbstractViewTest {
             Mockito.mock(AiSettingsChangeBroadcaster.class),
             ollamaValidationService,
             ollamaInstallService,
-            Mockito.mock(EntranceAnnouncerService.class));
+            Mockito.mock(EntranceAnnouncerService.class),
+            kokoroInstallService);
     UI.getCurrent().add(view);
   }
 
@@ -289,7 +295,8 @@ class AiSettingsViewTest extends AbstractViewTest {
             Mockito.mock(AiSettingsChangeBroadcaster.class),
             ollamaValidationService,
             ollamaInstallService,
-            Mockito.mock(EntranceAnnouncerService.class));
+            Mockito.mock(EntranceAnnouncerService.class),
+            kokoroInstallService);
     UI.getCurrent().add(populatedView);
 
     Details gemini =
@@ -337,7 +344,8 @@ class AiSettingsViewTest extends AbstractViewTest {
             Mockito.mock(AiSettingsChangeBroadcaster.class),
             ollamaValidationService,
             ollamaInstallService,
-            Mockito.mock(EntranceAnnouncerService.class));
+            Mockito.mock(EntranceAnnouncerService.class),
+            kokoroInstallService);
     UI.getCurrent().add(view2);
 
     // installGuide is visible — _get finds it
