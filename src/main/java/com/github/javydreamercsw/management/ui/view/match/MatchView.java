@@ -513,6 +513,23 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
     add(promoCard);
   }
 
+  private String buildEntranceOpening(final Segment seg) {
+    if (seg.getSegmentType() == null) {
+      return "The following contest is scheduled for one fall!";
+    }
+    if (WellKnownSegmentType.ONE_ON_ONE.matches(seg.getSegmentType())
+        || WellKnownSegmentType.TAG_TEAM.matches(seg.getSegmentType())
+        || WellKnownSegmentType.TRIOS.matches(seg.getSegmentType())) {
+      return "The following contest is scheduled for one fall!";
+    }
+    String name = seg.getSegmentType().getName();
+    if (name == null || name.isBlank()) {
+      return "The following contest is scheduled for one fall!";
+    }
+    boolean startsWithVowel = "aeiouAEIOU".indexOf(name.charAt(0)) >= 0;
+    return "The following contest is " + (startsWithVowel ? "an " : "a ") + name + "!";
+  }
+
   private void buildMatchInterface(final Wrestler playerWrestler) {
     boolean isPromo =
         segment.getSegmentType() != null
@@ -524,11 +541,23 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
         && aiSettingsService != null
         && aiSettingsService.isEntranceOverlayEnabled()
         && !wrestlers.isEmpty()) {
-      List<List<Wrestler>> entranceGroups =
+      List<List<Wrestler>> baseGroups =
           segment.getWrestlersByTeam().entrySet().stream()
               .sorted(Map.Entry.comparingByKey())
               .map(Map.Entry::getValue)
               .collect(Collectors.toList());
+      // Champions enter last: split into challengers + champions, then rejoin
+      List<List<Wrestler>> challengers = new java.util.ArrayList<>();
+      List<List<Wrestler>> championGroups = new java.util.ArrayList<>();
+      for (List<Wrestler> g : baseGroups) {
+        boolean hasChampion =
+            g.stream()
+                .anyMatch(w -> !titleReignRepository.findActiveByChampionWithTitle(w).isEmpty());
+        (hasChampion ? championGroups : challengers).add(g);
+      }
+      challengers.addAll(championGroups);
+      List<List<Wrestler>> entranceGroups = challengers;
+      String openingAnnouncement = buildEntranceOpening(segment);
       SegmentNarrationService narrationSvc = narrationServiceFactory.getBestAvailableService();
       new EntranceOverlayComponent(
               entranceGroups,
@@ -539,6 +568,11 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
                       .map(r -> r.getTitle().getName())
                       .collect(Collectors.toList()),
               null,
+              openingAnnouncement,
+              w -> {
+                var img = wrestlerService.resolveWrestlerImage(w);
+                return img.isFallback() ? null : img.url();
+              },
               entranceAnnouncerService)
           .open();
     }

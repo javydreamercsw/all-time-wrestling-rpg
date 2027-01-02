@@ -24,6 +24,7 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -58,10 +59,18 @@ public class EntranceOverlayComponent extends Dialog {
   /** Returns the team/tag-team name for a group of 2+ wrestlers, or null if not a named team. */
   @Nullable private final Function<List<Wrestler>, String> teamNameResolver;
 
+  /** Spoken before any wrestler entrance, e.g. "The following contest is a Ladder Match!" */
+  @Nullable private final String openingAnnouncement;
+
+  /** Returns the photo URL for a wrestler, or null if no real photo is available. */
+  @Nullable private final Function<Wrestler, String> imageResolver;
+
   @Nullable private final EntranceAnnouncerService announcerService;
 
   private int currentIndex = 0;
+  private boolean showingOpening = false;
 
+  private final Image wrestlerPhoto;
   private final H2 groupNameLabel;
   private final Paragraph announcementText;
   private final Button skipBtn;
@@ -72,6 +81,8 @@ public class EntranceOverlayComponent extends Dialog {
    * @param narrationService nullable — used for AI-generated announcement text
    * @param titlesResolver nullable — maps a wrestler to their current title names
    * @param teamNameResolver nullable — returns tag/faction team name for a 2+ member group
+   * @param openingAnnouncement nullable — spoken before wrestlers enter (e.g. match type)
+   * @param imageResolver nullable — returns a wrestler's photo URL, null when none available
    * @param announcerService nullable — speaks the entrance text via TTS
    */
   public EntranceOverlayComponent(
@@ -80,16 +91,21 @@ public class EntranceOverlayComponent extends Dialog {
       @Nullable final SegmentNarrationService narrationService,
       @Nullable final Function<Wrestler, List<String>> titlesResolver,
       @Nullable final Function<List<Wrestler>, String> teamNameResolver,
+      @Nullable final String openingAnnouncement,
+      @Nullable final Function<Wrestler, String> imageResolver,
       @Nullable final EntranceAnnouncerService announcerService) {
     this.groups = List.copyOf(groups);
     this.onComplete = onComplete;
     this.narrationService = narrationService;
     this.titlesResolver = titlesResolver;
     this.teamNameResolver = teamNameResolver;
+    this.openingAnnouncement = openingAnnouncement;
+    this.imageResolver = imageResolver;
     this.announcerService = announcerService;
 
     if (this.groups.isEmpty()) {
       onComplete.run();
+      wrestlerPhoto = new Image();
       groupNameLabel = new H2();
       announcementText = new Paragraph();
       skipBtn = new Button();
@@ -104,6 +120,11 @@ public class EntranceOverlayComponent extends Dialog {
     setWidth("100%");
     setMaxWidth("640px");
 
+    wrestlerPhoto = new Image();
+    wrestlerPhoto.setAlt("Wrestler photo");
+    wrestlerPhoto.getStyle().set("max-height", "200px").set("max-width", "100%");
+    wrestlerPhoto.setVisible(false);
+
     groupNameLabel = new H2();
     groupNameLabel.setId("entrance-wrestler-name");
 
@@ -115,17 +136,47 @@ public class EntranceOverlayComponent extends Dialog {
     skipBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
     skipBtn.addClickListener(e -> advance());
 
-    VerticalLayout content = new VerticalLayout(groupNameLabel, announcementText, skipBtn);
+    VerticalLayout content =
+        new VerticalLayout(wrestlerPhoto, groupNameLabel, announcementText, skipBtn);
     content.setAlignItems(FlexComponent.Alignment.CENTER);
     content.setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
     add(content);
 
-    showGroup(0);
+    if (openingAnnouncement != null && !openingAnnouncement.isBlank()) {
+      showOpeningAnnouncement();
+    } else {
+      showGroup(0);
+    }
     open();
+  }
+
+  private void showOpeningAnnouncement() {
+    showingOpening = true;
+    wrestlerPhoto.setVisible(false);
+    groupNameLabel.setText(openingAnnouncement);
+    announcementText.setText("");
+    UI ui = UI.getCurrent();
+    if (announcerService != null && announcerService.isAvailable() && ui != null) {
+      CompletableFuture.supplyAsync(() -> announcerService.generateFromText(openingAnnouncement))
+          .thenAccept(optBytes -> optBytes.ifPresent(bytes -> ui.access(() -> playAudio(bytes))));
+    }
   }
 
   private void showGroup(final int index) {
     List<Wrestler> group = groups.get(index);
+
+    // Show wrestler photo for single-wrestler groups when a real photo is available
+    if (group.size() == 1 && imageResolver != null) {
+      String photoUrl = imageResolver.apply(group.get(0));
+      if (photoUrl != null) {
+        wrestlerPhoto.setSrc(photoUrl);
+        wrestlerPhoto.setVisible(true);
+      } else {
+        wrestlerPhoto.setVisible(false);
+      }
+    } else {
+      wrestlerPhoto.setVisible(false);
+    }
 
     groupNameLabel.setText(buildGroupDisplayName(group));
     String template = buildTemplateText(group, index);
@@ -291,6 +342,11 @@ public class EntranceOverlayComponent extends Dialog {
   }
 
   private void advance() {
+    if (showingOpening) {
+      showingOpening = false;
+      showGroup(0);
+      return;
+    }
     currentIndex++;
     if (currentIndex >= groups.size()) {
       close();
