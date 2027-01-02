@@ -147,8 +147,9 @@ public class WeeklyParticipationTracker {
    */
   static int isoWeekIndex(Instant instant) {
     long epochDay = instant.atZone(ZoneId.of("UTC")).toLocalDate().toEpochDay();
-    // 1970-01-01 was a Thursday; shifting by 3 days puts Monday (1970-01-05) on a multiple of 7.
-    return (int) Math.floorDiv(epochDay - 3, 7L);
+    // 1970-01-01 was a Thursday (epochDay 0); epochDay 4 is Monday 1970-01-05.
+    // Subtracting 4 makes that first Monday land at 0, so floorDiv groups Mon–Sun as one week.
+    return (int) Math.floorDiv(epochDay - 4, 7L);
   }
 
   private static boolean isPromoSegment(ShowPlanningSegmentDTO segment) {

@@ -18,6 +18,7 @@ package com.github.javydreamercsw.management.service.show.planning;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.github.javydreamercsw.management.service.show.planning.dto.ShowPlanningSegmentDTO;
@@ -220,6 +221,46 @@ class WeeklyParticipationTrackerTest {
         tally.get(WeeklyParticipationTracker.normalize("Rey Jaguar"));
     assertTrue(rey.matchCount() == 1, "The PLE match still counts as an appearance");
     assertFalse(rey.bookedThisWeek(), "A PLE match never sets the this-week guard (PLE-exempt)");
+  }
+
+  // --- isoWeekIndex boundary tests (ATW-0dbf) ---
+
+  @Test
+  void isoWeekIndex_allDaysInSameIsoWeek_produceSameIndex() {
+    // ISO week containing 2026-10-02 (Friday): Mon 2026-09-28 … Sun 2026-10-04.
+    Instant monday = LocalDate.of(2026, 9, 28).atStartOfDay(ZoneOffset.UTC).toInstant();
+    int expected = WeeklyParticipationTracker.isoWeekIndex(monday);
+    int[] dayOffsets = {1, 2, 3, 4, 5, 6}; // Tue through Sun
+    for (int offset : dayOffsets) {
+      assertEquals(
+          expected,
+          WeeklyParticipationTracker.isoWeekIndex(monday.plus(offset, ChronoUnit.DAYS)),
+          "Day +" + offset + " should share the same ISO week index as Monday");
+    }
+  }
+
+  @Test
+  void isoWeekIndex_sundayAndFollowingMonday_areDifferentWeeks() {
+    // Sun 2026-10-04 is the last day of one ISO week; Mon 2026-10-05 starts the next.
+    Instant sunday = LocalDate.of(2026, 10, 4).atStartOfDay(ZoneOffset.UTC).toInstant();
+    Instant monday = LocalDate.of(2026, 10, 5).atStartOfDay(ZoneOffset.UTC).toInstant();
+    int sunIndex = WeeklyParticipationTracker.isoWeekIndex(sunday);
+    int monIndex = WeeklyParticipationTracker.isoWeekIndex(monday);
+    assertNotEquals(
+        sunIndex, monIndex, "Sunday and the following Monday must be different ISO weeks");
+    assertEquals(sunIndex + 1, monIndex, "Monday must start the very next ISO week");
+  }
+
+  @Test
+  void isoWeekIndex_fridayAndSameSunday_areSameWeek() {
+    // Regression for the ATW-0dbf bug: Fri 2026-06-26 and Sun 2026-06-28 are both
+    // in ISO week Mon Jun 22 – Sun Jun 28 and must share the same index.
+    Instant friday = LocalDate.of(2026, 6, 26).atStartOfDay(ZoneOffset.UTC).toInstant();
+    Instant sunday = LocalDate.of(2026, 6, 28).atStartOfDay(ZoneOffset.UTC).toInstant();
+    assertEquals(
+        WeeklyParticipationTracker.isoWeekIndex(friday),
+        WeeklyParticipationTracker.isoWeekIndex(sunday),
+        "Fri 2026-06-26 and Sun 2026-06-28 are in the same ISO week");
   }
 
   @Test
