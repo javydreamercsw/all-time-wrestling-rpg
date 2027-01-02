@@ -19,6 +19,7 @@ package com.github.javydreamercsw.management.ui.view.show;
 import com.github.javydreamercsw.base.ai.SegmentNarrationController;
 import com.github.javydreamercsw.base.ai.SegmentNarrationServiceFactory;
 import com.github.javydreamercsw.base.domain.wrestler.Gender;
+import com.github.javydreamercsw.base.image.ImageCategory;
 import com.github.javydreamercsw.base.security.GeneralSecurityUtils;
 import com.github.javydreamercsw.base.security.SecurityUtils;
 import com.github.javydreamercsw.base.ui.component.ViewToolbar;
@@ -83,6 +84,7 @@ import com.github.javydreamercsw.management.ui.ViewContext;
 import com.github.javydreamercsw.management.ui.component.AdjudicationProgressOverlay;
 import com.github.javydreamercsw.management.ui.component.CommentaryComponent;
 import com.github.javydreamercsw.management.ui.component.GenerationFeedbackEditor;
+import com.github.javydreamercsw.management.ui.component.entrance.EntranceOverlayComponent;
 import com.github.javydreamercsw.management.ui.view.match.QrCodeDialog;
 import com.github.javydreamercsw.management.ui.view.segment.NarrationDialog;
 import com.github.javydreamercsw.management.util.StarRenderer;
@@ -124,6 +126,7 @@ import com.vaadin.flow.theme.lumo.LumoUtility;
 import jakarta.annotation.security.PermitAll;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -131,6 +134,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -1563,8 +1567,168 @@ public class ShowDetailView extends Main
         new MatchInfoDialog(segment.getSegmentType(), segment.getSegmentRules().stream().toList())
             .open());
 
+    Button previewButton = new Button("Preview", new Icon(VaadinIcon.FILM));
+    previewButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
+    previewButton.setTooltipText("Preview Entrances");
+    previewButton.setId("preview-entrance-button-" + segment.getId());
+    previewButton.setVisible(isMatch);
+    previewButton.addClickListener(e -> previewEntrances(segment));
+
     return new VerticalLayout(
-        summaryButton, narrateButton, editButton, deleteButton, qrButton, infoButton);
+        summaryButton,
+        narrateButton,
+        editButton,
+        deleteButton,
+        qrButton,
+        infoButton,
+        previewButton);
+  }
+
+  private void previewEntrances(@NonNull final Segment segment) {
+    final UI ui = UI.getCurrent();
+    final Long segmentId = segment.getId();
+    GeneralSecurityUtils.runAsAdminAsync(
+            () -> segmentService.findByIdWithDetails(segmentId).orElse(null))
+        .thenAccept(loaded -> {
+          if (loaded == null || ui == null) return;
+          List<List<Wrestler>> entranceGroups =
+              loaded.getWrestlersByTeam().entrySet().stream()
+                  .sorted(Map.Entry.comparingByKey())
+                  .map(Map.Entry::getValue)
+                  .collect(Collectors.toList());
+          if (entranceGroups.isEmpty()) return;
+          Map<Long, Boolean> heelMap = new HashMap<>();
+          for (List<Wrestler> g : entranceGroups) {
+            for (Wrestler w : g) {
+              heelMap.put(w.getId(), wrestlerService.isHeel(w));
+            }
+          }
+          var narrationSvc = segmentNarrationServiceFactory.getBestAvailableService();
+          var matchCard = buildPreviewMatchCard(loaded, entranceGroups);
+          String opening = buildEntranceOpening(loaded);
+          ui.access(() ->
+              new EntranceOverlayComponent(
+                      entranceGroups,
+                      () -> {},
+                      narrationSvc,
+                      null,
+                      null,
+                      matchCard,
+                      opening,
+                      w -> {
+                        var img = wrestlerService.resolveWrestlerImage(w);
+                        return img.isFallback() ? null : img.url();
+                      },
+                      w -> heelMap.getOrDefault(w.getId(), false),
+                      viewContext.getEntranceAnnouncerService())
+                  .open());
+        })
+        .exceptionally(ex -> {
+          log.error("Failed to load entrance preview for segment {}", segmentId, ex);
+          return null;
+        });
+  }
+
+  private EntranceOverlayComponent.MatchCardContext buildPreviewMatchCard(
+      final Segment seg, final List<List<Wrestler>> entranceGroups) {
+    String showName = seg.getShow() != null ? seg.getShow().getName() : "";
+    String showDay = "";
+    String arenaName = "";
+    if (seg.getShow() != null) {
+      if (seg.getShow().getShowDate() != null) {
+        java.time.LocalDate d = seg.getShow().getShowDate();
+        showDay =
+            d.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH)
+                + ", "
+                + String.format(
+                    "%02d/%02d/%04d", d.getMonthValue(), d.getDayOfMonth(), d.getYear());
+      }
+      if (seg.getShow().getArena() != null) {
+        arenaName = seg.getShow().getArena().getName();
+      }
+    }
+    String matchTypeBanner;
+    var contestedTitles = seg.getTitles();
+    if (contestedTitles != null && !contestedTitles.isEmpty()) {
+      String titleNames =
+          contestedTitles.stream()
+              .filter(t -> t != null && t.getName() != null)
+              .map(Title::getName)
+              .distinct()
+              .collect(Collectors.joining(" & "));
+      matchTypeBanner = titleNames.isBlank() ? "Title Match" : titleNames + " Match";
+    } else if (seg.getSegmentType() == null) {
+      matchTypeBanner = "Match";
+    } else if (WellKnownSegmentType.ONE_ON_ONE.matches(seg.getSegmentType())) {
+      matchTypeBanner = "One Fall Match";
+    } else if (WellKnownSegmentType.TAG_TEAM.matches(seg.getSegmentType())) {
+      matchTypeBanner = "Tag Team Match";
+    } else if (WellKnownSegmentType.TRIOS.matches(seg.getSegmentType())) {
+      matchTypeBanner = "Trios Match";
+    } else {
+      String typeName =
+          seg.getSegmentType().getName() != null ? seg.getSegmentType().getName().trim() : "";
+      matchTypeBanner = typeName.isBlank() ? "Match" : typeName + " Match";
+    }
+    List<EntranceOverlayComponent.MatchCardContext.Participant> participants = new ArrayList<>();
+    for (int i = 0; i < Math.min(2, entranceGroups.size()); i++) {
+      List<Wrestler> group = entranceGroups.get(i);
+      String displayName =
+          group.stream()
+              .map(w -> w.getName() != null ? w.getName() : "Unknown")
+              .collect(Collectors.joining(" & "));
+      String imageUrl = null;
+      if (!group.isEmpty()) {
+        var img = wrestlerService.resolveWrestlerImage(group.get(0));
+        imageUrl = img.isFallback() ? null : img.url();
+      }
+      participants.add(
+          new EntranceOverlayComponent.MatchCardContext.Participant(displayName, null, imageUrl));
+    }
+    String showBackdropUrl = null;
+    if (seg.getShow() != null) {
+      if (seg.getShow().getTemplate() != null) {
+        String templateImageUrl = seg.getShow().getTemplate().getImageUrl();
+        if (templateImageUrl != null && !templateImageUrl.isBlank()) {
+          showBackdropUrl = templateImageUrl;
+        } else if (seg.getShow().getTemplate().getName() != null) {
+          var showImg =
+              wrestlerService.resolveImage(
+                  seg.getShow().getTemplate().getName(), ImageCategory.SHOW);
+          if (!showImg.isFallback()) {
+            showBackdropUrl = showImg.url();
+          }
+        }
+      }
+      if (showBackdropUrl == null
+          && seg.getShow().getArena() != null
+          && seg.getShow().getArena().getName() != null) {
+        var venueImg =
+            wrestlerService.resolveImage(seg.getShow().getArena().getName(), ImageCategory.VENUE);
+        if (!venueImg.isFallback()) {
+          showBackdropUrl = venueImg.url();
+        }
+      }
+    }
+    return new EntranceOverlayComponent.MatchCardContext(
+        showName, showDay, arenaName, matchTypeBanner, participants, showBackdropUrl, null);
+  }
+
+  private String buildEntranceOpening(final Segment seg) {
+    if (seg.getSegmentType() == null) {
+      return "The following contest is scheduled for one fall!";
+    }
+    if (WellKnownSegmentType.ONE_ON_ONE.matches(seg.getSegmentType())
+        || WellKnownSegmentType.TAG_TEAM.matches(seg.getSegmentType())
+        || WellKnownSegmentType.TRIOS.matches(seg.getSegmentType())) {
+      return "The following contest is scheduled for one fall!";
+    }
+    String name = seg.getSegmentType().getName();
+    if (name == null || name.isBlank()) {
+      return "The following contest is scheduled for one fall!";
+    }
+    boolean startsWithVowel = "aeiouAEIOU".indexOf(name.charAt(0)) >= 0;
+    return "The following contest is " + (startsWithVowel ? "an " : "a ") + name + "!";
   }
 
   /** Opens the narration dialog with preloaded context (extracted for testability). */
