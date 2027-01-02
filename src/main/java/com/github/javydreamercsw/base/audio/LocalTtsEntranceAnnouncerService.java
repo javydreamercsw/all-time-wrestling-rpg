@@ -95,16 +95,23 @@ public class LocalTtsEntranceAnnouncerService implements EntranceAnnouncerServic
 
   @Override
   public Optional<byte[]> generateFromText(final String text) {
+    return generateFromText(text, null);
+  }
+
+  @Override
+  public Optional<byte[]> generateFromText(final String text, final String voice) {
     if (!isAvailable()) {
       return Optional.empty();
     }
     String baseUrl = aiSettingsService.getEntranceTtsBaseUrl();
-    String voice = aiSettingsService.getEntranceTtsVoice();
+    String resolvedVoice =
+        (voice != null && !voice.isBlank()) ? voice : aiSettingsService.getEntranceTtsVoice();
     try {
       HttpHeaders headers = new HttpHeaders();
       headers.setContentType(MediaType.APPLICATION_JSON);
       HttpEntity<Map<String, String>> request =
-          new HttpEntity<>(Map.of("model", "kokoro", "input", text, "voice", voice), headers);
+          new HttpEntity<>(
+              Map.of("model", "kokoro", "input", text, "voice", resolvedVoice), headers);
       byte[] rawAudio =
           restTemplate.postForObject(baseUrl + "/v1/audio/speech", request, byte[].class);
       if (rawAudio == null) {

@@ -88,6 +88,12 @@ public class Npc extends AbstractEntity<Long> {
   private Map<String, Object> attributes = new HashMap<>();
 
   /**
+   * Optional TTS voice name used when this NPC speaks narration. Falls back to the system default.
+   */
+  @Column(name = "tts_voice", length = 100)
+  private String ttsVoice;
+
+  /**
    * Seed verify mode: SHA-256 over the seed-owned field values as shipped by the seed payload. NULL
    * means a pre-fingerprint-era (legacy) or user-created row.
    */

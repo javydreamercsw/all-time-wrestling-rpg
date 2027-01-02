@@ -40,4 +40,14 @@ public interface EntranceAnnouncerService {
   default Optional<byte[]> generateFromText(String text) {
     return Optional.empty();
   }
+
+  /**
+   * Like {@link #generateFromText(String)} but uses {@code voice} instead of the system-configured
+   * default. Pass {@code null} to fall back to the system default.
+   *
+   * @return audio bytes, or empty when unavailable
+   */
+  default Optional<byte[]> generateFromText(String text, String voice) {
+    return generateFromText(text);
+  }
 }

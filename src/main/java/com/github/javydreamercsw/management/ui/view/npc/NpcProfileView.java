@@ -38,6 +38,7 @@ import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextArea;
+import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.PageTitle;
@@ -70,6 +71,9 @@ public class NpcProfileView extends Main implements BeforeEnterObserver {
   private final TextArea biographyEditor = new TextArea("Edit Biography");
   private final Button editBiographyButton = new Button("Edit Biography");
   private final Button saveBiographyButton = new Button("Save Biography");
+  private final VerticalLayout ttsVoiceLayout = new VerticalLayout();
+  private final TextField ttsVoiceField = new TextField("TTS Voice");
+  private final Button saveTtsVoiceButton = new Button("Save Voice");
   private final Image npcImage = new Image();
   private final Button generateImageButton = new Button("Generate Image");
   private final ImageUploadComponent uploadComponent;
@@ -170,7 +174,24 @@ public class NpcProfileView extends Main implements BeforeEnterObserver {
     biographyLayout.add(
         new H3("Biography"), editBiographyButton, biographyEditor, saveBiographyButton);
 
-    add(header, biographyLayout);
+    ttsVoiceField.setPlaceholder("e.g. af_heart");
+    ttsVoiceField.setHelperText(
+        "Kokoro voice name used when this NPC speaks narration. Leave blank to use the default"
+            + " voice.");
+    ttsVoiceField.setWidth("300px");
+
+    saveTtsVoiceButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SUCCESS);
+    saveTtsVoiceButton.addClickListener(e -> {
+      String voice = ttsVoiceField.getValue();
+      npc.setTtsVoice(voice.isBlank() ? null : voice.strip());
+      npcService.save(npc);
+      Notification.show("TTS voice saved!").addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+    });
+
+    ttsVoiceLayout.setPadding(false);
+    ttsVoiceLayout.add(new H3("Commentary Voice"), ttsVoiceField, saveTtsVoiceButton);
+
+    add(header, biographyLayout, ttsVoiceLayout);
   }
 
   @Override
@@ -212,9 +233,12 @@ public class NpcProfileView extends Main implements BeforeEnterObserver {
         biographyLayout.addComponentAtIndex(1, p);
       }
 
+      ttsVoiceField.setValue(npc.getTtsVoice() != null ? npc.getTtsVoice() : "");
+
       generateImageButton.setVisible(securityUtils.canEdit());
       uploadComponent.setVisible(securityUtils.canEdit());
       editBiographyButton.setVisible(securityUtils.canEdit() && !biographyEditor.isVisible());
+      ttsVoiceLayout.setVisible(securityUtils.canEdit());
     }
   }
 }

@@ -59,6 +59,7 @@ import com.github.javydreamercsw.management.domain.wrestler.WrestlerAbility;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerAbilityRepository;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerDTO;
 import com.github.javydreamercsw.management.domain.wrestler.WrestlerState;
+import com.github.javydreamercsw.management.dto.segment.NarrationLineDTO;
 import com.github.javydreamercsw.management.service.campaign.CampaignEncounterService;
 import com.github.javydreamercsw.management.service.campaign.CampaignService;
 import com.github.javydreamercsw.management.service.deck.DeckService;
@@ -188,6 +189,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
   private TextArea narrationArea;
   private Button ttsNarrationButton;
   private boolean narrationTtsActive = false;
+  private Map<String, String> commentatorVoices = new HashMap<>();
   private GenerationFeedbackEditor feedbackArea;
   private MultiSelectComboBox<Wrestler> winnersComboBox;
   private RadioButtonGroup<SegmentResult> resultRadio;
@@ -651,6 +653,24 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
             && WellKnownSegmentType.PROMO.matches(segment.getSegmentType());
 
     List<Wrestler> wrestlers = segment.getWrestlers();
+
+    // Build commentator voice map while still in the JPA session (beforeEnter context).
+    CommentaryTeam showTeam = segment.getShow().getCommentaryTeam();
+    if (showTeam == null) {
+      showTeam =
+          commentaryTeamRepository.findAll().stream()
+              .filter(t -> "All-Time Broadcast Team".equalsIgnoreCase(t.getName()))
+              .findFirst()
+              .orElse(null);
+    }
+    if (showTeam != null) {
+      for (var c : showTeam.getCommentators()) {
+        String voice = c.getNpc().getTtsVoice();
+        if (voice != null && !voice.isBlank()) {
+          commentatorVoices.put(c.getNpc().getName().toLowerCase(), voice);
+        }
+      }
+    }
 
     if (!isPromo
         && aiSettingsService != null
@@ -1757,35 +1777,72 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
     ttsNarrationButton.setEnabled(false);
     ttsNarrationButton.setIcon(VaadinIcon.CLOCK.create());
 
+    List<NarrationLineDTO> lines = narrationParserService.parse(narration);
+    Map<String, String> voiceSnapshot = new HashMap<>(commentatorVoices);
+
     UI ui = UI.getCurrent();
-    CompletableFuture.supplyAsync(() -> entranceAnnouncerService.generateFromText(narration))
-        .thenAccept(optBytes ->
-            optBytes.ifPresent(bytes ->
+    CompletableFuture.runAsync(
+            () -> {
+              List<byte[]> clips = new ArrayList<>();
+              for (NarrationLineDTO line : lines) {
+                String voice =
+                    voiceSnapshot.getOrDefault(line.getCommentatorName().toLowerCase(), null);
+                entranceAnnouncerService
+                    .generateFromText(line.getContent(), voice)
+                    .ifPresent(clips::add);
+              }
+              if (clips.isEmpty()) {
                 ui.access(() -> {
-                  StreamResource res =
-                      new StreamResource(
-                          "narration-audio.mp3", () -> new ByteArrayInputStream(bytes));
-                  res.setContentType("audio/mpeg");
-                  URI audioUri =
-                      VaadinSession.getCurrent()
-                          .getResourceRegistry()
-                          .registerResource(res)
-                          .getResourceUri();
-                  getElement()
-                      .executeJs(
-                          "var self = this;"
-                              + "if (self._narrationTts) { self._narrationTts.pause();"
-                              + " self._narrationTts = null; }"
-                              + "var a = new Audio($0); self._narrationTts = a;"
-                              + "a.addEventListener('ended', function() {"
-                              + " self._narrationTts = null; });"
-                              + "a.play().catch(function(e){"
-                              + " console.warn('narration tts:', e); });",
-                          audioUri.toString());
+                  narrationTtsActive = false;
                   ttsNarrationButton.setEnabled(true);
-                  ttsNarrationButton.setIcon(VaadinIcon.CLOSE.create());
-                  ttsNarrationButton.setTooltipText("Stop narration");
-                })));
+                  ttsNarrationButton.setIcon(VaadinIcon.PLAY.create());
+                  ttsNarrationButton.setTooltipText("Read narration aloud");
+                });
+                return;
+              }
+              int totalLen = clips.stream().mapToInt(b -> b.length).sum();
+              byte[] combined = new byte[totalLen];
+              int pos = 0;
+              for (byte[] clip : clips) {
+                System.arraycopy(clip, 0, combined, pos, clip.length);
+                pos += clip.length;
+              }
+              ui.access(() -> {
+                StreamResource res =
+                    new StreamResource(
+                        "narration-audio.mp3", () -> new ByteArrayInputStream(combined));
+                res.setContentType("audio/mpeg");
+                URI audioUri =
+                    VaadinSession.getCurrent()
+                        .getResourceRegistry()
+                        .registerResource(res)
+                        .getResourceUri();
+                getElement()
+                    .executeJs(
+                        "var self = this;"
+                            + "if (self._narrationTts) { self._narrationTts.pause();"
+                            + " self._narrationTts = null; }"
+                            + "var a = new Audio($0); self._narrationTts = a;"
+                            + "a.addEventListener('ended', function() {"
+                            + " self._narrationTts = null; });"
+                            + "a.play().catch(function(e){"
+                            + " console.warn('narration tts:', e); });",
+                        audioUri.toString());
+                ttsNarrationButton.setEnabled(true);
+                ttsNarrationButton.setIcon(VaadinIcon.CLOSE.create());
+                ttsNarrationButton.setTooltipText("Stop narration");
+              });
+            })
+        .exceptionally(ex -> {
+          log.warn("Narration TTS generation failed", ex);
+          ui.access(() -> {
+            narrationTtsActive = false;
+            ttsNarrationButton.setEnabled(true);
+            ttsNarrationButton.setIcon(VaadinIcon.PLAY.create());
+            ttsNarrationButton.setTooltipText("Read narration aloud");
+          });
+          return null;
+        });
   }
 
   private void saveWinners() {
