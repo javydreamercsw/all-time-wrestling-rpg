@@ -42,6 +42,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Full-screen entrance overlay shown before a match starts, cycling through each entrance group
@@ -51,6 +53,8 @@ import org.jspecify.annotations.Nullable;
  * enter together. Build groups from {@code Segment.getWrestlersByTeam()} sorted by team number.
  */
 public class EntranceOverlayComponent extends Dialog {
+
+  private static final Logger log = LoggerFactory.getLogger(EntranceOverlayComponent.class);
 
   /**
    * Data for the pre-entrance match card graphic — shown as the first step before the TTS opening
@@ -102,6 +106,12 @@ public class EntranceOverlayComponent extends Dialog {
   private int currentIndex = 0;
   private boolean showingMatchCard = false;
   private boolean showingOpening = false;
+
+  /**
+   * Incremented each time a new entrance group starts; TTS callbacks capture this at dispatch time
+   * and silently drop if the value has changed (stale async result).
+   */
+  private int entranceSessionId = 0;
 
   private final Div matchCardDiv;
   private final Image wrestlerPhoto;
@@ -506,8 +516,14 @@ public class EntranceOverlayComponent extends Dialog {
     // Speak the template text — lowercase to prevent TTS from spelling out ALL-CAPS words.
     if (announcerService != null && announcerService.isAvailable() && ui != null) {
       String ttsText = template.toLowerCase(Locale.ROOT);
+      final int sessionId = ++entranceSessionId;
       CompletableFuture.supplyAsync(() -> announcerService.generateFromText(ttsText))
-          .thenAccept(optBytes -> optBytes.ifPresent(bytes -> ui.access(() -> playAudio(bytes))));
+          .thenAccept(optBytes ->
+              optBytes.ifPresent(bytes -> {
+                if (sessionId == entranceSessionId) {
+                  ui.access(() -> playAudio(bytes));
+                }
+              }));
     }
 
     // AI text generation runs in parallel and only updates the display label.
@@ -528,12 +544,34 @@ public class EntranceOverlayComponent extends Dialog {
    * <p>Boos sound: Sound Effect by freesound_community from Pixabay
    */
   private void playCrowdSound(final Wrestler wrestler) {
-    String clip =
-        isHeel(wrestler) ? "audio/crowd/boos-01.mp3" : "audio/crowd/crowd-03-strong-cheering-I.mp3";
+    boolean heel = isHeel(wrestler);
+    log.info("Entrance crowd: {} id={} isHeel={}", wrestler.getName(), wrestler.getId(), heel);
+    String clip = heel ? "audio/crowd/boos-01.mp3" : "audio/crowd/crowd-03-strong-cheering-I.mp3";
     getElement()
         .executeJs(
-            "var a = new Audio($0);"
-                + " a.play().catch(function(e){ console.warn('crowd audio:', e); });",
+            // Stop and clear any previous crowd audio and fade timer.
+            "if (this._crowdAudio) { this._crowdAudio.pause(); this._crowdAudio = null; }if"
+                + " (this._crowdFadeTimer) { clearTimeout(this._crowdFadeTimer);"
+                + " this._crowdFadeTimer = null; }"
+                // Install a reusable fade helper on the element (idempotent).
+                + "var self = this;"
+                + "self._fadeCrowd = function() {"
+                + "  var c = self._crowdAudio;"
+                + "  if (!c) return;"
+                + "  self._crowdAudio = null;"
+                + "  var fade = setInterval(function() {"
+                + "    if (c.volume > 0.05) { c.volume = Math.max(0, c.volume - 0.05); }"
+                + "    else { c.pause(); clearInterval(fade); }"
+                + "  }, 100);"
+                + "};"
+                // Start the looping crowd clip; fall back to fade after 8 s if TTS never fires.
+                + "var crowd = new Audio($0);"
+                + "crowd.loop = true;"
+                + "crowd.volume = 0.45;"
+                + "console.warn('[ATW] crowd clip=', $0, ' heel=' + ($0.indexOf('boos') >= 0));"
+                + "crowd.play().catch(function(e){ console.warn('[ATW] crowd play error:', e); });"
+                + "self._crowdAudio = crowd;"
+                + "self._crowdFadeTimer = setTimeout(function() { self._fadeCrowd(); }, 8000);",
             clip);
   }
 
@@ -555,8 +593,20 @@ public class EntranceOverlayComponent extends Dialog {
         VaadinSession.getCurrent().getResourceRegistry().registerResource(res).getResourceUri();
     getElement()
         .executeJs(
-            "var a = new Audio($0);"
-                + " a.play().catch(function(e){ console.warn('entrance audio play:', e); });",
+            "var self = this;"
+                // Stop any prior TTS clip so its 'ended' callback cannot fire late and
+                // accidentally fade the next wrestler's crowd audio.
+                + "if (self._ttsAudio) { self._ttsAudio.pause(); self._ttsAudio = null; }"
+                // Duck the crowd while the announcer speaks.
+                + "if (self._crowdAudio) { self._crowdAudio.volume = 0.15; }"
+                + "var a = new Audio($0);"
+                + "self._ttsAudio = a;"
+                // When TTS ends: cancel the fallback timer and start crowd fade after 1 s.
+                + "a.addEventListener('ended', function() {  if (self._ttsAudio === a) {"
+                + " self._ttsAudio = null; }  if (self._crowdFadeTimer) {"
+                + " clearTimeout(self._crowdFadeTimer); self._crowdFadeTimer = null; } "
+                + " setTimeout(function() { if (self._fadeCrowd) self._fadeCrowd(); }, 1000);"
+                + "});a.play().catch(function(e){ console.warn('entrance audio play:', e); });",
             audioUri.toString());
   }
 

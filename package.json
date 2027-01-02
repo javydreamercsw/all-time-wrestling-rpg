@@ -75,11 +75,11 @@
     "@vaadin/vertical-layout": "25.4.0",
     "@vaadin/virtual-list": "25.4.0",
     "@webcomponents/shadycss": "1.11.2",
-    "apexcharts": "8.10.2",
+    "apexcharts": "3.54.1",
     "date-fns": "4.4.0",
     "dompurify": "^3.5.2",
     "fullcalendar": "7.1.5",
-    "ical.js": "2.2.1",
+    "ical.js": "2.0.1",
     "lit": "3.3.3",
     "onecolor": "4.1.0",
     "temporal-polyfill": "1.0.8"
@@ -266,10 +266,10 @@
       "@vaadin/vertical-layout": "25.4.0",
       "@vaadin/virtual-list": "25.4.0",
       "@webcomponents/shadycss": "1.11.2",
-      "apexcharts": "8.10.2",
+      "apexcharts": "3.54.1",
       "date-fns": "4.4.0",
       "fullcalendar": "7.1.5",
-      "ical.js": "2.2.1",
+      "ical.js": "2.0.1",
       "lit": "3.3.3",
       "onecolor": "4.1.0",
       "temporal-polyfill": "1.0.8"
@@ -293,6 +293,6 @@
       "vite": "8.4.2",
       "vite-plugin-checker": "1.1.0"
     },
-    "hash": "1247364a0cf80437e31569ccf2f67a36abc82a9d4d1a1b276b65155db374007f"
+    "hash": "b6c24c98ecda67c55fe0ade7035c161698c85970af993227d0a295befe645970"
   }
 }

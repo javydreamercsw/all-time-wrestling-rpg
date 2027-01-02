@@ -167,6 +167,7 @@ public class SecurityConfig {
     // Static resources, the general API surface (public-read), and auth pages.
     auth.requestMatchers(
             "/images/**",
+            "/audio/**",
             "/challenge-content/**",
             "/icons/**",
             "/public/**",

@@ -919,8 +919,11 @@ public class WrestlerService {
    * seed re-runs).
    */
   public boolean isHeel(@NonNull final Wrestler wrestler) {
-    return wrestlerAlignmentRepository.existsByWrestlerAndAlignmentTypeAndCampaignIsNull(
-        wrestler, AlignmentType.HEEL);
+    boolean result =
+        wrestlerAlignmentRepository.existsByWrestlerAndAlignmentTypeAndCampaignIsNull(
+            wrestler, AlignmentType.HEEL);
+    log.info("isHeel {} id={} → {}", wrestler.getName(), wrestler.getId(), result);
+    return result;
   }
 
   /**

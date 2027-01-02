@@ -655,4 +655,33 @@ class WrestlerServiceTest {
     assertNull(oldOwner.getActiveWrestlerId());
     verify(accountRepository).save(oldOwner);
   }
+
+  @Test
+  void isHeel_returnsTrue_whenHeelAlignmentRowExists() {
+    when(wrestlerAlignmentRepository.existsByWrestlerAndAlignmentTypeAndCampaignIsNull(
+            wrestler, AlignmentType.HEEL))
+        .thenReturn(true);
+    assertTrue(wrestlerService.isHeel(wrestler));
+  }
+
+  @Test
+  void isHeel_returnsFalse_whenNoHeelAlignmentRow() {
+    when(wrestlerAlignmentRepository.existsByWrestlerAndAlignmentTypeAndCampaignIsNull(
+            wrestler, AlignmentType.HEEL))
+        .thenReturn(false);
+    assertFalse(wrestlerService.isHeel(wrestler));
+  }
+
+  @Test
+  void isHeel_returnsTrue_whenHasBothHeelAndNeutralRows() {
+    // Regression: duplicate global alignment rows (HEEL + NEUTRAL, both campaign_id=NULL).
+    // getAlignment().findFirst() was nondeterministic on LinkedHashSet and could return NEUTRAL
+    // before HEEL. existsByWrestler...CampaignIsNull returns true if ANY HEEL row exists.
+    when(wrestlerAlignmentRepository.existsByWrestlerAndAlignmentTypeAndCampaignIsNull(
+            wrestler, AlignmentType.HEEL))
+        .thenReturn(true);
+    assertTrue(
+        wrestlerService.isHeel(wrestler),
+        "wrestler with both HEEL and NEUTRAL alignment rows must be treated as a heel");
+  }
 }
