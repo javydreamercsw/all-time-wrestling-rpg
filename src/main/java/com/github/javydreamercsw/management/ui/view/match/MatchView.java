@@ -120,6 +120,8 @@ import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.QueryParameters;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.server.StreamResource;
+import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.theme.lumo.LumoUtility.Background;
 import com.vaadin.flow.theme.lumo.LumoUtility.BorderRadius;
 import com.vaadin.flow.theme.lumo.LumoUtility.FontSize;
@@ -128,12 +130,15 @@ import com.vaadin.flow.theme.lumo.LumoUtility.Margin;
 import com.vaadin.flow.theme.lumo.LumoUtility.Padding;
 import com.vaadin.flow.theme.lumo.LumoUtility.TextColor;
 import jakarta.annotation.security.PermitAll;
+import java.io.ByteArrayInputStream;
+import java.net.URI;
 import java.time.Instant;
 import java.time.format.TextStyle;
 import java.util.*;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
@@ -181,6 +186,8 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
 
   private Segment segment;
   private TextArea narrationArea;
+  private Button ttsNarrationButton;
+  private boolean narrationTtsActive = false;
   private GenerationFeedbackEditor feedbackArea;
   private MultiSelectComboBox<Wrestler> winnersComboBox;
   private RadioButtonGroup<SegmentResult> resultRadio;
@@ -1353,6 +1360,20 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
       narrationButtons.add(interactiveBtn);
     }
 
+    if (entranceAnnouncerService.isAvailable()) {
+      ttsNarrationButton = new Button(VaadinIcon.PLAY.create());
+      ttsNarrationButton.setTooltipText("Read narration aloud");
+      ttsNarrationButton.setId("tts-narration-button");
+      ttsNarrationButton.setVisible(!narrationArea.getValue().isBlank());
+      ttsNarrationButton.addClickListener(e -> toggleNarrationTts());
+      narrationArea.addValueChangeListener(e -> {
+        if (ttsNarrationButton != null) {
+          ttsNarrationButton.setVisible(!e.getValue().isBlank());
+        }
+      });
+      narrationButtons.add(ttsNarrationButton);
+    }
+
     narrationButtons.add(saveButton);
 
     // Show the feedback/notes area if: BOOKER/ADMIN (generation feedback), or participating player
@@ -1708,7 +1729,67 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
     }
   }
 
+  private void playMatchBell() {
+    getElement()
+        .executeJs(
+            "var a = new Audio('/audio/match/bell.mp3'); a.volume = 0.8;"
+                + " a.play().catch(function(){});");
+  }
+
+  private void toggleNarrationTts() {
+    if (narrationTtsActive) {
+      getElement()
+          .executeJs(
+              "var self = this; if (self._narrationTts) { self._narrationTts.pause();"
+                  + " self._narrationTts = null; }");
+      narrationTtsActive = false;
+      ttsNarrationButton.setIcon(VaadinIcon.PLAY.create());
+      ttsNarrationButton.setTooltipText("Read narration aloud");
+      return;
+    }
+
+    String narration = narrationArea.getValue();
+    if (narration == null || narration.isBlank()) {
+      return;
+    }
+
+    narrationTtsActive = true;
+    ttsNarrationButton.setEnabled(false);
+    ttsNarrationButton.setIcon(VaadinIcon.CLOCK.create());
+
+    UI ui = UI.getCurrent();
+    CompletableFuture.supplyAsync(() -> entranceAnnouncerService.generateFromText(narration))
+        .thenAccept(optBytes ->
+            optBytes.ifPresent(bytes ->
+                ui.access(() -> {
+                  StreamResource res =
+                      new StreamResource(
+                          "narration-audio.mp3", () -> new ByteArrayInputStream(bytes));
+                  res.setContentType("audio/mpeg");
+                  URI audioUri =
+                      VaadinSession.getCurrent()
+                          .getResourceRegistry()
+                          .registerResource(res)
+                          .getResourceUri();
+                  getElement()
+                      .executeJs(
+                          "var self = this;"
+                              + "if (self._narrationTts) { self._narrationTts.pause();"
+                              + " self._narrationTts = null; }"
+                              + "var a = new Audio($0); self._narrationTts = a;"
+                              + "a.addEventListener('ended', function() {"
+                              + " self._narrationTts = null; });"
+                              + "a.play().catch(function(e){"
+                              + " console.warn('narration tts:', e); });",
+                          audioUri.toString());
+                  ttsNarrationButton.setEnabled(true);
+                  ttsNarrationButton.setIcon(VaadinIcon.CLOSE.create());
+                  ttsNarrationButton.setTooltipText("Stop narration");
+                })));
+  }
+
   private void saveWinners() {
+    playMatchBell();
     List<Wrestler> winners = new ArrayList<>(winnersComboBox.getValue());
     log.debug(
         "Adjudicating match {}: winners={}",
@@ -1855,6 +1936,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
         // We set status to ADJUDICATED to mark it done.
         segment.setAdjudicationStatus(AdjudicationStatus.ADJUDICATED);
         GeneralSecurityUtils.runAsAdmin(() -> segmentService.updateSegment(segment));
+        playMatchBell();
         Notification n = Notification.show("Match adjudicated & Campaign Progress Updated!");
         n.addThemeVariants(NotificationVariant.LUMO_SUCCESS);
         UI.getCurrent().navigate("campaign");
@@ -1863,11 +1945,13 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
         segmentAdjudicationService.adjudicateMatch(segment.getId());
         segment.setAdjudicationStatus(AdjudicationStatus.ADJUDICATED);
         segmentService.updateSegment(segment);
+        playMatchBell();
         Notification.show("Match adjudicated successfully!")
             .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
         UI.getCurrent().navigate("show-list");
       } else {
         // For players editing a match (e.g. proposed result), just save.
+        playMatchBell();
         Notification.show("Match results saved.")
             .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
       }
