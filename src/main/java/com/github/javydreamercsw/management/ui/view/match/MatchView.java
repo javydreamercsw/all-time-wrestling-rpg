@@ -128,6 +128,7 @@ import com.vaadin.flow.theme.lumo.LumoUtility.Padding;
 import com.vaadin.flow.theme.lumo.LumoUtility.TextColor;
 import jakarta.annotation.security.PermitAll;
 import java.time.Instant;
+import java.time.format.TextStyle;
 import java.util.*;
 import java.util.ArrayList;
 import java.util.function.Function;
@@ -526,7 +527,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
             seg.getShow()
                 .getShowDate()
                 .getDayOfWeek()
-                .getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH);
+                .getDisplayName(TextStyle.FULL, Locale.ENGLISH);
       }
       if (seg.getShow().getArena() != null) {
         arenaName = seg.getShow().getArena().getName();
@@ -553,8 +554,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
     }
 
     // Build participant list (up to 2 groups shown on card)
-    java.util.List<EntranceOverlayComponent.MatchCardContext.Participant> participants =
-        new java.util.ArrayList<>();
+    List<EntranceOverlayComponent.MatchCardContext.Participant> participants = new ArrayList<>();
     for (int i = 0; i < Math.min(2, entranceGroups.size()); i++) {
       List<Wrestler> group = entranceGroups.get(i);
       String displayName =
