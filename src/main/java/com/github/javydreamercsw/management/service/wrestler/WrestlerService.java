@@ -906,6 +906,23 @@ public class WrestlerService {
     return imageService.resolveImage(wrestler.getName(), ImageCategory.WRESTLER);
   }
 
+  /** Resolves an image for any entity by name and category. */
+  public ImageResolution resolveImage(
+      @NonNull final String name, @NonNull final ImageCategory category) {
+    return imageService.resolveImage(name, category);
+  }
+
+  /**
+   * Returns true when the wrestler has any HEEL alignment record with no campaign association. Uses
+   * a direct repository query so it is safe to call outside an active Hibernate session and
+   * tolerates duplicate alignment rows (wrestlers may have both NEUTRAL and HEEL records due to
+   * seed re-runs).
+   */
+  public boolean isHeel(@NonNull final Wrestler wrestler) {
+    return wrestlerAlignmentRepository.existsByWrestlerAndAlignmentTypeAndCampaignIsNull(
+        wrestler, AlignmentType.HEEL);
+  }
+
   /**
    * Recalibrates all wrestler fan counts in a universe based on their recent performance.
    *

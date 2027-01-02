@@ -18,6 +18,8 @@ package com.github.javydreamercsw.management.ui.component.entrance;
 
 import com.github.javydreamercsw.base.ai.SegmentNarrationService;
 import com.github.javydreamercsw.base.audio.EntranceAnnouncerService;
+import com.github.javydreamercsw.management.domain.campaign.AlignmentType;
+import com.github.javydreamercsw.management.domain.campaign.WrestlerAlignment;
 import com.github.javydreamercsw.management.domain.wrestler.Wrestler;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
@@ -29,13 +31,13 @@ import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.server.StreamResource;
 import com.vaadin.flow.server.VaadinSession;
 import java.io.ByteArrayInputStream;
 import java.net.URI;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -89,6 +91,12 @@ public class EntranceOverlayComponent extends Dialog {
   /** Returns the photo URL for a wrestler, or null if no real photo is available. */
   @Nullable private final Function<Wrestler, String> imageResolver;
 
+  /**
+   * Returns true if a wrestler is a heel. Pre-resolved in the caller's JPA context to avoid
+   * lazy-loading the alignments collection inside async UI callbacks.
+   */
+  @Nullable private final Function<Wrestler, Boolean> heelResolver;
+
   @Nullable private final EntranceAnnouncerService announcerService;
 
   private int currentIndex = 0;
@@ -110,6 +118,8 @@ public class EntranceOverlayComponent extends Dialog {
    * @param matchCard nullable — pre-entrance match card graphic data
    * @param openingAnnouncement nullable — spoken before wrestlers enter (e.g. match type)
    * @param imageResolver nullable — returns a wrestler's photo URL, null when none available
+   * @param heelResolver nullable — pre-resolved heel flag; avoids lazy-loading alignments in async
+   *     callbacks; pass null to attempt direct entity access (may silently default to face)
    * @param announcerService nullable — speaks the entrance text via TTS
    */
   public EntranceOverlayComponent(
@@ -121,6 +131,7 @@ public class EntranceOverlayComponent extends Dialog {
       @Nullable final MatchCardContext matchCard,
       @Nullable final String openingAnnouncement,
       @Nullable final Function<Wrestler, String> imageResolver,
+      @Nullable final Function<Wrestler, Boolean> heelResolver,
       @Nullable final EntranceAnnouncerService announcerService) {
     this.groups = List.copyOf(groups);
     this.onComplete = onComplete;
@@ -130,6 +141,7 @@ public class EntranceOverlayComponent extends Dialog {
     this.matchCard = matchCard;
     this.openingAnnouncement = openingAnnouncement;
     this.imageResolver = imageResolver;
+    this.heelResolver = heelResolver;
     this.announcerService = announcerService;
 
     if (this.groups.isEmpty()) {
@@ -147,15 +159,36 @@ public class EntranceOverlayComponent extends Dialog {
     setResizable(false);
     setCloseOnEsc(false);
     setCloseOnOutsideClick(false);
-    setWidth("100%");
-    setMaxWidth("720px");
+    // Full-viewport sizing; CSS custom properties control the overlay element
+    setWidth("100vw");
+    setHeight("100vh");
+    getElement()
+        .executeJs(
+            "this.$.overlay.style.setProperty('--vaadin-dialog-width', '100vw');"
+                + "this.$.overlay.style.setProperty('--vaadin-dialog-height', '100vh');"
+                + "this.$.overlay.style.width='100vw';"
+                + "this.$.overlay.style.height='100vh';"
+                + "this.$.overlay.style.maxWidth='100vw';"
+                + "this.$.overlay.style.maxHeight='100vh';"
+                + "this.$.overlay.$.overlay.style.width='100%';"
+                + "this.$.overlay.$.overlay.style.height='100%';"
+                + "this.$.overlay.$.overlay.style.maxWidth='none';"
+                + "this.$.overlay.$.overlay.style.maxHeight='none';"
+                + "this.$.overlay.$.overlay.style.borderRadius='0';"
+                + "this.$.overlay.$.overlay.style.padding='0';");
 
     matchCardDiv = matchCard != null ? buildMatchCard(matchCard) : new Div();
     matchCardDiv.setVisible(false);
+    // Card stretches to fill remaining layout height
+    matchCardDiv.getStyle().set("flex", "1").set("width", "100%").set("min-height", "0");
 
     wrestlerPhoto = new Image();
     wrestlerPhoto.setAlt("Wrestler photo");
-    wrestlerPhoto.getStyle().set("max-height", "200px").set("max-width", "100%");
+    wrestlerPhoto
+        .getStyle()
+        .set("max-height", "65vh")
+        .set("max-width", "45vw")
+        .set("object-fit", "contain");
     wrestlerPhoto.setVisible(false);
 
     groupNameLabel = new H2();
@@ -171,6 +204,10 @@ public class EntranceOverlayComponent extends Dialog {
 
     VerticalLayout content =
         new VerticalLayout(matchCardDiv, wrestlerPhoto, groupNameLabel, announcementText, skipBtn);
+    content.setSizeFull();
+    content.setPadding(false);
+    content.setMargin(false);
+    content.setSpacing(false);
     content.setAlignItems(FlexComponent.Alignment.CENTER);
     content.setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
     add(content);
@@ -188,6 +225,8 @@ public class EntranceOverlayComponent extends Dialog {
   private void showMatchCard() {
     showingMatchCard = true;
     matchCardDiv.setVisible(true);
+    // Skip is inside the card; hide the external one while card is shown
+    skipBtn.setVisible(false);
     wrestlerPhoto.setVisible(false);
     groupNameLabel.setText("");
     announcementText.setText("");
@@ -195,13 +234,16 @@ public class EntranceOverlayComponent extends Dialog {
 
   private Div buildMatchCard(final MatchCardContext ctx) {
     Div card = new Div();
-    card.setWidthFull();
+    card.setSizeFull();
     card.getStyle()
         .set("position", "relative")
         .set("background", "linear-gradient(135deg, #1a0a00 0%, #0d0d0d 50%, #1a0a00 100%)")
-        .set("border-radius", "8px")
+        .set("border-radius", "0")
         .set("overflow", "hidden")
-        .set("color", "white");
+        .set("color", "white")
+        .set("display", "flex")
+        .set("flex-direction", "column")
+        .set("justify-content", "space-between");
 
     // Backdrop image overlay
     if (ctx.showBackdropUrl() != null) {
@@ -217,9 +259,16 @@ public class EntranceOverlayComponent extends Dialog {
       card.add(backdrop);
     }
 
-    // Content sits above the backdrop
+    // Content sits above the backdrop and fills the card
     Div content = new Div();
-    content.getStyle().set("position", "relative").set("z-index", "1");
+    content
+        .getStyle()
+        .set("position", "relative")
+        .set("z-index", "1")
+        .set("display", "flex")
+        .set("flex-direction", "column")
+        .set("height", "100%")
+        .set("justify-content", "space-between");
 
     // Show name at top
     Div showName = new Div();
@@ -227,27 +276,50 @@ public class EntranceOverlayComponent extends Dialog {
     showName
         .getStyle()
         .set("text-align", "center")
-        .set("font-size", "1.4em")
+        .set("font-size", "clamp(1.6rem, 5vw, 4rem)")
         .set("font-weight", "900")
-        .set("letter-spacing", "4px")
-        .set("padding", "14px 20px 4px")
+        .set("letter-spacing", "6px")
+        .set("padding", "16px 20px 6px")
         .set("color", "#ffd700")
-        .set("text-shadow", "0 0 20px rgba(255,215,0,0.5)");
+        .set("text-shadow", "0 0 30px rgba(255,215,0,0.6)");
     content.add(showName);
 
-    // Wrestlers + title belt row
-    HorizontalLayout wrestlerRow = new HorizontalLayout();
-    wrestlerRow.setWidthFull();
-    wrestlerRow.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
-    wrestlerRow.setAlignItems(FlexComponent.Alignment.END);
-    wrestlerRow.getStyle().set("padding", "0").set("gap", "0").set("min-height", "200px");
-
-    // Left participant
-    if (!ctx.participants().isEmpty()) {
-      wrestlerRow.add(buildParticipantImage(ctx.participants().get(0), "left"));
+    // Left participant — absolutely positioned so it fills available card height
+    if (!ctx.participants().isEmpty() && ctx.participants().get(0).imageUrl() != null) {
+      Image leftImg =
+          new Image(ctx.participants().get(0).imageUrl(), ctx.participants().get(0).displayName());
+      leftImg
+          .getStyle()
+          .set("position", "absolute")
+          .set("bottom", "110px")
+          .set("left", "0")
+          .set("height", "calc(100% - 160px)")
+          .set("max-width", "35%")
+          .set("object-fit", "contain")
+          .set("object-position", "bottom")
+          .set("z-index", "2");
+      card.add(leftImg);
     }
 
-    // Center: title belt + match type banner
+    // Right participant — mirrored
+    if (ctx.participants().size() > 1 && ctx.participants().get(1).imageUrl() != null) {
+      Image rightImg =
+          new Image(ctx.participants().get(1).imageUrl(), ctx.participants().get(1).displayName());
+      rightImg
+          .getStyle()
+          .set("position", "absolute")
+          .set("bottom", "110px")
+          .set("right", "0")
+          .set("height", "calc(100% - 160px)")
+          .set("max-width", "35%")
+          .set("object-fit", "contain")
+          .set("object-position", "bottom")
+          .set("transform", "scaleX(-1)")
+          .set("z-index", "2");
+      card.add(rightImg);
+    }
+
+    // Center: title belt + match type banner (flexes in the content column)
     Div center = new Div();
     center
         .getStyle()
@@ -273,18 +345,12 @@ public class EntranceOverlayComponent extends Dialog {
         .set("color", "#1a0a00")
         .set("font-weight", "900")
         .set("text-align", "center")
-        .set("padding", "6px 20px")
-        .set("font-size", "0.75em")
-        .set("letter-spacing", "2px")
+        .set("padding", "8px 24px")
+        .set("font-size", "clamp(0.9rem, 2.5vw, 1.8rem)")
+        .set("letter-spacing", "3px")
         .set("white-space", "nowrap");
     center.add(matchType);
-    wrestlerRow.add(center);
-
-    // Right participant
-    if (ctx.participants().size() > 1) {
-      wrestlerRow.add(buildParticipantImage(ctx.participants().get(1), "right"));
-    }
-    content.add(wrestlerRow);
+    content.add(center);
 
     // Name banner
     content.add(buildNameBanner(ctx));
@@ -310,28 +376,21 @@ public class EntranceOverlayComponent extends Dialog {
     content.add(footer);
 
     card.add(content);
-    return card;
-  }
 
-  private Div buildParticipantImage(final MatchCardContext.Participant p, final String side) {
-    Div wrapper = new Div();
-    wrapper
+    // Skip button pinned to bottom-right, absolute inside the relative card
+    Button cardSkipBtn = new Button("Skip", e -> advance());
+    cardSkipBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+    cardSkipBtn
         .getStyle()
-        .set("width", "200px")
-        .set("flex-shrink", "0")
-        .set("display", "flex")
-        .set("align-items", "flex-end");
-    if (p.imageUrl() != null) {
-      Image img = new Image(p.imageUrl(), p.displayName());
-      img.getStyle()
-          .set("max-height", "200px")
-          .set("max-width", "200px")
-          .set("object-fit", "contain")
-          .set("object-position", "bottom")
-          .set("transform", "right".equals(side) ? "scaleX(-1)" : "none");
-      wrapper.add(img);
-    }
-    return wrapper;
+        .set("position", "absolute")
+        .set("bottom", "12px")
+        .set("right", "20px")
+        .set("z-index", "10")
+        .set("color", "rgba(255,255,255,0.45)")
+        .set("font-size", "0.8em");
+    card.add(cardSkipBtn);
+
+    return card;
   }
 
   private Div buildNameBanner(final MatchCardContext ctx) {
@@ -439,9 +498,15 @@ public class EntranceOverlayComponent extends Dialog {
 
     UI ui = UI.getCurrent();
 
-    // Speak the template text immediately — fast path, no AI round-trip needed.
+    // Crowd reaction plays immediately on solo entrances (cheer for face/neutral, boo for heel).
+    if (group.size() == 1 && ui != null) {
+      ui.access(() -> playCrowdSound(group.get(0)));
+    }
+
+    // Speak the template text — lowercase to prevent TTS from spelling out ALL-CAPS words.
     if (announcerService != null && announcerService.isAvailable() && ui != null) {
-      CompletableFuture.supplyAsync(() -> announcerService.generateFromText(template))
+      String ttsText = template.toLowerCase(Locale.ROOT);
+      CompletableFuture.supplyAsync(() -> announcerService.generateFromText(ttsText))
           .thenAccept(optBytes -> optBytes.ifPresent(bytes -> ui.access(() -> playAudio(bytes))));
     }
 
@@ -455,6 +520,30 @@ public class EntranceOverlayComponent extends Dialog {
             }
           });
     }
+  }
+
+  /**
+   * Plays a crowd reaction clip: boos for heels, cheers for faces and neutral wrestlers.
+   *
+   * <p>Boos sound: Sound Effect by freesound_community from Pixabay
+   */
+  private void playCrowdSound(final Wrestler wrestler) {
+    String clip =
+        isHeel(wrestler) ? "audio/crowd/boos-01.mp3" : "audio/crowd/crowd-03-strong-cheering-I.mp3";
+    getElement()
+        .executeJs(
+            "var a = new Audio($0);"
+                + " a.play().catch(function(e){ console.warn('crowd audio:', e); });",
+            clip);
+  }
+
+  private boolean isHeel(final Wrestler wrestler) {
+    if (heelResolver != null) {
+      return Boolean.TRUE.equals(heelResolver.apply(wrestler));
+    }
+    // Fallback: direct entity access — only safe when alignments are already loaded
+    WrestlerAlignment alignment = wrestler.getAlignment();
+    return alignment != null && AlignmentType.HEEL.equals(alignment.getAlignmentType());
   }
 
   /** Registers audio bytes as a stream resource and triggers browser playback via JS. */
@@ -600,6 +689,8 @@ public class EntranceOverlayComponent extends Dialog {
     if (showingMatchCard) {
       showingMatchCard = false;
       matchCardDiv.setVisible(false);
+      // Restore external Skip button for all post-card phases
+      skipBtn.setVisible(true);
       if (openingAnnouncement != null && !openingAnnouncement.isBlank()) {
         showOpeningAnnouncement();
       } else {

@@ -54,7 +54,7 @@ class EntranceOverlayComponentTest {
     AtomicBoolean called = new AtomicBoolean(false);
     EntranceOverlayComponent overlay =
         new EntranceOverlayComponent(
-            List.of(), () -> called.set(true), null, null, null, null, null, null, null);
+            List.of(), () -> called.set(true), null, null, null, null, null, null, null, null);
     assertTrue(called.get(), "onComplete should fire immediately for empty participant list");
     assertFalse(overlay.isOpened());
   }
@@ -65,6 +65,7 @@ class EntranceOverlayComponentTest {
         new EntranceOverlayComponent(
             List.of(List.of(wrestler("Stone Cold")), List.of(wrestler("The Rock"))),
             () -> {},
+            null,
             null,
             null,
             null,
@@ -84,6 +85,7 @@ class EntranceOverlayComponentTest {
         new EntranceOverlayComponent(
             List.of(List.of(wrestler("Mick Foley"))),
             () -> called.set(true),
+            null,
             null,
             null,
             null,

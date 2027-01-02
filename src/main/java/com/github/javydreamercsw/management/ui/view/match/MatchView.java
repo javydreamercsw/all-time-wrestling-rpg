@@ -27,6 +27,7 @@ import com.github.javydreamercsw.base.ai.SegmentNarrationService.WrestlerContext
 import com.github.javydreamercsw.base.ai.SegmentNarrationServiceFactory;
 import com.github.javydreamercsw.base.ai.service.AiSettingsService;
 import com.github.javydreamercsw.base.audio.EntranceAnnouncerService;
+import com.github.javydreamercsw.base.image.ImageCategory;
 import com.github.javydreamercsw.base.security.CustomUserDetails;
 import com.github.javydreamercsw.base.security.GeneralSecurityUtils;
 import com.github.javydreamercsw.base.security.SecurityUtils;
@@ -131,6 +132,8 @@ import java.time.Instant;
 import java.time.format.TextStyle;
 import java.util.*;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
@@ -523,34 +526,42 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
     String arenaName = "";
     if (seg.getShow() != null) {
       if (seg.getShow().getShowDate() != null) {
+        java.time.LocalDate d = seg.getShow().getShowDate();
         showDay =
-            seg.getShow()
-                .getShowDate()
-                .getDayOfWeek()
-                .getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+            d.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH)
+                + ", "
+                + String.format(
+                    "%02d/%02d/%04d", d.getMonthValue(), d.getDayOfMonth(), d.getYear());
       }
       if (seg.getShow().getArena() != null) {
         arenaName = seg.getShow().getArena().getName();
       }
     }
 
-    // Build match type banner: title match gets title name; others use type name
+    // Use segment.getTitles() — the authoritative list of titles on the line — for the banner.
+    // Fall back to the segment type when no titles are contested.
     String matchTypeBanner;
-    if (!championGroups.isEmpty() && seg.getSegmentType() != null) {
+    var contestedTitles = seg.getTitles();
+    if (contestedTitles != null && !contestedTitles.isEmpty()) {
       String titleNames =
-          championGroups.stream()
-              .flatMap(g -> g.stream())
-              .flatMap(w -> titleReignRepository.findActiveByChampionWithTitle(w).stream())
-              .map(r -> r.getTitle().getName())
+          contestedTitles.stream()
+              .filter(t -> t != null && t.getName() != null)
+              .map(t -> t.getName())
               .distinct()
               .collect(Collectors.joining(" & "));
       matchTypeBanner = titleNames.isBlank() ? "Title Match" : titleNames + " Match";
+    } else if (seg.getSegmentType() == null) {
+      matchTypeBanner = "Match";
+    } else if (WellKnownSegmentType.ONE_ON_ONE.matches(seg.getSegmentType())) {
+      matchTypeBanner = "One Fall Match";
+    } else if (WellKnownSegmentType.TAG_TEAM.matches(seg.getSegmentType())) {
+      matchTypeBanner = "Tag Team Match";
+    } else if (WellKnownSegmentType.TRIOS.matches(seg.getSegmentType())) {
+      matchTypeBanner = "Trios Match";
     } else {
-      matchTypeBanner =
-          buildEntranceOpening(seg)
-              .replace("The following contest is ", "")
-              .replace("scheduled for one fall!", "Match")
-              .replace("!", "");
+      String typeName =
+          seg.getSegmentType().getName() != null ? seg.getSegmentType().getName().trim() : "";
+      matchTypeBanner = typeName.isBlank() ? "Match" : typeName + " Match";
     }
 
     // Build participant list (up to 2 groups shown on card)
@@ -578,8 +589,36 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
               displayName, roleLabel.isBlank() ? null : roleLabel, imageUrl));
     }
 
+    // Resolve show backdrop: imageUrl stored on the template takes precedence (set when the user
+    // uploads via the Shows UI). Fall back to filesystem lookup, then arena/venue image.
+    String showBackdropUrl = null;
+    if (seg.getShow() != null) {
+      if (seg.getShow().getTemplate() != null) {
+        String templateImageUrl = seg.getShow().getTemplate().getImageUrl();
+        if (templateImageUrl != null && !templateImageUrl.isBlank()) {
+          showBackdropUrl = templateImageUrl;
+        } else if (seg.getShow().getTemplate().getName() != null) {
+          var showImg =
+              wrestlerService.resolveImage(
+                  seg.getShow().getTemplate().getName(), ImageCategory.SHOW);
+          if (!showImg.isFallback()) {
+            showBackdropUrl = showImg.url();
+          }
+        }
+      }
+      if (showBackdropUrl == null
+          && seg.getShow().getArena() != null
+          && seg.getShow().getArena().getName() != null) {
+        var venueImg =
+            wrestlerService.resolveImage(seg.getShow().getArena().getName(), ImageCategory.VENUE);
+        if (!venueImg.isFallback()) {
+          showBackdropUrl = venueImg.url();
+        }
+      }
+    }
+
     return new EntranceOverlayComponent.MatchCardContext(
-        showName, showDay, arenaName, matchTypeBanner, participants, null, null);
+        showName, showDay, arenaName, matchTypeBanner, participants, showBackdropUrl, null);
   }
 
   private String buildEntranceOpening(final Segment seg) {
@@ -629,6 +668,16 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
       String openingAnnouncement = buildEntranceOpening(segment);
       EntranceOverlayComponent.MatchCardContext matchCardCtx =
           buildMatchCardContext(segment, entranceGroups, championGroups);
+      // Pre-resolve heel alignment using a direct repository query rather than the entity's
+      // lazy-loaded alignments collection. Some wrestlers have both HEEL and NEUTRAL records
+      // (seed re-runs create duplicates); existsByWrestlerAndAlignmentTypeAndCampaignIsNull
+      // returns true if ANY HEEL row exists, so duplicate rows never cause a false negative.
+      Map<Long, Boolean> heelMap = new HashMap<>();
+      for (List<Wrestler> g : entranceGroups) {
+        for (Wrestler w : g) {
+          heelMap.put(w.getId(), wrestlerService.isHeel(w));
+        }
+      }
       SegmentNarrationService narrationSvc = narrationServiceFactory.getBestAvailableService();
       new EntranceOverlayComponent(
               entranceGroups,
@@ -645,6 +694,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
                 var img = wrestlerService.resolveWrestlerImage(w);
                 return img.isFallback() ? null : img.url();
               },
+              w -> heelMap.getOrDefault(w.getId(), false),
               entranceAnnouncerService)
           .open();
     }

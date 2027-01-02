@@ -47,4 +47,7 @@ public interface WrestlerAlignmentRepository extends JpaRepository<WrestlerAlign
       "SELECT wa FROM WrestlerAlignment wa JOIN FETCH wa.wrestler WHERE wa.universe.id ="
           + " :universeId")
   List<WrestlerAlignment> findByUniverseIdWithWrestler(@Param("universeId") Long universeId);
+
+  boolean existsByWrestlerAndAlignmentTypeAndCampaignIsNull(
+      Wrestler wrestler, AlignmentType alignmentType);
 }
