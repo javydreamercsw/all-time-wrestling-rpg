@@ -124,6 +124,7 @@ import com.vaadin.flow.router.*;
 import com.vaadin.flow.shared.Registration;
 import com.vaadin.flow.theme.lumo.LumoUtility;
 import jakarta.annotation.security.PermitAll;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
@@ -1590,13 +1591,17 @@ public class ShowDetailView extends Main
     GeneralSecurityUtils.runAsAdminAsync(
             () -> segmentService.findByIdWithDetails(segmentId).orElse(null))
         .thenAccept(loaded -> {
-          if (loaded == null || ui == null) return;
+          if (loaded == null || ui == null) {
+            return;
+          }
           List<List<Wrestler>> entranceGroups =
               loaded.getWrestlersByTeam().entrySet().stream()
                   .sorted(Map.Entry.comparingByKey())
                   .map(Map.Entry::getValue)
                   .collect(Collectors.toList());
-          if (entranceGroups.isEmpty()) return;
+          if (entranceGroups.isEmpty()) {
+            return;
+          }
           Map<Long, Boolean> heelMap = new HashMap<>();
           for (List<Wrestler> g : entranceGroups) {
             for (Wrestler w : g) {
@@ -1636,7 +1641,7 @@ public class ShowDetailView extends Main
     String arenaName = "";
     if (seg.getShow() != null) {
       if (seg.getShow().getShowDate() != null) {
-        java.time.LocalDate d = seg.getShow().getShowDate();
+        LocalDate d = seg.getShow().getShowDate();
         showDay =
             d.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH)
                 + ", "

@@ -105,7 +105,7 @@ public class LocalTtsEntranceAnnouncerService implements EntranceAnnouncerServic
     }
     String baseUrl = aiSettingsService.getEntranceTtsBaseUrl();
     String resolvedVoice =
-        (voice != null && !voice.isBlank()) ? voice : aiSettingsService.getEntranceTtsVoice();
+        voice != null && !voice.isBlank() ? voice : aiSettingsService.getEntranceTtsVoice();
     try {
       HttpHeaders headers = new HttpHeaders();
       headers.setContentType(MediaType.APPLICATION_JSON);

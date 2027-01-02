@@ -134,6 +134,7 @@ import jakarta.annotation.security.PermitAll;
 import java.io.ByteArrayInputStream;
 import java.net.URI;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.format.TextStyle;
 import java.util.*;
 import java.util.ArrayList;
@@ -535,7 +536,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
     String arenaName = "";
     if (seg.getShow() != null) {
       if (seg.getShow().getShowDate() != null) {
-        java.time.LocalDate d = seg.getShow().getShowDate();
+        LocalDate d = seg.getShow().getShowDate();
         showDay =
             d.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH)
                 + ", "
