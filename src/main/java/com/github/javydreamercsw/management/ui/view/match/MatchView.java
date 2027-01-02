@@ -513,6 +513,75 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
     add(promoCard);
   }
 
+  private EntranceOverlayComponent.MatchCardContext buildMatchCardContext(
+      final Segment seg,
+      final List<List<Wrestler>> entranceGroups,
+      final List<List<Wrestler>> championGroups) {
+    String showName = seg.getShow() != null ? seg.getShow().getName() : "";
+    String showDay = "";
+    String arenaName = "";
+    if (seg.getShow() != null) {
+      if (seg.getShow().getShowDate() != null) {
+        showDay =
+            seg.getShow()
+                .getShowDate()
+                .getDayOfWeek()
+                .getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH);
+      }
+      if (seg.getShow().getArena() != null) {
+        arenaName = seg.getShow().getArena().getName();
+      }
+    }
+
+    // Build match type banner: title match gets title name; others use type name
+    String matchTypeBanner;
+    if (!championGroups.isEmpty() && seg.getSegmentType() != null) {
+      String titleNames =
+          championGroups.stream()
+              .flatMap(g -> g.stream())
+              .flatMap(w -> titleReignRepository.findActiveByChampionWithTitle(w).stream())
+              .map(r -> r.getTitle().getName())
+              .distinct()
+              .collect(Collectors.joining(" & "));
+      matchTypeBanner = titleNames.isBlank() ? "Title Match" : titleNames + " Match";
+    } else {
+      matchTypeBanner =
+          buildEntranceOpening(seg)
+              .replace("The following contest is ", "")
+              .replace("scheduled for one fall!", "Match")
+              .replace("!", "");
+    }
+
+    // Build participant list (up to 2 groups shown on card)
+    java.util.List<EntranceOverlayComponent.MatchCardContext.Participant> participants =
+        new java.util.ArrayList<>();
+    for (int i = 0; i < Math.min(2, entranceGroups.size()); i++) {
+      List<Wrestler> group = entranceGroups.get(i);
+      String displayName =
+          group.stream()
+              .map(w -> w.getName() != null ? w.getName() : "Unknown")
+              .collect(Collectors.joining(" & "));
+      String roleLabel =
+          group.stream()
+              .flatMap(w -> titleReignRepository.findActiveByChampionWithTitle(w).stream())
+              .map(r -> r.getTitle().getName())
+              .distinct()
+              .map(t -> t + " Champion")
+              .collect(Collectors.joining(", "));
+      String imageUrl = null;
+      if (!group.isEmpty()) {
+        var img = wrestlerService.resolveWrestlerImage(group.get(0));
+        imageUrl = img.isFallback() ? null : img.url();
+      }
+      participants.add(
+          new EntranceOverlayComponent.MatchCardContext.Participant(
+              displayName, roleLabel.isBlank() ? null : roleLabel, imageUrl));
+    }
+
+    return new EntranceOverlayComponent.MatchCardContext(
+        showName, showDay, arenaName, matchTypeBanner, participants, null, null);
+  }
+
   private String buildEntranceOpening(final Segment seg) {
     if (seg.getSegmentType() == null) {
       return "The following contest is scheduled for one fall!";
@@ -558,6 +627,8 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
       challengers.addAll(championGroups);
       List<List<Wrestler>> entranceGroups = challengers;
       String openingAnnouncement = buildEntranceOpening(segment);
+      EntranceOverlayComponent.MatchCardContext matchCardCtx =
+          buildMatchCardContext(segment, entranceGroups, championGroups);
       SegmentNarrationService narrationSvc = narrationServiceFactory.getBestAvailableService();
       new EntranceOverlayComponent(
               entranceGroups,
@@ -568,6 +639,7 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
                       .map(r -> r.getTitle().getName())
                       .collect(Collectors.toList()),
               null,
+              matchCardCtx,
               openingAnnouncement,
               w -> {
                 var img = wrestlerService.resolveWrestlerImage(w);
