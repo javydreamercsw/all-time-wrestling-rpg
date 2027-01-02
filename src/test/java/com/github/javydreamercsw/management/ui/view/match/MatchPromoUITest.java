@@ -26,6 +26,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.github.javydreamercsw.base.ai.SegmentNarrationServiceFactory;
+import com.github.javydreamercsw.base.audio.EntranceAnnouncerService;
 import com.github.javydreamercsw.base.domain.account.Account;
 import com.github.javydreamercsw.base.security.CustomUserDetails;
 import com.github.javydreamercsw.base.security.SecurityUtils;
@@ -161,7 +162,7 @@ class MatchPromoUITest extends AbstractViewTest {
             new ViewContext(
                 notificationService,
                 securityUtils,
-                mock(com.github.javydreamercsw.base.audio.EntranceAnnouncerService.class),
+                mock(EntranceAnnouncerService.class),
                 universeContextService,
                 mock(ExpansionService.class),
                 mock(GameSettingService.class),

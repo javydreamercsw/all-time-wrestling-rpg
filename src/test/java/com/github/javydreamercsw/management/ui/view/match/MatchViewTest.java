@@ -37,6 +37,7 @@ import static org.mockito.Mockito.when;
 
 import com.github.javydreamercsw.base.ai.SegmentNarrationServiceFactory;
 import com.github.javydreamercsw.base.ai.service.AiSettingsService;
+import com.github.javydreamercsw.base.audio.EntranceAnnouncerService;
 import com.github.javydreamercsw.base.domain.account.Account;
 import com.github.javydreamercsw.base.domain.wrestler.Gender;
 import com.github.javydreamercsw.base.security.CustomUserDetails;
@@ -174,7 +175,7 @@ class MatchViewTest extends AbstractViewTest {
     return new ViewContext(
         notificationService,
         securityUtils,
-        mock(com.github.javydreamercsw.base.audio.EntranceAnnouncerService.class),
+        mock(EntranceAnnouncerService.class),
         universeContextService,
         mock(ExpansionService.class),
         mock(GameSettingService.class),

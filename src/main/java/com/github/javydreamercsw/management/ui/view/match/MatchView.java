@@ -547,8 +547,8 @@ public class MatchView extends VerticalLayout implements BeforeEnterObserver {
               .map(Map.Entry::getValue)
               .collect(Collectors.toList());
       // Champions enter last: split into challengers + champions, then rejoin
-      List<List<Wrestler>> challengers = new java.util.ArrayList<>();
-      List<List<Wrestler>> championGroups = new java.util.ArrayList<>();
+      List<List<Wrestler>> challengers = new ArrayList<>();
+      List<List<Wrestler>> championGroups = new ArrayList<>();
       for (List<Wrestler> g : baseGroups) {
         boolean hasChampion =
             g.stream()

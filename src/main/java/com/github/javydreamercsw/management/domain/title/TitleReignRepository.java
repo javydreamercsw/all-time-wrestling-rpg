@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -54,8 +55,7 @@ public interface TitleReignRepository extends JpaRepository<TitleReign, Long> {
   @Query(
       "SELECT tr FROM TitleReign tr JOIN FETCH tr.title"
           + " WHERE :wrestler MEMBER OF tr.champions AND tr.endDate IS NULL")
-  List<TitleReign> findActiveByChampionWithTitle(
-      @org.springframework.data.repository.query.Param("wrestler") Wrestler wrestler);
+  List<TitleReign> findActiveByChampionWithTitle(@Param("wrestler") Wrestler wrestler);
 
   /** Reigns held by the team (seed-review removal guard). */
   List<TitleReign> findByTeam(Team team);

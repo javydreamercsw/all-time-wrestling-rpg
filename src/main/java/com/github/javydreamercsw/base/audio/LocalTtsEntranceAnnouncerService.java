@@ -21,6 +21,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.Map;
 import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
@@ -228,7 +229,7 @@ public class LocalTtsEntranceAnnouncerService implements EntranceAnnouncerServic
       }
       Path tmp = Files.createTempFile("atw-crowd-", ".mp3");
       try (InputStream in = res.getInputStream()) {
-        Files.copy(in, tmp, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        Files.copy(in, tmp, StandardCopyOption.REPLACE_EXISTING);
       }
       return tmp;
     } catch (IOException e) {
